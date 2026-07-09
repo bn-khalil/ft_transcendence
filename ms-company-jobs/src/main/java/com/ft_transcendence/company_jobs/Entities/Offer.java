@@ -1,8 +1,12 @@
 package com.ft_transcendence.company_jobs.Entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import com.ft_transcendence.company_jobs.enums.Categories;
+import com.ft_transcendence.company_jobs.enums.JobTypes;
+import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Setter
 @Getter
@@ -11,4 +15,41 @@ import lombok.*;
 @Table(name = "offers")
 @AllArgsConstructor
 public class Offer extends BaseEntity{
+
+    @Column(nullable = false)
+    private String offerTitle;
+
+    @Column(nullable = false)
+    private String offerBio;
+
+    @Column(nullable = false)
+    private String offerContractType;
+
+    @Column
+    private String offerResponsibilities;
+
+    @Column(nullable = false)
+    private String offerLocation;
+
+    @Column(nullable = false)
+    @ElementCollection
+    @CollectionTable(name = "offer_requirements", joinColumns = @JoinColumn(name = "offer_id"))
+    private List<String> offerRequirements;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
+    @CollectionTable(name = "offer_categories", joinColumns = @JoinColumn(name = "offer_id"))
+    private List<Categories> offerCategories;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @ElementCollection
+    @CollectionTable(name = "offer_types", joinColumns = @JoinColumn(name = "offer_id"))
+    private List<JobTypes> offerJobTypes;
+
+    @Column
+    private LocalDateTime offerEndsAt;
+
+    // skills list should be added
 }

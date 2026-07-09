@@ -5,21 +5,21 @@ volumes:
   tranceDbVol:
 
 services:
-  ms-company-jobs:
-    container_name: company-jobs-service
-    image: trance-company-jobs
-    depends_on:
-      - db-company-jobs
-    build: ms-company-jobs
-    networks:
-      - tranceNet
-    environment:
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT}
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-    restart: unless-stopped
+#  ms-company-jobs:
+#    container_name: company-jobs-service
+#    image: trance-company-jobs
+#    depends_on:
+#      - db-company-jobs
+#    build: ms-company-jobs
+#    networks:
+#      - tranceNet
+#    environment:
+#      DB_HOST: ${DB_HOST}
+#      DB_PORT: ${DB_PORT}
+#      DB_NAME: ${DB_NAME}
+#      DB_USER: ${DB_USER}
+#      DB_PASSWORD: ${DB_PASSWORD}
+#    restart: unless-stopped
 
   db-company-jobs:
     image: postgres:15-alpine
@@ -32,4 +32,19 @@ services:
       - tranceDbVol:/var/lib/postgresql/data
     networks:
       - tranceNet
+    ports:
+      - "5432:5432"
     restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-web
+    environment:
+      PGADMIN_DEFAULT_EMAIL: user@example.com
+      PGADMIN_DEFAULT_PASSWORD: pass
+    ports:
+      - "5050:80"
+    networks:
+      - tranceNet
+    depends_on:
+      - db-company-jobs
