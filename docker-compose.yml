@@ -10,7 +10,7 @@ services:
 #    image: trance-company-jobs
 #    depends_on:
 #      - db-company-jobs
-#    build: ms-company-jobs
+#    build: backend/ms-company-jobs
 #    networks:
 #      - tranceNet
 #    environment:

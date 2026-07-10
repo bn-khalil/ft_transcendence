@@ -31,6 +31,9 @@ public class Offer extends BaseEntity{
     @Column(nullable = false)
     private String offerLocation;
 
+    @OneToMany(mappedBy = "applications", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    private List<Application> applications;
+
     @Column(nullable = false)
     @ElementCollection
     @CollectionTable(name = "offer_requirements", joinColumns = @JoinColumn(name = "offer_id"))
@@ -44,9 +47,7 @@ public class Offer extends BaseEntity{
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    @ElementCollection
-    @CollectionTable(name = "offer_types", joinColumns = @JoinColumn(name = "offer_id"))
-    private List<JobTypes> offerJobTypes;
+    private JobTypes offerJobType;
 
     @Column
     private LocalDateTime offerEndsAt;
