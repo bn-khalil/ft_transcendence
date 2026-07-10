@@ -4,5 +4,5 @@ import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 
 public interface OfferService {
-    OfferDto createNewOffer(Offer offer);
+    OfferDto createNewOffer(OfferDto offerDto);
 }
