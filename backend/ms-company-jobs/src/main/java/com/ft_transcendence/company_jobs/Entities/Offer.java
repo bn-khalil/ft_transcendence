@@ -14,6 +14,7 @@ import java.util.List;
 @Entity
 @Table(name = "offers")
 @AllArgsConstructor
+@NoArgsConstructor
 public class Offer extends BaseEntity{
 
     @Column(nullable = false)
@@ -22,16 +23,13 @@ public class Offer extends BaseEntity{
     @Column(nullable = false)
     private String offerBio;
 
-    @Column(nullable = false)
-    private String offerContractType;
-
     @Column
     private String offerResponsibilities;
 
     @Column(nullable = false)
     private String offerLocation;
 
-    @OneToMany(mappedBy = "applications", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
 
     @Column(nullable = false)
