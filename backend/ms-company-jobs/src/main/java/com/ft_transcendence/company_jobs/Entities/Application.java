@@ -12,6 +12,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "applications")
 @AllArgsConstructor
+@NoArgsConstructor
 public class Application extends BaseEntity {
 
     @ManyToOne
