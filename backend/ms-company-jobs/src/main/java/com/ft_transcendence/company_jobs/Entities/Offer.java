@@ -32,7 +32,10 @@ public class Offer extends BaseEntity{
     @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
 
-    @Column(nullable = false)
+    @ElementCollection
+    @CollectionTable(name = "offer_additions", joinColumns = @JoinColumn(name = "offer_id"))
+    private List<String> offerAdditions;
+
     @ElementCollection
     @CollectionTable(name = "offer_requirements", joinColumns = @JoinColumn(name = "offer_id"))
     private List<String> offerRequirements;
@@ -51,4 +54,6 @@ public class Offer extends BaseEntity{
     private LocalDateTime offerEndsAt;
 
     // skills list should be added
+
+    // company id
 }
