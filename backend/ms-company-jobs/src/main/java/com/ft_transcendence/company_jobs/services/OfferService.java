@@ -3,6 +3,10 @@ package com.ft_transcendence.company_jobs.services;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 
+import java.util.Optional;
+import java.util.UUID;
+
 public interface OfferService {
     OfferDto createNewOffer(OfferDto offerDto);
+    OfferDto getOfferById(UUID offerId);
 }
