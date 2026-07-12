@@ -14,7 +14,12 @@ public class OfferMapper {
                 .offerTitle(offer.getOfferTitle())
                 .offerLocation(offer.getOfferLocation())
                 .offerBio(offer.getOfferBio())
-                .offerEndsAT(offer.getOfferEndsAt())
+                .offerEndsAt(offer.getOfferEndsAt())
+                .jobType(offer.getOfferJobType())
+                .offerRequirements(offer.getOfferRequirements())
+                .offerCategories(offer.getOfferCategories())
+                .offerResponsibilities(offer.getOfferResponsibilities())
+                .offerAdditions(offer.getOfferAdditions())
                 .build();
     }
 
@@ -25,8 +30,12 @@ public class OfferMapper {
                 .offerTitle(offerDto.offerTitle())
                 .offerLocation(offerDto.offerLocation())
                 .offerBio(offerDto.offerBio())
-                .offerEndsAt(offerDto.offerEndsAT())
-
+                .offerEndsAt(offerDto.offerEndsAt())
+                .offerJobType(offerDto.jobType())
+                .offerRequirements(offerDto.offerRequirements())
+                .offerCategories(offerDto.offerCategories())
+                .offerResponsibilities(offerDto.offerResponsibilities())
+                .offerAdditions(offerDto.offerAdditions())
                 .build();
     }
 }
