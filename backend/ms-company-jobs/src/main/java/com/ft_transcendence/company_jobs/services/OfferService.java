@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface OfferService {
     OfferDto createNewOffer(OfferDto offerDto);
     OfferDto getOfferById(UUID offerId);
+    OfferDto editOffer(UUID offerId, OfferDto offerDto);
 }
