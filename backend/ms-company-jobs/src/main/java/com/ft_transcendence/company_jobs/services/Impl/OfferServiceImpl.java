@@ -1,15 +1,16 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
+
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
+import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.EmptyException;
-<<<<<<< HEAD
-=======
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
->>>>>>> d0c1ed6d589d73ae9af77cb4e03368fedc5cef73
 import com.ft_transcendence.company_jobs.services.OfferService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -26,12 +27,20 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-<<<<<<< HEAD
-    public OfferDto createNewOffer(Offer offer) {
-        if (offer == null)
-            throw new EmptyException("can't create an new offer with empty object");
-        return null;
-=======
+    public ResponsePage<OfferDto> getAllOffers(Pageable pageable) {
+        Page<Offer> offerPage = this.offerRepository.findAll(pageable);
+        return new ResponsePage<>(
+                offerPage.getContent().stream().map(OfferMapper::toDto).toList(),
+                offerPage.getNumber(),
+                offerPage.getTotalPages(),
+                offerPage.getTotalElements(),
+                offerPage.getSize(),
+                offerPage.hasNext(),
+                offerPage.hasPrevious()
+        );
+    }
+
+    @Override
     public OfferDto createNewOffer(OfferDto offerDto) {
         Offer offer = OfferMapper.toEntity(offerDto);
         Offer createdOffer = this.offerRepository.save(offer);
@@ -44,7 +53,6 @@ public class OfferServiceImpl implements OfferService {
                 () -> new NotFoundException("the offer with id " + offerId + "is not exists!" )
         );
         return OfferMapper.toDto(offer);
->>>>>>> d0c1ed6d589d73ae9af77cb4e03368fedc5cef73
     }
 
     @Override
