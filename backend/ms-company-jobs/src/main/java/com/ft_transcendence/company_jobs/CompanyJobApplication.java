@@ -4,7 +4,6 @@ import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.services.OfferService;
-import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -21,6 +20,7 @@ public class CompanyJobApplication {
 //	@Bean
 //	public CommandLineRunner commandLineRunner(OfferService offerService) {
 //		return args -> {
+//
 //			Faker fake = new Faker();
 //
 //			for (int i = 0; i < 20; i++) {
