@@ -3,6 +3,7 @@ networks:
 
 volumes:
   tranceDbVol:
+  tranceChatDbVol:
 
 services:
 #  ms-company-jobs:
@@ -35,6 +36,20 @@ services:
     ports:
       - "5432:5432"
     restart: unless-stopped
+  db-chat:
+    image: postgres:15-alpine
+    container_name: db-chat
+    environment:
+      POSTGRES_DB: ${DB_CHAT_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - tranceChatDbVol:/var/lib/postgersql/data
+    networks:
+      - tranceNet
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4
@@ -48,3 +63,4 @@ services:
       - tranceNet
     depends_on:
       - db-company-jobs
+      - db-chat
