@@ -1,19 +1,18 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
-import com.ft_transcendence.company_jobs.Entities.Offer;
-import com.ft_transcendence.company_jobs.mappers.OfferMapper;
+import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/offers")
@@ -33,11 +32,11 @@ public class OfferController {
     }
 
     @GetMapping
-    public  ResponseEntity<List<OfferDto>> getAllOffers(){
-        System.out.println("hello");
-        List<Offer> offers = this.offerRepository.findAll();
+    public  ResponseEntity<ResponsePage<OfferDto>> getAllOffers(
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ){
         return ResponseEntity.ok()
-                .body(offers.stream().map(OfferMapper::toDto).toList());
+                .body(this.offerService.getAllOffers(pageable));
     }
 
     @GetMapping("{offerId}")
