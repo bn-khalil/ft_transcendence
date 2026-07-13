@@ -5,6 +5,7 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/ms-company-jobs/pom.xml" />
+        <option value="$PROJECT_DIR$/backend/ms-company-jobs/pom.xml" />
         <option value="$PROJECT_DIR$/ms-chat/pom.xml" />
         <option value="$PROJECT_DIR$/backend/ms-chat/pom.xml" />
       </list>
