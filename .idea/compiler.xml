@@ -13,12 +13,22 @@
         <module name="company_jobs" />
         <module name="demo" />
       </profile>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="ms-chat" />
+      </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="company_jobs" target="25" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="company_jobs" options="-parameters" />
       <module name="demo" options="-parameters" />
+      <module name="ms-chat" options="-parameters" />
     </option>
   </component>
 </project>

@@ -1,11 +1,12 @@
-package com.ft_transcendence.company_jobs;
+package com.ex.mschat;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DemoApplication {
+public class MsChatApplication {
+
 	public static void main(String[] args) {
-		SpringApplication.run(DemoApplication.class, args);
+		SpringApplication.run(MsChatApplication.class, args);
 	}
 }
