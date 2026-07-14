@@ -4,14 +4,16 @@ package com.ft_transcendence.company_jobs.services.Impl;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Offer;
-import com.ft_transcendence.company_jobs.Exceptions.EmptyException;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
+import com.ft_transcendence.company_jobs.repositories.Specifications.OfferSpecifications;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -27,7 +29,18 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public ResponsePage<OfferDto> getAllOffers(Pageable pageable) {
+    public ResponsePage<OfferDto> getAllOffers(String searchKey, Pageable pageable) {
+
+        Specification<Offer> spec = Specification.where((Specification<Offer>) null);
+
+        if (searchKey != null && !searchKey.trim().isEmpty())
+            spec = Specification.where(OfferSpecifications.hasSearchKeyIn(searchKey, "offerTitle")
+                    .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerBio"))
+
+
+            );
+
+
         Page<Offer> offerPage = this.offerRepository.findAll(pageable);
         return new ResponsePage<>(
                 offerPage.getContent().stream().map(OfferMapper::toDto).toList(),
@@ -56,6 +69,7 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    @Transactional
     public OfferDto editOffer(UUID offerId, OfferDto offerDto) {
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
                 () -> new NotFoundException("Offer Not Found!")
