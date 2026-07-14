@@ -29,19 +29,38 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ResponsePage<OfferDto> getAllOffers(String searchKey, Pageable pageable) {
 
-        Specification<Offer> spec = Specification.where((Specification<Offer>) null);
+        Specification<Offer> spec;
 
         if (searchKey != null && !searchKey.trim().isEmpty())
             spec = Specification.where(OfferSpecifications.hasSearchKeyIn(searchKey, "offerTitle")
                     .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerBio"))
-
-
             );
+        else {
+            spec = null;
+        }
 
+        org.springframework.data.domain.Pageable sortedPageable =
+                org.springframework.data.domain.PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
 
-        Page<Offer> offerPage = this.offerRepository.findAll(pageable);
+        Specification<Offer> finalSpec = (root, query, cb) -> {
+            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+                if (searchKey != null && !searchKey.trim().isEmpty()) {
+                    String pattern = "%" + searchKey.toLowerCase().trim() + "%";
+                    query.orderBy(
+                            cb.asc(cb.selectCase().when(cb.like(cb.lower(root.get("offerTitle")), pattern), 1).otherwise(2)),
+                            cb.desc(root.get("createdAt"))
+                    );
+                } else {
+                    query.orderBy(cb.desc(root.get("createdAt")));
+                }
+            }
+            return spec.toPredicate(root, query, cb);
+        };
+
+        Page<Offer> offerPage = this.offerRepository.findAll(finalSpec, sortedPageable);
         return new ResponsePage<>(
                 offerPage.getContent().stream().map(OfferMapper::toDto).toList(),
                 offerPage.getNumber(),
