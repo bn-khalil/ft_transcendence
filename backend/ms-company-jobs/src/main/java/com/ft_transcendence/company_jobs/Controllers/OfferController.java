@@ -33,10 +33,12 @@ public class OfferController {
 
     @GetMapping
     public  ResponseEntity<ResponsePage<OfferDto>> getAllOffers(
-            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 5, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(name = "search", required = false) String searchKey
     ){
+        System.out.println(searchKey);
         return ResponseEntity.ok()
-                .body(this.offerService.getAllOffers(pageable));
+                .body(this.offerService.getAllOffers(searchKey, pageable));
     }
 
     @GetMapping("{offerId}")

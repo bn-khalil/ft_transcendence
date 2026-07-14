@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 public interface OfferService {
-    ResponsePage<OfferDto> getAllOffers(Pageable pageable);
+    ResponsePage<OfferDto> getAllOffers(String searchKey, Pageable pageable);
     OfferDto createNewOffer(OfferDto offerDto);
     OfferDto getOfferById(UUID offerId);
     OfferDto editOffer(UUID offerId, OfferDto offerDto);
