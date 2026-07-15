@@ -1,66 +1,67 @@
+services:
+  database:
+    container_name: database
+    image: postgres:18-alpine3.22
+    env_file: .env
+    ports:
+      - 5432:5432
+    networks:
+      - net
+    volumes:
+      - database:/var/lib/postgresql
+    restart: on-failure
+
+  auth:
+    container_name: auth
+    image: auth
+    env_file: .env
+    build:  backend/auth/.
+    depends_on:
+      - database
+    ports:
+      - 3000:3000
+    networks:
+      - net
+    volumes:
+      - auth:/auth
+    restart: on-failure
+
+  frontend:
+    container_name: frontend
+    image: frontend
+    env_file: .env
+    build:  frontend/.
+    depends_on:
+      - auth
+    ports:
+      - 5173:5173
+    networks:
+      - net
+    volumes:
+      - frontend:/frontend
+    restart: on-failure
+
 networks:
-  tranceNet:
+  net:
 
 volumes:
-  tranceDbVol:
-  tranceChatDbVol:
+  database:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/database/app
 
-services:
-#  ms-company-jobs:
-#    container_name: company-jobs-service
-#    image: trance-company-jobs
-#    depends_on:
-#      - db-company-jobs
-#    build: backend/ms-company-jobs
-#    networks:
-#      - tranceNet
-#    environment:
-#      DB_HOST: ${DB_HOST}
-#      DB_PORT: ${DB_PORT}
-#      DB_NAME: ${DB_NAME}
-#      DB_USER: ${DB_USER}
-#      DB_PASSWORD: ${DB_PASSWORD}
-#    restart: unless-stopped
+  auth:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/backend/auth/app
 
-  db-company-jobs:
-    image: postgres:15-alpine
-    container_name: db-company-jobs
-    environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - tranceDbVol:/var/lib/postgresql/data
-    networks:
-      - tranceNet
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
-  db-chat:
-    image: postgres:15-alpine
-    container_name: db-chat
-    environment:
-      POSTGRES_DB: ${DB_CHAT_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - tranceChatDbVol:/var/lib/postgersql/data
-    networks:
-      - tranceNet
-    ports:
-      - "5433:5432"
-    restart: unless-stopped
-
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: pgadmin-web
-    environment:
-      PGADMIN_DEFAULT_EMAIL: user@example.com
-      PGADMIN_DEFAULT_PASSWORD: pass
-    ports:
-      - "5050:80"
-    networks:
-      - tranceNet
-    depends_on:
-      - db-company-jobs
-      - db-chat
+  frontend:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/frontend/app

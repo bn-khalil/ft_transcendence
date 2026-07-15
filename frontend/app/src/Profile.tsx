@@ -1,0 +1,34 @@
+import axios from "axios"
+import { useEffect } from "react"
+import useDataStore from "./store";
+
+export default function Profile()
+{
+	const updateEmail = useDataStore((state) => state.updateEmail)
+	const updateImage = useDataStore((state) => state.updateImage)
+
+	useEffect(() => {
+		const token = localStorage.getItem("token");
+		axios.get(
+			'http://auth:3000/auth/profile',
+			{headers: {Authorization: `Bearer ${token}`}},
+		)
+		.then((response) => {
+			console.log(response.data);
+			updateEmail(response.data.email)
+			updateImage(response.data.image)
+		  })
+		  .catch((error) => {
+			console.error(error);
+		  })
+		  .finally(() => {
+			console.log("Request completed");
+		  });
+	}, [])
+
+	return (
+		<div>
+			hello
+		</div>
+	)
+}
