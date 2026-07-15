@@ -16,4 +16,15 @@ public class OfferSpecifications {
                 )
         );
     }
+
+    public static Specification<Offer> hasSearchKeyInCollection(String searchKey, String collectionName) {
+        if (searchKey == null || searchKey.trim().isEmpty()) {
+            return null;
+        }
+        String pattern = "%" + searchKey.toLowerCase().trim() + "%";
+        return (root, query, cb) -> {
+            query.distinct(true);
+            return cb.like(cb.lower(root.join(collectionName, jakarta.persistence.criteria.JoinType.LEFT).as(String.class)), pattern);
+        };
+    }
 }

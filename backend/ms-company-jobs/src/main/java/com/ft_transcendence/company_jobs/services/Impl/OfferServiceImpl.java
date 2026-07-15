@@ -5,13 +5,13 @@ import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.enums.Categories;
+import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
-import com.ft_transcendence.company_jobs.repositories.Specifications.OfferSpecifications;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,47 +28,46 @@ public class OfferServiceImpl implements OfferService {
         this.offerRepository = offerRepository;
     }
 
-    @Override
+
     @Transactional(readOnly = true)
-    public ResponsePage<OfferDto> getAllOffers(String searchKey, Pageable pageable) {
+    @Override
+    public ResponsePage<OfferDto> getAllOffers(String searchKey, String[] categories, JobTypes jobType, Pageable pageable) {
+        boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
 
-        Specification<Offer> spec;
+//        Specification<Offer> spec = (root, query, cb) -> {
+//            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+//                if (hasSearch) {
+//                    String pattern = "%" + searchKey.toLowerCase().trim() + "%";
+//                    query.orderBy(
+//                            cb.asc(cb.selectCase().when(cb.like(cb.lower(root.get("offerTitle")), pattern), 1).otherwise(2)),
+//                            cb.desc(root.get("createdAt"))
+//                    );
+//                } else
+//                    query.orderBy(cb.desc(root.get("createdAt")));
+//            }
+//            return cb.conjunction();
+//        };
+//
+//        if (hasSearch) {
+//            spec = spec.and(
+//                    OfferSpecifications.hasSearchKeyIn(searchKey, "offerTitle")
+//                            .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerBio"))
+//                            .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerCategories"))
+//            );
+//        }
+        String pattern = null;
+        if (hasSearch)
+            pattern = "%" + searchKey.trim() + "%";
+        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, (JobTypes) null, (Categories) null, pageable).map(OfferMapper::toDto);
 
-        if (searchKey != null && !searchKey.trim().isEmpty())
-            spec = Specification.where(OfferSpecifications.hasSearchKeyIn(searchKey, "offerTitle")
-                    .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerBio"))
-            );
-        else {
-            spec = null;
-        }
-
-        org.springframework.data.domain.Pageable sortedPageable =
-                org.springframework.data.domain.PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
-
-        Specification<Offer> finalSpec = (root, query, cb) -> {
-            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
-                if (searchKey != null && !searchKey.trim().isEmpty()) {
-                    String pattern = "%" + searchKey.toLowerCase().trim() + "%";
-                    query.orderBy(
-                            cb.asc(cb.selectCase().when(cb.like(cb.lower(root.get("offerTitle")), pattern), 1).otherwise(2)),
-                            cb.desc(root.get("createdAt"))
-                    );
-                } else {
-                    query.orderBy(cb.desc(root.get("createdAt")));
-                }
-            }
-            return spec.toPredicate(root, query, cb);
-        };
-
-        Page<Offer> offerPage = this.offerRepository.findAll(finalSpec, sortedPageable);
         return new ResponsePage<>(
-                offerPage.getContent().stream().map(OfferMapper::toDto).toList(),
-                offerPage.getNumber(),
-                offerPage.getTotalPages(),
-                offerPage.getTotalElements(),
-                offerPage.getSize(),
-                offerPage.hasNext(),
-                offerPage.hasPrevious()
+                dtoPage.getContent(),
+                dtoPage.getNumber(),
+                dtoPage.getTotalPages(),
+                dtoPage.getTotalElements(),
+                dtoPage.getSize(),
+                dtoPage.hasNext(),
+                dtoPage.hasPrevious()
         );
     }
 
