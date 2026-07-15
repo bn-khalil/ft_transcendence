@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -31,7 +32,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Transactional(readOnly = true)
     @Override
-    public ResponsePage<OfferDto> getAllOffers(String searchKey, String[] categories, JobTypes jobType, Pageable pageable) {
+    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
 
 //        Specification<Offer> spec = (root, query, cb) -> {
@@ -58,7 +59,7 @@ public class OfferServiceImpl implements OfferService {
         String pattern = null;
         if (hasSearch)
             pattern = "%" + searchKey.trim() + "%";
-        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, (JobTypes) null, (Categories) null, pageable).map(OfferMapper::toDto);
+        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobType, categories, pageable).map(OfferMapper::toDto);
 
         return new ResponsePage<>(
                 dtoPage.getContent(),
