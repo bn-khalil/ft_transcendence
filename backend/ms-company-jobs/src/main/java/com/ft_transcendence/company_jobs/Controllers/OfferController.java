@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,10 +38,10 @@ public class OfferController {
     public  ResponseEntity<ResponsePage<OfferDto>> getAllOffers(
             @PageableDefault(size = 5) Pageable pageable,
             @RequestParam(name = "search", required = false) String searchKey,
-            @RequestParam(name = "categories", required = false) String[] categories,
+            @RequestParam(name = "categories", required = false) List<Categories> categories,
             @RequestParam(name = "jobType", required = false) JobTypes jobTypes
     ){
-        System.out.println(searchKey);
+        System.out.println(categories);
         return ResponseEntity.ok()
                 .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, pageable));
     }

@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -25,7 +26,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         OR EXISTS (SELECT 1 FROM o.offerAdditions addit WHERE LOWER(addit) LIKE LOWER(:pattern))
     ))
     AND (:jobType IS NULL OR o.offerJobType = :jobType)
-    AND (:category IS NULL OR :category MEMBER OF o.offerCategories)
+    AND (:categories IS NULL OR EXISTS (
+            SELECT 1 FROM o.offerCategories oc WHERE oc IN :categories
+        ))
     ORDER BY 
         CASE 
             WHEN :hasSearch = true AND LOWER(o.offerTitle) LIKE LOWER(:pattern) THEN 1
@@ -41,6 +44,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             @Param("hasSearch") boolean hasSearch,
             @Param("pattern") String pattern,
             @Param("jobType") JobTypes jobType,
-            @Param("category") Categories category,
+            @Param("categories") List<Categories> categories,
             Pageable pageable);
 }
