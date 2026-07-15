@@ -14,7 +14,7 @@ export default function ProfileSettings() {
 	useEffect(() => {
 		const token = localStorage.getItem("token");
 		axios.get(
-			'http://auth:3000/auth/profile',
+			'http://127.0.0.1:3000/auth/profile',
 			{ headers: { Authorization: `Bearer ${token}` } },
 		)
 			.then((response) => {
@@ -33,7 +33,7 @@ export default function ProfileSettings() {
 		formData.append('file', data.file[0]);
 		const token = localStorage.getItem('token');
 		axios.post(
-			'http://auth:3000/users/upload', formData,
+			'http://127.0.0.1:3000/users/upload', formData,
 			{
 				headers: {
 
@@ -44,7 +44,7 @@ export default function ProfileSettings() {
 			.then((response) => {
 				console.log(response.data);
 				axios.get(
-					'http://auth:3000/auth/profile',
+					'http://127.0.0.1:3000/auth/profile',
 					{ headers: { Authorization: `Bearer ${token}` } },
 				)
 					.then((response) => {
@@ -59,7 +59,7 @@ export default function ProfileSettings() {
 			});
 
 		axios.patch(
-			'http://auth:3000/users',
+			'http://127.0.0.1:3000/users',
 			{
 				fullName: data.fullName,
 				number: data.number,
@@ -121,7 +121,7 @@ export default function ProfileSettings() {
 
 						<div className="flex items-center gap-10 w-1/2">
 
-							<img src={`http://auth:3000/public/${image}`} className="w-35 h-35 border-0 rounded-full" />
+							<img src={`http://127.0.0.1:3000/public/${image}`} className="w-35 h-35 border-0 rounded-full" />
 
 							<div className="w-100 h-40 border-2 border-orange-400 rounded-2xl flex flex-col items-center justify-center">
 

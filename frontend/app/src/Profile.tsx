@@ -10,7 +10,7 @@ export default function Profile()
 	useEffect(() => {
 		const token = localStorage.getItem("token");
 		axios.get(
-			'http://auth:3000/auth/profile',
+			'http://127.0.0.1:3000/auth/profile',
 			{headers: {Authorization: `Bearer ${token}`}},
 		)
 		.then((response) => {

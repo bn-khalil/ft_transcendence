@@ -10,7 +10,7 @@ export default function Signup() {
 
 	const onSubmit = (data) => {
 		axios.post(
-			'http://auth:3000/auth/signup',
+			'http://127.0.0.1:3000/auth/signup',
 			{
 				fullName: data.fullName,
 				email: data.email,
@@ -31,7 +31,7 @@ export default function Signup() {
 
 	const handleClick = async () =>
 	{
-		window.location.href = 'http://auth:3000/auth/google';
+		window.location.href = 'http://127.0.0.1:3000/auth/google';
 	}
 
 	return (

@@ -26,20 +26,20 @@ services:
       - auth:/auth
     restart: on-failure
 
-  user:
-    container_name: user
-    image: user
-    env_file: .env
-    build:  backend/user/.
-    depends_on:
-      - database
-    ports:
-      - 3001:3001
-    networks:
-      - net
-    volumes:
-      - user:/user
-    restart: on-failure
+  # user:
+  #   container_name: user
+  #   image: user
+  #   env_file: .env
+  #   build:  backend/user/.
+  #   depends_on:
+  #     - database
+  #   ports:
+  #     - 3001:3001
+  #   networks:
+  #     - net
+  #   volumes:
+  #     - user:/user
+  #   restart: on-failure
 
   frontend:
     container_name: frontend
@@ -74,12 +74,12 @@ volumes:
       o: bind
       device: /goinfre/$USER/ft_transcendence/backend/auth/app
 
-  user:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /goinfre/$USER/ft_transcendence/backend/user/app
+  # user:
+  #   driver: local
+  #   driver_opts:
+  #     type: none
+  #     o: bind
+  #     device: /goinfre/$USER/ft_transcendence/backend/user/app
 
   frontend:
     driver: local

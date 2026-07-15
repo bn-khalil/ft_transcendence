@@ -9,7 +9,7 @@ export default function Signin() {
 
 	const onSubmit = (data) => {
 		axios.post(
-			'http://auth:3000/auth/signin',
+			'http://127.0.0.1:3000/auth/signin',
 			{
 				email: data.email,
 				password: data.password,
@@ -29,7 +29,7 @@ export default function Signin() {
 	}
 
 	const handleClick = async () => {
-		window.location.href = 'http://auth:3000/auth/google';
+		window.location.href = 'http://127.0.0.1:3000/auth/google';
 	}
 
 	return (
