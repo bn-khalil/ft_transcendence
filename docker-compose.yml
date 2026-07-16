@@ -11,6 +11,21 @@ services:
       - database:/var/lib/postgresql
     restart: on-failure
 
+  gateway:
+    container_name: gateway
+    image: gateway
+    env_file: .env
+    build:  backend/gateway/.
+    depends_on:
+      - database
+    ports:
+      - 3000:3000
+    networks:
+      - net
+    volumes:
+      - gateway:/gateway
+    restart: on-failure
+
   auth:
     container_name: auth
     image: auth
@@ -19,27 +34,27 @@ services:
     depends_on:
       - database
     ports:
-      - 3000:3000
+      - 3001:3001
     networks:
       - net
     volumes:
       - auth:/auth
     restart: on-failure
 
-  # user:
-  #   container_name: user
-  #   image: user
-  #   env_file: .env
-  #   build:  backend/user/.
-  #   depends_on:
-  #     - database
-  #   ports:
-  #     - 3001:3001
-  #   networks:
-  #     - net
-  #   volumes:
-  #     - user:/user
-  #   restart: on-failure
+  user:
+    container_name: user
+    image: user
+    env_file: .env
+    build:  backend/user/.
+    depends_on:
+      - database
+    ports:
+      - 3002:3002
+    networks:
+      - net
+    volumes:
+      - user:/user
+    restart: on-failure
 
   frontend:
     container_name: frontend
@@ -67,6 +82,13 @@ volumes:
       o: bind
       device: /goinfre/$USER/ft_transcendence/database/app
 
+  gateway:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/backend/gateway/app
+
   auth:
     driver: local
     driver_opts:
@@ -74,12 +96,12 @@ volumes:
       o: bind
       device: /goinfre/$USER/ft_transcendence/backend/auth/app
 
-  # user:
-  #   driver: local
-  #   driver_opts:
-  #     type: none
-  #     o: bind
-  #     device: /goinfre/$USER/ft_transcendence/backend/user/app
+  user:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/backend/user/app
 
   frontend:
     driver: local

@@ -8,7 +8,7 @@ import {
   import { Request } from 'express';
   
   @Injectable()
-  export class AuthGuardN implements CanActivate 
+  export class AuthNestGuard implements CanActivate 
   {
 	constructor(private readonly jwtService: JwtService) {}
   
@@ -27,7 +27,7 @@ import {
 	  }
 	  return true;
 	}
-  
+
 	private extractTokenFromHeader(request: Request): string | undefined 
 	{
 	  const [type, token] = request.headers.authorization?.split(' ') ?? [];

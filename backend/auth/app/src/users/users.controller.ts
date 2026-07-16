@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, 
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { AuthGuardN } from 'src/auth/auth.guard';
+import { AuthNestGuard } from 'src/auth/auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('users')
@@ -10,14 +10,14 @@ export class UsersController
 {
   constructor(private readonly usersService: UsersService) {}
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Get()
   findAll() 
   {
     return this.usersService.findAll();
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Get(':id')
   findOne(@Param('id') id : string, @Request() req)
   {
@@ -26,35 +26,35 @@ export class UsersController
     return this.usersService.findOne(+id);
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Delete(':id')
   remove(@Param('id') id : string)
   {
     return this.usersService.remove(+id);
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Post()
   create(@Body() createUserDto: CreateUserDto)
   {
     return this.usersService.create(createUserDto);
   }
 
-  // @UseGuards(AuthGuardN)
+  // @UseGuards(AuthNestGuard)
   // @Patch(':id')
   // update(@Param('id') id : string, @Body() updateUserDto : UpdateUserDto)
   // {
   //   return this.usersService.update(+id, updateUserDto);
   // }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Patch()
   update(@Body() updateUserDto : UpdateUserDto, @Request() req)
   {
     return this.usersService.update(req.user.id, updateUserDto);
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
   uploadFile(@UploadedFile() file: Express.Multer.File, @Request() req) 
@@ -62,14 +62,14 @@ export class UsersController
     return this.usersService.upload(file, req.user.id);
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Post('updateEmail')
   updateEmail(@Request() req, @Body() body : any)
   {
     return this.usersService.updateEmail(req.user.id, body.email);
   }
 
-  @UseGuards(AuthGuardN)
+  @UseGuards(AuthNestGuard)
   @Post('updatePassword')
   updatePassword(@Request() req, @Body() body : any)
   {
