@@ -34,28 +34,6 @@ public class OfferServiceImpl implements OfferService {
     @Override
     public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
-
-//        Specification<Offer> spec = (root, query, cb) -> {
-//            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
-//                if (hasSearch) {
-//                    String pattern = "%" + searchKey.toLowerCase().trim() + "%";
-//                    query.orderBy(
-//                            cb.asc(cb.selectCase().when(cb.like(cb.lower(root.get("offerTitle")), pattern), 1).otherwise(2)),
-//                            cb.desc(root.get("createdAt"))
-//                    );
-//                } else
-//                    query.orderBy(cb.desc(root.get("createdAt")));
-//            }
-//            return cb.conjunction();
-//        };
-//
-//        if (hasSearch) {
-//            spec = spec.and(
-//                    OfferSpecifications.hasSearchKeyIn(searchKey, "offerTitle")
-//                            .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerBio"))
-//                            .or(OfferSpecifications.hasSearchKeyIn(searchKey, "offerCategories"))
-//            );
-//        }
         String pattern = null;
         if (hasSearch)
             pattern = "%" + searchKey.trim() + "%";
@@ -99,8 +77,8 @@ public class OfferServiceImpl implements OfferService {
             offer.setOfferBio(offerDto.offerBio());
         if (offerDto.jobType() != null)
             offer.setOfferJobType(offerDto.jobType());
-        if (offerDto.offerLocation() != null)
-            offer.setOfferLocation(offerDto.offerLocation());
+        if (offerDto.offerCityName() != null)
+            offer.setOfferCityName(offerDto.offerCityName());
         if (offerDto.offerEndsAt() != null)
             offer.setOfferEndsAt(offerDto.offerEndsAt());
 

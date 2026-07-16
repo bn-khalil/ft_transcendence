@@ -4,6 +4,7 @@ import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 import jakarta.persistence.*;
 import lombok.*;
+import org.locationtech.jts.geom.Point;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,7 +28,10 @@ public class Offer extends BaseEntity{
     private String offerResponsibilities;
 
     @Column(nullable = false)
-    private String offerLocation;
+    private String offerCityName;
+
+    @Column(columnDefinition = "geometry(Point, 4326)")
+    private Point offerLocation;
 
     @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
