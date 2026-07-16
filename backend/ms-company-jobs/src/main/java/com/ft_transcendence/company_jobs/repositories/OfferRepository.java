@@ -38,6 +38,11 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             WHEN :hasSearch = true AND EXISTS (SELECT 1 FROM o.offerAdditions addit WHERE LOWER(addit) LIKE LOWER(:pattern)) THEN 5
             ELSE 6
         END ASC,
+            
+        CASE 
+            WHEN :userLon = 0.0 AND :userLat = 0.0 THEN 0.0
+            ELSE ST_DistanceSphere(o.offerLocation, ST_SetSRID(ST_MakePoint(:userLon, :userLat), 4326))
+        END ASC,
         o.createdAt DESC
     """)
     Page<Offer> searchOffers(
@@ -45,5 +50,7 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             @Param("pattern") String pattern,
             @Param("jobType") JobTypes jobType,
             @Param("categories") List<Categories> categories,
+            @Param("userLon") Double longitude,
+            @Param("userLat") Double latitude,
             Pageable pageable);
 }

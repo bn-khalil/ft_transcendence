@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.mappers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
+import com.ft_transcendence.company_jobs.utils.GeometryUtils;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -12,7 +13,7 @@ public class OfferMapper {
         return OfferDto.builder()
                 .id(offer.getId())
                 .offerTitle(offer.getOfferTitle())
-                .offerLocation(offer.getOfferLocation())
+                .offerCityName(offer.getOfferCityName())
                 .offerBio(offer.getOfferBio())
                 .offerEndsAt(offer.getOfferEndsAt())
                 .jobType(offer.getOfferJobType())
@@ -20,6 +21,8 @@ public class OfferMapper {
                 .offerCategories(offer.getOfferCategories())
                 .offerResponsibilities(offer.getOfferResponsibilities())
                 .offerAdditions(offer.getOfferAdditions())
+                .longitude(offer.getOfferLocation().getX())
+                .latitude(offer.getOfferLocation().getY())
                 .build();
     }
 
@@ -28,7 +31,7 @@ public class OfferMapper {
             return null;
         return Offer.builder()
                 .offerTitle(offerDto.offerTitle())
-                .offerLocation(offerDto.offerLocation())
+                .offerCityName(offerDto.offerCityName())
                 .offerBio(offerDto.offerBio())
                 .offerEndsAt(offerDto.offerEndsAt())
                 .offerJobType(offerDto.jobType())
@@ -36,6 +39,7 @@ public class OfferMapper {
                 .offerCategories(offerDto.offerCategories())
                 .offerResponsibilities(offerDto.offerResponsibilities())
                 .offerAdditions(offerDto.offerAdditions())
+                .offerLocation(GeometryUtils.createPoint(offerDto.longitude(), offerDto.latitude()))
                 .build();
     }
 }
