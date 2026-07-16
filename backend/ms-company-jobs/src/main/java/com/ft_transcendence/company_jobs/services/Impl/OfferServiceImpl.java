@@ -10,6 +10,7 @@ import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
+import org.locationtech.jts.geom.Point;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,12 +33,12 @@ public class OfferServiceImpl implements OfferService {
 
     @Transactional(readOnly = true)
     @Override
-    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Pageable pageable) {
+    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Double userLon, Double userLat, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
         String pattern = null;
         if (hasSearch)
             pattern = "%" + searchKey.trim() + "%";
-        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobType, categories, pageable).map(OfferMapper::toDto);
+        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobType, categories, userLon, userLat, pageable).map(OfferMapper::toDto);
 
         return new ResponsePage<>(
                 dtoPage.getContent(),
