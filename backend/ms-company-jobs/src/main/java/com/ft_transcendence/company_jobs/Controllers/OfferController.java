@@ -39,7 +39,9 @@ public class OfferController {
             @PageableDefault(size = 5) Pageable pageable,
             @RequestParam(name = "search", required = false) String searchKey,
             @RequestParam(name = "categories", required = false) List<Categories> categories,
-            @RequestParam(name = "jobType", required = false) JobTypes jobTypes
+            @RequestParam(name = "jobType", required = false) JobTypes jobTypes,
+            @RequestParam(name = "userLon", required = false) Double Longitude,
+            @RequestParam(name = "userlat", required = false) Double Latitude
     ){
         System.out.println(categories);
         return ResponseEntity.ok()
