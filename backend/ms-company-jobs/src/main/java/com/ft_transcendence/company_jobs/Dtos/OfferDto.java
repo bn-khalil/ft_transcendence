@@ -42,7 +42,7 @@ public record OfferDto(
 
         @NotNull(message = "Offer longitude coordinate is required")
         @Min(value = -180, message = "Longitude must be between -180 and 180")
-        @Max(value = -180, message = "Longitude must be between -180 and 180")
+        @Max(value = 180, message = "Longitude must be between -180 and 180")
         Double longitude,
 
         String offerResponsibilities,
