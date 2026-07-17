@@ -6,6 +6,7 @@ import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -26,9 +27,8 @@ public class OfferController {
 
     @PostMapping
     public ResponseEntity<OfferDto> createNewOffer(
-            @RequestBody OfferDto offerDto
+            @RequestBody @Valid OfferDto offerDto
     ){
-        System.out.println(offerDto);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(this.offerService.createNewOffer(offerDto));
