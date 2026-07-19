@@ -1,42 +1,3 @@
-// import { Module } from '@nestjs/common';
-// import { AppController } from './app.controller';
-// import { AppService } from './app.service';
-// import { UsersModule } from './users/users.module';
-// import { ClientsModule, Transport } from '@nestjs/microservices';
-
-// @Module({
-//   imports: [
-//   //   ClientsModule.register([
-//   //   {
-//   //     name: 'USERS_SERVICE',
-//   //     transport: Transport.TCP,
-//   //     options: {
-//   //       host: 'auth',
-//   //       port: 3002,
-//   //     },
-//   //   },
-//   // ]),
-//     UsersModule,
-//   ],
-//   controllers: [AppController],
-//   providers: [AppService],
-// })
-// export class AppModule { }
-
-// // imports: [
-// //   ClientsModule.register([
-// //     {
-// //       name: 'USERS_SERVICE',
-// //       transport: Transport.TCP,
-// //       options: {
-// //         host: 'localhost',
-// //         port: 3001,
-// //       },
-// //     },
-// //   ]),
-// // ],
-
-
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -44,7 +5,6 @@ import { UsersModule } from './users/users.module';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './users/entities/user.entity';
-// import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 
 @Module({
@@ -64,7 +24,6 @@ import { ConfigModule } from '@nestjs/config';
       synchronize: true,
     }),
     UsersModule,
-    // AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],

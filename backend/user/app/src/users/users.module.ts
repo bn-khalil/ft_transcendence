@@ -10,16 +10,16 @@ import { diskStorage } from 'multer';
 @Module({
   imports: [
     TypeOrmModule.forFeature([User]),
-    MulterModule.register({
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, cb) => {
-          const filename = `${Date.now()}-${file.originalname}`;
-          file.filename = filename;
-          cb(null, filename);
-        },
-      }),
-    }),
+    // MulterModule.register({
+    //   storage: diskStorage({
+    //     destination: './uploads',
+    //     filename: (req, file, cb) => {
+    //       const filename = `${Date.now()}-${file.originalname}`;
+    //       file.filename = filename;
+    //       cb(null, filename);
+    //     },
+    //   }),
+    // }),
   ],
   controllers: [UsersController],
   providers: [UsersService],

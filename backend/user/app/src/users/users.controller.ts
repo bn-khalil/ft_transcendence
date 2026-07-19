@@ -77,25 +77,47 @@ export class UsersController
     return this.usersService.update(id, updateUserDto);
   }
 
+  // @MessagePattern({ cmd: 'uploadFile' })
+  // @Post('upload')
+  // @UseInterceptors(FileInterceptor('file'))
+  // uploadFile(@UploadedFile() file: Express.Multer.File, @Request() req) 
+  // {
+  //   return this.usersService.upload(file, req.user.id);
+  // }
+
   @MessagePattern({ cmd: 'uploadFile' })
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file'))
-  uploadFile(@UploadedFile() file: Express.Multer.File, @Request() req) 
+  // @UseInterceptors(FileInterceptor('file'))
+  uploadFile(Data : any) 
   {
-    return this.usersService.upload(file, req.user.id);
+    return this.usersService.upload(Data.file, Data.id);
   }
+
+  // @MessagePattern({ cmd: 'updateEmail' })
+  // @Post('updateEmail')
+  // updateEmail(@Request() req, @Body() body : any)
+  // {
+  //   return this.usersService.updateEmail(req.user.id, body.email);
+  // }
 
   @MessagePattern({ cmd: 'updateEmail' })
   @Post('updateEmail')
-  updateEmail(@Request() req, @Body() body : any)
+  updateEmail(Data : any)
   {
-    return this.usersService.updateEmail(req.user.id, body.email);
+    return this.usersService.updateEmail(Data.id, Data.email);
   }
+
+  // @MessagePattern({ cmd: 'updatePassword' })
+  // @Post('updatePassword')
+  // updatePassword(@Request() req, @Body() body : any)
+  // {
+  //   return this.usersService.updatePassword(req.user.id, body.oldPass, body.newPass);
+  // }
 
   @MessagePattern({ cmd: 'updatePassword' })
   @Post('updatePassword')
-  updatePassword(@Request() req, @Body() body : any)
+  updatePassword(Data : any)
   {
-    return this.usersService.updatePassword(req.user.id, body.oldPass, body.newPass);
+    return this.usersService.updatePassword(Data.id, Data.oldPass, Data.newPass);
   }
 }

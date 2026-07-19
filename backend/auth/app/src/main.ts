@@ -16,10 +16,6 @@ async function bootstrap() {
     },
   });
 
-  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
-    prefix: '/public/',
-  });
-
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

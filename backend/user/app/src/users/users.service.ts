@@ -103,7 +103,10 @@ export class UsersService
   async updatePassword(id: number, oldPass: string, newPass: string)
   {
     const user = await this.usersRepository.findOneBy({id});
-    const isPasswordValid = await bcrypt.compare(oldPass, user?.password);
+    const password = user?.password
+    if (!password)
+        throw new UnauthorizedException('Invalid credentials');
+    const isPasswordValid = bcrypt.compare(oldPass, password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }

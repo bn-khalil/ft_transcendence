@@ -1,8 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
 
@@ -10,22 +8,15 @@ import { AuthNestGuard } from 'src/auth/auth.guard';
 export class UsersController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @Post('signin')
-  signIn(@Body() Data: any) {
-    return firstValueFrom(
-      this.client.send({ cmd: 'signin' }, Data),
-    );
-  }
-
-
   @UseGuards(AuthNestGuard)
   @Get()
-  findAll() {
-    return firstValueFrom(
+  async findAll() {
+    return await firstValueFrom(
       this.client.send({ cmd: 'findAll' }, {}),
     );
   }
 
+  @UseGuards(AuthNestGuard)
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req) {
     const rid  = req.user.id;
@@ -35,6 +26,7 @@ export class UsersController {
     );
   }
 
+  @UseGuards(AuthNestGuard)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return firstValueFrom(
@@ -42,6 +34,7 @@ export class UsersController {
     );
   }
 
+  @UseGuards(AuthNestGuard)
   @Post()
   create(@Body() Data: any) {
     return firstValueFrom(
@@ -49,32 +42,60 @@ export class UsersController {
     );
   }
 
-  // @MessagePattern({ cmd: 'update' })
+  @UseGuards(AuthNestGuard)
   @Patch()
   update(@Body() Data: any, @Req() req) {
     const id = req.user.id;
     return firstValueFrom(
       this.client.send({ cmd: 'update' }, {Data, id}),
     );
-    // return this.usersService.update(req.user.id, updateUserDto);
   }
 
-  // @MessagePattern({ cmd: 'uploadFile' })
-  // @Post('upload')
-  // @UseInterceptors(FileInterceptor('file'))
-  // uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
-  //   return this.usersService.upload(file, req.user.id);
-  // }
+  @UseGuards(AuthNestGuard)
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
+    if (!file) {
+      throw new BadRequestException('no file uploaded');
+    }
 
-  // @MessagePattern({ cmd: 'updateEmail' })
-  // @Post('updateEmail')
-  // updateEmail(@Req() req, @Body() body: any) {
-  //   return this.usersService.updateEmail(req.user.id, body.email);
-  // }
+    const allowedMimeTypes = ['image/jpeg', 'image/png'];
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      throw new BadRequestException('invalid file type');
+    }
 
-  // @MessagePattern({ cmd: 'updatePassword' })
-  // @Post('updatePassword')
-  // updatePassword(@Req() req, @Body() body: any) {
-  //   return this.usersService.updatePassword(req.user.id, body.oldPass, body.newPass);
-  // }
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      throw new BadRequestException('file is too large!');
+    }
+    const id = req.user.id;
+    console.log("-----------------------------------------");
+    console.log(file);
+    console.log("-----------------------------------------");
+    return firstValueFrom(
+      this.client.send({ cmd: 'uploadFile' }, {file, id}),
+    );
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Post('updateEmail')
+  updateEmail(@Req() req, @Body() body: any) {
+    const id = req.user.id;
+
+    const email = body.email;
+    
+    return firstValueFrom(
+      this.client.send({ cmd: 'updateEmail' }, {id, email}),
+    );
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Post('updatePassword')
+  updatePassword(@Req() req, @Body() body: any) {
+    const id = req.user.id;
+    const oldPass = body.oldPass;
+    const newPass = body.newPass;
+    
+    return this.client.send({ cmd: 'updatePassword' }, {id, oldPass, newPass})
+  }
 }
