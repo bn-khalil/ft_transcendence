@@ -47,7 +47,7 @@ export class UsersController {
   update(@Body() Data: any, @Req() req) {
     const id = req.user.id;
     return firstValueFrom(
-      this.client.send({ cmd: 'update' }, {Data, id}),
+      this.client.send({ cmd: 'update' }, {id, Data}),
     );
   }
 
@@ -57,7 +57,7 @@ export class UsersController {
   uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
     const id = req.user.id;
     return firstValueFrom(
-      this.client.send({ cmd: 'uploadFile' }, {file, id}),
+      this.client.send({ cmd: 'uploadFile' }, {id, file}),
     );
   }
 

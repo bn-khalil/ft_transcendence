@@ -68,7 +68,7 @@ export class UsersService
     return await this.usersRepository.update(id, updateUserDto);
   }
 
-  async upload(file: Express.Multer.File, id: number) {
+  async upload(id: number, file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('no file uploaded');
     }
@@ -87,8 +87,8 @@ export class UsersService
 
     const oldImgae = user?.image;
     await this.usersRepository.update(id, {image: file.filename})
-    if (oldImgae != "default.jpg")
-      await fs.unlink("./uploads/" + oldImgae);
+    // if (oldImgae != "default.jpg")
+    //   await fs.unlink(`./uplaods` + oldImgae);
 
 
     return { message: 'File uploaded successfully', filePath: file.path };

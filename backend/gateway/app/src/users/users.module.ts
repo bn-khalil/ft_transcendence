@@ -19,7 +19,7 @@ import { diskStorage } from 'multer';
     ]),
     MulterModule.register({
       storage: diskStorage({
-        destination: './uploads',
+        destination: `./uplaods`,
         filename: (req, file, cb) => {
           const filename = `${Date.now()}-${file.originalname}`;
           file.filename = filename;

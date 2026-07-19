@@ -2,7 +2,6 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'path';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
@@ -21,7 +20,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
   app.enableCors();
+
   await app.startAllMicroservices();
 }
 bootstrap();

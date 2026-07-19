@@ -28,11 +28,13 @@ export class UsersController
 
   @MessagePattern({ cmd: 'findOne' })
   @Get()
-  findOne(id : string, rid : string)
+  findOne(Data : any)
   {
-    if (rid != id)
+
+
+    if (Data.rid != Data.id)
       throw new UnauthorizedException();
-    return this.usersService.findOne(+id);
+    return this.usersService.findOne(+Data.id);
   }
 
   // @MessagePattern({ cmd: 'remove' })
@@ -72,9 +74,11 @@ export class UsersController
 
   @MessagePattern({ cmd: 'update' })
   @Patch()
-  update(@Body() updateUserDto : UpdateUserDto, id : number)
+  update(Data : any)
   {
-    return this.usersService.update(id, updateUserDto);
+    console.log(Data);
+
+    return this.usersService.update(Data.id, Data.Data);
   }
 
   // @MessagePattern({ cmd: 'uploadFile' })
@@ -90,7 +94,7 @@ export class UsersController
   // @UseInterceptors(FileInterceptor('file'))
   uploadFile(Data : any) 
   {
-    return this.usersService.upload(Data.file, Data.id);
+    return this.usersService.upload(Data.id, Data.file);
   }
 
   // @MessagePattern({ cmd: 'updateEmail' })
