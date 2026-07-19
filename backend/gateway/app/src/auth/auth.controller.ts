@@ -1,29 +1,54 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Inject } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { CreateAuthDto, CreateUserDto, SignInDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req, Res } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { AuthGuard } from '@nestjs/passport';
+import { AuthNestGuard } from './auth.guard';
+
 
 @Controller('auth')
 export class AuthController {
-  // constructor(private readonly authService: AuthService) {}
 
   constructor(@Inject('AUTH_SERVICE') private readonly client: ClientProxy) { }
   
   @Post('signin')
-  signIn(@Body() signInDto: SignInDto) 
+  signIn(@Body() Data: any) 
   {
     return firstValueFrom(
-      this.client.send({ cmd: 'signin' }, signInDto),
+      this.client.send({ cmd: 'signin' }, Data),
     );
   }
 
   @Post('signup')
-  signUp(@Body() signUpDto: CreateUserDto) 
+  signUp(@Body() Data: any) 
   {
     return firstValueFrom(
-      this.client.send({ cmd: 'signup' }, signUpDto),
+      this.client.send({ cmd: 'signup' }, Data),
     );
   }
+
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  async googleAuth(@Req() req) 
+  {
+
+  }
+
+  @Get('google/callback')
+  @UseGuards(AuthGuard('google'))
+  async googleAuthRedirect(@Req() req, @Res() res) 
+  {
+    const token = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
+
+    return res.redirect(`http://127.0.0.1:5173/gettoken?token=${token}`);
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Get('profile')
+  getProfile(@Req() req) 
+  {
+    return firstValueFrom(
+      this.client.send({ cmd: 'profile' }, req.user.id),
+    );
+  }
+
 }

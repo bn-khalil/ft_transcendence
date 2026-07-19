@@ -5,13 +5,13 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ default: '' })
   fullName: string;
 
   @Column()
   email: string;
 
-  @Column()
+  @Column({ default: '' })
   password: string;
 
   @Column({ default: 'Job Seeker' })

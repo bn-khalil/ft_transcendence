@@ -40,13 +40,6 @@ export class UsersController
     return this.usersService.create(createUserDto);
   }
 
-  // @UseGuards(AuthNestGuard)
-  // @Patch(':id')
-  // update(@Param('id') id : string, @Body() updateUserDto : UpdateUserDto)
-  // {
-  //   return this.usersService.update(+id, updateUserDto);
-  // }
-
   @UseGuards(AuthNestGuard)
   @Patch()
   update(@Body() updateUserDto : UpdateUserDto, @Request() req)
