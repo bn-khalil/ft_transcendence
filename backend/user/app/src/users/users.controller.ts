@@ -60,7 +60,7 @@ export class UsersController
 
   @MessagePattern({ cmd: 'create' })
   @Post()
-  create(@Body() createUserDto: CreateUserDto)
+  create(createUserDto : CreateUserDto)
   {
     return this.usersService.create(createUserDto);
   }

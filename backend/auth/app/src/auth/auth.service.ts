@@ -1,13 +1,15 @@
-import { BadRequestException, Injectable, UnauthorizedException,  } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, UnauthorizedException,  } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { SignInDto } from './dto/create-auth.dto';
 import { CreateUserDto } from 'src/users/dto/create-user.dto';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersService: UsersService, private jwtService: JwtService) {}
+  constructor(private readonly usersService: UsersService, private jwtService: JwtService, @Inject('USER_SERVICE') private readonly client: ClientProxy) {}
 
   async signIn(signInDto: SignInDto)
   {
@@ -33,7 +35,10 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
     signUpDto.password = hashedPassword;
-    return this.usersService.create(signUpDto);
+    // return this.usersService.create(signUpDto);
+    return firstValueFrom(
+      this.client.send({ cmd: 'create' }, signUpDto),
+    );
   }
 
   async profile(id: number)
