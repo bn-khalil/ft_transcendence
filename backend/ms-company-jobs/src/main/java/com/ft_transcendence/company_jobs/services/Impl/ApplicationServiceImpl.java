@@ -11,6 +11,7 @@ import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,21 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     public ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, Pageable pageable) {
-        return null;
+
+        Offer offer = this.offerRepository.findById(offerId).orElseThrow(
+                () -> new NotFoundException("Offer with this id not found!")
+        );
+
+        Page<ApplicationDto> dtoPage = this.applicationRepository.findAllByOffer(offer, pageable).map(ApplicationMapper::toDto);
+        return new ResponsePage<>(
+                dtoPage.getContent(),
+                dtoPage.getNumber(),
+                dtoPage.getTotalPages(),
+                dtoPage.getTotalElements(),
+                dtoPage.getSize(),
+                dtoPage.hasNext(),
+                dtoPage.hasPrevious()
+        );
     }
 
     @Override
