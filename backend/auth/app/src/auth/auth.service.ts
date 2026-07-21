@@ -39,8 +39,6 @@ export class AuthService {
   }
 
   async profile(id: number) {
-    const user = await firstValueFrom(this.client.send({ cmd: 'findOne' }, id));
-    console.log(user);
     return await firstValueFrom(this.client.send({ cmd: 'findOne' }, id));
   }
 
@@ -48,7 +46,7 @@ export class AuthService {
     const user = await firstValueFrom(this.client.send({ cmd: 'findByEmail' }, Data.email));
 
     if (!user) {
-      this.client.send({ cmd: 'createGoogle' }, Data);
+      await firstValueFrom(this.client.send({ cmd: 'createGoogle' }, Data));
     }
 
     const user1 = await firstValueFrom(this.client.send({ cmd: 'findByEmail' }, Data.email));
