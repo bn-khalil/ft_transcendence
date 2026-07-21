@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,7 +23,7 @@ public class ApplicationController {
 
     @PostMapping("/offers/applications")
     public ResponseEntity<ApplicationDto> applyForNewOffer(
-            @RequestBody ApplicationDto request
+            @RequestBody @Valid ApplicationDto request
     ){
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.createNewApplication(request));
@@ -45,7 +46,7 @@ public class ApplicationController {
     }
 
     @PatchMapping("/applications/{applicationId}")
-    public ResponseEntity<ApplicationDto> getAllOfferApplications(
+    public ResponseEntity<ApplicationDto> editApplication(
             @PathVariable UUID applicationId,
             @RequestBody ApplicationDto request){
         return ResponseEntity.status(HttpStatus.OK)
