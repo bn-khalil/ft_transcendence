@@ -35,21 +35,21 @@ public class CompanyJobApplication {
 		}
 	}
 
-	@Bean
-	public CommandLineRunner commandLineRunner(ApplicationService applicationService) {
-		return args -> {
-			ApplicationDto applicationDto = ApplicationDto.builder()
-					.offerId(UUID.fromString("c3f296c1-ff03-42b9-bb55-2238113eca23")) // Valid UUID for Offer
-					.userId(UUID.fromString("7f4e9184-2e6c-48c8-b572-c5df0cb32115"))  // Valid UUID for User
-					.reviewProcess(ApplicationStatus.IN_REVIEW) // Assuming INITIAL_REVIEW is an enum constant
-					.applicationEmail("developer.candidate@gmail.com")
-					.applicationPhone("+212612345678")
-					.applicationUrls(List.of(
-							"https://github.com/candidate-profile",
-							"https://linkedin.com/in/candidate-profile"
-					))
-					.build();
-			applicationService.createNewApplication(applicationDto);
-		};
-	}
+//	@Bean
+//	public CommandLineRunner commandLineRunner(ApplicationService applicationService) {
+//		return args -> {
+//			ApplicationDto applicationDto = ApplicationDto.builder()
+//					.offerId(UUID.fromString("7f4e9184-2e6c-48c8-b572-c5df0cb32115")) // Valid UUID for Offer
+//					.userId(UUID.fromString("7f4e9184-2e6c-48c8-b572-c5df0cb32115"))  // Valid UUID for User
+//					.reviewProcess(ApplicationStatus.IN_REVIEW) // Assuming INITIAL_REVIEW is an enum constant
+//					.applicationEmail("developer.candidate@gmail.com")
+//					.applicationPhone("+212612345678")
+//					.applicationUrls(List.of(
+//							"https://github.com/candidate-profile",
+//							"https://linkedin.com/in/candidate-profile"
+//					))
+//					.build();
+//			applicationService.createNewApplication(applicationDto);
+//		};
+//	}
 }

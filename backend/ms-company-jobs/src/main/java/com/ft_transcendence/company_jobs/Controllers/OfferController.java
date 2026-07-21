@@ -49,7 +49,7 @@ public class OfferController {
 
     @GetMapping("{offerId}")
     public ResponseEntity<OfferDto> getSingleOffer(
-            @PathVariable("offerId") UUID offerId
+            @PathVariable UUID offerId
     ){
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -58,7 +58,7 @@ public class OfferController {
 
     @PatchMapping("{offerId}")
     public ResponseEntity<OfferDto> editAnOffer(
-            @PathVariable("offerId") UUID offerId,
+            @PathVariable UUID offerId,
             @RequestBody OfferDto offerDto
     ){
         return ResponseEntity.status(HttpStatus.OK)
@@ -67,7 +67,7 @@ public class OfferController {
 
     @DeleteMapping("{offerId}")
     public ResponseEntity<Void> deleteAnOffer(
-            @PathVariable("offerId") UUID offerId
+            @PathVariable UUID offerId
     ){
         this.offerRepository.deleteById(offerId);
         return ResponseEntity
