@@ -51,14 +51,14 @@ export class UsersService
     return await this.usersRepository.save(createUserDto);
   }
 
-  async createGithub(githubUser : any)
+  async createGithub(Data : any)
   {
-    return await this.usersRepository.save({email: githubUser.email, password: githubUser.fullName, fullName: githubUser.fullName, image: githubUser.avatar});
+    return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
   }
 
-  async createGoogle(githubUser : any)
+  async createGoogle(Data : any)
   {
-    return await this.usersRepository.save({email: githubUser.email, password: githubUser.fullName, fullName: githubUser.fullName, image: githubUser.avatar});
+    return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
   }
 
   async update(id : number, updateUserDto : UpdateUserDto)
@@ -85,9 +85,6 @@ export class UsersService
 
     const oldImgae = user?.image;
     await this.usersRepository.update(id, {image: file.filename})
-    // if (oldImgae != "default.jpg")
-    //   await fs.unlink(`./uplaods` + oldImgae);
-
 
     return { message: 'File uploaded successfully', filePath: file.path };
   }

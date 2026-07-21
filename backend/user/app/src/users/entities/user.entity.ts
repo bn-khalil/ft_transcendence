@@ -23,9 +23,6 @@ export class User {
   @Column({ default: '' })
   lastName: string;
 
-  // @Column({ default: true })
-  // isActive: boolean;
-
   @Column({ default: 'default.jpg' })
   image: string
 

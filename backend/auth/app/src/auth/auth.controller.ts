@@ -1,7 +1,6 @@
 import { Body, Controller, Get, Post, Req, Request, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/create-auth.dto';
-import { CreateUserDto } from 'src/users/dto/create-user.dto';
 import { MessagePattern } from '@nestjs/microservices';
 
 @Controller('auth')
@@ -17,9 +16,9 @@ export class AuthController {
 
   @MessagePattern({ cmd: 'signup' })
   @Post('signup')
-  signUp(@Body() signUpDto: CreateUserDto) 
+  signUp(@Body() Data: any) 
   {
-    return this.authService.signUp(signUpDto);
+    return this.authService.signUp(Data);
   }
 
   @Get('profile')
@@ -28,7 +27,6 @@ export class AuthController {
   {
     return this.authService.profile(id);
   }
-
 
   @MessagePattern({ cmd: 'google-callback' })
   @Get('google/callback')
