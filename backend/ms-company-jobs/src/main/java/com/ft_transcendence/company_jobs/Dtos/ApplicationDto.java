@@ -19,10 +19,10 @@ public record ApplicationDto(
         String applicationEmail,
         String applicationPhone,
         List<String>applicationUrls,
-        boolean isHired,
-        boolean isInReview,
-        boolean isInShortList,
-        boolean isInInterview,
-        boolean isRejected
+        Boolean isHired,
+        Boolean isInReview,
+        Boolean isInShortList,
+        Boolean isInInterview,
+        Boolean isRejected
 ) {
 }
