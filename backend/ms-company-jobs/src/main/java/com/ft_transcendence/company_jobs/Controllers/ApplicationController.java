@@ -20,7 +20,7 @@ public class ApplicationController {
 
     final private ApplicationService applicationService;
 
-    @PostMapping("/offer/applications")
+    @PostMapping("/offers/applications")
     public ResponseEntity<ApplicationDto> applyForNewOffer(
             @RequestBody ApplicationDto request
     ){
@@ -28,12 +28,39 @@ public class ApplicationController {
                 .body(applicationService.createNewApplication(request));
     }
 
-    @GetMapping("/offer/{offerId}/application")
+    @GetMapping("/offers/applications/{applicationId}")
+    public ResponseEntity<ApplicationDto> getApplication(
+            @PathVariable UUID applicationId){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.getApplicationById(applicationId));
+    }
+
+    @GetMapping("/offers/{offerId}/applications")
     public ResponseEntity<ResponsePage<ApplicationDto>> getAllOfferApplications(
             @PathVariable UUID offerId,
             @PageableDefault(size = 5) Pageable pageable
     ){
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
+
+    @PatchMapping("/applications/{applicationId}")
+    public ResponseEntity<ApplicationDto> getAllOfferApplications(
+            @PathVariable UUID applicationId,
+            @RequestBody ApplicationDto request){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.editOffer(applicationId, request));
+    }
+
+
+
+//    @GetMapping("/users/me/applications")
+
+//    @GetMapping("/users/me/applications/{applicationId}")
+
+//    @GetMapping("/company/{companyId}/applications")
+
+//    @GetMapping("/company/{companyId}/offers/{offerId}/applications")
+
+
 }
