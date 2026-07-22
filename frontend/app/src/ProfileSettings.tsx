@@ -130,15 +130,16 @@ export default function ProfileSettings() {
 										<p><span className=" text-orange-400"> Click to replace</span> or drag and drop</p>
 										<p>SVG, PNG, JPG or GIF (max. 400 x 400px)</p>
 									</label>
-									<input {...register("file")} type="file" id="file-upload" className="hidden" />
+									<input {...register("file" , { required: true})} aria-invalid={errors.file ? "true" : "false"} type="file" id="file-upload" className="hidden" />
 								</div>
+								{errors.file?.type === "required" && (<p role="alert" className="text-red-400">file is required</p>)}
 							</div>
 						</div>
 					</div>
 
 					<div className="w-full h-px bg-gray-500"></div>
 
-					<div className="flex items-center justify-center w-full h-1/3">
+					<div className="flex items-center justify-center w-full h-1/2">
 
 						<div className="flex items-start justify-between w-full">
 							<p className="font-bold">Personal Details</p>
@@ -147,29 +148,33 @@ export default function ProfileSettings() {
 
 								<div className="flex flex-col items-start gap-2">
 									<label htmlFor="">Full Name</label>
-									<input {...register("fullName")} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+									<input {...register("fullName" , { required: true})} aria-invalid={errors.fullName ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+									{errors.fullName?.type === "required" && (<p role="alert" className="text-red-400">fullName is required</p>)}
 								</div>
 
 								<div className="flex flex-col items-start gap-2">
 									<label htmlFor="">Phone Number</label>
-									<input {...register("number")} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Phone Number" />
+									<input {...register("number" , { required: true, minLength:10, maxLength: 20 })} aria-invalid={errors.number ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Phone Number" />
+									{errors.number?.type === "required" && (<p role="alert" className="text-red-400">number is required</p>)}
 								</div>
 
 								<div className="flex items-center gap-4">
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Date of Birth</label>
-										<input {...register("date")} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Date of Birth" />
+										<input {...register("date", { required: true})} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Date of Birth" />
+										{errors.date?.type === "required" && (<p role="alert" className="text-red-400">date is required</p>)}
 									</div>
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Gender</label>
-										<select {...register("gender")} className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400">
+										<select {...register("gender" , { required: true})} aria-invalid={errors.gender ? "true" : "false"} className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400">
 											<option value="male">male</option>
 											<option value="female">female</option>
 										</select>
+										{errors.date?.type === "required" && (<p role="alert" className="text-white">date is required</p>)}
+										{errors.gender?.type === "required" && (<p role="alert" className="text-red-400">gender is required</p>)}
 									</div>
-
 								</div>
 
 							</div>
