@@ -41,15 +41,15 @@ public class OfferController {
             @RequestParam(name = "categories", required = false) List<Categories> categories,
             @RequestParam(name = "jobType", required = false) JobTypes jobTypes,
             @RequestParam(name = "userLon", required = false) Double userLon,
-            @RequestParam(name = "userlat", required = false) Double userlat
+            @RequestParam(name = "userLat", required = false) Double userLat
     ){
         return ResponseEntity.ok()
-                .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userlat, pageable));
+                .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userLat, pageable));
     }
 
     @GetMapping("{offerId}")
     public ResponseEntity<OfferDto> getSingleOffer(
-            @PathVariable("offerId") UUID offerId
+            @PathVariable UUID offerId
     ){
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -58,7 +58,7 @@ public class OfferController {
 
     @PatchMapping("{offerId}")
     public ResponseEntity<OfferDto> editAnOffer(
-            @PathVariable("offerId") UUID offerId,
+            @PathVariable UUID offerId,
             @RequestBody OfferDto offerDto
     ){
         return ResponseEntity.status(HttpStatus.OK)
@@ -67,7 +67,7 @@ public class OfferController {
 
     @DeleteMapping("{offerId}")
     public ResponseEntity<Void> deleteAnOffer(
-            @PathVariable("offerId") UUID offerId
+            @PathVariable UUID offerId
     ){
         this.offerRepository.deleteById(offerId);
         return ResponseEntity
