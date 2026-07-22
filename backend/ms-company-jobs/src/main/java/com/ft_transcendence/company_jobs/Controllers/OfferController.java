@@ -41,10 +41,10 @@ public class OfferController {
             @RequestParam(name = "categories", required = false) List<Categories> categories,
             @RequestParam(name = "jobType", required = false) JobTypes jobTypes,
             @RequestParam(name = "userLon", required = false) Double userLon,
-            @RequestParam(name = "userlat", required = false) Double userlat
+            @RequestParam(name = "userLat", required = false) Double userLat
     ){
         return ResponseEntity.ok()
-                .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userlat, pageable));
+                .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userLat, pageable));
     }
 
     @GetMapping("{offerId}")
