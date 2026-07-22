@@ -9,11 +9,13 @@ import com.ft_transcendence.company_jobs.mappers.ApplicationMapper;
 import com.ft_transcendence.company_jobs.repositories.ApplicationRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
+import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -23,6 +25,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     public final ApplicationRepository applicationRepository;
     public final OfferRepository offerRepository;
+    public final ResumeService resumeService;
 
     @Override
     @Transactional
@@ -46,13 +49,16 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional
-    public ApplicationDto createNewApplication(ApplicationDto applicationDto) {
+    public ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume) {
         Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(
                 ()-> new NotFoundException("Offer Not Found!")
         );
         // check user applicant
         Application application = ApplicationMapper.toEntityWithoutReadyEntities(applicationDto);
         application.setOffer(offer);
+        application.setResumeStoragePath(this.resumeService.uploadFile(resume));
+        System.out.println(application.getResumeStoragePath());
+
         return ApplicationMapper.toDto(this.applicationRepository.save(application));
     }
 
@@ -105,5 +111,13 @@ public class ApplicationServiceImpl implements ApplicationService {
             application.setApplicationUrls(applicationDto.applicationUrls());
         }
         return ApplicationMapper.toDto(this.applicationRepository.save(application));
+    }
+
+    @Override
+    public String getResumePathForApplication(UUID applicationId) {
+        Application application = this.applicationRepository.findById(applicationId).orElseThrow(
+                () -> new NotFoundException("Application Not Found!")
+        );
+        return application.getResumeStoragePath();
     }
 }

@@ -20,6 +20,7 @@ public class ApplicationMapper {
                 .isInShortList(entity.isInShortList())
                 .isInInterview(entity.isInInterview())
                 .isRejected(entity.isRejected())
+                .resumeStoragePath(entity.getResumeStoragePath())
                 .build();
     }
 
@@ -39,6 +40,7 @@ public class ApplicationMapper {
                 .isInShortList(dto.isInShortList())
                 .isInInterview(dto.isInInterview())
                 .isRejected(dto.isRejected())
+                .resumeStoragePath(dto.resumeStoragePath())
                 .build();
     }
 }
