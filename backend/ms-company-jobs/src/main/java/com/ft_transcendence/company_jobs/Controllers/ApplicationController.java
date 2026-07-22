@@ -53,8 +53,6 @@ public class ApplicationController {
                 .body(applicationService.editOffer(applicationId, request));
     }
 
-
-
 //    @GetMapping("/users/me/applications")
 
 //    @GetMapping("/users/me/applications/{applicationId}")
@@ -62,6 +60,5 @@ public class ApplicationController {
 //    @GetMapping("/company/{companyId}/applications")
 
 //    @GetMapping("/company/{companyId}/offers/{offerId}/applications")
-
 
 }
