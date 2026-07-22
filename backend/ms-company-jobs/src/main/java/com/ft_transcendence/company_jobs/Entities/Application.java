@@ -3,7 +3,6 @@ package com.ft_transcendence.company_jobs.Entities;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +32,9 @@ public class Application extends BaseEntity {
 
     @Column(nullable = false)
     private String applicationPhone;
+
+//    @Column(nullable = false)
+    private String resumeStoragePath;
 
     @ElementCollection
     @CollectionTable(name = "application_urls", joinColumns = @JoinColumn(name = "application_id"))

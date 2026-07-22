@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
+import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -11,7 +12,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -20,13 +23,23 @@ import java.util.UUID;
 public class ApplicationController {
 
     final private ApplicationService applicationService;
+    final private ResumeService resumeService;
+
+    @GetMapping("/applications/{id}/resume-url")
+    public ResponseEntity<Map<String, String>> getResumeUrl(@PathVariable UUID id) {
+        String objectKey = applicationService.getResumePathForApplication(id);
+        String path = resumeService.getFileUrl(objectKey);
+
+        return ResponseEntity.ok(Map.of("url", path));
+    }
 
     @PostMapping("/offers/applications")
     public ResponseEntity<ApplicationDto> applyForNewOffer(
-            @RequestBody @Valid ApplicationDto request
+            @RequestPart("applicationData") @Valid ApplicationDto request,
+            @RequestPart("resume") MultipartFile resume
     ){
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(applicationService.createNewApplication(request));
+                .body(applicationService.createNewApplication(request, resume));
     }
 
     @GetMapping("/offers/applications/{applicationId}")
