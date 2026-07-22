@@ -35,6 +35,7 @@ public record ApplicationDto(
         )
         String applicationPhone,
 
+        String resumeStoragePath,
         List<String>applicationUrls,
         Boolean isHired,
         Boolean isInReview,
