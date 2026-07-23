@@ -7,21 +7,22 @@ volumes:
   minioVol:
 
 services:
-#  ms-company-jobs:
-#    container_name: company-jobs-service
-#    image: trance-company-jobs
-#    depends_on:
-#      - db-company-jobs
-#    build: backend/ms-company-jobs
-#    networks:
-#      - tranceNet
-#    environment:
-#      DB_HOST: ${DB_HOST}
-#      DB_PORT: ${DB_PORT}
-#      DB_NAME: ${DB_NAME}
-#      DB_USER: ${DB_USER}
-#      DB_PASSWORD: ${DB_PASSWORD}
-#    restart: unless-stopped
+  # ms-company-jobs:
+  #   container_name: company-jobs-service
+  #   image: trance-company-jobs
+  #   depends_on:
+  #     - db-company-jobs
+  #   build:
+  #     context: ./backend/ms-company-jobs
+  #   networks:
+  #     - tranceNet
+  #   environment:
+  #     DB_HOST: db-company-jobs
+  #     DB_PORT: 5432
+  #     DB_NAME: ${DB_NAME}
+  #     DB_USER: ${DB_USER}
+  #     DB_PASSWORD: ${DB_PASSWORD}
+  #   restart: unless-stopped
 
   db-company-jobs:
     image: postgis/postgis:15-3.4
@@ -38,6 +39,7 @@ services:
     ports:
       - "5432:5432"
     restart: unless-stopped
+
   db-chat:
     image: postgres:15-alpine
     container_name: db-chat
@@ -46,7 +48,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - tranceChatDbVol:/var/lib/postgersql/data
+      - tranceChatDbVol:/var/lib/postgresql/data
     networks:
       - tranceNet
     ports:
