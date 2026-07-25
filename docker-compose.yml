@@ -1,14 +1,26 @@
 services:
-  database:
-    container_name: database
+  auth_database:
+    container_name: auth_database
     image: postgres:18-alpine3.22
     env_file: .env
-    ports:
-      - 5432:5432
+    # ports:
+    #   - 5432:5432
     networks:
       - net
     volumes:
-      - database:/var/lib/postgresql
+      - auth_database:/var/lib/postgresql
+    restart: on-failure
+
+  user_database:
+    container_name: user_database
+    image: postgres:18-alpine3.22
+    env_file: .env
+    # ports:
+    #   - 5432:5432
+    networks:
+      - net
+    volumes:
+      - user_database:/var/lib/postgresql
     restart: on-failure
 
   gateway:
@@ -17,9 +29,10 @@ services:
     env_file: .env
     build:  backend/gateway/.
     depends_on:
-      - database
-    ports:
-      - 3000:3000
+      - auth_database
+      - user_database
+    # ports:
+    #   - 3000:3000
     networks:
       - net
     volumes:
@@ -32,9 +45,9 @@ services:
     env_file: .env
     build:  backend/auth/.
     depends_on:
-      - database
-    ports:
-      - 3001:3001
+      - auth_database
+    # ports:
+    #   - 3001:3001
     networks:
       - net
     volumes:
@@ -47,9 +60,9 @@ services:
     env_file: .env
     build:  backend/user/.
     depends_on:
-      - database
-    ports:
-      - 3002:3002
+      - user_database
+    # ports:
+    #   - 3002:3002
     networks:
       - net
     volumes:
@@ -61,8 +74,8 @@ services:
     image: frontend
     env_file: .env
     build:  frontend/.
-    depends_on:
-      - auth
+    # depends_on:
+    #   - auth
     ports:
       - 5173:5173
     networks:
@@ -75,12 +88,19 @@ networks:
   net:
 
 volumes:
-  database:
+  auth_database:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/database/app
+      device: /goinfre/$USER/ft_transcendence/databases/auth
+
+  user_database:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/$USER/ft_transcendence/databases/user
 
   gateway:
     driver: local
