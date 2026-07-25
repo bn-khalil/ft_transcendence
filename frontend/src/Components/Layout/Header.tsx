@@ -17,7 +17,10 @@ function Header() {
   return (
     <nav className=' container mx-auto flex justify-between items-center py-2'>
         <div className="flex items-center">
-            <h1 className='font-bold text-black text-xl'>HirePath</h1>
+          <div className="flex items-center gap-1">
+            <div className="w-8 h-8 bg-global rounded-lg flex items-center justify-center"><span className="text-white font-bold text-lg">H</span></div>
+            <span className="text-black font-bold text-2xl tracking-tight">irePath</span>
+          </div>
             <ul className=' pl-15 flex'>
                 {
                     navItems.map(ele =>(
