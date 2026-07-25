@@ -1,9 +1,10 @@
+import SearchOfferSection from "../../Sections/OfferSections/SearchOfferSection";
 
 function SearchOfferPage() {
     return (
-        <div>
-            wellcom to search offer page.
-        </div>
+        <>
+            <SearchOfferSection/>
+        </>
     );
 }
 
