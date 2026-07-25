@@ -1,4 +1,7 @@
-import React from 'react'
+import { useState } from 'react'
+import Logo from '../Common/Logo'
+import { Menu, X } from 'lucide-react';
+import Button from '../Common/Button';
 
 
 const navItems = [
@@ -13,32 +16,68 @@ const navItems = [
 ]
 
 function Header() {
+    const [isOpen, setIsOpen] = useState(false);
 
-  return (
-    <nav className=' container mx-auto flex justify-between items-center py-2'>
-        <div className="flex items-center">
-          <div className="flex items-center gap-1">
-            <div className="w-8 h-8 bg-global rounded-lg flex items-center justify-center"><span className="text-white font-bold text-lg">H</span></div>
-            <span className="text-black font-bold text-2xl tracking-tight">irePath</span>
-          </div>
-            <ul className=' pl-15 flex'>
-                {
-                    navItems.map(ele =>(
-                        <li className='px-2'>
-                            <a href={ele.path}>{ele.name}</a>
-                        </li>
-                    ))
-                }
-            </ul>
-        </div>
-        <div className="flex items-center gap-4 ">
-            <button className="px-5 py-2 text-sm font-medium text-global hover:text-global-hover cursor-pointer">Login</button>
-            <button className="px-5 py-2 text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 cursor-pointer">
-            Sign Up
-            </button>
-        </div>
-    </nav>
-  )
+    return (
+        <header className="w-full bg-white border-gray-100">
+            <nav className="container mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
+                <div className="flex items-center">
+                    <Logo className="text-black" />
+                    
+                    <ul className="hidden md:flex items-center pl-8">
+                        {navItems.map((ele, idx) => (
+                            <li key={idx} className="px-3">
+                                <a href={ele.path} className="hover:text-global transition-colors">
+                                    {ele.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="hidden md:flex items-center gap-4">
+                    <button className="px-5 py-2 text-sm  text-global hover:text-global-hover cursor-pointer">
+                        Login
+                    </button>
+                    <Button value='Sing In'/>
+                </div>
+
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="md:hidden p-1.5 hover:text-black cursor-pointer"
+                >
+                    {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
+            </nav>
+
+            {isOpen ? (
+                <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-5 space-y-3 text-xs shadow-md">
+                    <ul>
+                        {navItems.map((ele, idx) => (
+                            <li key={idx}>
+                                <a
+                                    href={ele.path}
+                                    className="block py-2 hover:text-global transition-colors"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    {ele.name}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <hr className="border-gray-100 my-2" />
+
+                    <div className="flex flex-col gap-2 pt-1">
+                        <button className="w-full py-2 text-xs  text-global border border-global cursor-pointer">
+                            Login
+                        </button>
+                        <Button value='Sing In'/>
+                    </div>
+                </div>
+            ): "" }
+        </header>
+    );
 }
 
 export default Header
