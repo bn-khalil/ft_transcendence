@@ -5,3 +5,6 @@ all:
 
 clean:
 	docker compose down
+
+fclean: clean
+	docker stop $(docker ps -qa); $(docker ps -qa); docker rmi -f $(docker images -qa); docker volume rm $(docker volume ls -qa); network rm $(docker network ls -qa);
