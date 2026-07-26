@@ -16,12 +16,14 @@ import java.time.Instant;
 @Table(name = "chat_room")
 public class ChatRom {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(name = "user_one")
-    private Long userOne;
-    @Column(name = "user_two")
-    private Long userTwo;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+    @Column(name = "sender_id")
+    private String senderId;
+    @Column(name = "reciver_id")
+    private String reciverId;
+    @Column(name = "chat_id")
+    private String chatId;
     @Column(name = "created_at")
     private Instant createdAt;
 }

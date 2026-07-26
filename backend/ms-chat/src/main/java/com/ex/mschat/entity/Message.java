@@ -13,15 +13,17 @@ import java.time.Instant;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "message")
+@Table(name = "messages")
 public class Message {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
     @Column(name = "sender_id")
-    private Long senderId;
+    private String senderId;
+    @Column(name = "reciver_id")
+    private String reciverId;
     @Column(name = "chat_room_id")
-    private Long chatRoomId;
+    private String chatId;
     @Column(name = "content")
     private String content;
     @Column(name = "created_at")
