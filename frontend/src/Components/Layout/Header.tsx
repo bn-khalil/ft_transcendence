@@ -36,7 +36,7 @@ function Header() {
                 </div>
 
                 <div className="hidden md:flex items-center gap-4">
-                    <button className="px-5 py-2 text-sm  text-global hover:text-global-hover cursor-pointer">
+                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer">
                         Login
                     </button>
                     <Button value='Sing In'/>
