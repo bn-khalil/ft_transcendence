@@ -6,22 +6,22 @@ volumes:
   tranceChatDbVol:
 
 services:
-  # ms-company-jobs:
-  #   container_name: company-jobs-service
-  #   image: trance-company-jobs
-  #   depends_on:
-  #     - db-company-jobs
-  #   build:
-  #     context: ./backend/ms-company-jobs
-  #   networks:
-  #     - tranceNet
-  #   environment:
-  #     DB_HOST: db-company-jobs
-  #     DB_PORT: 5432
-  #     DB_NAME: ${DB_NAME}
-  #     DB_USER: ${DB_USER}
-  #     DB_PASSWORD: ${DB_PASSWORD}
-  #   restart: unless-stopped
+  ms-company-jobs:
+    container_name: company-jobs-service
+    image: trance-company-jobs
+    depends_on:
+      - db-company-jobs
+    build:
+      context: ./backend/ms-company-jobs
+    networks:
+      - tranceNet
+    environment:
+      DB_HOST: db-company-jobs
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
 
   db-company-jobs:
     image: postgres:15-alpine
