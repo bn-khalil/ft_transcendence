@@ -1,27 +1,32 @@
 package com.ex.mschat.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
+import java.time.Instant;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Builder
 @Table(name = "friends")
 public class FriendSystem {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
-    @Column(name = "user_id")
-    private String userId;
-    @Column(name = "friend_id")
-    private String friendId;
+    @Column(name = "follower_id")
+    private String followerId;
+    @Column(name = "follower_type")
+    private String followerType;
+    @Column(name = "followed_id")
+    private String followedId;
+    @Column(name = "followed_type")
+    private String followedType;
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private String status;
+    private FriendShipStatus status;
     @Column(name = "created_at")
-    private String createdAt;
+    private Instant createdAt;
 }
