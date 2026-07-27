@@ -19,7 +19,7 @@ function FilterSection({title, defaultOpen = true, children}: FilterSectionType)
       </button>
 
         {
-            isOpen && <div className="space-y-6 pt-1">{children}</div>
+            isOpen && <div className="space-y-6 pt-1 pl-4">{children}</div>
         }
     </div>
   );
