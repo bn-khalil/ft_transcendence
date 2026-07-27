@@ -121,7 +121,12 @@ export default function ProfileSettings() {
 
 						<div className="flex items-center gap-10 w-1/2">
 
-							<img src={`http://127.0.0.1:3000/public/${image}`} className="w-35 h-35 border-0 rounded-full" />
+							{/* <img src={`http://127.0.0.1:3000/public/${image}`} className="w-35 h-35 border-2 border-dashed rounded-full " /> */}
+							<div className="avatar">
+								<div className="ring-primary ring-offset-base-100 w-30 rounded-full ring-2 ring-offset-2">
+									<img src="https://img.daisyui.com/images/profile/demo/spiderperson@192.webp" />
+								</div>
+							</div>
 
 							<div className="w-100 h-40 border-2 border-orange-400 rounded-2xl flex flex-col items-center justify-center">
 
@@ -130,7 +135,7 @@ export default function ProfileSettings() {
 										<p><span className=" text-orange-400"> Click to replace</span> or drag and drop</p>
 										<p>SVG, PNG, JPG or GIF (max. 400 x 400px)</p>
 									</label>
-									<input {...register("file" , { required: true})} aria-invalid={errors.file ? "true" : "false"} type="file" id="file-upload" className="hidden" />
+									<input {...register("file", { required: true })} aria-invalid={errors.file ? "true" : "false"} type="file" id="file-upload" className="hidden" />
 								</div>
 								{errors.file?.type === "required" && (<p role="alert" className="text-red-400">file is required</p>)}
 							</div>
@@ -148,13 +153,13 @@ export default function ProfileSettings() {
 
 								<div className="flex flex-col items-start gap-2">
 									<label htmlFor="">Full Name</label>
-									<input {...register("fullName" , { required: true})} aria-invalid={errors.fullName ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+									<input {...register("fullName", { required: true })} aria-invalid={errors.fullName ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
 									{errors.fullName?.type === "required" && (<p role="alert" className="text-red-400">fullName is required</p>)}
 								</div>
 
 								<div className="flex flex-col items-start gap-2">
 									<label htmlFor="">Phone Number</label>
-									<input {...register("number" , { required: true, minLength:10, maxLength: 20 })} aria-invalid={errors.number ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Phone Number" />
+									<input {...register("number", { required: true, minLength: 10, maxLength: 20 })} aria-invalid={errors.number ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Phone Number" />
 									{errors.number?.type === "required" && (<p role="alert" className="text-red-400">number is required</p>)}
 								</div>
 
@@ -162,13 +167,13 @@ export default function ProfileSettings() {
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Date of Birth</label>
-										<input {...register("date", { required: true})} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Date of Birth" />
+										<input {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Date of Birth" />
 										{errors.date?.type === "required" && (<p role="alert" className="text-red-400">date is required</p>)}
 									</div>
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Gender</label>
-										<select {...register("gender" , { required: true})} aria-invalid={errors.gender ? "true" : "false"} className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400">
+										<select {...register("gender", { required: true })} aria-invalid={errors.gender ? "true" : "false"} className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400">
 											<option value="male">male</option>
 											<option value="female">female</option>
 										</select>
@@ -196,7 +201,8 @@ export default function ProfileSettings() {
 							<div className="flex flex-col gap-8 w-1/2">
 
 								<div className="flex items-start gap-4">
-									<input type="radio" className="mt-1" value="Job Seeker" checked={role === 'Job Seeker'} onChange={(e) => setRole(e.target.value)} />
+									{/* <input type="radio" className="mt-1" value="Job Seeker" checked={role === 'Job Seeker'} onChange={(e) => setRole(e.target.value)} /> */}
+									<input type="radio" name="radio-8" className="radio radio-warning" value="Job Seeker" checked={role === 'Job Seeker'} onChange={(e) => setRole(e.target.value)} />
 									<div>
 										<p>Job Seeker</p>
 										<p className="text-gray-500">Looking for a job</p>
@@ -204,7 +210,8 @@ export default function ProfileSettings() {
 								</div>
 
 								<div className="flex items-start gap-4">
-									<input type="radio" className="mt-1" value="Employer" checked={role === 'Employer'} onChange={(e) => setRole(e.target.value)} />
+									{/* <input type="radio" className="mt-1" value="Employer" checked={role === 'Employer'} onChange={(e) => setRole(e.target.value)} /> */}
+									<input type="radio" name="radio-8" className="radio radio-warning" value="Employer" checked={role === 'Employer'} onChange={(e) => setRole(e.target.value)} />
 									<div>
 										<p>Employer</p>
 										<p className="text-gray-500">Hiring, sourcing candidates, or posting a jobs</p>
