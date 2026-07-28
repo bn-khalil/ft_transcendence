@@ -12,9 +12,9 @@ function SearchOfferPage() {
 
     const handleSearchChange = (newQueries: searchQueries) => {
         setSearch((prev) => ({
+            page: 0,
             ...prev,
             ...newQueries,
-            page: 0,
         }));
     }; 
 
