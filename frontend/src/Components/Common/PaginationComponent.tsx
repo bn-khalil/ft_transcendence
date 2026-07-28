@@ -1,7 +1,7 @@
-import type { Page, searchQueries } from '../../Services/Types';
+import type { Page } from '../../Services/Types';
 import Pagination from '@mui/material/Pagination';
 
-export default function PaginationComponent({page, search}:{page:Page, search:searchQueries | undefined}) {
+export default function PaginationComponent({page, onSearch}:{page:Page, onSearch:any}) {
   	const { currentPage, totalPages } = page;
 
 	if (totalPages <= 1) 
@@ -12,7 +12,7 @@ export default function PaginationComponent({page, search}:{page:Page, search:se
 			count={totalPages} 
 			shape="rounded"
 			page={currentPage + 1}
-			onChange={(_, newPageNumber) => search && (search.page = newPageNumber)}
+			onChange={(_, newPageNumber) => onSearch({page: newPageNumber - 1})}
 			sx={{
 				'.Mui-selected': {
 				backgroundColor: '#f97316 !important',

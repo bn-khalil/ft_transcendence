@@ -6,7 +6,12 @@ export const offersList = async (searchObject: searchQueries ) => {
     try {
         console.log(searchObject)
         const response = await apiClient.get("/offers",{params:{
-            search: searchObject?.searchKey || undefined
+            page: searchObject?.page,
+            search: searchObject?.searchKey || undefined,
+            categories: searchObject?.categories,
+            jobType: searchObject?.jobType,
+            userLon: searchObject.userLon,
+            userLat: searchObject.userLat,
         }});
         console.log(response)
         return response;
