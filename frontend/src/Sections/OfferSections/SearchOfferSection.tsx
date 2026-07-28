@@ -16,6 +16,7 @@ function SearchOfferSection({search, onSearch}: SearchOfferProps) {
       searchKey: searchKey
     })
   }
+  
 
   return (
     <section className="w-full py-16">

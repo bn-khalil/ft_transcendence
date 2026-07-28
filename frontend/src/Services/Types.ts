@@ -57,3 +57,6 @@ export interface Page {
     hasNext: boolean,
     hasPrevious: boolean
 }
+
+export const jobTypes = ["Full-Time", "Part-Time", "Remote" ,"Internship"];
+export const listCategories = ["TECHNOLOGY", "DESIGN", "MARKETING" ,"BUSINESS", "ENGINEERING", "FINANCE"];

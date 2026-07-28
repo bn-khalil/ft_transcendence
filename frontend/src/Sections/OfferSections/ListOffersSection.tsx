@@ -6,13 +6,15 @@ import { ListFilter, X } from "lucide-react";
 import Pagination from "../../Components/Common/PaginationComponent";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
-import type { ListOfferProps, Page, searchQueries } from "../../Services/Types";
+import { jobTypes, listCategories, type ListOfferProps, type Offer, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
+import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 
-function ListOffersSection({search}: ListOfferProps) {
+function ListOffersSection({search, onSearch}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const [offers, setOffers] = useState([]);
+    const [offers, setOffers] = useState<Offer[] | undefined>();
     const [page, setPage] = useState<Page>();
+	const [categories, setCategories] = useState<String[]>([]);
 
 	// should add filter with user interestes
 
@@ -33,8 +35,22 @@ function ListOffersSection({search}: ListOfferProps) {
       fetchOfferPage(search);
     },[search])
 
+	const handleCategoryChange = (category: string) => {
+		setCategories((prev) => {
+			let updated = categories;
+			if (prev.includes(category)){
+				updated = prev.filter((item) => item !== category) 
+			} else
+				updated = [...prev, category]
+
+			onSearch({ categories: updated, page: 0 });
+
+			return updated;
+		});
+	};
+
   return (
-      <section className="w-full grid grid-cols-12 relative mb-10 mt-16">
+      <section className="w-full grid grid-cols-12 relative mb-20 mt-16 h-[100vh]">
           <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-2 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
           <div className="md:hidden flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="font-bold text-gray-900 text-sm">Filters</span>
@@ -46,17 +62,18 @@ function ListOffersSection({search}: ListOfferProps) {
             </button>
           </div>
             <FilterSection title="Type of Employment">
-                <Checkbox>Full-Time</Checkbox>
-                <Checkbox>Part-Time</Checkbox>
-                <Checkbox>Remote</Checkbox>
-                <Checkbox>Internship</Checkbox>
+				{
+					jobTypes.map((jobtype)=>(
+						<Checkbox checked={categories.includes(jobtype)} onChange={handleCategoryChange} key={jobtype} >{jobtype}</Checkbox>
+					))
+				}
             </FilterSection>
             <FilterSection title="Categories">
-                <Checkbox>Web</Checkbox>
-                <Checkbox>Mobile</Checkbox>
-                <Checkbox>Design</Checkbox>
-                <Checkbox>Desktop</Checkbox>
-                <Checkbox>Finance</Checkbox>
+				{
+					listCategories.map((category)=>(
+						<Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} key={category}>{category}</Checkbox>
+					))
+				}
             </FilterSection>
           </div>
           <main className="w-full col-span-10 pl-7 max-md:px-4 max-md:col-span-12">
@@ -68,25 +85,38 @@ function ListOffersSection({search}: ListOfferProps) {
                   <ListFilter className="md:hidden w-5 h-5 text-black cursor-pointer" onClick={() => setIsOpen(!isOpen)}/>
               </div>
               <div className="w-full mt-5 space-y-4">
-                  {
-					offers ? (
-						offers.map(offer => (
-							<OfferCard offer={offer}/>
-						))
-					):(
-						<div className="w-full space-y-4">
-							<OfferCardLoading/>
-							<OfferCardLoading/>
-							<OfferCardLoading/>
-							<OfferCardLoading/>
-							<OfferCardLoading/>
-							<OfferCardLoading/>
-						</div>
-					)
-                  }
+				{
+                    offers ? (
+                        offers.length > 0 ? (
+                          offers.map(offer => (
+                              <OfferCard key={offer.id} offer={offer}/>
+                          ))
+                        ) : (
+							<div className="w-full py-12 border border-dashed border-gray-200 rounded-xl text-center flex flex-col items-center justify-center">
+							<div className="relative inline-flex items-center justify-center w-14 h-14 bg-orange-50 text-[#f97316] rounded-full mb-3">
+								<HiMagnifyingGlass className="w-7 h-7" />
+								<HiExclamationTriangle className="w-4 h-4 absolute -bottom-1 -right-1 text-[#f97316] bg-white rounded-full" />
+							</div>
+							<h3 className="text-base font-bold text-gray-900">No Job Offers Found</h3>
+							<p className="text-xs text-gray-500 mt-1 max-w-sm">
+								We couldn't find any jobs matching your query. Try searching with different keywords or clearing active filters.
+							</p>
+							</div>
+                        )
+                    ):(
+                        <div className="w-full space-y-4">
+                            <OfferCardLoading/>
+                            <OfferCardLoading/>
+                            <OfferCardLoading/>
+                            <OfferCardLoading/>
+                            <OfferCardLoading/>
+                            <OfferCardLoading/>
+                        </div>
+                    )
+                }
               </div>
               <div className="flex justify-center pt-8">
-                {page && <Pagination page={page} search={search}/>}
+				{page && offers && offers.length > 0 && <Pagination page={page} onSearch={onSearch}/>}
               </div>
           </main>
       </section>
