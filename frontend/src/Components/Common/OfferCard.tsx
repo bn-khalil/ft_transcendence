@@ -4,16 +4,16 @@ import Button from './Button'
 
 function OfferCard({offer}:{offer:Offer}) {
   return (
-<div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex   justify-between gap-6 hover:shadow-md transition-all">
+    <div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex   justify-between gap-6 hover:shadow-md transition-all">
       
       <div className="flex items-start gap-4">
-        <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center shrink-0 text-sm`}>
+        <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
           {offer.companyId}
         </div>
 
         <div className="space-y-2 ">
           <h3 className="font-bold text-lg text-gray-900 max-md:text-sm">{offer.offerTitle}</h3>
-          <p className="text-xs text-gray-500 max-md:text-[10px]">
+          <p className="text-xs font-extralight text-gray-500 max-md:text-[10px]">
             company <span className="text-gray-300 mx-1">•</span> {offer.offerCityName}
           </p>
 

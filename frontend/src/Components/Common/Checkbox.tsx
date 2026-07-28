@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 function Checkbox({children, checked = false}:{children:ReactNode, checked?:boolean}) {
   return (
