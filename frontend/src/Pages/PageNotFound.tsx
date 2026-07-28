@@ -14,7 +14,6 @@ export default function PageNotFound() {
           </span>
         </div>
 
-        {/* Messaging */}
         <div className="space-y-2">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
             Page Not Found
@@ -24,7 +23,6 @@ export default function PageNotFound() {
           </p>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
             type="button"
