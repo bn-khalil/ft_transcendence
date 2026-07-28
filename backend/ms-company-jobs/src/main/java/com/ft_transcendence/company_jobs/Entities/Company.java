@@ -32,7 +32,6 @@ public class Company extends BaseEntity {
     @Column(name = "photo_url")
     private List<String> photoUrls;
 
-    // NEW FIELDS ADDED HERE:
     @Column private String industry;
     @Column private String employees;
     @Column private String foundedDate;
