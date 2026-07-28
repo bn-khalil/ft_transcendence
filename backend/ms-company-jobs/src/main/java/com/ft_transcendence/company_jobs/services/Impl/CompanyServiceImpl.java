@@ -38,14 +38,6 @@ public class CompanyServiceImpl implements CompanyService {
         if (updateDto.companyTeam() != null) existingCompany.setCompanyTeam(updateDto.companyTeam());
         if (updateDto.socialLinks() != null) existingCompany.setSocialLinks(updateDto.socialLinks());
         if (updateDto.photoUrls() != null) existingCompany.setPhotoUrls(updateDto.photoUrls());
-        
-        // NEW FIELDS ADDED HERE:
-        if (updateDto.industry() != null) existingCompany.setIndustry(updateDto.industry());
-        if (updateDto.employees() != null) existingCompany.setEmployees(updateDto.employees());
-        if (updateDto.foundedDate() != null) existingCompany.setFoundedDate(updateDto.foundedDate());
-        if (updateDto.locations() != null) existingCompany.setLocations(updateDto.locations());
-        if (updateDto.techStack() != null) existingCompany.setTechStack(updateDto.techStack());
-
         return companyRepository.save(existingCompany);
     }
 

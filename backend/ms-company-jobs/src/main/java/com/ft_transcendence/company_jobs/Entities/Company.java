@@ -31,16 +31,6 @@ public class Company extends BaseEntity {
     @CollectionTable(name = "company_photos", joinColumns = @JoinColumn(name = "company_id"))
     @Column(name = "photo_url")
     private List<String> photoUrls;
-
-    @Column private String industry;
-    @Column private String employees;
-    @Column private String foundedDate;
-    
-    @ElementCollection
-    @CollectionTable(name = "company_locations", joinColumns = @JoinColumn(name = "company_id"))
-    private List<String> locations;
-
-    @ElementCollection
-    @CollectionTable(name = "company_tech_stack", joinColumns = @JoinColumn(name = "company_id"))
-    private List<String> techStack;
 }
+
+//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
