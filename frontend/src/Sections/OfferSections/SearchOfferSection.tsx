@@ -1,11 +1,26 @@
 import { ChevronDown, MapPin, Search } from "lucide-react"
 import Button from "../../Components/Common/Button"
+import type { SearchOfferProps } from "../../Services/Types"
+import { useState } from "react"
 
-function SearchOfferSection() {
+function SearchOfferSection({search, onSearch}: SearchOfferProps) {
+
+  const [searchKey, setSearchKey] = useState(search?.searchKey || "");
+  // const [location, setLocation] = useState(search?. || "");
+
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (searchKey == null || searchKey == "")
+      return ;
+    onSearch({
+      searchKey: searchKey
+    })
+  }
+
   return (
-<section className="w-full py-16">
+    <section className="w-full py-16">
       <div className="text-center flex flex-col items-center">
-        
+
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#18191E]">
           Find your
           <span className="inline-block text-global md:pl-2">
@@ -25,16 +40,17 @@ function SearchOfferSection() {
 
         <div className="w-full bg-white shadow-xl shadow-gray-200 p-3 border-gray-100 flex flex-col md:flex-row md:items-center gap-4 md:gap-0">
 
-          <div className="flex-1 flex items-center gap-3 px-4 py-2  md:border-r border-gray-200">
-            <Search className="w-5 h-5 text-gray-800" />
-            <input
-              type="text"
-              placeholder="Job title"
-              className="w-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none border-b border-gray-200 focus:border-gray-400 py-2 transition-colors"
-            />
-          </div>
+            <div className="flex-1 flex items-center gap-3 px-4 py-2  md:border-r border-gray-200">
+              <Search className="w-5 h-5 text-gray-800" />
+              <input
+                type="text"
+                placeholder="Job title"
+                onChange={(e)=>setSearchKey(e.target.value)}
+                className="w-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none border-b border-gray-200 focus:border-gray-400 py-2 transition-colors"
+              />
+            </div>
 
-          <div className="flex-1 flex items-center justify-between gap-3 px-4 py-2">
+            <div className="flex-1 flex items-center justify-between gap-3 px-4 py-2">
             <div className="flex items-center gap-3 w-full">
               <MapPin className="w-5 h-5 text-gray-800 " />
               <div className="relative w-full">
@@ -47,7 +63,9 @@ function SearchOfferSection() {
               </div>
             </div>
           </div>
-            <Button value="Search"/>
+          <form action="" onSubmit={handleSubmit}>
+            <Button type="submit" value="Search"/>
+          </form>
         </div>
 
         <div className="w-full text-left font-extralight max-md:px-5 mt-4 text-xs md:text-sm">

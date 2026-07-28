@@ -3,46 +3,35 @@ import Checkbox from "../../Components/Common/Checkbox"
 import FilterSection from "../../Components/Common/FilterSection"
 import OfferCard from "../../Components/Common/OfferCard";
 import { ListFilter, X } from "lucide-react";
-import Pagination from "../../Components/Common/Pagination";
+import Pagination from "../../Components/Common/PaginationComponent";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
+import type { ListOfferProps, Page, searchQueries } from "../../Services/Types";
+import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 
+function ListOffersSection({search}: ListOfferProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [offers, setOffers] = useState([]);
+    const [page, setPage] = useState<Page>();
 
-// {
-// "id": "58513170-8688-44be-ba14-016b37bc190f",
-// "offerTitle": "Retail Manager",
-// "offerBio": "Esse earum doloremque nam rerum. Quidem aperiam neque. Maiores tenetur ipsam.",
-// "jobType": "INTERNSHIP",
-// "offerCityName": "Khouribga",
-// "offerEndsAt": "2026-08-02 10:23:52",
-// "offerCategories": [
-// "TECHNOLOGY"
-// ],
-// "latitude": 32.881,
-// "longitude": -6.9063,
-// "offerResponsibilities": null,
-// "offerAdditions": [
-// "Free Curry Leaves",
-// "Remote friendly"
-// ],
-// "offerRequirements": [
-// "Organisation",
-// "Fast learner"
-// ]
-// }
+	// should add filter with user interestes
 
-function ListOffersSection() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [offers, setOffers] = useState([]);
+    const fetchOfferPage = async (search: searchQueries )=>{
+		try {
+			const response = await offersList(search);
+			if (response && response.status == HttpStatusCode.Ok){
+				setOffers(response.data.content);
+				setPage(response.data);
+			}
+		} catch (error: any){
+			setOffers([]);
+			// i need to set message later here
+		}
+    } 
 
     useEffect(()=>{
-      const call = async ()=>{
-        const response = await offersList();
-        if (response.status == HttpStatusCode.Ok)
-          setOffers(response.data.content)
-      } 
-      call();
-    },[])
+      fetchOfferPage(search);
+    },[search])
 
   return (
       <section className="w-full grid grid-cols-12 relative mb-10 mt-16">
@@ -80,13 +69,24 @@ function ListOffersSection() {
               </div>
               <div className="w-full mt-5 space-y-4">
                   {
-                      offers.map(offer => (
-                          <OfferCard offer={offer}/>
-                      ))
+					offers ? (
+						offers.map(offer => (
+							<OfferCard offer={offer}/>
+						))
+					):(
+						<div className="w-full space-y-4">
+							<OfferCardLoading/>
+							<OfferCardLoading/>
+							<OfferCardLoading/>
+							<OfferCardLoading/>
+							<OfferCardLoading/>
+							<OfferCardLoading/>
+						</div>
+					)
                   }
               </div>
               <div className="flex justify-center pt-8">
-                <Pagination/>
+                {page && <Pagination page={page} search={search}/>}
               </div>
           </main>
       </section>

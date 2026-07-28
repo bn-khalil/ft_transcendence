@@ -2,7 +2,28 @@ import type React from "react"
 
 export interface ButtonProps{
     value: string,
-    className?: string
+    className?: string,
+    type?: "button" | "submit" | "reset" | undefined
+}
+
+export interface SearchOfferProps{
+  search: searchQueries,
+  onSearch: any
+}
+
+export interface ListOfferProps{
+  search: searchQueries,
+  onSearch: any
+}
+
+export interface searchQueries{
+    searchKey?: string,
+    categories?: string[], 
+    jobType?: string, 
+    page?: number,
+    totalItems?: number,
+    userLon: number, 
+    userLat: number
 }
 
 export interface FilterSectionType{
@@ -26,4 +47,13 @@ export interface Offer {
   offerResponsibilities?: string[];
   offerRequirements: string[];
   companyId?: string;
+}
+
+export interface Page {
+    currentPage: number,
+    totalPages: number,
+    totalItems: number,
+    pageSize: number,
+    hasNext: boolean,
+    hasPrevious: boolean
 }
