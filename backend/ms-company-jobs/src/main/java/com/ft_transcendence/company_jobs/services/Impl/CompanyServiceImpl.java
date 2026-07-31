@@ -46,7 +46,7 @@ public class CompanyServiceImpl implements CompanyService {
         }
         return companyRepository.save(applyProfileChanges(new Company(), companyDto));
     }
-
+    //check if two company hase the same name
     private Company applyProfileChanges(Company existingCompany, CompanyUpdateDto updateDto) {
         if (updateDto.name() != null)
             existingCompany.setName(updateDto.name());

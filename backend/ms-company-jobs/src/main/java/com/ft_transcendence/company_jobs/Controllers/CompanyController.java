@@ -5,13 +5,11 @@ import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import jakarta.validation.Valid;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -28,7 +26,6 @@ import java.util.UUID;
 public class CompanyController {
     private static final long MAX_LOGO_SIZE = 5 * 1024 * 1024;
     private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
-
     private final CompanyService companyService;
 
     public CompanyController(CompanyService companyService) {
@@ -66,59 +63,33 @@ public class CompanyController {
         companyService.fireEmployee(companyId, userId);
         return ResponseEntity.ok("Employee Removed Successfully!");
     }
-
+    //store the member in database with link each one with its own company and delet it
     @PostMapping("/{id}/upload-logo")
     public ResponseEntity<String> uploadLogo(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
         try {
             companyService.getCompanyById(id);
             String fileName = storeLogo(file);
-
-            String fileUrl = "http://localhost:9000/api/v1/companies/uploads/" + fileName;
+            
+            //generates the url based on the current request environment
+            String fileUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path("/uploads/")
+                    .path(fileName)
+                    .toUriString();
 
             CompanyUpdateDto updateDto = new CompanyUpdateDto(
                     null, null, fileUrl, null, null, null, null, null, null, null, null, null
             );
             companyService.updateCompanyProfile(id, updateDto);
-
             return ResponseEntity.ok(fileUrl);
-
         } catch (IOException e) {
             throw new IllegalStateException("could not store the logo", e);
         }
     }
-
-    @GetMapping("/uploads/{filename:.+}")
-    public ResponseEntity<Resource> serveLogo(@PathVariable String filename) {
-        try {
-            //security: normalized paths stop requests from leaving the upload folder
-            Path filePath = UPLOAD_DIRECTORY.resolve(filename).normalize();
-            if (!filePath.startsWith(UPLOAD_DIRECTORY)) {
-                return ResponseEntity.notFound().build();
-            }
-            Resource resource = new UrlResource(filePath.toUri());
-
-            if (resource.exists() && resource.isReadable()) {
-                String contentType = Files.probeContentType(filePath);
-                if (contentType == null) {
-                    contentType = "application/octet-stream";
-                }
-                return ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(contentType))
-                        .body(resource);
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
+    //need to add delete so i ' can delete  the profile  and use default one
     private String storeLogo(MultipartFile file) throws IOException {
-        //security: image decoding rejects files that only pretend to be images
         if (file.isEmpty() || file.getSize() > MAX_LOGO_SIZE || !isImage(file)) {
             throw new IllegalArgumentException("logo must be a valid image smaller than 5 mb");
         }
-
         Files.createDirectories(UPLOAD_DIRECTORY);
         String fileName = UUID.randomUUID() + imageExtension(file.getContentType());
         Files.copy(file.getInputStream(), UPLOAD_DIRECTORY.resolve(fileName));
