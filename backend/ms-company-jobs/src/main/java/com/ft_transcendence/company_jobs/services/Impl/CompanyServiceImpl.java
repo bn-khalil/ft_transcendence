@@ -2,49 +2,123 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
+import com.ft_transcendence.company_jobs.repositories.MemberRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
+    private final MemberRepository memberRepository;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository) {
+    public CompanyServiceImpl(CompanyRepository companyRepository, MemberRepository memberRepository) {
         this.companyRepository = companyRepository;
+        this.memberRepository = memberRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Company getCompanyById(UUID id) {
         return companyRepository.findById(id).orElseThrow(
-                () -> new NotFoundException("Company not found with ID: " + id)
-        );
+                () -> new NotFoundException("Company not found with ID: " + id));
     }
 
     @Override
     @Transactional
     public Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto) {
-        Company existingCompany = getCompanyById(id);
-        if (updateDto.name() != null) existingCompany.setName(updateDto.name());
-        if (updateDto.description() != null) existingCompany.setDescription(updateDto.description());
-        if (updateDto.logoUrl() != null) existingCompany.setLogoUrl(updateDto.logoUrl());
-        if (updateDto.bio() != null) existingCompany.setBio(updateDto.bio());
-        if (updateDto.url() != null) existingCompany.setUrl(updateDto.url());
-        if (updateDto.companyOffers() != null) existingCompany.setCompanyOffers(updateDto.companyOffers());
-        if (updateDto.companyTeam() != null) existingCompany.setCompanyTeam(updateDto.companyTeam());
-        if (updateDto.socialLinks() != null) existingCompany.setSocialLinks(updateDto.socialLinks());
-        if (updateDto.photoUrls() != null) existingCompany.setPhotoUrls(updateDto.photoUrls());
-        return companyRepository.save(existingCompany);
+        return companyRepository.save(applyProfileChanges(getCompanyById(id), updateDto));
+    }
+
+    @Override
+    @Transactional
+    public Company createCompany(CompanyUpdateDto companyDto) {
+        if (companyDto.name() == null || companyDto.name().isBlank()) {
+            //business rule: every company needs a readable name
+            throw new IllegalArgumentException("company name is required");
+        }
+        return companyRepository.save(applyProfileChanges(new Company(), companyDto));
+    }
+
+    private Company applyProfileChanges(Company existingCompany, CompanyUpdateDto updateDto) {
+        if (updateDto.name() != null)
+            existingCompany.setName(updateDto.name());
+        if (updateDto.description() != null)
+            existingCompany.setDescription(updateDto.description());
+        if (updateDto.logoUrl() != null)
+            existingCompany.setLogoUrl(updateDto.logoUrl());
+        if (updateDto.bio() != null)
+            existingCompany.setBio(updateDto.bio());
+        if (updateDto.url() != null)
+            existingCompany.setUrl(updateDto.url());
+        if (updateDto.companyOffers() != null)
+            existingCompany.setCompanyOffers(updateDto.companyOffers());
+        if (updateDto.companyTeam() != null)
+            existingCompany.setCompanyTeam(updateDto.companyTeam());
+        if (updateDto.industry() != null)
+            existingCompany.setIndustry(updateDto.industry());
+        if (updateDto.employees() != null)
+            existingCompany.setEmployees(updateDto.employees());
+        if (updateDto.foundedDate() != null)
+            existingCompany.setFoundedDate(updateDto.foundedDate());
+        existingCompany.setSocialLinks(replaceList(existingCompany.getSocialLinks(), updateDto.socialLinks()));
+        existingCompany.setPhotoUrls(replaceList(existingCompany.getPhotoUrls(), updateDto.photoUrls()));
+        return existingCompany;
+    }
+
+    private List<String> replaceList(List<String> currentValues, List<String> newValues) {
+        if (newValues == null) {
+            return currentValues;
+        }
+        if (currentValues == null) {
+            return new ArrayList<>(newValues);
+        }
+        currentValues.clear();
+        currentValues.addAll(newValues);
+        return currentValues;
     }
 
     @Override
     @Transactional
     public Company createCompany(Company company) {
         return companyRepository.save(company);
+    }
+
+    @Override
+    @Transactional
+    public void hireEmployee(UUID companyId, UUID userId) {
+        Company company = getCompanyById(companyId);
+
+        if (memberRepository.findByCompanyIdAndUserId(companyId, userId).isPresent()) {
+            throw new IllegalArgumentException("User is already a member of this company");
+        }
+
+        Member newMember = new Member();
+        newMember.setCompany(company);
+        newMember.setUserId(userId);
+        memberRepository.save(newMember);
+    }
+
+    @Override
+    @Transactional
+    public void fireEmployee(UUID companyId, UUID userId) {
+        Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId)
+                .orElseThrow(() -> new NotFoundException("Employee not found in this company"));
+        memberRepository.delete(member);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Member> getCompanyMembers(UUID companyId) {
+        getCompanyById(companyId);
+        return memberRepository.findByCompanyId(companyId);
     }
 
 }

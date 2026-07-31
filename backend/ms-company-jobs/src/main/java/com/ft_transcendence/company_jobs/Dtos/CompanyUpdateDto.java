@@ -1,27 +1,35 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
-import jakarta.validation.constraints.Size;
-import org.hibernate.validator.constraints.URL;
 import java.util.List;
 
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 public record CompanyUpdateDto(
+        //validation: optional fields are checked only when the client sends them
+        @Size(max = 120, message = "name must be 120 characters or fewer")
         String name,
-        @Size(max = 2000, message = "Description cannot exceed 2000 characters")
+        @Size(max = 2000, message = "description must be 2000 characters or fewer")
         String description,
-        @URL(message = "Logo must be a valid web link")
+        @Pattern(regexp = "https?://.+", message = "logo url must be a valid http or https url")
         String logoUrl,
+        @Size(max = 5000, message = "bio must be 5000 characters or fewer")
         String bio,
-        @URL(message = "Company URL must be a valid web link")
+        @Pattern(regexp = "https?://.+", message = "url must be a valid http or https url")
         String url,
+        @Size(max = 5000, message = "company offers must be 5000 characters or fewer")
         String companyOffers,
+        @Size(max = 5000, message = "company team must be 5000 characters or fewer")
         String companyTeam,
-        List<String> socialLinks,
-        @Size(max = 3, message = "You can only upload a maximum of 3 photos")
-        List<@URL(message = "Each photo must be a valid web link") String> photoUrls,
-        
+        @Size(max = 10, message = "a company can have up to 10 social links")
+        List<@Pattern(regexp = "https?://.+", message = "social links must be valid http or https urls") String> socialLinks,
+        @Size(max = 20, message = "a company can have up to 20 photos")
+        List<@Pattern(regexp = "https?://.+", message = "photo urls must be valid http or https urls") String> photoUrls,
+        @Size(max = 120, message = "industry must be 120 characters or fewer")
         String industry,
+        @Size(max = 50, message = "employees must be 50 characters or fewer")
         String employees,
-        String foundedDate,
-        List<String> locations,
-        List<String> techStack
-) {}
+        @Size(max = 20, message = "founded date must be 20 characters or fewer")
+        String foundedDate
+) {
+}
