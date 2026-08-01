@@ -16,20 +16,13 @@ export class AuthController {
   {
     const id = await firstValueFrom(this.client.send({ cmd: 'signin' }, Data))
     const token = await this.jwtService.sign({ id: id });
-    console.log(id)
-    console.log("token : " + token)
     return {token};
   }
 
   @Post('signup')
   signUp(@Body() Data: any) 
   {
-    // console.log(Data)
-    return firstValueFrom(
-      this.client.send({ cmd: 'signup' }, Data),
-    );
-    // const token = this.jwtService.sign({ id: id });
-    // return token;
+    return firstValueFrom(this.client.send({ cmd: 'signup' }, Data));
   }
 
   @Get('google')
@@ -54,9 +47,26 @@ export class AuthController {
   @Get('profile')
   getProfile(@Req() req) 
   {
-    return firstValueFrom(
-      this.client.send({ cmd: 'profile' }, req.user.id),
-    );
+    return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
   }
 
+  @UseGuards(AuthNestGuard)
+  @Post('updateEmail')
+  updateEmail(@Req() req, @Body() body: any) {
+    const id = req.user.id;
+
+    const email = body.email;
+    
+    return firstValueFrom(this.client.send({ cmd: 'updateEmail' }, {id, email}));
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Post('updatePassword')
+  updatePassword(@Req() req, @Body() body: any) {
+    const id = req.user.id;
+    const oldPass = body.oldPass;
+    const newPass = body.newPass;
+    
+    return this.client.send({ cmd: 'updatePassword' }, {id, oldPass, newPass})
+  }
 }

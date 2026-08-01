@@ -9,7 +9,7 @@ export default function UpdateEmail() {
 	const onSubmit = (data) => {
 		const token = localStorage.getItem('token');
 		axios.post(
-			'http://127.0.0.1:3000/users/updateEmail',
+			'http://127.0.0.1:3000/auth/updateEmail',
 			{
 				email: data.email,
 			},

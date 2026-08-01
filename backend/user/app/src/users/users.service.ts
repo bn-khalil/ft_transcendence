@@ -15,35 +15,44 @@ export class UsersService
 
   }
 
+  async link(id : number) 
+  {
+    return await this.usersRepository.save({userId: id});
+  }
+
   async findAll() 
   {
     return await this.usersRepository.find();
   }
 
 
-  async findUser(fullName : string) 
-  {
-    return await this.usersRepository.findOne({where : {fullName: fullName}});
+    async profile(id: number) {
+    return await this.usersRepository.findOneBy({ userId: id });
   }
 
-  async findByEmail(email : string)
-  {
-    return await this.usersRepository.findOne({where : {email: email}});
-  }
+  // async findUser(username : string) 
+  // {
+  //   return await this.usersRepository.findOne({where : {username: username}});
+  // }
 
-  async findByUser(fullName : string)
-  {
-    return await this.usersRepository.findOne({where : {fullName: fullName}});
-  }
+  // async findByEmail(email : string)
+  // {
+  //   return await this.usersRepository.findOne({where : {email: email}});
+  // }
+
+  // async findByUser(username : string)
+  // {
+  //   return await this.usersRepository.findOne({where : {username: username}});
+  // }
 
   async findOne(id : number) 
   {
-    return await this.usersRepository.findOneBy({ id });
+    return await this.usersRepository.findOneBy({userId: id});
   }
 
   async remove (id : number)
   {
-    return await this.usersRepository.delete(id);
+    return await this.usersRepository.delete({userId: id});
   }
 
   async create(createUserDto : CreateUserDto)
@@ -51,61 +60,56 @@ export class UsersService
     return await this.usersRepository.save(createUserDto);
   }
 
-  // async createGithub(Data : any)
+  // async createGoogle(Data : any)
   // {
-  //   return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
+  //   return await this.usersRepository.save({email: Data.email, password: Data.username, username: Data.username, image: Data.avatar});
   // }
-
-  async createGoogle(Data : any)
-  {
-    return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
-  }
 
   async update(id : number, updateUserDto : UpdateUserDto)
   {
-    return await this.usersRepository.update(id, updateUserDto);
+    return await this.usersRepository.update({userId: id}, updateUserDto);
   }
 
   async upload(id: number, file: Express.Multer.File) {
-    if (!file) {
-      throw new BadRequestException('no file uploaded');
-    }
+    // if (!file) {
+    //   throw new BadRequestException('no file uploaded');
+    // }
 
-    const allowedMimeTypes = ['image/jpeg', 'image/png'];
-    if (!allowedMimeTypes.includes(file.mimetype)) {
-      throw new BadRequestException('invalid file type');
-    }
+    // const allowedMimeTypes = ['image/jpeg', 'image/png'];
+    // if (!allowedMimeTypes.includes(file.mimetype)) {
+    //   throw new BadRequestException('invalid file type');
+    // }
 
-    const maxSize = 5 * 1024 * 1024;
-    if (file.size > maxSize) {
-      throw new BadRequestException('file is too large!');
-    }
+    // const maxSize = 5 * 1024 * 1024;
+    // if (file.size > maxSize) {
+    //   throw new BadRequestException('file is too large!');
+    // }
 
     const user = await this.usersRepository.findOneBy({id});
 
-    const oldImgae = user?.image;
-    await this.usersRepository.update(id, {image: file.filename})
+    // const oldImgae = user?.image;
+    await this.usersRepository.update({userId: id}, {image: file.filename})
 
     return { message: 'File uploaded successfully', filePath: file.path };
   }
 
-  async updateEmail(id: number, newEmail: string)
-  {
-    const user = await this.usersRepository.findOneBy({id});
-    return await this.usersRepository.update(id, {email: newEmail});
-  }
+  // async updateEmail(id: number, newEmail: string)
+  // {
+  //   const user = await this.usersRepository.findOneBy({id});
+  //   return await this.usersRepository.update(id, {email: newEmail});
+  // }
 
-  async updatePassword(id: number, oldPass: string, newPass: string)
-  {
-    const user = await this.usersRepository.findOneBy({id});
-    const password = user?.password
-    if (!password)
-        throw new UnauthorizedException('Invalid credentials');
-    const isPasswordValid = bcrypt.compare(oldPass, password);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-    const hashedPassword = await bcrypt.hash(newPass, 10);
-    return await this.usersRepository.update(id, {password: hashedPassword});
-  }
+  // async updatePassword(id: number, oldPass: string, newPass: string)
+  // {
+  //   const user = await this.usersRepository.findOneBy({id});
+  //   const password = user?.password
+  //   if (!password)
+  //       throw new UnauthorizedException('Invalid credentials');
+  //   const isPasswordValid = bcrypt.compare(oldPass, password);
+  //   if (!isPasswordValid) {
+  //     throw new UnauthorizedException('Invalid credentials');
+  //   }
+  //   const hashedPassword = await bcrypt.hash(newPass, 10);
+  //   return await this.usersRepository.update(id, {password: hashedPassword});
+  // }
 }

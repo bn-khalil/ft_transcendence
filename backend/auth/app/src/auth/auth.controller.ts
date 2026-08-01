@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, Req, Request, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Req, Request, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/create-auth.dto';
-import { MessagePattern } from '@nestjs/microservices';
+import { ClientProxy, MessagePattern } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 
 @Controller('auth')
 export class AuthController {
@@ -34,5 +35,26 @@ export class AuthController {
   {
     const id = await this.authService.googleAuth(Data);
     return id;
+  }
+
+  @MessagePattern({ cmd: 'updateEmail' })
+  @Post('updateEmail')
+  updateEmail(Data : any)
+  {
+    return this.authService.updateEmail(Data.id, Data.email);
+  }
+
+  @MessagePattern({ cmd: 'updateRole' })
+  @Post('updateRole')
+  updateRole(Data : any)
+  {
+    return this.authService.updateRole(Data.id, Data.role);
+  }
+
+  @MessagePattern({ cmd: 'updatePassword' })
+  @Post('updatePassword')
+  updatePassword(Data : any)
+  {
+    return this.authService.updatePassword(Data.id, Data.oldPass, Data.newPass);
   }
 }

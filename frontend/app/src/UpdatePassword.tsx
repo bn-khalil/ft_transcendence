@@ -7,7 +7,7 @@ export default function UpdatePassword() {
 	const onSubmit = (data) => {
 		const token = localStorage.getItem('token');
 		axios.post(
-			'http://127.0.0.1:3000/users/updatePassword',
+			'http://127.0.0.1:3000/auth/updatePassword',
 			{
 				oldPass: data.oldPass,
 				newPass: data.newPass,

@@ -14,7 +14,7 @@ export default function ProfileSettings() {
 	useEffect(() => {
 		const token = localStorage.getItem("token");
 		axios.get(
-			'http://127.0.0.1:3000/auth/profile',
+			'http://127.0.0.1:3000/users/profile',
 			{ headers: { Authorization: `Bearer ${token}` } },
 		)
 			.then((response) => {
@@ -44,7 +44,7 @@ export default function ProfileSettings() {
 			.then((response) => {
 				console.log(response.data);
 				axios.get(
-					'http://127.0.0.1:3000/auth/profile',
+					'http://127.0.0.1:3000/users/profile',
 					{ headers: { Authorization: `Bearer ${token}` } },
 				)
 					.then((response) => {
@@ -61,11 +61,12 @@ export default function ProfileSettings() {
 		axios.patch(
 			'http://127.0.0.1:3000/users',
 			{
-				fullName: data.fullName,
+				firstname: data.firstname,
+				lastname: data.lastname,
 				number: data.number,
 				date: data.date,
 				gender: data.gender,
-				role: role,
+				// role: role,
 			},
 			{
 				headers: {
@@ -121,10 +122,9 @@ export default function ProfileSettings() {
 
 						<div className="flex items-center gap-10 w-1/2">
 
-							{/* <img src={`http://127.0.0.1:3000/public/${image}`} className="w-35 h-35 border-2 border-dashed rounded-full " /> */}
 							<div className="avatar">
-								<div className="ring-primary ring-offset-base-100 w-30 rounded-full ring-2 ring-offset-2">
-									<img src="https://img.daisyui.com/images/profile/demo/spiderperson@192.webp" />
+								<div className="ring-orange-400 ring-offset-base-100 w-30 rounded-full ring-2 ring-offset-2">
+									<img src={image.includes("http") ? image : `http://127.0.0.1:3000/public/${image}`} />
 								</div>
 							</div>
 
@@ -152,9 +152,15 @@ export default function ProfileSettings() {
 							<div className="w-1/2 flex flex-col gap-8 h-1/3">
 
 								<div className="flex flex-col items-start gap-2">
-									<label htmlFor="">Full Name</label>
-									<input {...register("fullName", { required: true })} aria-invalid={errors.fullName ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
-									{errors.fullName?.type === "required" && (<p role="alert" className="text-red-400">fullName is required</p>)}
+									<label htmlFor="">firstname</label>
+									<input {...register("firstname", { required: true })} aria-invalid={errors.firstname ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+									{errors.firstname?.type === "required" && (<p role="alert" className="text-red-400">firstname is required</p>)}
+								</div>
+
+								<div className="flex flex-col items-start gap-2">
+									<label htmlFor="">lastname</label>
+									<input {...register("lastname", { required: true })} aria-invalid={errors.lastname ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+									{errors.lastname?.type === "required" && (<p role="alert" className="text-red-400">lastname is required</p>)}
 								</div>
 
 								<div className="flex flex-col items-start gap-2">

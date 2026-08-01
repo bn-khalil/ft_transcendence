@@ -8,16 +8,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Auth]),
-    // ClientsModule.register([
-    //   {
-    //     name: 'USER_SERVICE',
-    //     transport: Transport.TCP,
-    //     options: {
-    //       host: 'user',
-    //       port: 3002,
-    //     },
-    //   },
-    // ]),
+    ClientsModule.register([
+      {
+        name: 'USER_SERVICE',
+        transport: Transport.TCP,
+        options: {
+          host: 'user',
+          port: 3002,
+        },
+      },
+    ]),
   ],
   controllers: [AuthController],
   providers: [AuthService],
