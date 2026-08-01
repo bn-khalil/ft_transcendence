@@ -25,7 +25,6 @@ export class AuthService {
     return user.id;
   }
 
-
   async signUp(Data: any) {
     const existingUser = await this.authRepository.findOne({where : {email: Data.email}});
     if (existingUser) {
@@ -58,15 +57,9 @@ export class AuthService {
 
   async updateEmail(id: number, newEmail: string)
   {
-    const user = await this.authRepository.findOneBy({id});
     return await this.authRepository.update(id, {email: newEmail});
   }
 
-  async updateRole(id: number, role: string)
-  {
-    const user = await this.authRepository.findOneBy({id});
-    return await this.authRepository.update(id, {role: role});
-  }
 
   async updatePassword(id: number, oldPass: string, newPass: string)
   {

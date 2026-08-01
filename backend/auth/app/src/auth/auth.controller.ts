@@ -44,13 +44,6 @@ export class AuthController {
     return this.authService.updateEmail(Data.id, Data.email);
   }
 
-  @MessagePattern({ cmd: 'updateRole' })
-  @Post('updateRole')
-  updateRole(Data : any)
-  {
-    return this.authService.updateRole(Data.id, Data.role);
-  }
-
   @MessagePattern({ cmd: 'updatePassword' })
   @Post('updatePassword')
   updatePassword(Data : any)

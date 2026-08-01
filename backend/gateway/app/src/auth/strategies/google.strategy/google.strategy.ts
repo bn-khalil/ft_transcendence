@@ -20,11 +20,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   ): Promise<any> {
     const { name, emails, photos } = profile;
     const user = {
-	  username: profile.displayName,
+      username: profile.displayName,
       email: emails[0].value,
       firstName: name.givenName,
       lastName: name.familyName,
-      avatar: photos[0].value,
+      image: photos[0].value,
       accessToken,
       refreshToken,
     };

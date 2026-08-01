@@ -11,11 +11,11 @@ export class Auth {
   @Column()
   email: string;
 
-  @Column()
+  @Column({ default: 'pass' })
   password: string;
 
   @Column({ default: 'Job Seeker' })
-  role: "Job Seeker" | "Employer";
+  role: "Job Seeker" | "Company";
 
   @Column({ default: false })
   gAuth: boolean;

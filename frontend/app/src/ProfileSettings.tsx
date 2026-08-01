@@ -196,7 +196,7 @@ export default function ProfileSettings() {
 
 					<div className="w-full h-px bg-gray-500"></div>
 
-					<div className="flex items-center justify-center h-1/6">
+					<div className="flex items-center justify-center h-1/6 hidden">
 						<div className="flex items-start justify-between w-full">
 							<div className="">
 								<p className="font-bold">Account Type</p>
@@ -228,7 +228,7 @@ export default function ProfileSettings() {
 						</div>
 					</div>
 
-					<div className="w-full h-px bg-gray-500"></div>
+					<div className="w-full h-px bg-gray-500 hidden"></div>
 
 					<div className="flex items-center justify-end w-full h-1/10">
 						<button onClick={handleSubmit(onSubmit)} className="bg-orange-400 text-white font-bold w-50 h-14">Save Profile</button>

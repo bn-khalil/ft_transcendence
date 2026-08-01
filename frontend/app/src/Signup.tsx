@@ -1,10 +1,12 @@
 import axios from "axios";
+import { useState } from "react";
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router";
 
 export default function Signup() {
 
 	const { register, formState: { errors }, handleSubmit } = useForm()
+	const [role, setRole] = useState('Job Seeker')
 
 	let navigate = useNavigate();
 
@@ -15,6 +17,7 @@ export default function Signup() {
 				username: data.username,
 				email: data.email,
 				password: data.password,
+				role: role,
 			}
 		)
 		.then((response) => {
@@ -44,8 +47,8 @@ export default function Signup() {
 			<div className="w-1/2 bg-white h-full flex flex-col items-center justify-center gap-8">
 
 				<div className="flex items-center justify-center">
-					<button className="w-30 h-10 bg-orange-400 text-white">Job Seeker</button>
-					<button className="w-30 h-10 bg-white text-orange-400">Company</button>
+					<button className={role === "Job Seeker" ? "w-30 h-10 bg-orange-400 text-white" : "w-30 h-10 bg-white text-orange-400"} value="Job Seeker" onClick={(e) => setRole(e.target.value)} >Job Seeker</button>
+					<button className={role === "Company" ? "w-30 h-10 bg-orange-400 text-white" : "w-30 h-10 bg-white text-orange-400"} value="Company" onClick={(e) => setRole(e.target.value)}>Company</button>
 				</div>
 
 				<p className="text-black text-4xl font-bold">Get More Opportunities</p>
@@ -61,9 +64,9 @@ export default function Signup() {
 				<form onSubmit={handleSubmit(onSubmit)} className="bg-white flex flex-col items-center justify-center gap-8">
 
 					<div className="flex flex-col items-start gap-2">
-						<label htmlFor="">username</label>
-						<input {...register("username", { required: true, minLength:4, maxLength: 20,})} aria-invalid={errors.username ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
-						{errors.username?.type === "required" && (<p role="alert" className="text-red-400">full name is required</p>)}
+						<label htmlFor="">Username</label>
+						<input {...register("username", { required: true, minLength:4, maxLength: 20,})} aria-invalid={errors.username ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Username" />
+						{errors.username?.type === "required" && (<p role="alert" className="text-red-400">username is required</p>)}
 						{errors.username?.type !== "required" && errors.username && (<p role="alert" className="text-red-400">full name should be between 4 and 20 char</p>)}
 					</div>
 

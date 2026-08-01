@@ -41,10 +41,10 @@ export default function Signin() {
 
 			<div className="w-1/2 bg-white h-full flex flex-col items-center justify-center gap-8">
 
-				<div className="flex items-center justify-center">
+				{/* <div className="flex items-center justify-center">
 					<button className="w-30 h-10 bg-orange-400 text-white">Job Seeker</button>
 					<button className="w-30 h-10 bg-white text-orange-400">Company</button>
-				</div>
+				</div> */}
 
 				<p className="text-black text-4xl font-bold">Welcome Back</p>
 
