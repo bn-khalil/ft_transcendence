@@ -3,8 +3,6 @@ services:
     container_name: auth_database
     image: postgres:18-alpine3.22
     env_file: .env
-    # ports:
-    #   - 5432:5432
     networks:
       - net
     volumes:
@@ -15,8 +13,6 @@ services:
     container_name: user_database
     image: postgres:18-alpine3.22
     env_file: .env
-    # ports:
-    #   - 5432:5432
     networks:
       - net
     volumes:
@@ -31,6 +27,8 @@ services:
     depends_on:
       - auth_database
       - user_database
+      - user
+      - auth
     ports:
       - 3000:3000
     networks:
@@ -46,8 +44,6 @@ services:
     build:  backend/auth/.
     depends_on:
       - auth_database
-    # ports:
-    #   - 3001:3001
     networks:
       - net
     volumes:
@@ -61,8 +57,6 @@ services:
     build:  backend/user/.
     depends_on:
       - user_database
-    # ports:
-    #   - 3002:3002
     networks:
       - net
     volumes:
@@ -74,8 +68,8 @@ services:
     image: frontend
     env_file: .env
     build:  frontend/.
-    # depends_on:
-    #   - auth
+    depends_on:
+      - gateway
     ports:
       - 5173:5173
     networks:
@@ -93,39 +87,39 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/databases/auth
+      device: databases/auth
 
   user_database:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/databases/user
+      device: databases/user
 
   gateway:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/backend/gateway/app
+      device: backend/gateway/app
 
   auth:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/backend/auth/app
+      device: backend/auth/app
 
   user:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/backend/user/app
+      device: backend/user/app
 
   frontend:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /goinfre/$USER/ft_transcendence/frontend/app
+      device: frontend/app

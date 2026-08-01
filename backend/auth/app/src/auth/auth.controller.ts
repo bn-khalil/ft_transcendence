@@ -32,7 +32,7 @@ export class AuthController {
   @Get('google/callback')
   async googleAuthRedirect(Data : any) 
   {
-    const token = await this.authService.googleAuth(Data);
-    return token.token;
+    const id = await this.authService.googleAuth(Data);
+    return id;
   }
 }

@@ -51,10 +51,10 @@ export class UsersService
     return await this.usersRepository.save(createUserDto);
   }
 
-  async createGithub(Data : any)
-  {
-    return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
-  }
+  // async createGithub(Data : any)
+  // {
+  //   return await this.usersRepository.save({email: Data.email, password: Data.fullName, fullName: Data.fullName, image: Data.avatar});
+  // }
 
   async createGoogle(Data : any)
   {

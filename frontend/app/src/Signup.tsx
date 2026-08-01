@@ -12,7 +12,7 @@ export default function Signup() {
 		axios.post(
 			'http://127.0.0.1:3000/auth/signup',
 			{
-				fullName: data.fullName,
+				username: data.username,
 				email: data.email,
 				password: data.password,
 			}
@@ -61,10 +61,10 @@ export default function Signup() {
 				<form onSubmit={handleSubmit(onSubmit)} className="bg-white flex flex-col items-center justify-center gap-8">
 
 					<div className="flex flex-col items-start gap-2">
-						<label htmlFor="">Full Name</label>
-						<input {...register("fullName", { required: true, minLength:4, maxLength: 20,})} aria-invalid={errors.fullName ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
-						{errors.fullName?.type === "required" && (<p role="alert" className="text-red-400">full name is required</p>)}
-						{errors.fullName?.type !== "required" && errors.fullName && (<p role="alert" className="text-red-400">full name should be between 4 and 20 char</p>)}
+						<label htmlFor="">username</label>
+						<input {...register("username", { required: true, minLength:4, maxLength: 20,})} aria-invalid={errors.username ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Full Name" />
+						{errors.username?.type === "required" && (<p role="alert" className="text-red-400">full name is required</p>)}
+						{errors.username?.type !== "required" && errors.username && (<p role="alert" className="text-red-400">full name should be between 4 and 20 char</p>)}
 					</div>
 
 					<div className="flex flex-col items-start gap-2">
