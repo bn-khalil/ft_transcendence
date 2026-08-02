@@ -18,7 +18,7 @@ export default function Signin() {
 		.then((response) => {
 			console.log(response.data.token);
 			localStorage.setItem("token", response.data.token);
-			navigate("/profile");
+			navigate("/settings");
 		})
 		.catch((error) => {
 			console.error(error);

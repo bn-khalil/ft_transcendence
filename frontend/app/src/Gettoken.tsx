@@ -9,7 +9,7 @@ export default function Gettoken() {
 		const token = urlParams.get('token');
 		localStorage.setItem('token', token);
 		console.log(token)
-		// navigate("/profile");
+		navigate("/settings");
 	}, []);
 	return (
 		<>

@@ -63,6 +63,16 @@ export class AuthController {
   }
 
   @UseGuards(AuthNestGuard)
+  @Post('updateRole')
+  updateRole(@Req() req, @Body() body: any) {
+    const id = req.user.id;
+
+    const role = body.role;
+    
+    return firstValueFrom(this.client.send({ cmd: 'updateRole' }, {id, role}));
+  }
+
+  @UseGuards(AuthNestGuard)
   @Post('updatePassword')
   updatePassword(@Req() req, @Body() body: any) {
     const id = req.user.id;

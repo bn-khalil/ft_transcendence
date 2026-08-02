@@ -15,7 +15,7 @@ export class Auth {
   password: string;
 
   @Column({ default: 'Job Seeker' })
-  role: "Job Seeker" | "Company";
+  role: string;
 
   @Column({ default: false })
   gAuth: boolean;

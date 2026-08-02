@@ -61,6 +61,11 @@ export class AuthService {
     return await this.authRepository.update(id, {email: newEmail});
   }
 
+  async updateRole(id: number, role: string)
+  {
+    return await this.authRepository.update(id, {role: role});
+  }
+
 
   async updatePassword(id: number, oldPass: string, newPass: string)
   {
