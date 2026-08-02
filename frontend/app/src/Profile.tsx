@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 export default function Profile()
 {
 	// const updateEmail = useDataStore((state) => state.updateEmail)
-	const updateImage = useDataStore((state) => state.updateImage)
+	// const updateImage = useDataStore((state) => state.updateImage)
 	let navigate = useNavigate();
 
 	useEffect(() => {
@@ -18,7 +18,7 @@ export default function Profile()
 		.then((response) => {
 			console.log(response.data);
 			// updateEmail(response.data.email)
-			updateImage(response.data.image)
+			// updateImage(response.data.image)
 		  })
 		  .catch((error) => {
 			console.error(error);
@@ -26,7 +26,7 @@ export default function Profile()
 		  .finally(() => {
 			console.log("Request completed");
 		  });
-		  navigate("/settings");
+		//   navigate("/settings");
 	}, [])
 
 	return (

@@ -8,7 +8,8 @@ export default function Gettoken() {
 		const urlParams = new URLSearchParams(queryString);
 		const token = urlParams.get('token');
 		localStorage.setItem('token', token);
-		navigate("/profile");
+		console.log(token)
+		// navigate("/profile");
 	}, []);
 	return (
 		<>

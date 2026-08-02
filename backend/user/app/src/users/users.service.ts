@@ -30,21 +30,6 @@ export class UsersService
     return await this.usersRepository.findOneBy({ userId: id });
   }
 
-  // async findUser(username : string) 
-  // {
-  //   return await this.usersRepository.findOne({where : {username: username}});
-  // }
-
-  // async findByEmail(email : string)
-  // {
-  //   return await this.usersRepository.findOne({where : {email: email}});
-  // }
-
-  // async findByUser(username : string)
-  // {
-  //   return await this.usersRepository.findOne({where : {username: username}});
-  // }
-
   async findOne(id : number) 
   {
     return await this.usersRepository.findOneBy({userId: id});
@@ -59,11 +44,6 @@ export class UsersService
   {
     return await this.usersRepository.save(createUserDto);
   }
-
-  // async createGoogle(Data : any)
-  // {
-  //   return await this.usersRepository.save({email: Data.email, password: Data.username, username: Data.username, image: Data.avatar});
-  // }
 
   async update(id : number, updateUserDto : UpdateUserDto)
   {
@@ -93,23 +73,4 @@ export class UsersService
     return { message: 'File uploaded successfully', filePath: file.path };
   }
 
-  // async updateEmail(id: number, newEmail: string)
-  // {
-  //   const user = await this.usersRepository.findOneBy({id});
-  //   return await this.usersRepository.update(id, {email: newEmail});
-  // }
-
-  // async updatePassword(id: number, oldPass: string, newPass: string)
-  // {
-  //   const user = await this.usersRepository.findOneBy({id});
-  //   const password = user?.password
-  //   if (!password)
-  //       throw new UnauthorizedException('Invalid credentials');
-  //   const isPasswordValid = bcrypt.compare(oldPass, password);
-  //   if (!isPasswordValid) {
-  //     throw new UnauthorizedException('Invalid credentials');
-  //   }
-  //   const hashedPassword = await bcrypt.hash(newPass, 10);
-  //   return await this.usersRepository.update(id, {password: hashedPassword});
-  // }
 }

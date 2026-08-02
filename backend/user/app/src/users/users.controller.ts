@@ -33,15 +33,9 @@ export class UsersController
   @MessagePattern({ cmd: 'profile' })
   getProfile(id : number) 
   {
+    console.log("id : " + id)
     return this.usersService.profile(id);
   }
-
-  // @MessagePattern({ cmd: 'findByEmail' })
-  // @Get()
-  // findByEmail(email : string)
-  // {
-  //   return this.usersService.findByEmail(email);
-  // }
 
   @MessagePattern({ cmd: 'remove' })
   @Delete()
@@ -71,25 +65,4 @@ export class UsersController
   {
     return this.usersService.upload(Data.id, Data.file);
   }
-
-  // @MessagePattern({ cmd: 'updateEmail' })
-  // @Post('updateEmail')
-  // updateEmail(Data : any)
-  // {
-  //   return this.usersService.updateEmail(Data.id, Data.email);
-  // }
-
-  // @MessagePattern({ cmd: 'updatePassword' })
-  // @Post('updatePassword')
-  // updatePassword(Data : any)
-  // {
-  //   return this.usersService.updatePassword(Data.id, Data.oldPass, Data.newPass);
-  // }
-
-  // @MessagePattern({ cmd: 'createGoogle' })
-  // @Post('createGoogle')
-  // createGoogle(Data : any)
-  // {
-  //   return this.usersService.createGoogle(Data);
-  // }
 }

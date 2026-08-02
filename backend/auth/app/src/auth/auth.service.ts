@@ -47,7 +47,8 @@ export class AuthService {
     const user = await this.authRepository.findOne({where : {email: Data.email}});
 
     if (!user) {
-      await this.authRepository.save({email: Data.email, username: Data.username, gAuth : true});
+      const usr = await this.authRepository.save({email: Data.email, username: Data.username, gAuth : true});
+      firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
     }
 
     const user1 = await this.authRepository.findOne({where : {email: Data.email}});

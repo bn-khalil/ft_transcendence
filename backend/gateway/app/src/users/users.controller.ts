@@ -16,9 +16,12 @@ export class UsersController {
 
   @UseGuards(AuthNestGuard)
   @Get('profile')
-  getProfile(@Req() req) 
+  async getProfile(@Req() req) 
   {
-    return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    const profile =  await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    console.log(profile)
+    return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    // return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
   }
 
   @UseGuards(AuthNestGuard)
