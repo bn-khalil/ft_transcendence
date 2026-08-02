@@ -51,4 +51,4 @@ public record OfferDto(
 ) {
 }
 
-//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
+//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f

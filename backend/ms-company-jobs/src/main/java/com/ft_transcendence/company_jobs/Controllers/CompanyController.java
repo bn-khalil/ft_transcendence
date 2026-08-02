@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+//rest controller tell spring that this class will handle the restapi request
 @RequestMapping("/companies")
+//every single endpoint inside this class lives inside the /companies
 @CrossOrigin(origins = "*")
 public class CompanyController {
     private static final long MAX_LOGO_SIZE = 5 * 1024 * 1024;
@@ -85,7 +87,30 @@ public class CompanyController {
             throw new IllegalStateException("could not store the logo", e);
         }
     }
-    //need to add delete so i ' can delete  the profile  and use default one
+
+    @DeleteMapping("/{id}/upload-logo")
+    public ResponseEntity<String> deleteLogo(@PathVariable UUID id) {
+        Company company = companyService.getCompanyById(id);
+        String currentLogoUrl = company.getLogoUrl();
+
+        if (currentLogoUrl != null && !currentLogoUrl.isBlank()) {
+            try {
+                String fileName = currentLogoUrl.substring(currentLogoUrl.lastIndexOf("/") + 1);
+                Path filePath = UPLOAD_DIRECTORY.resolve(fileName).normalize();
+                Files.deleteIfExists(filePath);
+            } catch (IOException e) {
+                System.err.println("Could not delete old logo file: " + e.getMessage());
+            }
+        }
+
+        CompanyUpdateDto updateDto = new CompanyUpdateDto(
+                null, null, "", null, null, null, null, null, null, null, null, null
+        );
+        companyService.updateCompanyProfile(id, updateDto);
+
+        return ResponseEntity.ok("Logo removed successfully");
+    }
+
     private String storeLogo(MultipartFile file) throws IOException {
         if (file.isEmpty() || file.getSize() > MAX_LOGO_SIZE || !isImage(file)) {
             throw new IllegalArgumentException("logo must be a valid image smaller than 5 mb");
