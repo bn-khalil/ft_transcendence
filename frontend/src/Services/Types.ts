@@ -19,7 +19,7 @@ export interface ListOfferProps{
 export interface searchQueries{
     searchKey?: string,
     categories?: string[], 
-    jobType?: string, 
+    jobTypes?: string[], 
     page?: number,
     totalItems?: number,
     userLon: number, 
@@ -57,6 +57,6 @@ export interface Page {
     hasNext: boolean,
     hasPrevious: boolean
 }
-
-export const jobTypes = ["Full-Time", "Part-Time", "Remote" ,"Internship"];
+    
+export const jobTypes = ["FULL_TIME", "PART_TIME", "REMOTE" ,"INTERNSHIP"];
 export const listCategories = ["TECHNOLOGY", "DESIGN", "MARKETING" ,"BUSINESS", "ENGINEERING", "FINANCE"];

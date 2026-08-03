@@ -15,20 +15,21 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
     const [offers, setOffers] = useState<Offer[] | undefined>();
     const [page, setPage] = useState<Page>();
 	const [categories, setCategories] = useState<String[]>([]);
+    const [jobtypes, setJobTypes] = useState<String[]>([]);
 
 	// should add filter with user interestes
 
     const fetchOfferPage = async (search: searchQueries )=>{
-		try {
-			const response = await offersList(search);
-			if (response && response.status == HttpStatusCode.Ok){
-				setOffers(response.data.content);
-				setPage(response.data);
-			}
-		} catch (error: any){
-			setOffers([]);
-			// i need to set message later here
-		}
+      try {
+        const response = await offersList(search);
+        if (response && response.status == HttpStatusCode.Ok){
+          setOffers(response.data.content);
+          setPage(response.data);
+        }
+      } catch (error: any){
+        setOffers(undefined);
+        // i need to set message later here
+      }
     } 
 
     useEffect(()=>{
@@ -38,9 +39,9 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
 	const handleCategoryChange = (category: string) => {
 		setCategories((prev) => {
 			let updated = categories;
-			if (prev.includes(category)){
+			if (prev.includes(category))
 				updated = prev.filter((item) => item !== category) 
-			} else
+			else
 				updated = [...prev, category]
 
 			onSearch({ categories: updated, page: 0 });
@@ -49,8 +50,20 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
 		});
 	};
 
+	const handleJobTypesChange = (jobType: string) => {
+		setJobTypes((prev)=> {
+			let updated = jobtypes;
+			if (prev.includes(jobType))
+				updated = prev.filter((item) => item !== jobType);
+			else
+				updated = [...prev, jobType];
+			onSearch({ jobTypes: updated, page: 0});
+			return updated;
+		})
+	}
+
   return (
-      <section className="w-full grid grid-cols-12 relative mb-20 mt-16 h-[100vh]">
+      <section className="w-full grid grid-cols-12 relative mb-20 mt-16 h-screen">
           <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-2 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
           <div className="md:hidden flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="font-bold text-gray-900 text-sm">Filters</span>
@@ -64,7 +77,7 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
             <FilterSection title="Type of Employment">
 				{
 					jobTypes.map((jobtype)=>(
-						<Checkbox checked={categories.includes(jobtype)} onChange={handleCategoryChange} key={jobtype} >{jobtype}</Checkbox>
+						<Checkbox checked={categories.includes(jobtype)} onChange={handleJobTypesChange} key={jobtype} >{jobtype}</Checkbox>
 					))
 				}
             </FilterSection>
@@ -105,7 +118,6 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
                         )
                     ):(
                         <div className="w-full space-y-4">
-                            <OfferCardLoading/>
                             <OfferCardLoading/>
                             <OfferCardLoading/>
                             <OfferCardLoading/>
