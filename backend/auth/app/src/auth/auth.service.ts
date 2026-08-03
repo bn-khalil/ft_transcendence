@@ -1,5 +1,4 @@
 import { BadRequestException, Inject, Injectable, UnauthorizedException, } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { SignInDto } from './dto/create-auth.dto';
 import { ClientProxy } from '@nestjs/microservices';

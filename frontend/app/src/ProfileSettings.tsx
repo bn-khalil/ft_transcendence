@@ -65,10 +65,6 @@ export default function ProfileSettings() {
 		formData.append('file', data.file[0]);
 		uploadUserPhoto(formData)
 			.then((response) => {
-				getUserProfile()
-					.then((response) => {
-						updateImage(response.data.image)
-					})
 			})
 			.catch((error) => {
 				console.error(error);

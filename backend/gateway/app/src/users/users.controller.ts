@@ -21,7 +21,6 @@ export class UsersController {
     const profile =  await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
     console.log(profile)
     return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
-    // return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
   }
 
   @UseGuards(AuthNestGuard)
@@ -71,31 +70,4 @@ export class UsersController {
     }
     return firstValueFrom(this.client.send({ cmd: 'uploadFile' }, {id, file}));
   }
-
-  // @UseGuards(AuthNestGuard)
-  // @Get('profile')
-  // getProfile(@Req() req) 
-  // {
-  //   return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
-  // }
-
-  // @UseGuards(AuthNestGuard)
-  // @Post('updateEmail')
-  // updateEmail(@Req() req, @Body() body: any) {
-  //   const id = req.user.id;
-
-  //   const email = body.email;
-    
-  //   return firstValueFrom(this.client.send({ cmd: 'updateEmail' }, {id, email}));
-  // }
-
-  // @UseGuards(AuthNestGuard)
-  // @Post('updatePassword')
-  // updatePassword(@Req() req, @Body() body: any) {
-  //   const id = req.user.id;
-  //   const oldPass = body.oldPass;
-  //   const newPass = body.newPass;
-    
-  //   return this.client.send({ cmd: 'updatePassword' }, {id, oldPass, newPass})
-  // }
 }
