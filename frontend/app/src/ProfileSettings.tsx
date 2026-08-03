@@ -1,9 +1,9 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router";
 import useDataStore from "./store";
-
+import { getAuthProfile, updateUserRole } from "./network/lib/auth";
+import { getUserProfile, updateUser, uploadUserPhoto } from "./network/lib/user";
 
 export default function ProfileSettings() {
 	const username = useDataStore((state) => state.username)
@@ -29,15 +29,11 @@ export default function ProfileSettings() {
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
 	useEffect(() => {
-		const token = localStorage.getItem("token");
-		axios.get(
-			'http://127.0.0.1:3000/users/profile',
-			{ headers: { Authorization: `Bearer ${token}` } },
-		)
+		getUserProfile()
 			.then((response) => {
-				console.log(response.data)
 				updateFirstname(response.data.firstname)
 				updateLastname(response.data.lastname)
+				updateGender(response.data.gender)
 				updateDate(response.data.date)
 				updateNumber(response.data.number)
 				updateImage(response.data.image)
@@ -49,12 +45,8 @@ export default function ProfileSettings() {
 				console.log("Request completed");
 			});
 
-		axios.get(
-			'http://127.0.0.1:3000/auth/profile',
-			{ headers: { Authorization: `Bearer ${token}` } },
-		)
+		getAuthProfile()
 			.then((response) => {
-				console.log(response.data)
 				updateUsername(response.data.username)
 				updateEmail(response.data.email)
 				updateRole(response.data.role)
@@ -68,28 +60,15 @@ export default function ProfileSettings() {
 			});
 	}, [])
 
-	const onSubmit = (data) => {
+	const onSubmit = (data: any) => {
 		const formData = new FormData();
 		formData.append('file', data.file[0]);
-		const token = localStorage.getItem('token');
-		axios.post(
-			'http://127.0.0.1:3000/users/upload', formData,
-			{
-				headers: {
-
-					Authorization: `Bearer ${token}`
-				}
-			},
-		)
+		uploadUserPhoto(formData)
 			.then((response) => {
-				console.log(response.data);
-				// axios.get(
-				// 	'http://127.0.0.1:3000/users/profile',
-				// 	{ headers: { Authorization: `Bearer ${token}` } },
-				// )
-				// 	.then((response) => {
-				// 		updateImage(response.data.image)
-				// 	})
+				getUserProfile()
+					.then((response) => {
+						updateImage(response.data.image)
+					})
 			})
 			.catch((error) => {
 				console.error(error);
@@ -98,33 +77,15 @@ export default function ProfileSettings() {
 				console.log("Request completed");
 			});
 
-		axios.patch(
-			'http://127.0.0.1:3000/users',
-			{
-				firstname: data.firstname,
-				lastname: data.lastname,
-				number: data.number,
-				date: data.date,
-				gender: data.gender,
-			},
-			{
-				headers: {
-					Authorization: `Bearer ${token}`
-				}
-			},
-		)
+		updateUser({
+			firstname: data.firstname,
+			lastname: data.lastname,
+			number: data.number,
+			date: data.date,
+			gender: data.gender,
+		})
 
-		axios.post(
-			'http://127.0.0.1:3000/auth/updaterole',
-			{
-				role: role,
-			},
-			{
-				headers: {
-					Authorization: `Bearer ${token}`
-				}
-			},
-		)
+		updateUserRole({ role: role })
 	}
 
 	return (
@@ -136,7 +97,7 @@ export default function ProfileSettings() {
 
 			<div className="w-full h-full flex flex-col items-start justify-start">
 
-				<div className="flex items-center justify-between w-full px-8 h-1/10">
+				<div className="flex items-center justify-between w-full px-8 h-1/10 bg-gray-50 ">
 
 					<h1 className=" text-4xl font-bold">Settings</h1>
 
@@ -216,7 +177,7 @@ export default function ProfileSettings() {
 
 								<div className="flex flex-col items-start gap-2">
 									<label htmlFor="">Phone Number</label>
-									<input defaultValue={number} {...register("number", { required: true, minLength: 10, maxLength: 20 })} aria-invalid={errors.number ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={number ? number : "Enter Your Phone Number"}/>
+									<input defaultValue={number} {...register("number", { required: true, minLength: 10, maxLength: 20 })} aria-invalid={errors.number ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={number ? number : "Enter Your Phone Number"} />
 									{errors.number?.type === "required" && (<p role="alert" className="text-red-400">number is required</p>)}
 								</div>
 
@@ -224,7 +185,7 @@ export default function ProfileSettings() {
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Date of Birth</label>
-										<input defaultValue={date} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"}/>
+										<input defaultValue={date} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"} />
 										{errors.date?.type === "required" && (<p role="alert" className="text-red-400">date is required</p>)}
 									</div>
 
@@ -232,7 +193,7 @@ export default function ProfileSettings() {
 										<label htmlFor="">Gender</label>
 										<select defaultValue={gender} {...register("gender", { required: true })} aria-invalid={errors.gender ? "true" : "false"} className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400">
 											<option value="male">male</option>
-											<option  value="female">female</option>
+											<option value="female">female</option>
 										</select>
 										{errors.date?.type === "required" && (<p role="alert" className="text-white">date is required</p>)}
 										{errors.gender?.type === "required" && (<p role="alert" className="text-red-400">gender is required</p>)}
@@ -258,7 +219,6 @@ export default function ProfileSettings() {
 							<div className="flex flex-col gap-8 w-1/2">
 
 								<div className="flex items-start gap-4">
-									{/* <input type="radio" className="mt-1" value="Job Seeker" checked={role === 'Job Seeker'} onChange={(e) => setRole(e.target.value)} /> */}
 									<input type="radio" name="radio-8" className="radio radio-warning" value="Job Seeker" checked={role === 'Job Seeker'} onChange={(e) => updateRole(e.target.value)} />
 									<div>
 										<p>Job Seeker</p>
@@ -267,7 +227,6 @@ export default function ProfileSettings() {
 								</div>
 
 								<div className="flex items-start gap-4">
-									{/* <input type="radio" className="mt-1" value="Employer" checked={role === 'Employer'} onChange={(e) => setRole(e.target.value)} /> */}
 									<input type="radio" name="radio-8" className="radio radio-warning" value="Company" checked={role === 'Company'} onChange={(e) => updateRole(e.target.value)} />
 									<div>
 										<p>Company</p>

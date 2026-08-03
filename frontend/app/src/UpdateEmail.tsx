@@ -1,26 +1,14 @@
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import useDataStore from "./store";
+import { updateUserEmail } from "./network/lib/auth";
 
 export default function UpdateEmail() {
 	const email = useDataStore((state) => state.email)
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
-	const onSubmit = (data) => {
-		const token = localStorage.getItem('token');
-		axios.post(
-			'http://127.0.0.1:3000/auth/updateEmail',
-			{
-				email: data.email,
-			},
-			{
-				headers: {
-					Authorization: `Bearer ${token}`
-				}
-			}
-		)
+	const onSubmit = (data: any) => {
+		updateUserEmail({ email: data.email })
 			.then((response) => {
-				console.log(response.data);
 			})
 			.catch((error) => {
 				console.error(error);

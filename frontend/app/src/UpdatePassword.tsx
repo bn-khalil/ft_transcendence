@@ -1,25 +1,12 @@
-import axios from "axios";
 import { useForm } from "react-hook-form";
+import { updateUserPassword } from "./network/lib/auth";
 
 export default function UpdatePassword() {
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
-	const onSubmit = (data) => {
-		const token = localStorage.getItem('token');
-		axios.post(
-			'http://127.0.0.1:3000/auth/updatePassword',
-			{
-				oldPass: data.oldPass,
-				newPass: data.newPass,
-			},
-			{
-				headers: {
-					Authorization: `Bearer ${token}`
-				}
-			}
-		)
+	const onSubmit = (data: any) => {
+		updateUserPassword({ oldPass: data.oldPass, newPass: data.newPass })
 			.then((response) => {
-				console.log(response.data);
 			})
 			.catch((error) => {
 				console.error(error);
@@ -28,7 +15,7 @@ export default function UpdatePassword() {
 				console.log("Request completed");
 			});
 	}
-	
+
 	return (
 		<div className="flex items-center justify-center w-full h-1/3">
 

@@ -13,7 +13,7 @@ export default function LoginSettings() {
 
 			<div className="w-full h-full flex flex-col items-start justify-start">
 
-				<div className="flex items-center justify-between w-full px-8 h-1/10">
+				<div className="flex items-center justify-between w-full px-8 h-1/10 bg-gray-50">
 
 					<h1 className=" text-4xl font-bold">Settings</h1>
 
@@ -38,7 +38,7 @@ export default function LoginSettings() {
 					</div>
 
 					<div className="w-full h-px bg-black"></div>
-					
+
 					<UpdateEmail />
 
 					<div className="w-full h-px bg-black"></div>

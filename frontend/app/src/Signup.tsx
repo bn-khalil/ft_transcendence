@@ -1,7 +1,7 @@
-import axios from "axios";
 import { useState } from "react";
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router";
+import { signup } from "./network/lib/auth";
 
 export default function Signup() {
 
@@ -10,41 +10,36 @@ export default function Signup() {
 
 	let navigate = useNavigate();
 
-	const onSubmit = (data) => {
-		axios.post(
-			'http://127.0.0.1:3000/auth/signup',
-			{
-				username: data.username,
-				email: data.email,
-				password: data.password,
-				role: role,
-			}
-		)
-		.then((response) => {
-			console.log(response.data);
-			navigate("/signin");
+	const onSubmit = (data: any) => {
+		signup({
+			username: data.username,
+			email: data.email,
+			password: data.password,
+			role: role,
 		})
-		.catch((error) => {
-			console.error(error);
-		})
-		.finally(() => {
-			console.log("Request completed");
-		});
+			.then((response) => {
+				navigate("/signin");
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
 	}
 
-	const handleClick = async () =>
-	{
+	const handleClick = async () => {
 		window.location.href = 'http://127.0.0.1:3000/auth/google';
 	}
 
 	return (
 		<div className="h-screen w-screen flex text-black">
 
-			<div className="w-1/2 bg-yellow-50 h-full">
+			<div className="lg:w-1/2 bg-black h-full lg:visible">
 
 			</div>
 
-			<div className="w-1/2 bg-white h-full flex flex-col items-center justify-center gap-8">
+			<div className="w-full lg:w-1/2 bg-white h-full flex flex-col items-center justify-center gap-8">
 
 				<div className="flex items-center justify-center">
 					<button className={role === "Job Seeker" ? "w-30 h-10 bg-orange-400 text-white" : "w-30 h-10 bg-white text-orange-400"} value="Job Seeker" onClick={(e) => setRole(e.target.value)} >Job Seeker</button>
@@ -65,26 +60,26 @@ export default function Signup() {
 
 					<div className="flex flex-col items-start gap-2">
 						<label htmlFor="">Username</label>
-						<input {...register("username", { required: true, minLength:4, maxLength: 20,})} aria-invalid={errors.username ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Username" />
+						<input {...register("username", { required: true, minLength: 4, maxLength: 20, })} aria-invalid={errors.username ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Username" />
 						{errors.username?.type === "required" && (<p role="alert" className="text-red-400">username is required</p>)}
 						{errors.username?.type !== "required" && errors.username && (<p role="alert" className="text-red-400">full name should be between 4 and 20 char</p>)}
 					</div>
 
 					<div className="flex flex-col items-start gap-2">
 						<label htmlFor="">Email</label>
-						<input {...register("email", { required: true, minLength:8, maxLength: 20, pattern: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i })} aria-invalid={errors.email ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Email" />
+						<input {...register("email", { required: true, minLength: 8, maxLength: 20, pattern: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i })} aria-invalid={errors.email ? "true" : "false"} type="text" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Email" />
 						{errors.email?.type === "required" && (<p role="alert" className="text-red-400">email is required</p>)}
 						{errors.email?.type !== "required" && errors.email && (<p role="alert" className="text-red-400">Invalid Email format</p>)}
 					</div>
 
 					<div className="flex flex-col items-start gap-2">
 						<label htmlFor="">Password</label>
-						<input {...register("password", { required: true ,minLength:8,  maxLength: 20})} aria-invalid={errors.password ? "true" : "false"} type="password" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Password" />
+						<input {...register("password", { required: true, minLength: 8, maxLength: 20 })} aria-invalid={errors.password ? "true" : "false"} type="password" className="w-125 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your Password" />
 						{errors.password?.type === "required" && (<p role="alert" className="text-red-400">password is required</p>)}
 						{errors.password?.type !== "required" && errors.password && (<p role="alert" className="text-red-400">password should be between 8 and 20 char</p>)}
 					</div>
 
-					<input type="submit" className="bg-orange-400 text-white font-bold w-125 h-14" value={"Sing Up"}/>
+					<input type="submit" className="bg-orange-400 text-white font-bold w-125 h-14" value={"Sing Up"} />
 
 				</form>
 
