@@ -186,7 +186,7 @@ export default function ProfileSettings() {
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Date of Birth</label>
-										<input defaultValue={date} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"} />
+										<input defaultValue={date.split("T")[0]} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"} />
 										{errors.date?.type === "required" && (<p role="alert" className="text-red-400">date is required</p>)}
 									</div>
 
