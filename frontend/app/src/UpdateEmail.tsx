@@ -1,10 +1,29 @@
 import { useForm } from "react-hook-form";
 import useDataStore from "./store";
-import { updateUserEmail } from "./network/lib/auth";
+import { getAuthProfile, updateUserEmail } from "./network/lib/auth";
+import { useEffect, useState } from "react";
 
 export default function UpdateEmail() {
 	const email = useDataStore((state) => state.email)
+	const updateEmail = useDataStore((state) => state.updateEmail)
+	const [val, setVal] = useState(false)
 	const { register, formState: { errors }, handleSubmit } = useForm()
+
+	useEffect(() => {
+		if (!val)
+			return;
+		getAuthProfile()
+			.then((response) => {
+				updateEmail(response.data.email)
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
+		setVal(false)
+	}, [val])
 
 	const onSubmit = (data: any) => {
 		updateUserEmail({ email: data.email })
@@ -16,6 +35,7 @@ export default function UpdateEmail() {
 			.finally(() => {
 				console.log("Request completed");
 			});
+		setVal(true)
 	}
 
 	return (
@@ -31,15 +51,10 @@ export default function UpdateEmail() {
 
 				<div className="w-1/2 flex flex-col lg:gap-8 gap-4 h-1/3">
 
-					<div>
-						<p>{email}</p>
-						<p className="text-gray-500">Your email address is verified.</p>
-					</div>
-
 					<form onSubmit={handleSubmit(onSubmit)} className="w-1/2 flex flex-col gap-8 h-1/3">
 						<div className="flex flex-col items-start gap-2">
 							<label htmlFor="">Update Email</label>
-							<input {...register("email", { required: true, minLength: 8, maxLength: 20, pattern: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i })} aria-invalid={errors.email ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your New Email" />
+							<input defaultValue={email} {...register("email", { required: true, minLength: 8, maxLength: 20, pattern: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i })} aria-invalid={errors.email ? "true" : "false"} type="text" className="w-144 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder="Enter Your New Email" />
 							{errors.email?.type === "required" && (<p role="alert" className="text-red-400">email is required</p>)}
 							{errors.email?.type !== "required" && errors.email && (<p role="alert" className="text-red-400">Invalid Email format</p>)}
 						</div>

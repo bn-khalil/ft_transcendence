@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router";
 import useDataStore from "./store";
@@ -27,8 +27,11 @@ export default function ProfileSettings() {
 	const updateNumber = useDataStore((state) => state.updateNumber)
 	const updateImage = useDataStore((state) => state.updateImage)
 	const { register, formState: { errors }, handleSubmit } = useForm()
+	const [val, setVal] = useState(false)
 
 	useEffect(() => {
+		if (!val)
+				return;
 		getUserProfile()
 			.then((response) => {
 				updateFirstname(response.data.firstname)
@@ -58,7 +61,8 @@ export default function ProfileSettings() {
 			.finally(() => {
 				console.log("Request completed");
 			});
-	}, [])
+		setVal(false)
+	}, [val])
 
 	const onSubmit = (data: any) => {
 		const formData = new FormData();
@@ -82,6 +86,7 @@ export default function ProfileSettings() {
 		})
 
 		updateUserRole({ role: role })
+		setVal(true)
 	}
 
 	return (

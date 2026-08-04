@@ -34,7 +34,7 @@ export default function Signin() {
 
 			<div className="w-full lg:w-1/2 bg-white h-full flex flex-col items-center justify-center gap-8">
 
-				<p className="text-black text-4xl font-bold">Welcome Back</p>
+				<p className="text-black lg:text-4xl text-2xl font-bold">Welcome Back</p>
 
 				<button onClick={handleClick} className="text-orange-400 font-bold border border-gray-500 w-125 h-14 ">Sign In With Google</button>
 
