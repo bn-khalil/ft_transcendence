@@ -71,12 +71,8 @@ public class CompanyController {
         try {
             companyService.getCompanyById(id);
             String fileName = storeLogo(file);
-            
-            //generates the url based on the current request environment
-            String fileUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path("/uploads/")
-                    .path(fileName)
-                    .toUriString();
+
+            String fileUrl = "http://localhost:9000/api/v1/companies/uploads/" + fileName;
 
             CompanyUpdateDto updateDto = new CompanyUpdateDto(
                     null, null, fileUrl, null, null, null, null, null, null, null, null, null
@@ -87,7 +83,26 @@ public class CompanyController {
             throw new IllegalStateException("could not store the logo", e);
         }
     }
+    @GetMapping("/uploads/{filename:.+}")
+    public ResponseEntity<org.springframework.core.io.Resource> serveLogo(@PathVariable String filename) {
+        try {
+            Path filePath = Paths.get("uploads").toAbsolutePath().normalize().resolve(filename).normalize();
+            org.springframework.core.io.Resource resource = new org.springframework.core.io.UrlResource(filePath.toUri());
 
+            if (resource.exists() && resource.isReadable()) {
+                String contentType = Files.probeContentType(filePath);
+                if (contentType == null) contentType = "image/jpeg"; // Safe fallback
+
+                return ResponseEntity.ok()
+                        .contentType(org.springframework.http.MediaType.parseMediaType(contentType))
+                        .body(resource);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
     @DeleteMapping("/{id}/upload-logo")
     public ResponseEntity<String> deleteLogo(@PathVariable UUID id) {
         Company company = companyService.getCompanyById(id);
