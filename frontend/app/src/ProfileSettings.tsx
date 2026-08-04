@@ -87,7 +87,7 @@ export default function ProfileSettings() {
 	return (
 		<div className="h-screen w-screen flex text-black">
 
-			<div className="w-1/6 bg-stone-900 h-full">
+			<div className="lg:w-1/6 bg-stone-900 h-full">
 
 			</div>
 
@@ -119,7 +119,7 @@ export default function ProfileSettings() {
 
 					<div className="w-full h-px bg-gray-500"></div>
 
-					<div className="flex items-center justify-between w-full h-1/4">
+					<div className="flex lg:flex-row flex-col lg:items-center justify-between w-full h-1/4">
 						<div className="w-100  h-40">
 							<p className="font-bold pb-4">Profile Photo</p>
 							<p className="text-gray-500">This image will be shown publicly</p>
@@ -154,7 +154,7 @@ export default function ProfileSettings() {
 
 					<div className="flex items-center justify-center w-full h-1/2">
 
-						<div className="flex items-start justify-between w-full">
+						<div className="flex lg:flex-row flex-col items-start justify-between w-full">
 							<p className="font-bold">Personal Details</p>
 
 							<div className="w-1/2 flex flex-col gap-8 h-1/3">
@@ -205,7 +205,7 @@ export default function ProfileSettings() {
 					<div className="w-full h-px bg-gray-500"></div>
 
 					<div className="flex items-center justify-center h-1/6">
-						<div className="flex items-start justify-between w-full">
+						<div className="flex lg:flex-row flex-col items-start justify-between w-full">
 							<div className="">
 								<p className="font-bold">Account Type</p>
 								<p className="text-gray-500">You can update your account type</p>

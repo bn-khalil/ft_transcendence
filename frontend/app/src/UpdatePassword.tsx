@@ -19,8 +19,8 @@ export default function UpdatePassword() {
 	return (
 		<div className="flex items-center justify-center w-full h-1/3">
 
-			<div className="flex items-start justify-between w-full">
-				<div className="w-100  h-40">
+			<div className="flex lg:flex-row flex-col items-start justify-between w-full">
+				<div className="w-100 lg:h-40">
 					<p className="font-bold pb-4">New Password</p>
 					<p className="text-gray-500">Manage your password to make</p>
 					<p className="text-gray-500">sure it is safe</p>

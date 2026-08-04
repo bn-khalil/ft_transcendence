@@ -7,7 +7,7 @@ export default function LoginSettings() {
 	return (
 		<div className="h-screen w-screen flex text-black">
 
-			<div className="w-1/6 bg-stone-900 h-full">
+			<div className="lg:w-1/6 bg-stone-900 h-full">
 
 			</div>
 

@@ -22,14 +22,14 @@ export default function UpdateEmail() {
 
 		<div className="flex items-center justify-center w-full h-1/3">
 
-			<div className="flex items-start justify-between w-full">
-				<div className="w-100  h-40">
+			<div className="flex lg:flex-row flex-col items-start justify-between w-full">
+				<div className="w-100 lg:h-40">
 					<p className="font-bold pb-4">Update Email</p>
 					<p className="text-gray-500">Update your email address</p>
 					<p className="text-gray-500">to make sure it is safe</p>
 				</div>
 
-				<div className="w-1/2 flex flex-col gap-8 h-1/3">
+				<div className="w-1/2 flex flex-col lg:gap-8 gap-4 h-1/3">
 
 					<div>
 						<p>{email}</p>
