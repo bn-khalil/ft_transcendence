@@ -1,85 +1,95 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
-import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
-import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Member;
-import com.ft_transcendence.company_jobs.services.CompanyService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.UUID;
-
-@RestController
+@org.springframework.web.bind.annotation.RestController
 //rest controller tell spring that this class will handle the restapi request
-@RequestMapping("/companies")
-//every single endpoint inside this class lives inside the /companies
-@CrossOrigin(origins = "*")
+//@org.springframework.web.bind.annotation.RequestMapping("/companies")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class CompanyController {
-    private static final long MAX_LOGO_SIZE = 5 * 1024 * 1024;
-    private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
-    private final CompanyService companyService;
+//    private static final long MAX_LOGO_SIZE = 10 * 1024 * 1024;
+    private static final java.nio.file.Path UPLOAD_DIRECTORY = java.nio.file.Paths.get("uploads").toAbsolutePath().normalize();
+    private final com.ft_transcendence.company_jobs.services.CompanyService companyService;
 
-    public CompanyController(CompanyService companyService) {
+    public CompanyController(com.ft_transcendence.company_jobs.services.CompanyService companyService) {
         this.companyService = companyService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
-        return ResponseEntity.ok(companyService.getCompanyById(id));
+    @org.springframework.web.bind.annotation.GetMapping("/companies/{id}")
+    public org.springframework.http.ResponseEntity<com.ft_transcendence.company_jobs.Entities.Company> getCompany(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        return org.springframework.http.ResponseEntity.ok(companyService.getCompanyById(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Company> updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto updateDto) {
-        return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
+    @org.springframework.web.bind.annotation.PutMapping("/companies/{id}")
+    public org.springframework.http.ResponseEntity<com.ft_transcendence.company_jobs.Entities.Company> updateCompany(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto updateDto) {
+        return org.springframework.http.ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
     }
 
-    @PostMapping
-    public ResponseEntity<Company> createNewCompany(@Valid @RequestBody CompanyUpdateDto companyDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto));
+    @org.springframework.web.bind.annotation.PostMapping("/companies")
+    public org.springframework.http.ResponseEntity<com.ft_transcendence.company_jobs.Entities.Company> createNewCompany(
+            @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto companyDto) {
+        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(companyService.createCompany(companyDto));
     }
 
-    @GetMapping("/{companyId}/members")
-    public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) {
-        return ResponseEntity.ok(companyService.getCompanyMembers(companyId));
+    @org.springframework.web.bind.annotation.GetMapping("/companies/{companyId}/members")
+    public org.springframework.http.ResponseEntity<java.util.List<com.ft_transcendence.company_jobs.Entities.Member>> getCompanyMembers(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID companyId) {
+        return org.springframework.http.ResponseEntity.ok(companyService.getCompanyMembers(companyId));
     }
 
-    @PostMapping("/{companyId}/members/{userId}")
-    public ResponseEntity<String> hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+    @org.springframework.web.bind.annotation.PostMapping("/companies/{companyId}/members/{userId}")
+    public org.springframework.http.ResponseEntity<String> hireEmployee(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID companyId,
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID userId) {
         companyService.hireEmployee(companyId, userId);
-        return ResponseEntity.ok("Employee Hired Successfully!");
+        return org.springframework.http.ResponseEntity.ok("Employee Hired Successfully!");
     }
 
-    @DeleteMapping("/{companyId}/members/{userId}")
-    public ResponseEntity<String> fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+    @org.springframework.web.bind.annotation.DeleteMapping("/companies/{companyId}/members/{userId}")
+    public org.springframework.http.ResponseEntity<String> fireEmployee(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID companyId,
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID userId) {
         companyService.fireEmployee(companyId, userId);
-        return ResponseEntity.ok("Employee Removed Successfully!");
+        return org.springframework.http.ResponseEntity.ok("Employee Removed Successfully!");
     }
+
+
+
+
+
+
+    //===================================================================================================================================================================================================================================
+
+
+
+
+
     //store the member in database with link each one with its own company and delet it
-    @PostMapping("/{id}/upload-logo")
-    public ResponseEntity<String> uploadLogo(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+    @org.springframework.web.bind.annotation.PostMapping("/companies/{id}/upload-logo")
+    public org.springframework.http.ResponseEntity<String> uploadLogo(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @org.springframework.web.bind.annotation.RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         try {
             companyService.getCompanyById(id);
             String fileName = storeLogo(file);
 
+<<<<<<< HEAD
             String fileUrl = "http://localhost:9000/api/v1/companies/uploads/" + fileName;
+=======
+            //generates the url based on the current request environment
+            String fileUrl = org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path("/uploads/")
+                    .path(fileName)
+                    .toUriString();
+>>>>>>> c82538f34c6204a894dcd0ef8f4ebbc9d646709b
 
-            CompanyUpdateDto updateDto = new CompanyUpdateDto(
+            com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto updateDto = new com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto(
                     null, null, fileUrl, null, null, null, null, null, null, null, null, null
             );
             companyService.updateCompanyProfile(id, updateDto);
-            return ResponseEntity.ok(fileUrl);
-        } catch (IOException e) {
+            return org.springframework.http.ResponseEntity.ok(fileUrl);
+        } catch (java.io.IOException e) {
             throw new IllegalStateException("could not store the logo", e);
         }
     }
@@ -89,6 +99,7 @@ public class CompanyController {
             Path filePath = Paths.get("uploads").toAbsolutePath().normalize().resolve(filename).normalize();
             org.springframework.core.io.Resource resource = new org.springframework.core.io.UrlResource(filePath.toUri());
 
+<<<<<<< HEAD
             if (resource.exists() && resource.isReadable()) {
                 String contentType = Files.probeContentType(filePath);
                 if (contentType == null) contentType = "image/jpeg"; // Safe fallback
@@ -106,39 +117,45 @@ public class CompanyController {
     @DeleteMapping("/{id}/upload-logo")
     public ResponseEntity<String> deleteLogo(@PathVariable UUID id) {
         Company company = companyService.getCompanyById(id);
+=======
+    @org.springframework.web.bind.annotation.DeleteMapping("/companies/{id}/upload-logo")
+    public org.springframework.http.ResponseEntity<String> deleteLogo(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        com.ft_transcendence.company_jobs.Entities.Company company = companyService.getCompanyById(id);
+>>>>>>> c82538f34c6204a894dcd0ef8f4ebbc9d646709b
         String currentLogoUrl = company.getLogoUrl();
 
         if (currentLogoUrl != null && !currentLogoUrl.isBlank()) {
             try {
                 String fileName = currentLogoUrl.substring(currentLogoUrl.lastIndexOf("/") + 1);
-                Path filePath = UPLOAD_DIRECTORY.resolve(fileName).normalize();
-                Files.deleteIfExists(filePath);
-            } catch (IOException e) {
+                java.nio.file.Path filePath = UPLOAD_DIRECTORY.resolve(fileName).normalize();
+                java.nio.file.Files.deleteIfExists(filePath);
+            } catch (java.io.IOException e) {
                 System.err.println("Could not delete old logo file: " + e.getMessage());
             }
         }
 
-        CompanyUpdateDto updateDto = new CompanyUpdateDto(
+        com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto updateDto = new com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto(
                 null, null, "", null, null, null, null, null, null, null, null, null
         );
         companyService.updateCompanyProfile(id, updateDto);
 
-        return ResponseEntity.ok("Logo removed successfully");
+        return org.springframework.http.ResponseEntity.ok("Logo removed successfully");
     }
 
-    private String storeLogo(MultipartFile file) throws IOException {
-        if (file.isEmpty() || file.getSize() > MAX_LOGO_SIZE || !isImage(file)) {
-            throw new IllegalArgumentException("logo must be a valid image smaller than 5 mb");
-        }
-        Files.createDirectories(UPLOAD_DIRECTORY);
-        String fileName = UUID.randomUUID() + imageExtension(file.getContentType());
-        Files.copy(file.getInputStream(), UPLOAD_DIRECTORY.resolve(fileName));
+    private String storeLogo(org.springframework.web.multipart.MultipartFile file) throws java.io.IOException {
+//        if (file.isEmpty() || file.getSize() > MAX_LOGO_SIZE || !isImage(file)) {
+//            throw new IllegalArgumentException("logo must be a valid image smaller than 5 mb");
+//        }
+        java.nio.file.Files.createDirectories(UPLOAD_DIRECTORY);
+        String fileName = java.util.UUID.randomUUID() + imageExtension(file.getContentType());
+        java.nio.file.Files.copy(file.getInputStream(), UPLOAD_DIRECTORY.resolve(fileName));
         return fileName;
     }
 
-    private boolean isImage(MultipartFile file) throws IOException {
+    private boolean isImage(org.springframework.web.multipart.MultipartFile file) throws java.io.IOException {
         try (var input = file.getInputStream()) {
-            BufferedImage image = ImageIO.read(input);
+            java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(input);
             return image != null;
         }
     }
