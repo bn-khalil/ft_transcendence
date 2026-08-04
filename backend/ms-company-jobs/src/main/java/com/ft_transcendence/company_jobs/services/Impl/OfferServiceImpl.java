@@ -33,12 +33,12 @@ public class OfferServiceImpl implements OfferService {
 
     @Transactional(readOnly = true)
     @Override
-    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Double userLon, Double userLat, Pageable pageable) {
+    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobTypes, Double userLon, Double userLat, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
         String pattern = null;
         if (hasSearch)
             pattern = "%" + searchKey.trim() + "%";
-        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobType, categories, userLon, userLat, pageable).map(OfferMapper::toDto);
+        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobTypes, categories, userLon, userLat, pageable).map(OfferMapper::toDto);
 
         return new ResponsePage<>(
                 dtoPage.getContent(),

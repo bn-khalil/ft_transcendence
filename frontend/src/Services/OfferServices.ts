@@ -4,16 +4,15 @@ import type { searchQueries } from "./Types";
 
 export const offersList = async (searchObject: searchQueries ) => {
     try {
-        console.log(searchObject)
         const response = await apiClient.get("/offers",{params:{
             page: searchObject?.page,
+            size: 7,
             search: searchObject?.searchKey || undefined,
             categories: searchObject?.categories,
-            jobType: searchObject?.jobType,
-            userLon: searchObject.userLon,
-            userLat: searchObject.userLat,
+            jobtypes: searchObject?.jobTypes,
+            userLon: searchObject?.userLon || 0.0,
+            userLat: searchObject?.userLat || 0.0,
         }});
-        console.log(response)
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"
