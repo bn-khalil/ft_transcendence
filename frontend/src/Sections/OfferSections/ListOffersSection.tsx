@@ -6,9 +6,10 @@ import { ListFilter, X } from "lucide-react";
 import Pagination from "../../Components/Common/PaginationComponent";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
-import { jobTypes, listCategories, type ListOfferProps, type Offer, type Page, type searchQueries } from "../../Services/Types";
+import { type ListOfferProps, type Offer, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
+import { jobTypes, listCategories } from "../../constants/Filters";
 
 function ListOffersSection({search, onSearch}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
@@ -63,7 +64,7 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
 	}
 
   return (
-      <section className="w-full grid grid-cols-12 relative mb-20 mt-16 h-screen">
+      <section className="w-full grid grid-cols-12 relative mb-20 mt-16">
           <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-2 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
           <div className="md:hidden flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="font-bold text-gray-900 text-sm">Filters</span>

@@ -22,8 +22,8 @@ export interface searchQueries{
     jobTypes?: string[], 
     page?: number,
     totalItems?: number,
-    userLon: number, 
-    userLat: number
+    userLon?: number, 
+    userLat?: number
 }
 
 export interface FilterSectionType{
@@ -57,6 +57,10 @@ export interface Page {
     hasNext: boolean,
     hasPrevious: boolean
 }
-    
-export const jobTypes = ["FULL_TIME", "PART_TIME", "REMOTE" ,"INTERNSHIP"];
-export const listCategories = ["TECHNOLOGY", "DESIGN", "MARKETING" ,"BUSINESS", "ENGINEERING", "FINANCE"];
+
+export interface City {
+  name: string,
+  label: string,
+  lat: number,
+  lon: number
+}

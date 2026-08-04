@@ -5,8 +5,6 @@ import type { searchQueries } from "../../Services/Types";
 
 function SearchOfferPage() {
 	const [search, setSearch] = useState<searchQueries>({
-            userLon: -6.9063, 
-            userLat: 32.881,
             page: 0
     });
 
