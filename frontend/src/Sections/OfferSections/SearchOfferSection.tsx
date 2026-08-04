@@ -1,20 +1,28 @@
 import { ChevronDown, MapPin, Search } from "lucide-react"
 import Button from "../../Components/Common/Button"
-import type { SearchOfferProps } from "../../Services/Types"
+import type { City, SearchOfferProps } from "../../Services/Types"
 import { useState } from "react"
+import { CITIES } from "../../constants/cities";
 
 function SearchOfferSection({search, onSearch}: SearchOfferProps) {
 
   const [searchKey, setSearchKey] = useState(search?.searchKey || "");
-  // const [location, setLocation] = useState(search?. || "");
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState<City>();
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (searchKey == null || searchKey == "")
-      return ;
     onSearch({
       searchKey: searchKey
     })
+  }
+
+  const handleSelectCity = (selectedCity: City) => {
+    if (selectedCity){
+      onSearch({userLon: selectedCity.lon, userLat: selectedCity.lat})
+      setIsOpen(false);
+      setSelectedCity(selectedCity);
+    }
   }
   
 
@@ -51,19 +59,40 @@ function SearchOfferSection({search, onSearch}: SearchOfferProps) {
               />
             </div>
 
-            <div className="flex-1 flex items-center justify-between gap-3 px-4 py-2">
-            <div className="flex items-center gap-3 w-full">
-              <MapPin className="w-5 h-5 text-gray-800 " />
-              <div className="relative w-full">
-                <select className="w-full appearance-none text-sm text-gray-800 pr-8 focus:outline-none cursor-pointer border-b border-gray-200 focus:border-gray-400 py-1 transition-colors">
-                  <option value="florence">Florence, Italy</option>
-                  <option value="remote">Remote</option>
-                  <option value="newyork">New York, USA</option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-gray-400 absolute right-1 top-1/2 -translate-y-1/2" />
-              </div>
+            <div className="relative flex-1 flex items-center justify-between gap-3 px-4 py-2">
+              <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full flex items-center justify-between text-sm text-gray-800 border-b border-gray-200 focus:border-gray-400 py-2 px-1 transition-colors cursor-pointer bg-transparent text-left"
+              >
+                <div className="flex items-center gap-2 truncate">
+                  <MapPin className="w-4 h-4 text-gray-500 shrink-0" />
+                  <span className="font-medium text-gray-400 ">{selectedCity?.label || "select location"}</span>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+            {isOpen && (
+              
+              <ul className="absolute z-50 left-0 right-0 top-full mt-2 bg-white border border-gray-100 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 space-y-1">
+                {CITIES.map((city) => {
+                  const isSelected = selectedCity?.name === city.name;
+                  return (
+                    <li
+                      key={city.name}
+                      onClick={() => handleSelectCity(city)}
+                      className={`px-3 py-2 text-sm rounded-lg cursor-pointer transition-colors duration-150 flex items-center justify-between ${
+                        isSelected
+                          ? 'bg-global text-white font-semibold'
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      <span>{city.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             </div>
-          </div>
           <form action="" onSubmit={handleSubmit}>
             <Button type="submit" value="Search"/>
           </form>

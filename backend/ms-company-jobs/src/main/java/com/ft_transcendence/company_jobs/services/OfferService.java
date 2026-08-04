@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OfferService {
-    ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, JobTypes jobType, Double userLon, Double userLat, Pageable pageable);
+    ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobType, Double userLon, Double userLat, Pageable pageable);
     OfferDto createNewOffer(OfferDto offerDto);
     OfferDto getOfferById(UUID offerId);
     OfferDto editOffer(UUID offerId, OfferDto offerDto);
