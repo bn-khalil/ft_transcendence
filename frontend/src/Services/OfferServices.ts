@@ -1,3 +1,4 @@
+
 import { apiClient } from "./api"
 import type { searchQueries } from "./Types";
 
@@ -13,6 +14,17 @@ export const offersList = async (searchObject: searchQueries ) => {
             userLon: searchObject?.userLon || 0.0,
             userLat: searchObject?.userLat || 0.0,
         }});
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+export const getOffer = async (id: string) => {
+    try {
+        console.log(`/offers/${id}`)
+        const response = await apiClient.get(`/offers/${id}`)
+        console.log(response);
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"
