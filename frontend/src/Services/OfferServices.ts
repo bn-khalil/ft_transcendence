@@ -3,15 +3,15 @@ import type { searchQueries } from "./Types";
 
 
 export const offersList = async (searchObject: searchQueries ) => {
-    console.log(searchObject);
     try {
         const response = await apiClient.get("/offers",{params:{
             page: searchObject?.page,
+            size: 7,
             search: searchObject?.searchKey || undefined,
             categories: searchObject?.categories,
             jobtypes: searchObject?.jobTypes,
-            userLon: searchObject.userLon,
-            userLat: searchObject.userLat,
+            userLon: searchObject?.userLon || 0.0,
+            userLat: searchObject?.userLat || 0.0,
         }});
         return response;
     } catch (error: any) {
