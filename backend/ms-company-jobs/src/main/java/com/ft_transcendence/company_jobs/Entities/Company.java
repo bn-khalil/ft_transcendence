@@ -24,6 +24,7 @@ public class Company extends BaseEntity {
     private String companyTeam;
 
     @ElementCollection
+//    @ElementCollection
     @CollectionTable(name = "company_social_links", joinColumns = @JoinColumn(name = "company_id"))
     private List<String> socialLinks;
 
