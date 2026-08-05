@@ -7,7 +7,7 @@ export const offersList = async (searchObject: searchQueries ) => {
     try {
         const response = await apiClient.get("/offers",{params:{
             page: searchObject?.page,
-            size: 7,
+            size: searchObject?.size || 7,
             search: searchObject?.searchKey || undefined,
             categories: searchObject?.categories,
             jobtypes: searchObject?.jobTypes,
@@ -22,9 +22,7 @@ export const offersList = async (searchObject: searchQueries ) => {
 
 export const getOffer = async (id: string) => {
     try {
-        console.log(`/offers/${id}`)
         const response = await apiClient.get(`/offers/${id}`)
-        console.log(response);
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"

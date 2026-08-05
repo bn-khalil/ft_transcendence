@@ -21,6 +21,7 @@ export interface searchQueries{
     categories?: string[], 
     jobTypes?: string[], 
     page?: number,
+    size?: number,
     totalItems?: number,
     userLon?: number, 
     userLat?: number
