@@ -10,14 +10,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 // import org.springframework.web.bind.annotation.CrossOrigin;
-// import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 // import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 // import org.springframework.web.multipart.MultipartFile;
 // import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -36,47 +30,21 @@ public class CompanyController {
     // private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
     private final CompanyService companyService;
 
-    public CompanyController(CompanyService companyService) {
-        this.companyService = companyService;
-    }
+    public CompanyController(CompanyService companyService) { this.companyService = companyService; }
 
-    @GetMapping("/companies/{id}")
-    public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
-        return ResponseEntity.ok(companyService.getCompanyById(id));
-    }
+    //company
+    @GetMapping("/companies/{id}")  public ResponseEntity<Company> getCompany(@PathVariable UUID id) {  return ResponseEntity.ok(companyService.getCompanyById(id));   }
+    @PutMapping("/companies/{id}")  public ResponseEntity<Company> updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto updateDto) { return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto)); }
+    @PostMapping("/companies/") public ResponseEntity<Company> createNewCompany(@Valid @RequestBody CompanyUpdateDto companyDto) { return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto)); }
 
-    @PutMapping("/companies/{id}")
-    public ResponseEntity<Company> updateCompany(@PathVariable UUID id,
-            @Valid @RequestBody CompanyUpdateDto updateDto) {
-        return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
-    }
+    //@PathVariable : extract and convert the id from the request and add it as UUID in the param of the method
+    //@Valid: check the converted object against its validation rules (like @NotBlank, @Size) before letting the method run — rejects the request with a 400 if any rule fails
+    //@RequestBody : take the JSON and convert it to object in our class
 
-    @PostMapping("/companies/")
-    public ResponseEntity<Company> createNewCompany(
-            @Valid @RequestBody CompanyUpdateDto companyDto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto));
-    }
-
-    @GetMapping("/companies/{companyId}/members")
-    public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) {
-        return ResponseEntity.ok(companyService.getCompanyMembers(companyId));
-    }
-
-    // @PostMapping("/companies/{companyId}/members/{userId}")
-    // public ResponseEntity<String> hireEmployee(
-    //         @PathVariable UUID companyId,
-    //         @PathVariable UUID userId) {
-    //     companyService.hireEmployee(companyId, userId);
-    //     return ResponseEntity.ok("Employee Hired Successfully!");
-    // }
-
-    // @DeleteMapping("/companies/{companyId}/members/{userId}")
-    // public ResponseEntity<String> fireEmployee(
-    //         @PathVariable UUID companyId,
-    //         @PathVariable UUID userId) {
-    //     companyService.fireEmployee(companyId, userId);
-    //     return ResponseEntity.ok("Employee Removed Successfully!");
-    // }
+    //members
+    @GetMapping("/companies/{companyId}/members")  public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) { return ResponseEntity.ok(companyService.getCompanyMembers(companyId));}
+    @PostMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> hireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.hireEmployee(companyId, userId);return ResponseEntity.ok("Employee Hired Successfully!"); }
+    @DeleteMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> fireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.fireEmployee(companyId, userId); return ResponseEntity.ok("Employee Removed Successfully!");}
 
     // store the member in database with link each one with its own company and
     // delet it
