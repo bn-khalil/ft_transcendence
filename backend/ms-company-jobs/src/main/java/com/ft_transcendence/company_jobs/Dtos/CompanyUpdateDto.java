@@ -1,9 +1,9 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
 import java.util.List;
-import jakarta.validation.constraints.NotBlank;
+// import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+// import jakarta.validation.constraints.Size;
 
 public record CompanyUpdateDto(
         String name,
