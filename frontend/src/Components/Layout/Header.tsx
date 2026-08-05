@@ -20,7 +20,7 @@ function Header() {
 
     return (
         <header className="w-full bg-white border-gray-100">
-            <nav className="container mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
+            <nav className="w-[75%] max-md:w-[95%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
                 <div className="flex items-center">
                     <Logo className="text-black" />
                     
