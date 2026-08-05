@@ -58,8 +58,8 @@ public class CompanyServiceImpl implements CompanyService {
             existingCompany.setBio(updateDto.bio());
         if (updateDto.url() != null)
             existingCompany.setUrl(updateDto.url());
-        if (updateDto.companyOffers() != null)
-            existingCompany.setCompanyOffers(updateDto.companyOffers());
+        // if (updateDto.companyOffers() != null)
+        //     existingCompany.setCompanyOffers(updateDto.companyOffers());
         if (updateDto.companyTeam() != null)
             existingCompany.setCompanyTeam(updateDto.companyTeam());
         if (updateDto.industry() != null)
@@ -69,7 +69,7 @@ public class CompanyServiceImpl implements CompanyService {
         if (updateDto.foundedDate() != null)
             existingCompany.setFoundedDate(updateDto.foundedDate());
         existingCompany.setSocialLinks(replaceList(existingCompany.getSocialLinks(), updateDto.socialLinks()));
-        existingCompany.setPhotoUrls(replaceList(existingCompany.getPhotoUrls(), updateDto.photoUrls()));
+        // existingCompany.setPhotoUrls(replaceList(existingCompany.getPhotoUrls(), updateDto.photoUrls()));
         return existingCompany;
     }
 
