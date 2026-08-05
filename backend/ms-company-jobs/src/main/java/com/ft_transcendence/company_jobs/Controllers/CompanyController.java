@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+// import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +32,7 @@ import java.util.UUID;
 @RestController
 //rest controller tell spring that this class will handle the restapi request
 //@RequestMapping("/companies")
-@CrossOrigin(origins = "*")
+// @CrossOrigin(origins = "*")
 public class CompanyController {
     private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
     private final CompanyService companyService;
@@ -53,7 +53,7 @@ public class CompanyController {
         return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
     }
 
-    @PostMapping
+    @PostMapping("/companies/")
     public ResponseEntity<Company> createNewCompany(
             @Valid @RequestBody CompanyUpdateDto companyDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto));
