@@ -32,8 +32,8 @@ public class Company extends BaseEntity {
     @Column(length = 1000)
     private String url;
 
-    @Column(columnDefinition = "TEXT")
-    private String companyOffers;
+    // @Column(columnDefinition = "TEXT")
+    // private String companyOffers;
 
     @Column(columnDefinition = "TEXT")
     private String companyTeam;
