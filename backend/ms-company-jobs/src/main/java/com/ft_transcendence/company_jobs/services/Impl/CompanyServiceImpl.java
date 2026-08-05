@@ -9,10 +9,10 @@ import com.ft_transcendence.company_jobs.repositories.MemberRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
@@ -41,12 +41,10 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     public Company createCompany(CompanyUpdateDto companyDto) {
         if (companyDto.name() == null || companyDto.name().isBlank()) {
-            //business rule: every company needs a readable name
             throw new IllegalArgumentException("company name is required");
         }
         return companyRepository.save(applyProfileChanges(new Company(), companyDto));
     }
-    //check if two company hase the same name
     private Company applyProfileChanges(Company existingCompany, CompanyUpdateDto updateDto) {
         if (updateDto.name() != null)
             existingCompany.setName(updateDto.name());
@@ -58,8 +56,6 @@ public class CompanyServiceImpl implements CompanyService {
             existingCompany.setBio(updateDto.bio());
         if (updateDto.url() != null)
             existingCompany.setUrl(updateDto.url());
-        // if (updateDto.companyOffers() != null)
-        //     existingCompany.setCompanyOffers(updateDto.companyOffers());
         if (updateDto.companyTeam() != null)
             existingCompany.setCompanyTeam(updateDto.companyTeam());
         if (updateDto.industry() != null)
@@ -69,7 +65,6 @@ public class CompanyServiceImpl implements CompanyService {
         if (updateDto.foundedDate() != null)
             existingCompany.setFoundedDate(updateDto.foundedDate());
         existingCompany.setSocialLinks(replaceList(existingCompany.getSocialLinks(), updateDto.socialLinks()));
-        // existingCompany.setPhotoUrls(replaceList(existingCompany.getPhotoUrls(), updateDto.photoUrls()));
         return existingCompany;
     }
 
@@ -109,8 +104,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     @Transactional
     public void fireEmployee(UUID companyId, UUID userId) {
-        Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId)
-                .orElseThrow(() -> new NotFoundException("Employee not found in this company"));
+        Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId).orElseThrow(() -> new NotFoundException("Employee not found in this company"));
         memberRepository.delete(member);
     }
 

@@ -25,16 +25,16 @@ public class CompanyJobApplication {
             Company activeCompany;
 
             if (existingCompanies.isEmpty()) {
-                System.out.println("No company found. Seeding default company data...");
+                System.out.println("default company data...");
                 Company defaultCompany = new Company();
-                defaultCompany.setName("Nomad");
-                defaultCompany.setDescription("Nomad is part of the Information Technology Industry. We believe travellers want to experience real life and meet local people.");
-                defaultCompany.setIndustry("Technology");
+                defaultCompany.setName("test");
+                defaultCompany.setDescription("description test");
+                defaultCompany.setIndustry("tech");
                 defaultCompany.setEmployees("1 - 50");
                 defaultCompany.setFoundedDate("2021-07-31");
                 activeCompany = companyService.createCompany(defaultCompany);
             } else {
-                System.out.println("Company already exists in database. Fetching...");
+                System.out.println("deja kayna");
                 activeCompany = existingCompanies.get(0);
             }
 
