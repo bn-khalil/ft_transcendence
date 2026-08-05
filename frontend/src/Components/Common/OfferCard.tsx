@@ -1,10 +1,14 @@
 
+import { useNavigate } from 'react-router-dom'
 import type { Offer } from '../../Services/Types'
 import Button from './Button'
 
 function OfferCard({offer}:{offer:Offer}) {
+
+  const navigate = useNavigate();
+
   return (
-    <div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex   justify-between gap-6 hover:shadow-md transition-all">
+    <div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md transition-all" onClick={()=> navigate(`/job/${offer.id}`)}>
       
       <div className="flex items-start gap-4">
         <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>

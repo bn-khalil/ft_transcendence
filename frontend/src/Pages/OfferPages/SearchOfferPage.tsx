@@ -17,10 +17,10 @@ function SearchOfferPage() {
     }; 
 
     return (
-        <>
+        <div className="w-[75%] max-md:w-[95%] mx-auto">
             <SearchOfferSection search={search} onSearch={handleSearchChange}/>
             <ListOffersSection search={search} onSearch={handleSearchChange}/>
-        </>
+        </div>
     );
 }
 

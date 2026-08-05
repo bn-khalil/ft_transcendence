@@ -1,0 +1,70 @@
+import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
+import HeroApply from '../../Sections/OfferSections/HeroApply'
+import { useParams } from 'react-router-dom'
+import type { Offer, searchQueries } from '../../Services/Types';
+import { useEffect, useState } from 'react';
+import { getOffer, offersList } from '../../Services/OfferServices';
+import { HttpStatusCode } from 'axios';
+import CompanySection from '../../Sections/OfferSections/CompanySection';
+import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
+
+function OfferPage() {
+
+	const {id} = useParams();
+
+	const [offer, setOffer] = useState<Offer>();
+    const [offers, setOffers] = useState<Offer[]>();
+
+    const fetchOfferData = async () =>{
+        try {
+            if (!id)
+                return; // should display a message here for inform
+            const response = await getOffer(id);
+            if (response && response.status == HttpStatusCode.Ok)
+                setOffer(response.data);
+        } catch (error) {
+            // display here
+        }
+    }
+
+    const fetchSimilarOffers = async () => {
+        try {
+            if (!offer)
+                return ;
+            const searchObject: searchQueries  = {
+                page:0,
+                size: 8,
+                categories: offer.offerCategories,
+                userLat: offer.latitude,
+                userLon: offer.longitude
+            }
+            const response = await offersList(searchObject);
+            if (response && response.status == HttpStatusCode.Ok)
+                setOffers(response.data.content);
+        } catch (error) {
+            // display here
+        }
+    }
+
+    useEffect(()=>{
+        console.log(offer)
+        fetchOfferData();
+        console.log(offer)
+    },[id])
+
+    useEffect(()=>{
+        fetchSimilarOffers();
+    },[offer])
+
+
+	return (
+		<>
+			<HeroApply offer={offer}/>
+			<DetailsOfferSection offer={offer}/>
+            <CompanySection/>
+            <SimilarJobsSection similarJobs={offers}/>
+		</>
+	)
+}
+
+export default OfferPage

@@ -7,7 +7,7 @@ const MainLayoutNavbar = () => {
         <div className='text-gray-500 text-sm font-sans'>
             {/* check header is not authenticated */}
             <Header/>
-            <main className='container mx-auto'>
+            <main className=''>
                 <Outlet/>
             </main>
             <Footer/>
