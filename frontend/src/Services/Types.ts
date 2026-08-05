@@ -3,7 +3,8 @@ import type React from "react"
 export interface ButtonProps{
     value: string,
     className?: string,
-    type?: "button" | "submit" | "reset" | undefined
+    type?: "button" | "submit" | "reset" | undefined,
+    onClick?:()=>void
 }
 
 export interface SearchOfferProps{
@@ -64,4 +65,9 @@ export interface City {
   label: string,
   lat: number,
   lon: number
+}
+
+export interface AppaySectionProps {
+  close: boolean,
+  onClose?: ()=>void
 }

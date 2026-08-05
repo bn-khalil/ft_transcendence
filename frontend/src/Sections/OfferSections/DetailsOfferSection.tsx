@@ -3,7 +3,7 @@ import type { Offer } from '../../Services/Types';
 import { format } from 'date-fns';
 
 export interface DetailsOfferSectionProps {
-    offer?: Offer   
+    offer?: Offer ,
 }
 
 
