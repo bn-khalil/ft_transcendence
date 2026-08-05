@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,8 +29,8 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-//rest controller tell spring that this class will handle the restapi request
-//@RequestMapping("/companies")
+// rest controller tell spring that this class will handle the restapi request
+// @RequestMapping("/companies")
 // @CrossOrigin(origins = "*")
 public class CompanyController {
     private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
@@ -47,8 +46,7 @@ public class CompanyController {
     }
 
     @PutMapping("/companies/{id}")
-    public ResponseEntity<Company> updateCompany(
-            @PathVariable UUID id,
+    public ResponseEntity<Company> updateCompany(@PathVariable UUID id,
             @Valid @RequestBody CompanyUpdateDto updateDto) {
         return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
     }
@@ -64,23 +62,25 @@ public class CompanyController {
         return ResponseEntity.ok(companyService.getCompanyMembers(companyId));
     }
 
-    @PostMapping("/companies/{companyId}/members/{userId}")
-    public ResponseEntity<String> hireEmployee(
-            @PathVariable UUID companyId,
-            @PathVariable UUID userId) {
-        companyService.hireEmployee(companyId, userId);
-        return ResponseEntity.ok("Employee Hired Successfully!");
-    }
+    // @PostMapping("/companies/{companyId}/members/{userId}")
+    // public ResponseEntity<String> hireEmployee(
+    //         @PathVariable UUID companyId,
+    //         @PathVariable UUID userId) {
+    //     companyService.hireEmployee(companyId, userId);
+    //     return ResponseEntity.ok("Employee Hired Successfully!");
+    // }
 
-    @DeleteMapping("/companies/{companyId}/members/{userId}")
-    public ResponseEntity<String> fireEmployee(
-            @PathVariable UUID companyId,
-            @PathVariable UUID userId) {
-        companyService.fireEmployee(companyId, userId);
-        return ResponseEntity.ok("Employee Removed Successfully!");
-    }
+    // @DeleteMapping("/companies/{companyId}/members/{userId}")
+    // public ResponseEntity<String> fireEmployee(
+    //         @PathVariable UUID companyId,
+    //         @PathVariable UUID userId) {
+    //     companyService.fireEmployee(companyId, userId);
+    //     return ResponseEntity.ok("Employee Removed Successfully!");
+    // }
 
-    //store the member in database with link each one with its own company and delet it
+    // store the member in database with link each one with its own company and
+    // delet it
+
     @PostMapping("/companies/{id}/upload-logo")
     public ResponseEntity<String> uploadLogo(
             @PathVariable UUID id,
@@ -88,14 +88,13 @@ public class CompanyController {
         try {
             companyService.getCompanyById(id);
             String fileName = storeLogo(file);
-            //generates the url based on the current request environment
+            // generates the url based on the current request environment
             String fileUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
                     .path("/uploads/")
                     .path(fileName)
                     .toUriString();
             CompanyUpdateDto updateDto = new CompanyUpdateDto(
-                    null, null, fileUrl, null, null, null, null, null, null, null, null, null
-            );
+                    null, null, fileUrl, null, null, null, null, null, null, null);
             companyService.updateCompanyProfile(id, updateDto);
             return ResponseEntity.ok(fileUrl);
         } catch (IOException e) {
@@ -116,9 +115,7 @@ public class CompanyController {
                 System.err.println("Could not delete old logo file: " + e.getMessage());
             }
         }
-        CompanyUpdateDto updateDto = new CompanyUpdateDto(
-                null, null, "", null, null, null, null, null, null, null, null, null
-        );
+        CompanyUpdateDto updateDto = new CompanyUpdateDto(null, null, "", null, null, null, null, null, null, null);
         companyService.updateCompanyProfile(id, updateDto);
         return ResponseEntity.ok("Logo removed successfully");
     }
