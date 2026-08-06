@@ -1,0 +1,61 @@
+const  CompanySection = () => {
+  return (
+    <section className="w-[75%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 border-t border-slate-200">
+      <div className="mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+        
+        <div className="flex-1 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 max-md:w-12 max-md:h-12 bg-linear-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-md">
+              <span className="text-white text-3xl font-black">S</span>
+            </div>
+            
+            <div>
+              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">Stripe</h2>
+              <a href="#" className=" items-center gap-2 text-orange-500 hover:text-orange-600 text-sm transition-colors pt-2" >
+                Read more about Stripe 
+                <span className="text-lg">→</span>
+              </a>
+            </div>
+          </div>
+
+          <p className=" text-sm md:text-base leading-relaxed">
+            Stripe is a technology company that builds economic infrastructure for the internet. 
+            Businesses of every size—from new startups to public companies—use our software to accept 
+            payments and manage their businesses online.
+          </p>
+        </div>
+
+        <div className="w-full lg:w-auto flex flex-col sm:flex-row gap-4 items-center">
+
+          <div className="w-full sm:w-80 h-64 sm:h-72 overflow-hidden">
+            <img 
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" 
+              alt="Team meeting" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div className="flex sm:flex-col gap-4 w-full sm:w-48">
+            <div className="w-full h-30 sm:h-34 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?auto=format&fit=crop&w=500&q=80" 
+                alt="Office work" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="w-full h-30 sm:h-34 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=500&q=80" 
+                alt="Presentation" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+export default CompanySection;

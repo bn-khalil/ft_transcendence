@@ -1,0 +1,31 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import LandingPage from "../Pages/LandingPage.tsx";
+import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
+import PageNotFound from '../Pages/PageNotFound.tsx';
+import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
+import MainLayoutSidebar from '../Components/Layout/MainLayoutSidebar.tsx';
+import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
+
+function AppRoutes() {
+    return (
+        <BrowserRouter>
+            <Routes>
+
+                <Route element={<MainLayoutNavbar/>}>
+                    <Route index element={<LandingPage />} />
+                    <Route path="/find-jobs" element={<SearchOfferPage/>} />
+                    <Route path="/job/:id" element={<OfferPage/>} />
+                    {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                </Route>
+
+                <Route element={<MainLayoutSidebar/>}>
+
+                </Route>
+
+                <Route path="*" element={<PageNotFound/>} />
+            </Routes>
+        </BrowserRouter>
+    );
+}
+
+export default AppRoutes;

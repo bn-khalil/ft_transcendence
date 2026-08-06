@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+
+  --color-global: #f97316;
+  --color-global-hover: #ea580c;
+  --color-global-light: rgba(249, 115, 22, 0.04);
+
+  --font-display: "Playfair Display", serif;
+  --font-sans: "Open Sans", sans-serif;
+}
