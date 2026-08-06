@@ -14,7 +14,9 @@ export interface SearchOfferProps{
 
 export interface ListOfferProps{
   search: searchQueries,
-  onSearch: any
+  onSearch: any,
+  onOpen: any,
+  setOffer: any
 }
 
 export interface searchQueries{
@@ -69,5 +71,15 @@ export interface City {
 
 export interface AppaySectionProps {
   close: boolean,
-  onClose?: ()=>void
+  onClose?: ()=>void,
+  offer?: Offer
+}
+
+export interface Application {
+  offerId: string,
+  userId: string,
+  reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  applicationEmail: string,
+  applicationPhone: string,
+  applicationUrls: String[]
 }

@@ -58,7 +58,7 @@ function OfferPage() {
         fetchSimilarOffers();
     },[offer])
 
-    console.log(close)
+
 
 	return (
 		<div className='relative'>
@@ -66,7 +66,7 @@ function OfferPage() {
 			<DetailsOfferSection offer={offer}/>
             <CompanySection/>
             <SimilarJobsSection similarJobs={offers}/>
-            <ApplaySection close={open} onClose={()=>setOpen(false)} />
+            <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
 		</div>
 	)
 }

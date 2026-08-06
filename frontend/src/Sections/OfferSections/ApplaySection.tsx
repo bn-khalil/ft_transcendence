@@ -1,16 +1,26 @@
 import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
-import type { AppaySectionProps } from "../../Services/Types";
+import type { AppaySectionProps, Application } from "../../Services/Types";
+import { createApplication } from "../../Services/ApplicationServices";
 
-function ApplaySection({onClose, close}:AppaySectionProps) {
+function ApplaySection({onClose, close, offer}:AppaySectionProps) {
+  const handleSubmit = async(e: any) => {
+    e.preventDefault();
+    try {
+      const application = {
+        offerId:
+      }
+      const response = await createApplication();
+    } catch (error: any) {
+      
+    }
+  }
+
   return (
     <div className={`${close ? "fixed" : "hidden"} top-0 right-0 z-50 w-full h-screen overflow-hidden bg-orange-200/60 flex items-center justify-center`} onClick={onClose}>
-        <div className="w-[35%] max-lg:w-[60%] max-md:w-[92%] h-[90%] py-10 bg-white p-6 overflow-y-auto relative shadow-lg" onClick={(e)=>e.stopPropagation()}>
+        <div className="w-[35%] max-lg:w-[60%] max-md:w-[92%] py-10 bg-white p-6 overflow-y-auto relative shadow-lg" onClick={(e)=>e.stopPropagation()}>
             
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 cursor-pointer text-gray-400 hover:text-gray-600 font-bold text-lg"
-            >
+            <button onClick={onClose} className="absolute top-4 right-4 cursor-pointer text-gray-400 hover:text-gray-600 font-bold text-lg">
               ✕
             </button>
 
@@ -19,14 +29,14 @@ function ApplaySection({onClose, close}:AppaySectionProps) {
                 N
               </div>
               <div>
-                <h3 className="font-bold text-gray-900 text-base">Social Media Assistant</h3>
+                <h3 className="font-bold text-gray-900 text-base">{offer?.offerTitle}</h3>
                 <p className="text-xs text-gray-500">
-                  Nomad <span className="mx-1">•</span> Paris, France <span className="mx-1">•</span> Full-Time
+                  company name <span className="mx-1">•</span> {offer?.offerCityName} <span className="mx-1">•</span> {offer?.jobType}
                 </p>
               </div>
             </div>
 
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-7 pt-6 text-xs">
+            <form onSubmit={(e) => } className="space-y-7 pt-6 text-xs">
               <div className="space-y-2">
                 <h4 className="font-bold text-lg text-gray-900">Submit your application</h4>
                 <p className="text-xs">The following is required and will only be shared with |company name|</p>
@@ -55,6 +65,9 @@ function ApplaySection({onClose, close}:AppaySectionProps) {
                     type="tel" 
                     placeholder="Enter your phone number" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
+                    onInput={(e) => {
+                      e.currentTarget.value = e.currentTarget.value.replace(/[^0-9+\s\-()]/g, '');
+                    }}
                   />
                 </div>
                 <div>
