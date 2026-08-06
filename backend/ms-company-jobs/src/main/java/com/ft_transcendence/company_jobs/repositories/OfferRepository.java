@@ -25,21 +25,20 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         OR EXISTS (SELECT 1 FROM o.offerCategories cat WHERE LOWER(cat) LIKE LOWER(:pattern))
         OR EXISTS (SELECT 1 FROM o.offerAdditions addit WHERE LOWER(addit) LIKE LOWER(:pattern))
     ))
-    AND (:jobType IS NULL OR o.offerJobType = :jobType)
+    AND (:jobTypes  IS NULL OR o.offerJobType  IN :jobTypes)
     AND (:categories IS NULL OR EXISTS (
             SELECT 1 FROM o.offerCategories oc WHERE oc IN :categories
         ))
-    ORDER BY 
-        CASE 
+    ORDER BY
+        CASE
             WHEN :hasSearch = true AND LOWER(o.offerTitle) LIKE LOWER(:pattern) THEN 1
             WHEN :hasSearch = true AND LOWER(o.offerBio) LIKE LOWER(:pattern) THEN 2
-            WHEN :hasSearch = true AND EXISTS (SELECT 1 FROM o.offerCategories cat WHERE LOWER(cat) LIKE LOWER(:pattern)) THEN 3
+            WHEN :hasSearch  = true AND EXISTS (SELECT 1 FROM o.offerCategories cat WHERE LOWER(cat) LIKE LOWER(:pattern)) THEN 3
             WHEN :hasSearch = true AND EXISTS (SELECT 1 FROM o.offerRequirements req WHERE LOWER(req) LIKE LOWER(:pattern)) THEN 4
             WHEN :hasSearch = true AND EXISTS (SELECT 1 FROM o.offerAdditions addit WHERE LOWER(addit) LIKE LOWER(:pattern)) THEN 5
             ELSE 6
         END ASC,
-            
-        CASE 
+        CASE
             WHEN :userLon = 0.0 AND :userLat = 0.0 THEN 0.0
             ELSE ST_DistanceSphere(o.offerLocation, ST_SetSRID(ST_MakePoint(:userLon, :userLat), 4326))
         END ASC,
@@ -48,7 +47,7 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
     Page<Offer> searchOffers(
             @Param("hasSearch") boolean hasSearch,
             @Param("pattern") String pattern,
-            @Param("jobType") JobTypes jobType,
+            @Param("jobTypes") List<JobTypes> jobTypes,
             @Param("categories") List<Categories> categories,
             @Param("userLon") Double longitude,
             @Param("userLat") Double latitude,
