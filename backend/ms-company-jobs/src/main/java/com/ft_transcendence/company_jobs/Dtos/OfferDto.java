@@ -50,3 +50,5 @@ public record OfferDto(
         List<String> offerRequirements
 ) {
 }
+
+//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f
