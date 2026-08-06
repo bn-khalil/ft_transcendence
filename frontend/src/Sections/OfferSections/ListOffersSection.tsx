@@ -11,7 +11,7 @@ import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
 
-function ListOffersSection({search, onSearch}: ListOfferProps) {
+function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [offers, setOffers] = useState<Offer[] | undefined>();
     const [page, setPage] = useState<Page>();
@@ -103,26 +103,29 @@ function ListOffersSection({search, onSearch}: ListOfferProps) {
                 offers ? (
                   offers.length > 0 ? (
                     offers.map(offer => (
-                        <OfferCard key={offer.id} offer={offer}/>
+                        <OfferCard onClick={()=>{
+                          onOpen();
+                          setOffer(offer)
+                        }} key={offer.id} offer={offer}/>
                     ))
                   ) : (
                         <div className="w-full py-12 border border-dashed border-gray-200 rounded-xl text-center flex flex-col items-center justify-center">
-                        <div className="relative inline-flex items-center justify-center w-14 h-14 bg-orange-50 text-[#f97316] rounded-full mb-3">
-                          <HiMagnifyingGlass className="w-7 h-7" />
-                          <HiExclamationTriangle className="w-4 h-4 absolute -bottom-1 -right-1 text-[#f97316] bg-white rounded-full" />
-                        </div>
-                        <h3 className="text-base font-bold text-gray-900">No Job Offers Found</h3>
-                        <p className="text-xs text-gray-500 mt-1 max-w-sm">
-                          We couldn't find any jobs matching your query. Try searching with different keywords or clearing active filters.
-                        </p>
+                          <div className="relative inline-flex items-center justify-center w-14 h-14 bg-orange-50 text-[#f97316] rounded-full mb-3">
+                            <HiMagnifyingGlass className="w-7 h-7" />
+                            <HiExclamationTriangle className="w-4 h-4 absolute -bottom-1 -right-1 text-[#f97316] bg-white rounded-full" />
+                          </div>
+                          <h3 className="text-base font-bold text-gray-900">No Job Offers Found</h3>
+                          <p className="text-xs text-gray-500 mt-1 max-w-sm">
+                            We couldn't find any jobs matching your query. Try searching with different keywords or clearing active filters.
+                          </p>
                         </div>)
                               ):(
                                   <div className="w-full space-y-4">
-                                      <OfferCardLoading/>
-                                      <OfferCardLoading/>
-                                      <OfferCardLoading/>
-                                      <OfferCardLoading/>
-                                      <OfferCardLoading/>
+                                    <OfferCardLoading/>
+                                    <OfferCardLoading/>
+                                    <OfferCardLoading/>
+                                    <OfferCardLoading/>
+                                    <OfferCardLoading/>
                                   </div>
                               )
               }
