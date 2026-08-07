@@ -2,15 +2,48 @@ import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
 import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
+import { useState } from "react";
 
 function ApplaySection({onClose, close, offer}:AppaySectionProps) {
-  const handleSubmit = async(e: any) => {
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [linkedInUrl, setLinkedInUrl] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [additionalInfo, setAdditionalInfo] = useState('');
+
+  //   offerId: string,
+  // userId: string,
+  // reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  // applicationEmail: string,
+  // applicationPhone: string,
+  // applicationUrls: String[]
+
+  if (!close || !offer) 
+      return null;
+
+  
+
+  const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const application = {
-        offerId:
-      }
-      const response = await createApplication();
+        const applicationPayload: Application = {
+          offerId: offer.id,
+          userId: "550e8400-e29b-41d4-a716-446655440000",
+          applicationEmail: email,
+          applicationPhone: phone,
+          applicationUrls: [linkedInUrl, portfolioUrl].filter((url) => url.trim() !== ''),
+          reviewProcess: 'IN_REVIEW'
+        };
+        const response = await createApplication(applicationPayload);
+        console.log(response);
+        if (response && (response.status === 200 || response.status === 201)) {
+          setEmail('');
+          setPhone('');
+          setLinkedInUrl('');
+          setPortfolioUrl('');
+          setAdditionalInfo('');
+          onClose && onClose();
+        }
     } catch (error: any) {
       
     }
@@ -36,7 +69,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
               </div>
             </div>
 
-            <form onSubmit={(e) => } className="space-y-7 pt-6 text-xs">
+            <form onSubmit={(e) => handleSubmit(e)} className="space-y-7 pt-6 text-xs">
               <div className="space-y-2">
                 <h4 className="font-bold text-lg text-gray-900">Submit your application</h4>
                 <p className="text-xs">The following is required and will only be shared with |company name|</p>
@@ -45,7 +78,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
               <div className="space-y-7 pt-3">
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">Full name</label>
-                  <input 
+                  <input
                     type="text" 
                     placeholder="Enter your fullname" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
@@ -53,7 +86,8 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">Email address</label>
-                  <input 
+                  <input
+                    onChange={(e)=>setEmail(e.target.value)}
                     type="email" 
                     placeholder="Enter your email address" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
@@ -61,7 +95,8 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">Phone number</label>
-                  <input 
+                  <input
+                    onChange={(e)=>setPhone(e.target.value)}
                     type="tel" 
                     placeholder="Enter your phone number" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
@@ -86,14 +121,16 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">LinkedIn URL</label>
                   <input 
-                    type="url" 
+                    type="url"
+                    onChange={(e)=>setLinkedInUrl(e.target.value)}
                     placeholder="Link to your LinkedIn URL" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-orange-500" 
                   />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">Portfolio URL</label>
-                  <input 
+                  <input
+                    onChange={(e)=>setPortfolioUrl(e.target.value)}
                     type="url" 
                     placeholder="Link to your portfolio URL" 
                     className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-orange-500" 
