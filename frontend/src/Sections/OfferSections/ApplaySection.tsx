@@ -10,6 +10,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
   const [linkedInUrl, setLinkedInUrl] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [additionalInfo, setAdditionalInfo] = useState('');
+  const [resumeFile, setResumeFile] = useState<File>();
 
   //   offerId: string,
   // userId: string,
@@ -28,13 +29,23 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
     try {
         const applicationPayload: Application = {
           offerId: offer.id,
-          userId: "550e8400-e29b-41d4-a716-446655440000",
+          userId: "7f4e9184-2e6c-48c8-b572-c5df0cb32115",
           applicationEmail: email,
           applicationPhone: phone,
           applicationUrls: [linkedInUrl, portfolioUrl].filter((url) => url.trim() !== ''),
-          reviewProcess: 'IN_REVIEW'
+          reviewProcess: 'IN_REVIEW',
+          isInReview: false,
+          isInShortList: false,
+          isInInterview: false,
+          isRejected: false,
+          isHired: false
         };
-        const response = await createApplication(applicationPayload);
+        console.log(applicationPayload)
+        if (!resumeFile) {
+          console.log('File is empty')
+          return ;
+        }
+        const response = await createApplication(applicationPayload, resumeFile);
         console.log(response);
         if (response && (response.status === 200 || response.status === 201)) {
           setEmail('');
@@ -51,7 +62,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
 
   return (
     <div className={`${close ? "fixed" : "hidden"} top-0 right-0 z-50 w-full h-screen overflow-hidden bg-orange-200/60 flex items-center justify-center`} onClick={onClose}>
-        <div className="w-[35%] max-lg:w-[60%] max-md:w-[92%] py-10 bg-white p-6 overflow-y-auto relative shadow-lg" onClick={(e)=>e.stopPropagation()}>
+        <div className="w-[35%] max-lg:w-[60%] max-md:w-[92%] h-[90%] py-10 bg-white p-6 overflow-y-auto relative shadow-lg" onClick={(e)=>e.stopPropagation()}>
             
             <button onClick={onClose} className="absolute top-4 right-4 cursor-pointer text-gray-400 hover:text-gray-600 font-bold text-lg">
               ✕
@@ -163,9 +174,12 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
               <div className="w-full flex items-center justify-between">
                 <label className="block font-semibold text-gray-500 mb-2">Attach your resume</label>
                 <label className="flex items-center justify-center gap-2 border border-dashed border-global bg-orange-50/40 rounded px-3 py-1.5 cursor-pointer text-gray-400 font-semibold text-[9px]">
-                    <Paperclip className="text-global w-4 h-4"/>
+                  <Paperclip className="text-global w-4 h-4"/>
                    Attach Resume/CV
-                  <input type="file" className="hidden" />
+                  <input accept=".pdf" onChange={(e)=>{
+                    e.target.files && e.target.files[0] && setResumeFile(e.target.files[0])
+                  }} type="file" className="hidden" />
+                  {resumeFile && <p className="text-green-300 text-[8px]">Selected: {resumeFile.name}</p>}
                 </label>
               </div>
 

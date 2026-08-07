@@ -5,6 +5,7 @@ import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import MainLayoutSidebar from '../Components/Layout/MainLayoutSidebar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
+import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.tsx';
 
 function AppRoutes() {
     return (
@@ -19,7 +20,7 @@ function AppRoutes() {
                 </Route>
 
                 <Route element={<MainLayoutSidebar/>}>
-
+                    <Route path='/@me/applications' element={<UserApplicationPage/>}/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />
