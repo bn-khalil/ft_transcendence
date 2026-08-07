@@ -3,7 +3,8 @@ import type React from "react"
 export interface ButtonProps{
     value: string,
     className?: string,
-    type?: "button" | "submit" | "reset" | undefined
+    type?: "button" | "submit" | "reset" | undefined,
+    onClick?:()=>void
 }
 
 export interface SearchOfferProps{
@@ -13,7 +14,9 @@ export interface SearchOfferProps{
 
 export interface ListOfferProps{
   search: searchQueries,
-  onSearch: any
+  onSearch: any,
+  onOpen: any,
+  setOffer: any
 }
 
 export interface searchQueries{
@@ -64,4 +67,19 @@ export interface City {
   label: string,
   lat: number,
   lon: number
+}
+
+export interface AppaySectionProps {
+  close: boolean,
+  onClose?: ()=>void,
+  offer?: Offer
+}
+
+export interface Application {
+  offerId: string,
+  userId: string,
+  reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  applicationEmail: string,
+  applicationPhone: string,
+  applicationUrls: String[]
 }

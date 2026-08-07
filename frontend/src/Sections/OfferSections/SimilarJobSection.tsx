@@ -5,8 +5,18 @@ export interface similarJobsProps {
     similarJobs?: Offer[]
 }
 
+
+
 export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
   const navigate = useNavigate();
+
+  const navg = (jobId: string) => {
+      window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+      });
+      navigate(`/job/${jobId}`)
+  };
   return (
     <section className="relative overflow-hidden w-full bg-orange-50/50 py-16 max-md:p-4">
 
@@ -14,7 +24,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 right-0 bottom-0 translate-y-130  -translate-x-60  bottom -skew-y-30"></div>
 
-        <div className="w-[75%] mx-auto space-y-8">
+        <div className="w-[75%] xl:w-[50%] mx-auto space-y-8">
             <div className="flex items-center justify-between">
                 <h2 className="max-md:text-md md:text-2xl font-extrabold text-slate-900 tracking-tight">
                     Similar Jobs
@@ -29,7 +39,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           {similarJobs?.map((job) => (
-            <div key={job.id} onClick={()=>navigate(`/job/${job.id}`)} className="bg-white p-5 md:p-6 flex items-start gap-4 border border-slate-100 hover:shadow-md transition-shadow cursor-pointer">
+            <div key={job.id} onClick={()=>navg(job.id)} className="bg-white p-5 md:p-6 flex items-start gap-4 border border-slate-100 hover:shadow-md transition-shadow cursor-pointer">
               <div className={`w-12 h-12 shrink-0 text-white font-bold flex items-center justify-center text-lg rounded-none`} >
                 {job.offerTitle.charAt(0) || "O"}
               </div>
