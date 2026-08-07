@@ -4,25 +4,36 @@ import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.MemberRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
+import io.minio.BucketExistsArgs;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.Http;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 
 @Service
+@RequiredArgsConstructor
 public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final MemberRepository memberRepository;
+    private final MinioClient minioClient;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository, MemberRepository memberRepository) {
-        this.companyRepository = companyRepository;
-        this.memberRepository = memberRepository;
-    }
+    @Value("${minio.bucket-name}")
+    private String bucketName;
 
     @Override
     @Transactional(readOnly = true)
@@ -109,10 +120,65 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    @Transactional
+    public String uploadCompanyLogo(UUID companyId, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Cannot upload an empty or null file");
+        }
+
+        Company company = getCompanyById(companyId);
+        String extension = imageExtension(file.getContentType());
+        String objectKey = "company-logos/" + companyId + "/" + UUID.randomUUID() + extension;
+
+        try {
+            ensureBucketExists();
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .stream(file.getInputStream(), file.getSize(), -1L)
+                            .contentType(file.getContentType())
+                            .build()
+            );
+
+            String logoUrl = minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Http.Method.GET)
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .expiry(7, TimeUnit.DAYS)
+                            .build()
+            );
+
+            company.setLogoUrl(logoUrl);
+            companyRepository.save(company);
+            return logoUrl;
+        } catch (Exception e) {
+            throw new StorageException("Failed to upload logo to storage: " + e.getMessage());
+        }
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Member> getCompanyMembers(UUID companyId) {
         getCompanyById(companyId);
         return memberRepository.findByCompanyId(companyId);
+    }
+
+    private String imageExtension(String contentType) {
+        return switch (contentType) {
+            case "image/jpeg" -> ".jpg";
+            case "image/png" -> ".png";
+            case "image/gif" -> ".gif";
+            case "image/webp" -> ".webp";
+            default -> throw new IllegalArgumentException("logo must be a jpeg, png, gif, or webp image");
+        };
+    }
+
+    private void ensureBucketExists() throws Exception {
+        if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build())) {
+            minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+        }
     }
 
 }

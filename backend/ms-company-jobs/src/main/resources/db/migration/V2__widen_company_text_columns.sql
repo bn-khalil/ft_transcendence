@@ -1,0 +1,7 @@
+ALTER TABLE companies ALTER COLUMN logo_url TYPE TEXT;
+ALTER TABLE companies ALTER COLUMN description TYPE TEXT;
+ALTER TABLE companies ALTER COLUMN bio TYPE TEXT;
+ALTER TABLE companies ALTER COLUMN company_team TYPE TEXT;
+ALTER TABLE companies ALTER COLUMN url TYPE TEXT;
+ALTER TABLE company_social_links ALTER COLUMN social_links TYPE TEXT;
+ALTER TABLE company_photos ALTER COLUMN photo_urls TYPE TEXT;
