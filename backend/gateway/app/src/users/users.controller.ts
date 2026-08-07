@@ -19,7 +19,6 @@ export class UsersController {
   async getProfile(@Req() req) 
   {
     const profile =  await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
-    console.log(profile)
     return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
   }
 

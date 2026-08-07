@@ -33,7 +33,6 @@ export class UsersController
   @MessagePattern({ cmd: 'profile' })
   getProfile(id : number) 
   {
-    console.log("id : " + id)
     return this.usersService.profile(id);
   }
 
@@ -55,7 +54,6 @@ export class UsersController
   @Patch()
   update(Data : any)
   {
-    console.log(Data);
     return this.usersService.update(Data.id, Data.Data);
   }
 
