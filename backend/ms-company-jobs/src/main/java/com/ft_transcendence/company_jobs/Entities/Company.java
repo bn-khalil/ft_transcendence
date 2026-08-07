@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.Entities;
 import java.util.List;
 
 import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -18,13 +19,16 @@ public class Company extends BaseEntity {
 
     private String name;
     private String description;
+
+    @Column(columnDefinition = "TEXT")
     private String logoUrl;
+
     private String bio;
     private String url;
     private String companyTeam;
 
     @ElementCollection
-//    @ElementCollection
+    // @ElementCollection
     @CollectionTable(name = "company_social_links", joinColumns = @JoinColumn(name = "company_id"))
     private List<String> socialLinks;
 
