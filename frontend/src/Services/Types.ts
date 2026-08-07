@@ -81,5 +81,10 @@ export interface Application {
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,
-  applicationUrls: String[]
+  applicationUrls: String[],
+  isInReview: boolean,
+  isInShortList: boolean,
+  isInInterview: boolean,
+  isRejected: boolean
+  isHired: boolean
 }
