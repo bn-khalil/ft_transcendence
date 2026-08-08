@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 export default function UpdateEmail() {
 	const email = useDataStore((state) => state.email)
 	const updateEmail = useDataStore((state) => state.updateEmail)
-	const [val, setVal] = useState(false)
+	const [val, setVal] = useState(true)
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
 	useEffect(() => {

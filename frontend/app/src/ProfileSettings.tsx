@@ -6,10 +6,10 @@ import { getAuthProfile, updateUserRole } from "./network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "./network/lib/user";
 
 export default function ProfileSettings() {
-	const username = useDataStore((state) => state.username)
-	const email = useDataStore((state) => state.email)
+	// const username = useDataStore((state) => state.username)
+	// const email = useDataStore((state) => state.email)
 	const role = useDataStore((state) => state.role)
-	const gauth = useDataStore((state) => state.gauth)
+	// const gauth = useDataStore((state) => state.gauth)
 	const firstname = useDataStore((state) => state.firstname)
 	const lastname = useDataStore((state) => state.lastname)
 	const gender = useDataStore((state) => state.gender)
@@ -27,7 +27,7 @@ export default function ProfileSettings() {
 	const updateNumber = useDataStore((state) => state.updateNumber)
 	const updateImage = useDataStore((state) => state.updateImage)
 	const { register, formState: { errors }, handleSubmit } = useForm()
-	const [val, setVal] = useState(false)
+	const [val, setVal] = useState(true)
 
 	useEffect(() => {
 		if (!val)
@@ -186,7 +186,7 @@ export default function ProfileSettings() {
 
 									<div className="flex flex-col items-start gap-2">
 										<label htmlFor="">Date of Birth</label>
-										<input defaultValue={date.split("T")[0]} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"} />
+										<input defaultValue={date?.split("T")[0]} {...register("date", { required: true })} aria-invalid={errors.date ? "true" : "false"} type="date" className="w-70 h-14 border border-gray-500 pl-4 placeholder:text-gray-400" placeholder={date ? date : "Enter Your Date of Birth"} />
 										{errors.date?.type === "required" && (<p role="alert" className="text-red-400">date is required</p>)}
 									</div>
 
