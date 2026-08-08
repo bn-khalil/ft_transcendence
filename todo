@@ -8,8 +8,8 @@ IV.3 User Management
 	• Minor: Implement remote authentication with OAuth 2.0 (Google, GitHub, 42, etc.). //
 
 	• Major: Advanced permissions system:
-		◦ View, edit, and delete users (CRUD).
-		◦ Roles management (admin, user, guest, moderator, etc.).
+		◦ View, edit, and delete users (CRUD). //
+		◦ Roles management (admin, user, guest, moderator, etc.). //
 		◦ Different views and actions based on user role.
 
 
@@ -34,3 +34,8 @@ follow / (block&unblock) -> connections for users/ follow for companies
 real time-chat / online status
 
 friend advanced search
+
+All forms and user inputs must be properly validated in both the frontend and
+backend
+
+must use HTTPS. Connections inside the backend itself 

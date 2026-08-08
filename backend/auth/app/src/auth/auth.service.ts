@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, UnauthorizedException, } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { SignInDto } from './dto/create-auth.dto';
+import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from './entities/auth.entity';
@@ -24,16 +24,16 @@ export class AuthService {
     return user.id;
   }
 
-  async signUp(Data: any) {
-    const existingUser = await this.authRepository.findOne({where : {email: Data.email}});
+  async signUp(signUpDto: SignUpDto) {
+    const existingUser = await this.authRepository.findOne({where : {email: signUpDto.email}});
     if (existingUser) {
       throw new BadRequestException('Email already in use');
     }
 
-    const hashedPassword = await bcrypt.hash(Data.password, 10);
-    Data.password = hashedPassword;
+    const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
+    signUpDto.password = hashedPassword;
 
-    const user = await this.authRepository.save(Data);
+    const user = await this.authRepository.save(signUpDto);
     firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
     return user;
   }
@@ -42,41 +42,43 @@ export class AuthService {
     return await this.authRepository.findOneBy({ id });
   }
 
-  async googleAuth(Data: any) {
-    const user = await this.authRepository.findOne({where : {email: Data.email}});
+  async googleAuth(googleDto: GoogleDto) {
+    const user = await this.authRepository.findOne({where : {email: googleDto.email}});
 
     if (!user) {
-      const usr = await this.authRepository.save({email: Data.email, username: Data.username, gAuth : true});
+      const usr = await this.authRepository.save({email: googleDto.email, username: googleDto.username, gAuth : true});
       firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
     }
 
-    const user1 = await this.authRepository.findOne({where : {email: Data.email}});
+    const user1 = await this.authRepository.findOne({where : {email: googleDto.email}});
 
     return user1?.id;
   }
 
-  async updateEmail(id: number, newEmail: string)
+  async updateEmail(emailDto: EmailDto)
   {
-    return await this.authRepository.update(id, {email: newEmail});
+    const user = await this.authRepository.findOneBy({id : emailDto.id});
+    if (user && user.gAuth)
+      throw new UnauthorizedException('Invalid credentials');
+    return await this.authRepository.update(emailDto.id, {email: emailDto.email});
   }
 
-  async updateRole(id: number, role: string)
+  async updateRole(roleDto : RoleDto)
   {
-    return await this.authRepository.update(id, {role: role});
+    return await this.authRepository.update(roleDto.id, {role: roleDto.role});
   }
 
-
-  async updatePassword(id: number, oldPass: string, newPass: string)
+  async updatePassword(passwordDto: PasswordDto)
   {
-    const user = await this.authRepository.findOneBy({id});
-    const password = user?.password
-    if (!password)
+    const user = await this.authRepository.findOneBy({id : passwordDto.id});
+    const password = user?.password;
+    if (!password || user.gAuth)
         throw new UnauthorizedException('Invalid credentials');
-    const isPasswordValid = bcrypt.compare(oldPass, password);
+    const isPasswordValid = bcrypt.compare(passwordDto.oldPassword, password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const hashedPassword = await bcrypt.hash(newPass, 10);
-    return await this.authRepository.update(id, {password: hashedPassword});
+    const hashedPassword = await bcrypt.hash(passwordDto.newPassword, 10);
+    return await this.authRepository.update(passwordDto.id, {password: hashedPassword});
   }
 }

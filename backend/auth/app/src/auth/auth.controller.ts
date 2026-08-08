@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Inject, Post, Req, Request, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { SignInDto } from './dto/create-auth.dto';
-import { ClientProxy, MessagePattern } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
+import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
+import {MessagePattern } from '@nestjs/microservices';
 
 @Controller('auth')
 export class AuthController {
@@ -17,9 +16,9 @@ export class AuthController {
 
   @MessagePattern({ cmd: 'signup' })
   @Post('signup')
-  signUp(@Body() Data: any) 
+  signUp(@Body() signUpDto: SignUpDto) 
   {
-    return this.authService.signUp(Data);
+    return this.authService.signUp(signUpDto);
   }
 
   @Get('profile')
@@ -31,30 +30,29 @@ export class AuthController {
 
   @MessagePattern({ cmd: 'google-callback' })
   @Get('google/callback')
-  async googleAuthRedirect(Data : any) 
+  async googleAuthRedirect(googleDto : GoogleDto)
   {
-    const id = await this.authService.googleAuth(Data);
-    return id;
+    return await this.authService.googleAuth(googleDto);
   }
 
   @MessagePattern({ cmd: 'updateEmail' })
   @Post('updateEmail')
-  updateEmail(Data : any)
+  updateEmail(emailDto : EmailDto)
   {
-    return this.authService.updateEmail(Data.id, Data.email);
+    return this.authService.updateEmail(emailDto);
   }
 
   @MessagePattern({ cmd: 'updateRole' })
   @Post('updateRole')
-  updateRole(Data : any)
+  updateRole(roleDto : RoleDto)
   {
-    return this.authService.updateRole(Data.id, Data.role);
+    return this.authService.updateRole(roleDto);
   }
 
   @MessagePattern({ cmd: 'updatePassword' })
   @Post('updatePassword')
-  updatePassword(Data : any)
+  updatePassword(passwordDto : PasswordDto)
   {
-    return this.authService.updatePassword(Data.id, Data.oldPass, Data.newPass);
+    return this.authService.updatePassword(passwordDto);
   }
 }
