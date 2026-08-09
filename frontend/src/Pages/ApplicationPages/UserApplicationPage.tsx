@@ -1,4 +1,3 @@
-import React from 'react'
 
 function UserApplicationPage() {
   return (

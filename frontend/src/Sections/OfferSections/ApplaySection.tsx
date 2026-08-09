@@ -1,6 +1,6 @@
 import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
-import type { AppaySectionProps, Application } from "../../Services/Types";
+import type { AppaySectionProps, Application, FormErrors } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
 import { useState } from "react";
 
@@ -9,36 +9,76 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
   const [phone, setPhone] = useState('');
   const [linkedInUrl, setLinkedInUrl] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [githubUrl, setGithubUrl] = useState('');
   const [additionalInfo, setAdditionalInfo] = useState('');
-  const [resumeFile, setResumeFile] = useState<File>();
-
-  //   offerId: string,
-  // userId: string,
-  // reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
-  // applicationEmail: string,
-  // applicationPhone: string,
-  // applicationUrls: String[]
+  const [fullName, setFullName] = useState('');
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<FormErrors>({});
 
   if (!close || !offer) 
       return null;
 
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+    const urlPattern = /^(https?:\/\/)?([\w\d-]+\.)+[\w-]+(\/.*)?$/i;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!fullName.trim())
+      newErrors.fullName = 'Full name is required';
+
+    if (!email.trim())
+      newErrors.email = 'Email address is required';
+    else if (!emailPattern.test(email))
+      newErrors.email = 'Please enter a valid email address';
   
+
+    if (!phone.trim())
+      newErrors.phone = 'Phone number is required';
+    else if (phone.length < 8)
+      newErrors.phone = 'Please enter a valid phone number';
+  
+
+    if (linkedInUrl.trim() && !urlPattern.test(linkedInUrl))
+      newErrors.linkedInUrl = 'Please enter a valid URL';
+  
+
+    if (portfolioUrl.trim() && !urlPattern.test(portfolioUrl))
+      newErrors.portfolioUrl = 'Please enter a valid URL';
+  
+
+    if (githubUrl.trim() && !urlPattern.test(githubUrl))
+      newErrors.githubUrl = 'Please enter a valid URL';
+
+
+    if (!resumeFile)
+      newErrors.resumeFile = 'Resume PDF file is required';
+  
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!validateForm())
+        return ;
     try {
         const applicationPayload: Application = {
           offerId: offer.id,
-          userId: "7f4e9184-2e6c-48c8-b572-c5df0cb32115",
+          userId: "7f4e9184-2e6c-48c8-b572-c5df0cb32115", // fake user id
           applicationEmail: email,
           applicationPhone: phone,
-          applicationUrls: [linkedInUrl, portfolioUrl].filter((url) => url.trim() !== ''),
+          applicationUrls: [linkedInUrl, portfolioUrl, githubUrl].filter((url) => url.trim() !== ''),
           reviewProcess: 'IN_REVIEW',
+          description: additionalInfo,
+          fullName: fullName,
           isInReview: false,
           isInShortList: false,
           isInInterview: false,
           isRejected: false,
           isHired: false
+          // company id is messing
         };
         console.log(applicationPayload)
         if (!resumeFile) {
@@ -53,6 +93,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           setLinkedInUrl('');
           setPortfolioUrl('');
           setAdditionalInfo('');
+          setResumeFile(null);
           onClose && onClose();
         }
     } catch (error: any) {
@@ -80,7 +121,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
               </div>
             </div>
 
-            <form onSubmit={(e) => handleSubmit(e)} className="space-y-7 pt-6 text-xs">
+            <form onSubmit={(e) => handleSubmit(e)} noValidate className="space-y-7 pt-6 text-xs">
               <div className="space-y-2">
                 <h4 className="font-bold text-lg text-gray-900">Submit your application</h4>
                 <p className="text-xs">The following is required and will only be shared with |company name|</p>
@@ -88,71 +129,113 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
 
               <div className="space-y-7 pt-3">
                 <div>
-                  <label className="block font-semibold text-gray-500 mb-2">Full name</label>
+                  <label className="block font-semibold text-gray-500 mb-2">Full name *</label>
                   <input
-                    type="text" 
+                    type="text"
+                    value={fullName}
+                    onChange={(e)=>{
+                      setFullName(e.target.value);
+                      if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+                    }}
                     placeholder="Enter your fullname" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
+                    className={`w-full border ${errors.fullName ? " border-rose-300" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`} 
                   />
+                  {errors.fullName && <p className="text-rose-400 text-[10px] mt-1">{errors.fullName}</p>}
                 </div>
+
                 <div>
-                  <label className="block font-semibold text-gray-500 mb-2">Email address</label>
+                  <label className="block font-semibold text-gray-500 mb-2">Email address *</label>
                   <input
-                    onChange={(e)=>setEmail(e.target.value)}
                     type="email" 
+                    value={email}
+                    onChange={(e)=>{
+                      setEmail(e.target.value);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
                     placeholder="Enter your email address" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
+                    className={`w-full border ${errors.email ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`} 
                   />
+                  {errors.email && <p className="text-rose-400 text-[10px] mt-1">{errors.email}</p>}
                 </div>
+
                 <div>
-                  <label className="block font-semibold text-gray-500 mb-2">Phone number</label>
+                  <label className="block font-semibold text-gray-500 mb-2">Phone number *</label>
                   <input
-                    onChange={(e)=>setPhone(e.target.value)}
                     type="tel" 
+                    value={phone}
+                    onChange={(e)=>{
+                      setPhone(e.target.value);
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
                     placeholder="Enter your phone number" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
+                    className={`w-full border ${errors.phone ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`} 
                     onInput={(e) => {
                       e.currentTarget.value = e.currentTarget.value.replace(/[^0-9+\s\-()]/g, '');
                     }}
                   />
-                </div>
-                <div>
-                  <label className="block font-semibold text-gray-500 mb-2">Current of previous job title</label>
-                  <input 
-                    type="text" 
-                    placeholder="What's your current or previous job title?" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-global" 
-                  />
+                  {errors.phone && <p className="text-rose-400 text-[10px] mt-1">{errors.phone}</p>}
                 </div>
               </div>
 
               <hr className="border-gray-100" />
+
               <div className="space-y-7">
                 <h5 className="font-bold text-lg text-gray-900">LINKS</h5>
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">LinkedIn URL</label>
                   <input 
                     type="url"
-                    onChange={(e)=>setLinkedInUrl(e.target.value)}
+                    value={linkedInUrl}
+                    onChange={(e)=>{
+                      setLinkedInUrl(e.target.value);
+                      if (errors.linkedInUrl) setErrors((prev) => ({ ...prev, linkedInUrl: undefined }));
+                    }}
                     placeholder="Link to your LinkedIn URL" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-orange-500" 
+                    className={`w-full border ${errors.linkedInUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`} 
                   />
+                  {errors.linkedInUrl && <p className="text-rose-400 text-[10px] mt-1">{errors.linkedInUrl}</p>}
                 </div>
+
                 <div>
                   <label className="block font-semibold text-gray-500 mb-2">Portfolio URL</label>
                   <input
-                    onChange={(e)=>setPortfolioUrl(e.target.value)}
                     type="url" 
+                    value={portfolioUrl}
+                    onChange={(e)=>{
+                      setPortfolioUrl(e.target.value);
+                      if (errors.portfolioUrl) setErrors((prev) => ({ ...prev, portfolioUrl: undefined }));
+                    }}
                     placeholder="Link to your portfolio URL" 
-                    className="w-full border border-gray-200 p-2.5 text-xs outline-none focus:border-orange-500" 
+                    className={`w-full border ${errors.portfolioUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`} 
                   />
+                  {errors.portfolioUrl && <p className="text-rose-400 text-[10px] mt-1">{errors.portfolioUrl}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-500 mb-2">Github URL</label>
+                  <input
+                    type="url" 
+                    value={githubUrl}
+                    onChange={(e)=>{
+                      setGithubUrl(e.target.value);
+                      if (errors.githubUrl) setErrors((prev) => ({ ...prev, githubUrl: undefined }));
+                    }}
+                    placeholder="Link to your portfolio URL" 
+                    className={`w-full border ${errors.githubUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`} 
+                  />
+                  {errors.githubUrl && <p className="text-rose-400 text-[10px] mt-1">{errors.githubUrl}</p>}
                 </div>
               </div>
+
               <hr className="border-gray-100" />
+
               <div>
                 <label className="block font-semibold text-gray-500 mb-2">Additional information</label>
                 <div className="border border-gray-200 overflow-hidden">
-                  <textarea 
+                  <textarea
+                    value={additionalInfo}
+                    maxLength={500}
+                    onChange={(e)=>setAdditionalInfo(e.target.value)}
                     rows={4} 
                     placeholder="Add a cover letter or anything else you want to share" 
                     className="w-full p-2.5 text-xs outline-none resize-none" 
@@ -167,20 +250,34 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
                 </div>
                 <div className="flex justify-between text-[10px] text-gray-400 mt-1">
                   <span>Maximum 500 characters</span>
-                  <span>0 / 500</span>
+                  <span>{additionalInfo.length} / 500</span>
                 </div>
               </div>
 
-              <div className="w-full flex items-center justify-between">
-                <label className="block font-semibold text-gray-500 mb-2">Attach your resume</label>
-                <label className="flex items-center justify-center gap-2 border border-dashed border-global bg-orange-50/40 rounded px-3 py-1.5 cursor-pointer text-gray-400 font-semibold text-[9px]">
-                  <Paperclip className="text-global w-4 h-4"/>
-                   Attach Resume/CV
-                  <input accept=".pdf" onChange={(e)=>{
-                    e.target.files && e.target.files[0] && setResumeFile(e.target.files[0])
-                  }} type="file" className="hidden" />
-                  {resumeFile && <p className="text-green-300 text-[8px]">Selected: {resumeFile.name}</p>}
-                </label>
+              <div>
+                <div className="w-full flex items-center justify-between">
+                  <label className="block font-semibold text-gray-500 mb-2">Attach your resume</label>
+                  <div className="text-center">
+                    <label className={`flex items-center justify-center gap-2 border border-dashed border-global ${resumeFile ? "border-emerald-400":""} bg-orange-50/40 rounded px-3 py-1.5 cursor-pointer text-gray-400 font-semibold text-[9px]`}>
+                      <Paperclip className="text-global w-4 h-4"/>
+                      Attach Resume/CV
+                      <input 
+                        accept=".pdf" 
+                        onChange={(e)=>{
+                          if (e.target.files && e.target.files[0]) {
+                            setResumeFile(e.target.files[0]);
+                            if (errors.resumeFile) setErrors((prev) => ({ ...prev, resumeFile: undefined }));
+                          }
+                        }} 
+                        type="file" 
+                        className="hidden" 
+                      />
+                    </label>
+                      {resumeFile && <p className="text-green-500 text-[9px] mt-1">Selected: {resumeFile.name}</p>}
+                      {errors.resumeFile && <p className="text-rose-400 text-[10px] mt-1">{errors.resumeFile}</p>}
+                  </div>
+                </div>
+
               </div>
 
               <hr className="border-gray-100" />
