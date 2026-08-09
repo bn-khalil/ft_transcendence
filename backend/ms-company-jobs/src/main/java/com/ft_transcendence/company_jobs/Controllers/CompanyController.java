@@ -18,14 +18,45 @@ import java.util.UUID;
 public class CompanyController {
     private final CompanyService companyService;
 
-    public CompanyController(CompanyService companyService) { this.companyService = companyService; }
+    public CompanyController(CompanyService companyService) {
+        this.companyService = companyService;
+    }
 
-    @GetMapping("/companies/{id}")  public ResponseEntity<Company> getCompany(@PathVariable UUID id) {  return ResponseEntity.ok(companyService.getCompanyById(id));   }
-    @PutMapping("/companies/{id}")  public ResponseEntity<Company> updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto updateDto) { return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto)); }
-    @PostMapping("/companies/") public ResponseEntity<Company> createNewCompany(@Valid @RequestBody CompanyUpdateDto companyDto) { return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto)); }
-    @PostMapping("/companies/{id}/upload-logo") public ResponseEntity<String> uploadLogo(@PathVariable UUID id, @RequestParam("file") MultipartFile file) { return ResponseEntity.ok(companyService.uploadCompanyLogo(id, file)); }
+    @GetMapping("/companies/{id}")
+    public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
+        return ResponseEntity.ok(companyService.getCompanyById(id));
+    }
 
-    @GetMapping("/companies/{companyId}/members")  public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) { return ResponseEntity.ok(companyService.getCompanyMembers(companyId));}
-    @PostMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> hireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.hireEmployee(companyId, userId);return ResponseEntity.ok("Employee Hired Successfully!"); }
-    @DeleteMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> fireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.fireEmployee(companyId, userId); return ResponseEntity.ok("Employee Removed Successfully!");}
+    @PutMapping("/companies/{id}")
+    public ResponseEntity<Company> updateCompany(@PathVariable UUID id,
+            @Valid @RequestBody CompanyUpdateDto updateDto) {
+        return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto));
+    }
+
+    @PostMapping("/companies/")
+    public ResponseEntity<Company> createNewCompany(@Valid @RequestBody CompanyUpdateDto companyDto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto));
+    }
+
+    @PostMapping("/companies/{id}/upload-logo")
+    public ResponseEntity<String> uploadLogo(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(companyService.uploadCompanyLogo(id, file));
+    }
+
+    @GetMapping("/companies/{companyId}/members")
+    public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) {
+        return ResponseEntity.ok(companyService.getCompanyMembers(companyId));
+    }
+
+    @PostMapping("/companies/{companyId}/members/{userId}")
+    public ResponseEntity<String> hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+        companyService.hireEmployee(companyId, userId);
+        return ResponseEntity.ok("Employee Hired Successfully!");
+    }
+
+    @DeleteMapping("/companies/{companyId}/members/{userId}")
+    public ResponseEntity<String> fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+        companyService.fireEmployee(companyId, userId);
+        return ResponseEntity.ok("Employee Removed Successfully!");
+    }
 }
