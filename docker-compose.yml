@@ -75,7 +75,7 @@ services:
       - pgadmin
     ports:
       - "9998:9000"
-      - "9999:9001"
+      - "9999:9000"
     environment:
       MINIO_ROOT_USER: "bnbn"
       MINIO_ROOT_PASSWORD: "1234567890"
@@ -83,7 +83,7 @@ services:
       - tranceNet
     volumes:
       - minioVol:/data
-    command: server /data --console-address ":9001"
+    command: server /data --console-address ":9000"
 
   frontend:
     container_name: front-end

@@ -2,9 +2,10 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import com.ft_transcendence.company_jobs.services.ResumeService;
+import io.minio.BucketExistsArgs;
 import io.minio.GetPresignedObjectUrlArgs;
-
 import io.minio.Http;
+import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class ResumeServiceImpl implements ResumeService {
             throw new IllegalArgumentException("Cannot upload an empty or null file");
         String objectKey = "resumes/" + UUID.randomUUID() + "/cv.pdf";
         try {
+            ensureBucketExists();
             minioClient.putObject(
                     PutObjectArgs.builder()
                             .bucket(bucketName)
@@ -41,6 +43,12 @@ public class ResumeServiceImpl implements ResumeService {
             return objectKey;
         } catch (Exception e) {
             throw new StorageException("Failed to upload file to storage: " + e.getMessage());
+        }
+    }
+
+    private void ensureBucketExists() throws Exception {
+        if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build())) {
+            minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
         }
     }
 
