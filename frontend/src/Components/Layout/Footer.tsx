@@ -5,7 +5,7 @@ import Button from '../Common/Button';
 const Footer = () => {
     return (
         <footer className="bg-black w-full pt-16 pb-12 max-md:pt-8 max-md:pb-6">
-            <div className="w-[75%] max-md:w-[95%] xl:w-[50%] mx-auto max-md:px-4">
+            <div className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto max-md:px-4">
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-16 max-md:pb-8">
                     <div className="lg:col-span-4 space-y-6">

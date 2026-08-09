@@ -81,10 +81,22 @@ export interface Application {
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,
-  applicationUrls: String[],
+  applicationUrls: string[],
+  description: string,
+  fullName: string,
   isInReview: boolean,
   isInShortList: boolean,
   isInInterview: boolean,
-  isRejected: boolean
+  isRejected: boolean,
   isHired: boolean
+}
+
+export interface FormErrors {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  linkedInUrl?: string;
+  portfolioUrl?: string;
+  githubUrl?: string;
+  resumeFile?: string;
 }
