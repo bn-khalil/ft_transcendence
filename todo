@@ -39,3 +39,8 @@ All forms and user inputs must be properly validated in both the frontend and
 backend
 
 must use HTTPS. Connections inside the backend itself 
+
+
+update jwt token after update the role
+
+nestjs healthcheck

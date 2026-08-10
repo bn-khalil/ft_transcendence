@@ -14,8 +14,8 @@ export class AuthController {
   @Post('signin')
   async signIn(@Body() Data: any) 
   {
-    const id = await firstValueFrom(this.client.send({ cmd: 'signin' }, Data))
-    const token = await this.jwtService.sign({ id: id });
+    const user = await firstValueFrom(this.client.send({ cmd: 'signin' }, Data))
+    const token = await this.jwtService.sign({ id: user.id, role: user.role });
     return {token};
   }
 
@@ -36,9 +36,9 @@ export class AuthController {
   @UseGuards(AuthGuard('google'))
   async googleAuthRedirect(@Req() req, @Res() res) 
   {
-    const id = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
+    const user = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
 
-    const token = this.jwtService.sign({ id: id });
+    const token = this.jwtService.sign({ id: user.id, role: user.role });
 
     return res.redirect(`http://127.0.0.1:5173/gettoken?token=${token}`);
   }

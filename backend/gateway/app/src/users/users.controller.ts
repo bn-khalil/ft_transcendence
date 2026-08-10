@@ -3,8 +3,12 @@ import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
+import { Role } from 'src/authorization/role.enum';
+import { Roles } from 'src/authorization/roles.decorator';
+import { RolesGuard } from 'src/authorization/roles.guard';
 
 @Controller('users')
+// @UseGuards(AuthNestGuard, RolesGuard)
 export class UsersController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
@@ -14,9 +18,10 @@ export class UsersController {
     return await firstValueFrom(this.client.send({ cmd: 'findAll' }, {}));
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Get('profile')
-  async getProfile(@Req() req) 
+  async getProfile(@Req() req)
   {
     const profile =  await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
     return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));

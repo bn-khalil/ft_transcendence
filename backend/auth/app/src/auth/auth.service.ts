@@ -21,7 +21,7 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    return user.id;
+    return user;
   }
 
   async signUp(signUpDto: SignUpDto) {
@@ -52,7 +52,7 @@ export class AuthService {
 
     const user1 = await this.authRepository.findOne({where : {email: googleDto.email}});
 
-    return user1?.id;
+    return user1;
   }
 
   async updateEmail(emailDto: EmailDto)
