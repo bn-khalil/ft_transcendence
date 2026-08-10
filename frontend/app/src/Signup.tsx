@@ -101,7 +101,7 @@ export default function Signup() {
 			{/* Right side */}
 			<div className="w-full lg:w-1/2 min-h-screen bg-white flex flex-col items-center justify-center px-6 py-10">
 
-				<div className="w-full max-w-[500px] flex flex-col items-center gap-8">
+				<div className="w-full max-w-[500px] flex flex-col items-center gap-4">
 
 					{/* Role selector */}
 					<div className="flex items-center justify-center border border-orange-400 rounded-md overflow-hidden">
@@ -161,7 +161,7 @@ export default function Signup() {
 					{/* Form */}
 					<form
 						onSubmit={handleSubmit(onSubmit)}
-						className="w-full flex flex-col gap-6"
+						className="w-full flex flex-col gap-4"
 					>
 
 						{/* Username */}
