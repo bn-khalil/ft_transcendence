@@ -23,7 +23,7 @@ export class AuthController {
 
   @Get('profile')
   @MessagePattern({ cmd: 'profile' })
-  getProfile(id : number) 
+  getProfile(id : number)
   {
     return this.authService.profile(id);
   }

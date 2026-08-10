@@ -7,6 +7,12 @@ services:
       - net
     volumes:
       - auth_database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: on-failure
 
   user_database:
@@ -17,6 +23,12 @@ services:
       - net
     volumes:
       - user_database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: on-failure
 
   gateway:
@@ -25,10 +37,8 @@ services:
     env_file: .env
     build:  backend/gateway/.
     depends_on:
-      - auth_database
-      - user_database
-      - user
       - auth
+      - user
     ports:
       - 3000:3000
     networks:
@@ -43,7 +53,8 @@ services:
     env_file: .env
     build:  backend/auth/.
     depends_on:
-      - auth_database
+      auth_database:
+        condition: service_healthy
     networks:
       - net
     volumes:
@@ -56,7 +67,8 @@ services:
     env_file: .env
     build:  backend/user/.
     depends_on:
-      - user_database
+      user_database:
+        condition: service_healthy
     networks:
       - net
     volumes:

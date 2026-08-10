@@ -1,6 +1,6 @@
 
 import { Transform } from "class-transformer";
-import { IsBoolean, IsNotEmpty, IsEmail } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsEmail, IsString, IsStrongPassword, IsNumber, IsPositive } from "class-validator";
 
 export class CreateAuthDto {}
 
