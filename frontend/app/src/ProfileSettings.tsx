@@ -364,7 +364,7 @@ export default function ProfileSettings() {
 
 
 								{/* Upload box */}
-								<div className="w-full min-h-40 border-2 border-orange-400 rounded-2xl flex flex-col items-center justify-center p-5">
+								<div className="w-full md:max-w-120 min-h-40 border-2 border-orange-400 rounded-2xl flex flex-col items-center justify-center p-5">
 
 									<label
 										htmlFor="file-upload"
@@ -443,7 +443,7 @@ export default function ProfileSettings() {
 										})}
 										aria-invalid={errors.firstname ? "true" : "false"}
 										type="text"
-										className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
 											firstname
 												? firstname
@@ -475,7 +475,7 @@ export default function ProfileSettings() {
 										})}
 										aria-invalid={errors.lastname ? "true" : "false"}
 										type="text"
-										className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
 											lastname
 												? lastname
@@ -509,7 +509,7 @@ export default function ProfileSettings() {
 										})}
 										aria-invalid={errors.number ? "true" : "false"}
 										type="text"
-										className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+										className="w-full h-14 border md:max-w-160 border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
 											number
 												? number
@@ -527,7 +527,7 @@ export default function ProfileSettings() {
 
 
 								{/* Date + Gender */}
-								<div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+								<div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:max-w-160">
 
 									{/* Date */}
 									<div className="flex flex-col items-start gap-2">

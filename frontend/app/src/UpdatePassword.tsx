@@ -94,7 +94,7 @@ export default function UpdatePassword() {
           })}
           aria-invalid={errors.oldPass ? "true" : "false"}
           type="password"
-          className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+          className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
           placeholder="Enter Your Old Password"
         />
 
@@ -129,7 +129,7 @@ export default function UpdatePassword() {
           })}
           aria-invalid={errors.newPass ? "true" : "false"}
           type="password"
-          className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+          className="w-full h-14 md:max-w-160 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
           placeholder="Enter Your New Password"
         />
 

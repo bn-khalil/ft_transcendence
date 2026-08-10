@@ -115,7 +115,7 @@ export default function UpdateEmail() {
           })}
           aria-invalid={errors.email ? "true" : "false"}
           type="email"
-          className="w-full h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
+          className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
           placeholder="Enter Your New Email"
         />
 
