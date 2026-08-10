@@ -65,7 +65,9 @@ export class AuthService {
 
   async updateRole(roleDto : RoleDto)
   {
-    return await this.authRepository.update(roleDto.id, {role: roleDto.role});
+    await this.authRepository.update(roleDto.id, {role: roleDto.role});
+    const user = await this.authRepository.findOneBy({id : roleDto.id});
+    return user;
   }
 
   async updatePassword(passwordDto: PasswordDto)

@@ -43,8 +43,6 @@ backend
 must use HTTPS. Connections inside the backend itself 
 
 
-update jwt token after update the role
-
 nestjs healthcheck
 
 res

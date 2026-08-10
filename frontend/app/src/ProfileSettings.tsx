@@ -86,6 +86,15 @@ export default function ProfileSettings() {
 		})
 
 		updateUserRole({ role: role })
+			.then((response) => {
+				localStorage.setItem("token", response.data.token);
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
 		setVal(true)
 	}
 

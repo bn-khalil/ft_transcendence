@@ -53,7 +53,6 @@ export class UsersService
   async upload(id: number, file: Express.Multer.File) {
     const user = await this.usersRepository.findOneBy({id});
 
-    // const oldImgae = user?.image;
     await this.usersRepository.update({userId: id}, {image: file.filename})
 
     return { message: 'File uploaded successfully', filePath: file.path };
