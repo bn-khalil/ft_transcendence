@@ -394,16 +394,16 @@ export default function ProfileSettings() {
 									</label>
 
 									<input
-										{...register("file", { required: true })}
-										aria-invalid={errors.file ? "true" : "false"}
+										{...register("file", { required: "image is required" })}
 										type="file"
 										id="file-upload"
 										className="hidden"
 									/>
 
-									{errors.file?.type === "required" && (
+									{errors.file && (
 										<p role="alert" className="text-red-400 mt-2">
-											File is required
+											{/* {{ errors.file.message }} */}
+											image is required
 										</p>
 									)}
 
@@ -448,9 +448,17 @@ export default function ProfileSettings() {
 										id="firstname"
 										defaultValue={firstname}
 										{...register("firstname", {
-											required: true
+											required: "firstname is required",
+											minLength: {
+												value: 4,
+												message: "firstname must be at least 4 characters",
+											},
+
+											maxLength: {
+												value: 20,
+												message: "firstname must not exceed 20 characters",
+											}
 										})}
-										aria-invalid={errors.firstname ? "true" : "false"}
 										type="text"
 										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
@@ -460,9 +468,9 @@ export default function ProfileSettings() {
 										}
 									/>
 
-									{errors.firstname?.type === "required" && (
+									{errors.firstname && (
 										<p role="alert" className="text-red-400 text-sm">
-											First name is required
+											{errors.firstname.message}
 										</p>
 									)}
 
@@ -480,9 +488,17 @@ export default function ProfileSettings() {
 										id="lastname"
 										defaultValue={lastname}
 										{...register("lastname", {
-											required: true
+											required: "lastname is required",
+											minLength: {
+												value: 4,
+												message: "lastname must be at least 4 characters",
+											},
+
+											maxLength: {
+												value: 20,
+												message: "lastname must not exceed 20 characters",
+											}
 										})}
-										aria-invalid={errors.lastname ? "true" : "false"}
 										type="text"
 										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
@@ -492,9 +508,9 @@ export default function ProfileSettings() {
 										}
 									/>
 
-									{errors.lastname?.type === "required" && (
+									{errors.lastname && (
 										<p role="alert" className="text-red-400 text-sm">
-											Last name is required
+											{errors.lastname.message}
 										</p>
 									)}
 
@@ -512,11 +528,12 @@ export default function ProfileSettings() {
 										id="number"
 										defaultValue={number}
 										{...register("number", {
-											required: true,
-											minLength: 10,
-											maxLength: 20
+											required: "number is required",
+											pattern: {
+												value: /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/,
+												message: "Phone number must contain only numbers",
+											},
 										})}
-										aria-invalid={errors.number ? "true" : "false"}
 										type="text"
 										className="w-full h-14 border md:max-w-160 border-gray-500 rounded-md px-4 placeholder:text-gray-400"
 										placeholder={
@@ -526,9 +543,9 @@ export default function ProfileSettings() {
 										}
 									/>
 
-									{errors.number?.type === "required" && (
+									{errors.number && (
 										<p role="alert" className="text-red-400 text-sm">
-											Number is required
+											{errors.number.message}
 										</p>
 									)}
 
@@ -549,16 +566,14 @@ export default function ProfileSettings() {
 											id="date"
 											defaultValue={date?.split("T")[0]}
 											{...register("date", {
-												required: true
+												required: "date is required",
 											})}
-											aria-invalid={errors.date ? "true" : "false"}
 											type="date"
 											className="w-full h-14 border border-gray-500 rounded-md px-4"
 										/>
-
-										{errors.date?.type === "required" && (
+										{errors.date && (
 											<p role="alert" className="text-red-400 text-sm">
-												Date is required
+												{errors.date.message}
 											</p>
 										)}
 
@@ -576,9 +591,8 @@ export default function ProfileSettings() {
 											id="gender"
 											defaultValue={gender}
 											{...register("gender", {
-												required: true
+												required: "gender is required",
 											})}
-											aria-invalid={errors.gender ? "true" : "false"}
 											className="w-full h-14 border border-gray-500 rounded-md px-4"
 										>
 
@@ -592,9 +606,9 @@ export default function ProfileSettings() {
 
 										</select>
 
-										{errors.gender?.type === "required" && (
+										{errors.gender && (
 											<p role="alert" className="text-red-400 text-sm">
-												Gender is required
+												{errors.gender.message}
 											</p>
 										)}
 

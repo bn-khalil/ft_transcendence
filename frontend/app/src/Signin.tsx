@@ -111,26 +111,30 @@ export default function Signin() {
 							<input
 								id="email"
 								{...register("email", {
-									required: true,
-									minLength: 8,
-									maxLength: 20,
-									pattern: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i
+									required: "email is required",
+									minLength: {
+										value: 8,
+										message: "email must be at least 8 characters",
+									},
+
+									maxLength: {
+										value: 20,
+										message: "email must not exceed 20 characters",
+									},
+
+									pattern: {
+										value: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i,
+										message: "Please enter a valid email address"
+									}
 								})}
-								aria-invalid={errors.email ? "true" : "false"}
 								type="text"
 								className="w-full h-14 border border-gray-500 rounded-md pl-4 pr-4 placeholder:text-gray-400"
 								placeholder="Enter Your Email"
 							/>
 
-							{errors.email?.type === "required" && (
+							{errors.email && (
 								<p role="alert" className="text-red-400 text-sm">
-									Email is required
-								</p>
-							)}
-
-							{errors.email?.type !== "required" && errors.email && (
-								<p role="alert" className="text-red-400 text-sm">
-									Invalid Email format
+									{errors.email.message}
 								</p>
 							)}
 
@@ -144,25 +148,25 @@ export default function Signin() {
 							<input
 								id="password"
 								{...register("password", {
-									required: true,
-									minLength: 8,
-									maxLength: 20
+									required: "password is required",
+									minLength: {
+										value: 8,
+										message: "password must be at least 8 characters",
+									},
+
+									maxLength: {
+										value: 20,
+										message: "password must not exceed 20 characters",
+									},
 								})}
-								aria-invalid={errors.password ? "true" : "false"}
 								type="password"
 								className="w-full h-14 border border-gray-500 rounded-md pl-4 pr-4 placeholder:text-gray-400"
 								placeholder="Enter Your Password"
 							/>
 
-							{errors.password?.type === "required" && (
+							{errors.password && (
 								<p role="alert" className="text-red-400 text-sm">
-									Password is required
-								</p>
-							)}
-
-							{errors.password?.type !== "required" && errors.password && (
-								<p role="alert" className="text-red-400 text-sm">
-									Password should be between 8 and 20 characters
+									{errors.password.message}
 								</p>
 							)}
 
