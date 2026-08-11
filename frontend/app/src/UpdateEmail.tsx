@@ -6,24 +6,7 @@ import { useEffect, useState } from "react";
 export default function UpdateEmail() {
   const email = useDataStore((state) => state.email)
   const updateEmail = useDataStore((state) => state.updateEmail)
-  const [val, setVal] = useState(true)
   const { register, formState: { errors }, handleSubmit } = useForm()
-
-  useEffect(() => {
-    if (!val)
-      return;
-    getAuthProfile()
-      .then((response) => {
-        updateEmail(response.data.email)
-      })
-      .catch((error) => {
-        console.error(error);
-      })
-      .finally(() => {
-        console.log("Request completed");
-      });
-    setVal(false)
-  }, [val])
 
   const onSubmit = (data: any) => {
     updateUserEmail({ email: data.email })
@@ -35,7 +18,17 @@ export default function UpdateEmail() {
       .finally(() => {
         console.log("Request completed");
       });
-    setVal(true)
+
+    getAuthProfile()
+      .then((response) => {
+        updateEmail(response.data.email)
+      })
+      .catch((error) => {
+        console.error(error);
+      })
+      .finally(() => {
+        console.log("Request completed");
+      });
   }
 
   return (

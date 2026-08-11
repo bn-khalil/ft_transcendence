@@ -27,42 +27,6 @@ export default function ProfileSettings() {
 	const updateNumber = useDataStore((state) => state.updateNumber)
 	const updateImage = useDataStore((state) => state.updateImage)
 	const { register, formState: { errors }, handleSubmit } = useForm()
-	const [val, setVal] = useState(true)
-
-	useEffect(() => {
-		if (!val)
-			return;
-		getUserProfile()
-			.then((response) => {
-				updateFirstname(response.data.firstname)
-				updateLastname(response.data.lastname)
-				updateGender(response.data.gender)
-				updateDate(response.data.date)
-				updateNumber(response.data.number)
-				updateImage(response.data.image)
-			})
-			.catch((error) => {
-				console.error(error);
-			})
-			.finally(() => {
-				console.log("Request completed");
-			});
-
-		getAuthProfile()
-			.then((response) => {
-				updateUsername(response.data.username)
-				updateEmail(response.data.email)
-				updateRole(response.data.role)
-				updateGauth(response.data.gauth)
-			})
-			.catch((error) => {
-				console.error(error);
-			})
-			.finally(() => {
-				console.log("Request completed");
-			});
-		setVal(false)
-	}, [val])
 
 	const onSubmit = (data: any) => {
 		const formData = new FormData();
@@ -95,7 +59,36 @@ export default function ProfileSettings() {
 			.finally(() => {
 				console.log("Request completed");
 			});
-		setVal(true)
+
+		getUserProfile()
+			.then((response) => {
+				updateFirstname(response.data.firstname)
+				updateLastname(response.data.lastname)
+				updateGender(response.data.gender)
+				updateDate(response.data.date)
+				updateNumber(response.data.number)
+				updateImage(response.data.image)
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
+
+		getAuthProfile()
+			.then((response) => {
+				updateUsername(response.data.username)
+				updateEmail(response.data.email)
+				updateRole(response.data.role)
+				updateGauth(response.data.gauth)
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
 	}
 
 	return (
