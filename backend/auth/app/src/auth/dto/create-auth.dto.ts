@@ -1,9 +1,12 @@
 
 import { Transform } from "class-transformer";
-import { IsBoolean, IsNotEmpty, IsEmail, IsString, IsStrongPassword, IsNumber, IsPositive } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsEmail, IsString, IsStrongPassword, IsNumber, IsPositive, isEnum, IsEnum } from "class-validator";
 
 export class CreateAuthDto {}
-
+ enum Role {
+  USER = 'Job Seeker',
+  COMPANY = 'Company',
+}
 
 export class SignInDto 
 {
@@ -26,6 +29,10 @@ export class SignUpDto
 
 	@IsNotEmpty()
 	password: string;
+
+	@IsNotEmpty()
+	@IsEnum(Role)
+	role: Role;
 }
 
 export class EmailDto 
@@ -46,7 +53,8 @@ export class RoleDto
 	id: number;
 
 	@IsNotEmpty()
-	role: string;
+	@IsEnum(Role)
+	role: Role;
 }
 
 export class PasswordDto 

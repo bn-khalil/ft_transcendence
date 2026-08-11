@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsEmail, Length } from "class-validator";
+import { IsNotEmpty, IsEmail, Length, IsDate, IsNumber, IsPhoneNumber } from "class-validator";
 
 export class CreateUserDto 
 {
@@ -29,6 +29,7 @@ export class CreateUserDto
 	number: string;
 	
 	@IsNotEmpty()
+	@IsDate()
 	date: Date;
 	
 	@IsNotEmpty()
