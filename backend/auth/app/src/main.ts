@@ -13,10 +13,21 @@ async function bootstrap() {
       host: 'auth',
       port: 3001,
     },
-  });
+  },
+  );
 
-  app.useGlobalPipes(
+  // app.useGlobalPipes(
+  //   new ValidationPipe({
+  //     whitelist: true,
+  //     forbidNonWhitelisted: true,
+  //     transform: true,
+  //   }),
+  // );
+
+  microservice.useGlobalPipes(
     new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
       transform: true,
     }),
   );

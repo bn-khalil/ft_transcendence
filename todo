@@ -37,12 +37,10 @@ friend advanced search
 
 ==============================
 
-All forms and user inputs must be properly validated in both the frontend and
-backend
+All forms and user inputs must be properly validated in both the frontend and backend
 
-must use HTTPS. Connections inside the backend itself 
-
+res
 
 nestjs healthcheck
 
-res
+must use HTTPS. Connections inside the backend itself 

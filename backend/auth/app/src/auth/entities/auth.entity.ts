@@ -1,4 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { UserRole } from '../role.enum';
 
 @Entity()
 export class Auth {
@@ -8,13 +9,19 @@ export class Auth {
   @Column()
   username: string;
 
-  @Column()
+  @Column({ unique: true })
   email: string;
 
   @Column({ default: 'pass' })
   password: string;
 
-  @Column({ default: 'Job Seeker' })
+  @Column(
+    {
+      type: 'enum',
+      enum: UserRole,
+      default: UserRole.USER,
+    }
+  )
   role: string;
 
   @Column({ default: false })

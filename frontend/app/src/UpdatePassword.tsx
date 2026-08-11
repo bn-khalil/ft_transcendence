@@ -5,7 +5,7 @@ export default function UpdatePassword() {
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
 	const onSubmit = (data: any) => {
-		updateUserPassword({ oldPass: data.oldPass, newPass: data.newPass })
+		updateUserPassword({ oldPassword: data.oldPassword, newPassword: data.newPassword })
 			.then((response) => {
 			})
 			.catch((error) => {
@@ -87,7 +87,7 @@ export default function UpdatePassword() {
 
         <input
           id="oldPass"
-          {...register("oldPass", {
+          {...register("oldPassword", {
             required: true,
             minLength: 8,
             maxLength: 20
@@ -122,7 +122,7 @@ export default function UpdatePassword() {
 
         <input
           id="newPass"
-          {...register("newPass", {
+          {...register("newPassword", {
             required: true,
             minLength: 8,
             maxLength: 20

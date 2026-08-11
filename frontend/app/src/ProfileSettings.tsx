@@ -641,8 +641,8 @@ export default function ProfileSettings() {
 										type="radio"
 										name="radio-8"
 										className="radio radio-warning mt-1"
-										value="Job Seeker"
-										checked={role === "Job Seeker"}
+										value="USER"
+										checked={role === "USER"}
 										onChange={(e) =>
 											updateRole(e.target.value)
 										}
@@ -670,8 +670,8 @@ export default function ProfileSettings() {
 										type="radio"
 										name="radio-8"
 										className="radio radio-warning mt-1"
-										value="Company"
-										checked={role === "Company"}
+										value="COMPANY"
+										checked={role === "COMPANY"}
 										onChange={(e) =>
 											updateRole(e.target.value)
 										}

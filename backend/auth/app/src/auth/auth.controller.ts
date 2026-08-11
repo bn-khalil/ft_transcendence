@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Inject, Post, Req, Request, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Req, Request, Res, UnauthorizedException, UseGuards, ValidationPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
-import {MessagePattern } from '@nestjs/microservices';
+import {MessagePattern, Payload } from '@nestjs/microservices';
 
 @Controller('auth')
 export class AuthController {
@@ -30,9 +30,9 @@ export class AuthController {
 
   @MessagePattern({ cmd: 'google-callback' })
   @Get('google/callback')
-  async googleAuthRedirect(googleDto : GoogleDto)
+  googleAuthRedirect(googleDto : GoogleDto)
   {
-    return await this.authService.googleAuth(googleDto);
+    return this.authService.googleAuth(googleDto);
   }
 
   @MessagePattern({ cmd: 'updateEmail' })

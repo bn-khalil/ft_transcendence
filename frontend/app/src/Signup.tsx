@@ -6,7 +6,7 @@ import { signup } from "./network/lib/auth";
 export default function Signup() {
 
 	const { register, formState: { errors }, handleSubmit } = useForm()
-	const [role, setRole] = useState('Job Seeker')
+	const [role, setRole] = useState('USER')
 
 	let navigate = useNavigate();
 
@@ -108,11 +108,11 @@ export default function Signup() {
 
 						<button
 							type="button"
-							className={`w-32 sm:w-36 h-10 font-medium transition ${role === "Job Seeker"
+							className={`w-32 sm:w-36 h-10 font-medium transition ${role === "USER"
 									? "bg-orange-400 text-white"
 									: "bg-white text-orange-400"
 								}`}
-							value="Job Seeker"
+							value="USER"
 							onClick={(e) => setRole(e.target.value)}
 						>
 							Job Seeker
@@ -120,11 +120,11 @@ export default function Signup() {
 
 						<button
 							type="button"
-							className={`w-32 sm:w-36 h-10 font-medium transition ${role === "Company"
+							className={`w-32 sm:w-36 h-10 font-medium transition ${role === "COMPANY"
 									? "bg-orange-400 text-white"
 									: "bg-white text-orange-400"
 								}`}
-							value="Company"
+							value="COMPANY"
 							onClick={(e) => setRole(e.target.value)}
 						>
 							Company

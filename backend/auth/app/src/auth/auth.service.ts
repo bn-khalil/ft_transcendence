@@ -75,10 +75,10 @@ export class AuthService {
     const user = await this.authRepository.findOneBy({id : passwordDto.id});
     const password = user?.password;
     if (!password || user.gAuth)
-        throw new UnauthorizedException('Invalid credentials');
-    const isPasswordValid = bcrypt.compare(passwordDto.oldPassword, password);
+        throw new BadRequestException('Invalid credentials');
+    const isPasswordValid = await bcrypt.compare(passwordDto.oldPassword, password);
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new BadRequestException('Invalid credentials');
     }
     const hashedPassword = await bcrypt.hash(passwordDto.newPassword, 10);
     return await this.authRepository.update(passwordDto.id, {password: hashedPassword});

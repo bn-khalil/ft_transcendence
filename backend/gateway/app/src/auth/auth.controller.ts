@@ -20,9 +20,9 @@ export class AuthController {
   }
 
   @Post('signup')
-  signUp(@Body() Data: any) 
+  async signUp(@Body() Data: any) 
   {
-    return firstValueFrom(this.client.send({ cmd: 'signup' }, Data));
+    return await firstValueFrom(this.client.send({ cmd: 'signup' }, Data));
   }
 
   @Get('google')
@@ -45,19 +45,19 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Get('profile')
-  getProfile(@Req() req) 
+  async getProfile(@Req() req) 
   {
-    return firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
   }
 
   @UseGuards(AuthNestGuard)
   @Post('updateEmail')
-  updateEmail(@Req() req, @Body() body: any) {
+  async updateEmail(@Req() req, @Body() body: any) {
     const id = req.user.id;
 
     const email = body.email;
     
-    return firstValueFrom(this.client.send({ cmd: 'updateEmail' }, {id, email}));
+    return await firstValueFrom(this.client.send({ cmd: 'updateEmail' }, {id, email}));
   }
 
   @UseGuards(AuthNestGuard)
@@ -74,11 +74,11 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updatePassword')
-  updatePassword(@Req() req, @Body() body: any) {
+  async updatePassword(@Req() req, @Body() body: any) {
     const id = req.user.id;
-    const oldPass = body.oldPass;
-    const newPass = body.newPass;
+    const oldPassword = body.oldPassword;
+    const newPassword = body.newPassword;
     
-    return this.client.send({ cmd: 'updatePassword' }, {id, oldPass, newPass})
+    return await this.client.send({ cmd: 'updatePassword' }, {id, oldPassword, newPassword})
   }
 }

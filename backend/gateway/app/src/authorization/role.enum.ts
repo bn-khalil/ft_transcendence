@@ -1,4 +1,4 @@
 export enum Role {
-  USER = 'Job Seeker',
-  COMPANY = 'Company',
+  USER = 'USER',
+  COMPANY = 'COMPANY',
 }

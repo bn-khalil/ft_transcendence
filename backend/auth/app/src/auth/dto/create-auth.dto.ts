@@ -1,12 +1,8 @@
 
-import { Transform } from "class-transformer";
-import { IsBoolean, IsNotEmpty, IsEmail, IsString, IsStrongPassword, IsNumber, IsPositive, isEnum, IsEnum } from "class-validator";
+import { IsNotEmpty, IsEmail, IsEnum } from "class-validator";
+import { UserRole } from "../role.enum";
 
 export class CreateAuthDto {}
- enum Role {
-  USER = 'Job Seeker',
-  COMPANY = 'Company',
-}
 
 export class SignInDto 
 {
@@ -31,13 +27,12 @@ export class SignUpDto
 	password: string;
 
 	@IsNotEmpty()
-	@IsEnum(Role)
-	role: Role;
+	@IsEnum(UserRole, {message: 'role must be USER or COMPANY',})
+	role: UserRole;
 }
 
 export class EmailDto 
 {
-	
 	@IsNotEmpty()
 	id: number;
 
@@ -48,18 +43,16 @@ export class EmailDto
 
 export class RoleDto 
 {
-	
 	@IsNotEmpty()
 	id: number;
 
 	@IsNotEmpty()
-	@IsEnum(Role)
-	role: Role;
+	@IsEnum(UserRole, {message: 'role must be USER or COMPANY',})
+	role: UserRole;
 }
 
 export class PasswordDto 
 {
-	
 	@IsNotEmpty()
 	id: number;
 
@@ -72,7 +65,6 @@ export class PasswordDto
 
 export class GoogleDto 
 {
-	
 	@IsNotEmpty()
 	username: string;
 
