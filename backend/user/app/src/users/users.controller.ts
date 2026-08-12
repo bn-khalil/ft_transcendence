@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, UnauthorizedException, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto, UpdateDto } from './dto/create-user.dto';
 import { MessagePattern } from '@nestjs/microservices';
 
 @Controller('users')
@@ -52,9 +52,12 @@ export class UsersController
 
   @MessagePattern({ cmd: 'update' })
   @Patch()
-  update(Data : any)
+  update(Data : UpdateDto)
   {
-    return this.usersService.update(Data.id, Data.Data);
+    console.log('============================')
+    console.log(Data)
+    console.log('============================')
+    return this.usersService.update(Data);
   }
 
   @MessagePattern({ cmd: 'uploadFile' })

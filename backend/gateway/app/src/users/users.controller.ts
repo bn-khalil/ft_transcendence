@@ -51,7 +51,7 @@ export class UsersController {
   @Patch()
   update(@Body() Data: any, @Req() req) {
     const id = req.user.id;
-    return firstValueFrom(this.client.send({ cmd: 'update' }, {id, Data}));
+    return firstValueFrom(this.client.send({ cmd: 'update' }, {id, ...Data}));
   }
 
   @UseGuards(AuthNestGuard)

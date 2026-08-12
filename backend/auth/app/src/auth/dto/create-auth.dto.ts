@@ -1,5 +1,5 @@
 
-import { IsNotEmpty, IsEmail, IsEnum } from "class-validator";
+import { IsNotEmpty, IsEmail, IsEnum, Length } from "class-validator";
 import { UserRole } from "../role.enum";
 
 export class CreateAuthDto {}
@@ -8,22 +8,27 @@ export class SignInDto
 {
 	@IsNotEmpty()
 	@IsEmail()
+	@Length(8, 20)
 	email: string;
 
 	@IsNotEmpty()
+	@Length(8, 20)
 	password: string;
 }
 
 export class SignUpDto 
 {
 	@IsNotEmpty()
+	@Length(4, 20)
 	username: string;
 
 	@IsNotEmpty()
 	@IsEmail()
+	@Length(8, 20)
 	email: string;
 
 	@IsNotEmpty()
+	@Length(8, 20)
 	password: string;
 
 	@IsNotEmpty()
@@ -38,6 +43,7 @@ export class EmailDto
 
 	@IsNotEmpty()
 	@IsEmail()
+	@Length(8, 20)
 	email: string;
 }
 
@@ -57,9 +63,11 @@ export class PasswordDto
 	id: number;
 
 	@IsNotEmpty()
+	@Length(8, 20)
 	oldPassword: string;
 
 	@IsNotEmpty()
+	@Length(8, 20)
 	newPassword: string;
 }
 

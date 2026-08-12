@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto, UpdateDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 
@@ -45,9 +45,16 @@ export class UsersService
     return await this.usersRepository.save(createUserDto);
   }
 
-  async update(id : number, updateUserDto : UpdateUserDto)
+  async update(Data : UpdateDto)
   {
-    return await this.usersRepository.update({userId: id}, updateUserDto);
+    const {id, ...data } = Data;
+
+    
+    console.log("=================");
+    console.log(data);
+    console.log("=================");
+
+    return await this.usersRepository.update({userId: id}, data);
   }
 
   async upload(id: number, file: Express.Multer.File) {
