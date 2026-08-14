@@ -15,19 +15,19 @@ export class UsersController
     return this.usersService.link(id);
   }
 
-  @MessagePattern({ cmd: 'findAll' })
-  @Get()
-  findAll() 
-  {
-    return this.usersService.findAll();
-  }
+  // @MessagePattern({ cmd: 'findAll' })
+  // @Get()
+  // findAll() 
+  // {
+  //   return this.usersService.findAll();
+  // }
 
-  @MessagePattern({ cmd: 'findOne' })
-  @Get()
-  findOne(id : number)
-  {
-    return this.usersService.findOne(id);
-  }
+  // @MessagePattern({ cmd: 'findOne' })
+  // @Get()
+  // findOne(id : number)
+  // {
+  //   return this.usersService.findOne(id);
+  // }
 
   @Get('profile')
   @MessagePattern({ cmd: 'profile' })
@@ -43,20 +43,17 @@ export class UsersController
     return this.usersService.remove(+id);
   }
 
-  @MessagePattern({ cmd: 'create' })
-  @Post()
-  create(createUserDto : CreateUserDto)
-  {
-    return this.usersService.create(createUserDto);
-  }
+  // @MessagePattern({ cmd: 'create' })
+  // @Post()
+  // create(createUserDto : CreateUserDto)
+  // {
+  //   return this.usersService.create(createUserDto);
+  // }
 
   @MessagePattern({ cmd: 'update' })
   @Patch()
   update(Data : UpdateDto)
   {
-    console.log('============================')
-    console.log(Data)
-    console.log('============================')
     return this.usersService.update(Data);
   }
 

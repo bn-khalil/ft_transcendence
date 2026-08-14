@@ -20,39 +20,33 @@ export class UsersService
     return await this.usersRepository.save({userId: id});
   }
 
-  async findAll() 
-  {
-    return await this.usersRepository.find();
-  }
+  // async findAll() 
+  // {
+  //   return await this.usersRepository.find();
+  // }
 
-
-    async profile(id: number) {
+  async profile(id: number) {
     return await this.usersRepository.findOneBy({ userId: id });
   }
 
-  async findOne(id : number) 
-  {
-    return await this.usersRepository.findOneBy({userId: id});
-  }
+  // async findOne(id : number) 
+  // {
+  //   return await this.usersRepository.findOneBy({userId: id});
+  // }
 
   async remove (id : number)
   {
     return await this.usersRepository.delete({userId: id});
   }
 
-  async create(createUserDto : CreateUserDto)
-  {
-    return await this.usersRepository.save(createUserDto);
-  }
+  // async create(createUserDto : CreateUserDto)
+  // {
+  //   return await this.usersRepository.save(createUserDto);
+  // }
 
   async update(Data : UpdateDto)
   {
     const {id, ...data } = Data;
-
-    
-    console.log("=================");
-    console.log(data);
-    console.log("=================");
 
     return await this.usersRepository.update({userId: id}, data);
   }

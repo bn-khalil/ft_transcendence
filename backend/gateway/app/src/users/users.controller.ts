@@ -12,53 +12,64 @@ import { RolesGuard } from 'src/authorization/roles.guard';
 export class UsersController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @UseGuards(AuthNestGuard)
-  @Get()
-  async findAll() {
-    return await firstValueFrom(this.client.send({ cmd: 'findAll' }, {}));
-  }
+  // @UseGuards(AuthNestGuard)
+  // @Get()
+  // async findAll() {
+  //   return await firstValueFrom(this.client.send({ cmd: 'findAll' }, {}));
+  // }
 
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Get('profile')
-  async getProfile(@Req() req)
-  {
-    const profile =  await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
-    return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+  async getProfile(@Req() req) {
+    try {
+      const profile = await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+      return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
-  @UseGuards(AuthNestGuard)
-  @Get(':id')
-  findOne(@Param('id') id: string, @Req() req) {
-    const rid  = req.user.id;
+  // @UseGuards(AuthNestGuard)
+  // @Get(':id')
+  // findOne(@Param('id') id: string, @Req() req) {
+  //   const rid = req.user.id;
 
-    return firstValueFrom(this.client.send({ cmd: 'findOne' }, {id, rid}));
-  }
+  //   return firstValueFrom(this.client.send({ cmd: 'findOne' }, { id, rid }));
+  // }
 
-  @UseGuards(AuthNestGuard)
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return firstValueFrom(this.client.send({ cmd: 'remove' }, {id}));
-  }
+  // @UseGuards(AuthNestGuard)
+  // @Delete(':id')
+  // remove(@Param('id') id: string) {
+  //   return firstValueFrom(this.client.send({ cmd: 'remove' }, { id }));
+  // }
 
-  @UseGuards(AuthNestGuard)
-  @Post()
-  create(@Body() Data: any) {
-    return firstValueFrom(this.client.send({ cmd: 'create' }, {Data}));
-  }
+  // @UseGuards(AuthNestGuard)
+  // @Post()
+  // create(@Body() Data: any) {
+  //   return firstValueFrom(this.client.send({ cmd: 'create' }, { Data }));
+  // }
 
   @UseGuards(AuthNestGuard)
   @Patch()
   update(@Body() Data: any, @Req() req) {
-    const id = req.user.id;
-    return firstValueFrom(this.client.send({ cmd: 'update' }, {id, ...Data}));
+    try {
+      const id = req.user.id;
+      return firstValueFrom(this.client.send({ cmd: 'update' }, { id, ...Data }));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
   @UseGuards(AuthNestGuard)
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
   uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
-    const id = req.user.id;
-    return firstValueFrom(this.client.send({ cmd: 'uploadFile' }, {id, file}));
+    try {
+      const id = req.user.id;
+      return firstValueFrom(this.client.send({ cmd: 'uploadFile' }, { id, file }));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 }
