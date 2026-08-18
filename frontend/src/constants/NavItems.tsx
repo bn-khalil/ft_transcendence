@@ -20,7 +20,7 @@ export const sidebarItems = [
   {
     name: "Messages",
     icon: <MessageSquare className="w-5 h-5 font-bold" />,
-    url: "/@me/messages",
+    url: "/@me/chats",
     badge: 1,
   },
   {
@@ -45,3 +45,6 @@ export const sidebarItems = [
   },
 ];
 
+export const applicationProcess = [
+  "All", "In Review", "Interviewing", "Assessment", "Offerd", "Hired"
+]

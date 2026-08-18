@@ -1,10 +1,14 @@
-import {useEffect, useState } from "react";
+import {useState } from "react";
 import ListOffersSection from "../../Sections/OfferSections/ListOffersSection";
 import SearchOfferSection from "../../Sections/OfferSections/SearchOfferSection";
 import type { Offer, searchQueries } from "../../Services/Types";
 import ApplaySection from "../../Sections/OfferSections/ApplaySection";
 
-function SearchOfferPage() {
+export interface searchOfferPageProps {
+    className?: string
+}
+
+function SearchOfferPage({className}:searchOfferPageProps) {
 
     const [open, setOpen] = useState(false);
     const [offer, setOffer] = useState<Offer>();
@@ -22,7 +26,7 @@ function SearchOfferPage() {
     };
 
     return (
-        <div className="relative w-[75%] max-md:w-[95%] xl:w-[50%] mx-auto scroll-smooth">
+        <div className={`relative w-[75%] max-md:w-[95%] xl:w-[65%] ${className} mx-auto scroll-smooth`}>
             <SearchOfferSection search={search} onSearch={handleSearchChange}/>
             <ListOffersSection setOffer={setOffer} search={search} onSearch={handleSearchChange} onOpen={()=>setOpen(true)}/>
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />

@@ -21,6 +21,13 @@ function AppRoutes() {
 
                 <Route element={<MainLayoutSidebar/>}>
                     <Route path='/@me/applications' element={<UserApplicationPage/>}/>
+                    <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
+                    <Route path='/companies'/>
+                    <Route path='/@me/chats' />
+                    <Route path='/@me/profile' />
+                    <Route path='/dashboard'/>
+                    <Route path='/settings'/>
+                    <Route path='/help-center'/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />

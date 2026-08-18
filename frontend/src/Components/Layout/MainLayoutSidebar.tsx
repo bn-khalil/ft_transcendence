@@ -8,7 +8,9 @@ const MainLayoutSidebar = () => {
             <Sidebar/>
             <main className='w-full'>
                 <TopBarUser/>
-                <Outlet/>
+                <div className="w-full h-full overflow-y-scroll">
+                    <Outlet/>
+                </div>
             </main>
         </div>
     );
