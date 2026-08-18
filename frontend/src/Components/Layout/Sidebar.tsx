@@ -22,8 +22,6 @@ function Sidebar() {
                     }
                 </nav>
             </div>
-
-
             <hr className=" border-gray-300" />
 
             <div className="space-y-1 p-3">
