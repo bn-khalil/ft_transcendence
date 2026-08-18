@@ -5,6 +5,11 @@ import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import MainLayoutSidebar from '../Components/Layout/MainLayoutSidebar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
+import Signin from '../Pages/AuthPages/Signin.tsx';
+import Signup from '../Pages/AuthPages/Signup.tsx';
+import Gettoken from '../Pages/AuthPages/Gettoken.tsx';
+import ProfileSettings from '../Pages/AuthPages/ProfileSettings.tsx';
+import LoginSettings from '../Pages/AuthPages/LoginSettings.tsx';
 
 function AppRoutes() {
     return (
@@ -15,6 +20,12 @@ function AppRoutes() {
                     <Route index element={<LandingPage />} />
                     <Route path="/find-jobs" element={<SearchOfferPage/>} />
                     <Route path="/job/:id" element={<OfferPage/>} />
+
+                    <Route path="/signin" element={<Signin/>} />
+                    <Route path="/signup" element={<Signup/>} />
+                    <Route path="/gettoken" element={<Gettoken/>} />
+                    <Route path="/ProfileSettings" element={<ProfileSettings/>} />
+                    <Route path="/LoginSettings" element={<LoginSettings/>} />
                     {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                 </Route>
 
