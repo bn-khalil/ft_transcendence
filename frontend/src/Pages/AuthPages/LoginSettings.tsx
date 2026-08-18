@@ -99,7 +99,7 @@ export default function LoginSettings() {
 
 						<Link
 							className="text-gray-500"
-							to="/ProfileSettings"
+							to="/settings"
 						>
 							My Profile
 						</Link>

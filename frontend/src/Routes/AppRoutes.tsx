@@ -15,17 +15,17 @@ function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
+                    <Route path="/signin" element={<Signin/>} />
+                    <Route path="/signup" element={<Signup/>} />
+                    <Route path="/gettoken" element={<Gettoken/>} />
+                    <Route path="/settings" element={<ProfileSettings/>} />
+                    <Route path="/LoginSettings" element={<LoginSettings/>} />
 
                 <Route element={<MainLayoutNavbar/>}>
                     <Route index element={<LandingPage />} />
                     <Route path="/find-jobs" element={<SearchOfferPage/>} />
                     <Route path="/job/:id" element={<OfferPage/>} />
 
-                    <Route path="/signin" element={<Signin/>} />
-                    <Route path="/signup" element={<Signup/>} />
-                    <Route path="/gettoken" element={<Gettoken/>} />
-                    <Route path="/ProfileSettings" element={<ProfileSettings/>} />
-                    <Route path="/LoginSettings" element={<LoginSettings/>} />
                     {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                 </Route>
 
