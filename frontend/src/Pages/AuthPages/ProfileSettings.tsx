@@ -10,6 +10,7 @@ export default function ProfileSettings() {
 	// const username = useDataStore((state) => state.username)
 	// const email = useDataStore((state) => state.email)
 	const role = useDataStore((state) => state.role)
+	const [userRole, setUserRole] = useState(role)
 	// const gauth = useDataStore((state) => state.gauth)
 	const firstname = useDataStore((state) => state.firstname)
 	const lastname = useDataStore((state) => state.lastname)
@@ -80,7 +81,7 @@ export default function ProfileSettings() {
 			gender: data.gender,
 		})
 
-		updateUserRole({ role: role })
+		updateUserRole({ role: userRole })
 			.then((response) => {
 				localStorage.setItem("token", response.data.token);
 			})
@@ -680,9 +681,10 @@ export default function ProfileSettings() {
 										name="radio-8"
 										className="radio radio-warning mt-1"
 										value="USER"
-										checked={role === "USER"}
+										checked={userRole === "USER"}
 										onChange={(e) =>
-											updateRole(e.target.value)
+											// updateRole(e.target.value)
+											setUserRole(e.target.value)
 										}
 									/>
 
@@ -709,9 +711,10 @@ export default function ProfileSettings() {
 										name="radio-8"
 										className="radio radio-warning mt-1"
 										value="COMPANY"
-										checked={role === "COMPANY"}
+										checked={userRole === "COMPANY"}
 										onChange={(e) =>
-											updateRole(e.target.value)
+											// updateRole(e.target.value)
+											setUserRole(e.target.value)
 										}
 									/>
 
