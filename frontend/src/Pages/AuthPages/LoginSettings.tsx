@@ -2,11 +2,29 @@
 // import UpdateEmail from "./UpdateEmail";
 // import UpdatePassword from "./UpdatePassword";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
+import { deleteUser } from "../../network/lib/auth";
 
 export default function LoginSettings() {
+
+	let navigate = useNavigate();
+
+	function removeUser() {
+		deleteUser()
+			.then((response) => {
+				localStorage.removeItem("token");
+				localStorage.removeItem("data-storage");
+				navigate("/signup");
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
+	}
 
 	return (
 		// <div className="h-screen w-screen flex text-black">
@@ -155,6 +173,7 @@ export default function LoginSettings() {
 						<button
 							type="button"
 							className="text-red-500 font-bold hover:text-red-600 transition"
+							onClick={() => removeUser()}
 						>
 							Close Account
 						</button>
