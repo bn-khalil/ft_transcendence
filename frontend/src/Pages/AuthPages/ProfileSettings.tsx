@@ -30,35 +30,38 @@ export default function ProfileSettings() {
 	const updateImage = useDataStore((state) => state.updateImage)
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
-	getUserProfile()
-		.then((response) => {
-			updateFirstname(response.data.firstname)
-			updateLastname(response.data.lastname)
-			updateGender(response.data.gender)
-			updateDate(response.data.date)
-			updateNumber(response.data.number)
-			updateImage(response.data.image)
-		})
-		.catch((error) => {
-			console.error(error);
-		})
-		.finally(() => {
-			console.log("Request completed");
-		});
+	useEffect(() => {
+		getUserProfile()
+			.then((response) => {
+				updateFirstname(response.data.firstname)
+				updateLastname(response.data.lastname)
+				updateGender(response.data.gender)
+				updateDate(response.data.date)
+				updateNumber(response.data.number)
+				updateImage(response.data.image)
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
 
-	getAuthProfile()
-		.then((response) => {
-			updateUsername(response.data.username)
-			updateEmail(response.data.email)
-			updateRole(response.data.role)
-			updateGauth(response.data.gauth)
-		})
-		.catch((error) => {
-			console.error(error);
-		})
-		.finally(() => {
-			console.log("Request completed");
-		});
+		getAuthProfile()
+			.then((response) => {
+				updateUsername(response.data.username)
+				updateEmail(response.data.email)
+				updateRole(response.data.role)
+				setUserRole(response.data.role)
+				updateGauth(response.data.gauth)
+			})
+			.catch((error) => {
+				console.error(error);
+			})
+			.finally(() => {
+				console.log("Request completed");
+			});
+	}, []);
 
 	const onSubmit = (data: any) => {
 		const formData = new FormData();
@@ -113,6 +116,7 @@ export default function ProfileSettings() {
 				updateUsername(response.data.username)
 				updateEmail(response.data.email)
 				updateRole(response.data.role)
+				setUserRole(response.data.role)
 				updateGauth(response.data.gauth)
 			})
 			.catch((error) => {

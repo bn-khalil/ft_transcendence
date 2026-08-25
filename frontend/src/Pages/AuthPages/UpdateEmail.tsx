@@ -8,16 +8,18 @@ export default function UpdateEmail() {
   const updateEmail = useDataStore((state) => state.updateEmail)
   const { register, formState: { errors }, handleSubmit } = useForm()
 
-  getAuthProfile()
-    .then((response) => {
-      updateEmail(response.data.email)
-    })
-    .catch((error) => {
-      console.error(error);
-    })
-    .finally(() => {
-      console.log("Request completed");
-    });
+  useEffect(() => {
+    getAuthProfile()
+      .then((response) => {
+        updateEmail(response.data.email)
+      })
+      .catch((error) => {
+        console.error(error);
+      })
+      .finally(() => {
+        console.log("Request completed");
+      });
+  }, []);
 
   const onSubmit = (data: any) => {
     updateUserEmail({ email: data.email })

@@ -13,6 +13,7 @@ export default function Signin() {
 		signin({ email: data.email, password: data.password })
 			.then((response) => {
 				localStorage.setItem("token", response.data.token);
+				console.log("token" + localStorage.getItem("token"));
 				navigate("/settings");
 			})
 			.catch((error) => {
