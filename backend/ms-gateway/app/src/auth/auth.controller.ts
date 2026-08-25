@@ -60,6 +60,16 @@ export class AuthController {
   }
 
   @UseGuards(AuthNestGuard)
+  @Delete('delete')
+  async remove(@Req() req) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
   @Post('updateEmail')
   async updateEmail(@Req() req, @Body() body: any) {
     

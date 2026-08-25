@@ -42,6 +42,10 @@ export class AuthService {
     return await this.authRepository.findOneBy({ id });
   }
 
+  async remove(id: number) {
+    return await this.authRepository.delete({ id });
+  }
+
   async googleAuth(googleDto: GoogleDto) {
     const user = await this.authRepository.findOne({ where: { email: googleDto.email } });
 

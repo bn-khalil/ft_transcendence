@@ -6,6 +6,10 @@ export async function getAuthProfile() {
     return await axiosClient.get(`${url}/profile`);
 }
 
+export async function deleteUser() {
+    return await axiosClient.delete(`${url}/delete`);
+}
+
 export async function updateUserRole(data: any) {
     return await axiosClient.post(`${url}/updaterole`, data);
 }

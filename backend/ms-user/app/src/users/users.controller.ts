@@ -9,7 +9,7 @@ export class UsersController
   constructor(private readonly usersService: UsersService) {}
 
   @MessagePattern({ cmd: 'link' })
-  @Post()
+  // @Post()
   link(id : number) 
   {
     return this.usersService.link(id);
@@ -29,7 +29,7 @@ export class UsersController
   //   return this.usersService.findOne(id);
   // }
 
-  @Get('profile')
+  // @Get('profile')
   @MessagePattern({ cmd: 'profile' })
   getProfile(id : number) 
   {
@@ -37,7 +37,7 @@ export class UsersController
   }
 
   @MessagePattern({ cmd: 'remove' })
-  @Delete()
+  // @Delete()
   remove(id : string)
   {
     return this.usersService.remove(+id);
@@ -51,14 +51,14 @@ export class UsersController
   // }
 
   @MessagePattern({ cmd: 'update' })
-  @Patch()
+  // @Patch()
   update(Data : UpdateDto)
   {
     return this.usersService.update(Data);
   }
 
   @MessagePattern({ cmd: 'uploadFile' })
-  @Post('upload')
+  // @Post('upload')
   uploadFile(Data : any) 
   {
     return this.usersService.upload(Data.id, Data.file);
