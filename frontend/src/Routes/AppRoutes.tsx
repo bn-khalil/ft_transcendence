@@ -10,6 +10,7 @@ import Signup from '../Pages/AuthPages/Signup.tsx';
 import Gettoken from '../Pages/AuthPages/Gettoken.tsx';
 import ProfileSettings from '../Pages/AuthPages/ProfileSettings.tsx';
 import LoginSettings from '../Pages/AuthPages/LoginSettings.tsx';
+import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.tsx';
 
 function AppRoutes() {
     return (
@@ -30,7 +31,15 @@ function AppRoutes() {
                 </Route>
 
                 <Route element={<MainLayoutSidebar/>}>
-
+                    <Route path='/@me/applications' element={<UserApplicationPage/>}/>
+                    <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
+                    <Route path='/companies'/>
+                    <Route path='/@me/chats' />
+                    <Route path='/@me/profile' />
+                    <Route path='/dashboard'/>
+                    <Route path='/settings'/>
+                    <Route path='/help-center'/>
+                    <Route path='/offer/:id' element={<OfferPage/>}/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />

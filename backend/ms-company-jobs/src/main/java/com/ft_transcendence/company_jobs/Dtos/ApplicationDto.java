@@ -35,6 +35,10 @@ public record ApplicationDto(
         )
         String applicationPhone,
 
+        @NotBlank(message = "user full name can not be empty")
+        String fullName,
+
+        String description,
         String resumeStoragePath,
         List<String>applicationUrls,
         Boolean isHired,

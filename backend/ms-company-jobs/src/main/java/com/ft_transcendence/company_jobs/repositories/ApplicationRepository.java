@@ -12,4 +12,5 @@ import java.util.UUID;
 @Repository
 public interface ApplicationRepository extends JpaRepository<Application, UUID> {
     Page<Application> findAllByOffer(Offer offer, Pageable pageable);
+    Page<Application> findAllByUserId(UUID userId, Pageable pageable);
 }
