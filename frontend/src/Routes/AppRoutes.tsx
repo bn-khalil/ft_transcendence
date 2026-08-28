@@ -28,6 +28,7 @@ function AppRoutes() {
                     <Route path='/dashboard'/>
                     <Route path='/settings'/>
                     <Route path='/help-center'/>
+                    <Route path='/offer/:id' element={<OfferPage/>}/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />

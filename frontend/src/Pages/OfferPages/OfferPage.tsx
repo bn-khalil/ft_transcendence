@@ -49,9 +49,7 @@ function OfferPage() {
     }
 
     useEffect(()=>{
-        console.log(offer)
         fetchOfferData();
-        console.log(offer)
     },[id])
 
     useEffect(()=>{
