@@ -2,76 +2,22 @@
 import { MoreHorizontal } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
+import { useEffect, useState } from "react";
+import type { Application } from "../../Services/Types";
+import { getApplicationsByUser } from "../../Services/ApplicationServices";
+import { HttpStatusCode } from "axios";
 
-interface ApplicationItem {
-  id: number;
-  companyName: string;
-  logoLetter: string;
-  logoBg: string;
-  role: string;
-  dateApplied: string;
-  status: 'In Review' | 'Shortlisted' | 'Offered' | 'Interviewing' | 'Unsuitable';
-}
-
-const APPLICATIONS_DATA: ApplicationItem[] = [
-  {
-    id: 1,
-    companyName: 'Nomad',
-    logoLetter: 'N',
-    logoBg: 'bg-emerald-500',
-    role: 'Social Media Assistant',
-    dateApplied: '24 July 2021',
-    status: 'In Review',
-  },
-  {
-    id: 2,
-    companyName: 'Udacity',
-    logoLetter: 'U',
-    logoBg: 'bg-sky-500',
-    role: 'Social Media Assistant',
-    dateApplied: '20 July 2021',
-    status: 'Shortlisted',
-  },
-  {
-    id: 3,
-    companyName: 'Packer',
-    logoLetter: 'P',
-    logoBg: 'bg-rose-500',
-    role: 'Social Media Assistant',
-    dateApplied: '16 July 2021',
-    status: 'Offered',
-  },
-  {
-    id: 4,
-    companyName: 'Divvy',
-    logoLetter: 'D',
-    logoBg: 'bg-slate-900',
-    role: 'Social Media Assistant',
-    dateApplied: '14 July 2021',
-    status: 'Interviewing',
-  },
-  {
-    id: 5,
-    companyName: 'DigitalOcean',
-    logoLetter: 'DO',
-    logoBg: 'bg-blue-500',
-    role: 'Social Media Assistant',
-    dateApplied: '10 July 2021',
-    status: 'Unsuitable',
-  },
-];
-
-const getStatusStyle = (status: ApplicationItem['status']) => {
+const getStatusStyle = (status: Application['reviewProcess']) => {
   switch (status) {
-    case 'In Review':
+    case 'IN_REVIEW':
       return 'text-amber-500 border-amber-300';
-    case 'Shortlisted':
+    case 'SHORTLISTED':
       return 'text-emerald-500 border-emerald-300';
-    case 'Offered':
+    case 'HIRED':
       return 'text-indigo-600 border-indigo-400';
-    case 'Interviewing':
+    case 'INTERVIEW':
       return 'text-amber-500 border-amber-300';
-    case 'Unsuitable':
+    case 'REJECTED':
       return 'text-rose-500 border-rose-300';
     default:
       return 'text-gray-500 border-gray-200';
@@ -79,6 +25,25 @@ const getStatusStyle = (status: ApplicationItem['status']) => {
 };
 
 function UserApplicationPage() {
+  const[applications, setApplications] = useState<Application[]>([]);
+
+  const listAllApplications = async () =>{
+    try {
+      console.log("hello")
+      const response = await getApplicationsByUser("7f4e9184-2e6c-48c8-b572-c5df0cb32115");
+      if (response && response.status == HttpStatusCode.Ok)
+          setApplications(response.data.content)
+      console.log(response);
+    } catch (error: any) {
+      
+    }
+  }
+
+  useEffect(()=>{
+    listAllApplications();
+  },[])
+
+
   return (
     <div className="mt-6">
       <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, Bn</h1>
@@ -123,28 +88,28 @@ function UserApplicationPage() {
           </thead>
 
           <tbody className="">
-            {APPLICATIONS_DATA.map((item, idx) => (
+            {applications.map((item, idx) => (
               <tr 
-                key={item.id}
+                // key={item.id}
                 className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
               >
-                <td className="py-4 px-4 text-slate-500">{item.id}</td>
+                <td className="py-4 px-4 text-slate-500">{idx}</td>
 
                 <td className="py-4 px-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded ${item.logoBg} text-white font-bold flex items-center justify-center text-xs`}>
-                      {item.logoLetter}
+                    <div className={`w-8 h-8 rounded text-white font-bold flex items-center justify-center text-xs`}>
+                      logo
                     </div>
-                    <span className="font-semibold text-slate-800">{item.companyName}</span>
+                    <span className="font-semibold text-slate-800">company name</span>
                   </div>
                 </td>
 
-                <td className="py-4 px-4 text-slate-600 font-normal">{item.role}</td>
+                <td className="py-4 px-4 text-slate-600 font-normal">{item.fullName}</td>
 
-                <td className="py-4 px-4 text-slate-600 font-normal">{item.dateApplied}</td>
+                <td className="py-4 px-4 text-slate-600 font-normal">date</td>
                 <td className="py-4 px-4">
-                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
-                    {item.status}
+                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.reviewProcess)}`}>
+                    {item.reviewProcess}
                   </span>
                 </td>
                 <td className="py-4 px-4 text-right">

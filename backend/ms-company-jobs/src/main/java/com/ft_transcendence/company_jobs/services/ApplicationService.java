@@ -14,6 +14,7 @@ import java.util.UUID;
 
 public interface ApplicationService {
     ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, Pageable pageable);
+    ResponsePage<ApplicationDto> getAllApplicationsByUser(UUID userId, Pageable pageable);
     ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume);
     ApplicationDto getApplicationById(UUID applicationId);
     ApplicationDto editOffer(UUID applicationId, ApplicationDto applicationDto);

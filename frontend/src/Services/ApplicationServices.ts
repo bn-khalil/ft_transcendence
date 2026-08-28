@@ -19,3 +19,12 @@ export const createApplication = async (application: Application, resumeFile: Fi
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+export const getApplicationsByUser = async(userId: string) => {
+    try {
+        const response = await apiClient.get(`/applications/${userId}`)
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
