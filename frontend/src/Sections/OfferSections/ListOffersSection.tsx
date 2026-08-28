@@ -3,19 +3,19 @@ import Checkbox from "../../Components/Common/Checkbox"
 import FilterSection from "../../Components/Common/FilterSection"
 import OfferCard from "../../Components/Common/OfferCard";
 import { ListFilter, X } from "lucide-react";
-import Pagination from "../../Components/Common/PaginationComponent";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
 import { type ListOfferProps, type Offer, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
+import PaginationComponent from "../../Components/Common/PaginationComponent";
 
 function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [offers, setOffers] = useState<Offer[] | undefined>();
     const [page, setPage] = useState<Page>();
-	const [categories, setCategories] = useState<String[]>([]);
+	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
 
 	// should add filter with user interestes
@@ -131,7 +131,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
               }
               </div>
               <div className="flex justify-center pt-8">
-				        {page && offers && offers.length > 0 && <Pagination page={page} onSearch={onSearch}/>}
+				        {page && offers && offers.length > 0 && <PaginationComponent page={page} onSearch={onSearch}/>}
               </div>
           </main>
       </section>

@@ -1,6 +1,7 @@
 
 import { MoreHorizontal } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
+import PaginationComponent from "../../Components/Common/PaginationComponent";
 
 interface ApplicationItem {
   id: number;
@@ -141,15 +142,11 @@ function UserApplicationPage() {
                 <td className="py-4 px-4 text-slate-600 font-normal">{item.role}</td>
 
                 <td className="py-4 px-4 text-slate-600 font-normal">{item.dateApplied}</td>
-
-                {/* Status Badge */}
                 <td className="py-4 px-4">
                   <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
                     {item.status}
                   </span>
                 </td>
-
-                {/* More Action */}
                 <td className="py-4 px-4 text-right">
                   <button className="text-slate-400 hover:text-slate-600 p-1">
                     <MoreHorizontal className="w-4 h-4" />
@@ -159,6 +156,7 @@ function UserApplicationPage() {
             ))}
           </tbody>
         </table>
+        {/* <PaginationCPaginationComponentomponent p /> */}
       </div>
         </div>
       </div>
