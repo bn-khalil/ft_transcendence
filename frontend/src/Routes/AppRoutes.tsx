@@ -16,8 +16,8 @@ function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
-                    <Route path="/signin" element={<Signin/>} />
-                    <Route path="/signup" element={<Signup/>} />
+                    <Route path="/accounts/login" element={<Signin/>} />
+                    <Route path="/accounts/register" element={<Signup/>} />
                     <Route path="/gettoken" element={<Gettoken/>} />
                     <Route path="/settings" element={<ProfileSettings/>} />
                     <Route path="/LoginSettings" element={<LoginSettings/>} />
