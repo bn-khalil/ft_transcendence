@@ -48,6 +48,21 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
+    public ResponsePage<ApplicationDto> getAllApplicationsByUser(UUID userId, Pageable pageable) {
+        // note check for user id from other service
+        Page<ApplicationDto> dtoPage = this.applicationRepository.findAllByUserId(userId, pageable).map(ApplicationMapper::toDto);
+        return new ResponsePage<>(
+                dtoPage.getContent(),
+                dtoPage.getNumber(),
+                dtoPage.getTotalPages(),
+                dtoPage.getTotalElements(),
+                dtoPage.getSize(),
+                dtoPage.hasNext(),
+                dtoPage.hasPrevious()
+        );
+    }
+
+    @Override
     @Transactional
     public ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume) {
         Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(

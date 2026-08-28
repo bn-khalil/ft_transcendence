@@ -58,13 +58,25 @@ public class ApplicationController {
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
 
-    @PatchMapping("/applications/{applicationId}")
-    public ResponseEntity<ApplicationDto> editApplication(
-            @PathVariable UUID applicationId,
-            @RequestBody ApplicationDto request){
+
+    @GetMapping("/applications/{userId}")
+    public ResponseEntity<ResponsePage<ApplicationDto>> getApplicationsByUserId(
+            @PathVariable UUID userId,
+            @PageableDefault(size = 5) Pageable pageable
+    ){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(applicationService.editOffer(applicationId, request));
+                .body(applicationService.getAllApplicationsByUser(userId, pageable));
     }
+
+//    @PatchMapping("/applications/{applicationId}")
+//    public ResponseEntity<ApplicationDto> editApplication(
+//            @PathVariable UUID applicationId,
+//            @RequestBody ApplicationDto request){
+//        return ResponseEntity.status(HttpStatus.OK)
+//                .body(applicationService.editOffer(applicationId, request));
+//    }
+
+
 
 //    @GetMapping("/users/me/applications")
 
