@@ -40,6 +40,12 @@ public class Application extends BaseEntity {
     @CollectionTable(name = "application_urls", joinColumns = @JoinColumn(name = "application_id"))
     private List<String> applicationUrls;
 
+//    @Column(nullable = false)
+    private String fullName;
+
+    @Column
+    private String description;
+
     @Column(nullable = false)
     private boolean isHired = false;
 

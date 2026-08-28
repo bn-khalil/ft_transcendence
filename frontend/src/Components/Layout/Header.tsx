@@ -2,25 +2,15 @@ import { useState } from 'react'
 import Logo from '../Common/Logo'
 import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
+import { navItems } from '../../constants/NavItems';
 
-
-const navItems = [
-    {
-        name: "find-jobs",
-        path: "/find-jobs"
-    },
-    {
-        name: "brows-companies",
-        path: "/companies"
-    }
-]
 
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <header className="w-full bg-white border-gray-100">
-            <nav className="w-[75%] max-md:w-[95%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
+            <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
                 <div className="flex items-center">
                     <Logo className="text-black" />
                     

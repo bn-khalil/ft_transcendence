@@ -3,13 +3,13 @@ import type { Offer } from '../../Services/Types';
 import { format } from 'date-fns';
 
 export interface DetailsOfferSectionProps {
-    offer?: Offer   
+    offer?: Offer ,
 }
 
 
 function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
   return (
-    <section className='w-[75%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 bg-white font-sans text-gray-400'>
+    <section className='w-[75%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 bg-white font-sans text-gray-400'>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-10">
                 <section className="space-y-3">
