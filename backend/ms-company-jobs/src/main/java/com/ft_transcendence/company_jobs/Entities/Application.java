@@ -23,6 +23,10 @@ public class Application extends BaseEntity {
     @Column(nullable = false)
     private UUID userId;
 
+    @ManyToOne
+//    @JoinColumn(nullable = false, name = "company_id")
+    private Company company;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApplicationStatus reviewProcess;

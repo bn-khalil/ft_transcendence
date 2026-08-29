@@ -1,10 +1,13 @@
 package com.ft_transcendence.company_jobs.repositories;
 
+import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
@@ -12,5 +15,24 @@ import java.util.UUID;
 @Repository
 public interface ApplicationRepository extends JpaRepository<Application, UUID> {
     Page<Application> findAllByOffer(Offer offer, Pageable pageable);
-    Page<Application> findAllByUserId(UUID userId, Pageable pageable);
+
+    @Query("""
+        SELECT 
+            new com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto(
+                co.name,
+                co.logoUrl,
+                of.offerTitle,
+                ap.createdAt,
+                ap.reviewProcess,
+                of.id,
+                co.id,
+                ap.id
+            )
+        FROM Application AS ap
+        JOIN Offer AS of ON of = ap.offer
+        JOIN Company AS co ON co = ap.company
+        WHERE ap.userId = :userId
+        ORDER BY ap.createdAt ASC 
+    """)
+    Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") UUID userId, Pageable pageable);
 }

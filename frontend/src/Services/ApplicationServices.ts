@@ -1,5 +1,5 @@
 import { apiClient } from "./api";
-import type { Application } from "./Types";
+import type { Application, Page } from "./Types";
 
 export const createApplication = async (application: Application, resumeFile: File) => {
 
@@ -20,9 +20,12 @@ export const createApplication = async (application: Application, resumeFile: Fi
     }
 }
 
-export const getApplicationsByUser = async(userId: string) => {
+export const getApplicationsByUser = async(userId: string, {page, size}:any) => {
     try {
-        const response = await apiClient.get(`/applications/${userId}`)
+        const response = await apiClient.get(`/applications/${userId}`, {params:{
+            page: page,
+            size: size
+        }})
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"

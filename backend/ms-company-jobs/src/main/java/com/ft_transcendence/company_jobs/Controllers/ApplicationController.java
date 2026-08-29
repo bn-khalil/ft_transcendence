@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
+import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
@@ -48,7 +49,6 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getApplicationById(applicationId));
     }
-
     @GetMapping("/offers/{offerId}/applications")
     public ResponseEntity<ResponsePage<ApplicationDto>> getAllOfferApplications(
             @PathVariable UUID offerId,
@@ -57,16 +57,16 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
-
-
     @GetMapping("/applications/{userId}")
-    public ResponseEntity<ResponsePage<ApplicationDto>> getApplicationsByUserId(
+    public ResponseEntity<ResponsePage<ApplicationCompanyDto>> getApplicationsByUserId(
             @PathVariable UUID userId,
             @PageableDefault(size = 5) Pageable pageable
     ){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByUser(userId, pageable));
     }
+
+//    @GetMapping("applications/{}")
 
 //    @PatchMapping("/applications/{applicationId}")
 //    public ResponseEntity<ApplicationDto> editApplication(

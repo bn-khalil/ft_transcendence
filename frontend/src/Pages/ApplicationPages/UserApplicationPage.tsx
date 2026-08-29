@@ -1,11 +1,12 @@
 
-import { MoreHorizontal } from "lucide-react";
+import { Building, Building2, MoreHorizontal } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
-import type { Application } from "../../Services/Types";
+import type { Application, ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
+import { format } from "date-fns";
 
 const getStatusStyle = (status: Application['reviewProcess']) => {
   switch (status) {
@@ -25,14 +26,20 @@ const getStatusStyle = (status: Application['reviewProcess']) => {
 };
 
 function UserApplicationPage() {
-  const[applications, setApplications] = useState<Application[]>([]);
+  const[applications, setApplications] = useState<ApplicationsList[]>([]);
+  const [page, setPage] = useState<Page>();
 
-  const listAllApplications = async () =>{
+
+  const listAllApplications = async (pageNumber = 0) =>{
     try {
-      console.log("hello")
-      const response = await getApplicationsByUser("7f4e9184-2e6c-48c8-b572-c5df0cb32115");
-      if (response && response.status == HttpStatusCode.Ok)
-          setApplications(response.data.content)
+      const response = await getApplicationsByUser("7f4e9184-2e6c-48c8-b572-c5df0cb32115", {
+          page: pageNumber,
+          size: 7
+      });
+      if (response && response.status == HttpStatusCode.Ok){
+        setApplications(response.data.content)
+        setPage(response.data)
+      }
       console.log(response);
     } catch (error: any) {
       
@@ -40,9 +47,12 @@ function UserApplicationPage() {
   }
 
   useEffect(()=>{
-    listAllApplications();
+    listAllApplications(0);
   },[])
 
+  const handleNavigatePages = ({page}: {page: number})=> {
+    listAllApplications(page);
+  }
 
   return (
     <div className="mt-6">
@@ -73,11 +83,11 @@ function UserApplicationPage() {
           </div> */}
 
 
-      <div className="w-full overflow-x-auto mt-5">
+      <div className="w-full mt-5 h-[62vh] flex flex-col justify-between">
         <table className="w-full text-left text-xs">
           
           <thead>
-            <tr className="border-b border-slate-200 font-medium">
+            <tr className="border-b border-slate-200 font-medium ">
               <th className="py-3 px-4 w-12 font-normal">#</th>
               <th className="py-3 px-4 font-normal">Company Name</th>
               <th className="py-3 px-4 font-normal">Roles</th>
@@ -87,7 +97,7 @@ function UserApplicationPage() {
             </tr>
           </thead>
 
-          <tbody className="">
+          <tbody className=" cursor-pointer">
             {applications.map((item, idx) => (
               <tr 
                 // key={item.id}
@@ -97,19 +107,63 @@ function UserApplicationPage() {
 
                 <td className="py-4 px-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded text-white font-bold flex items-center justify-center text-xs`}>
-                      logo
+                    <div className="w-8 h-8 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                      {item.companyPhoto ? (
+                        <img
+                          src={item.companyPhoto}
+                          alt={item.companyName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                          <svg
+                            className="w-full h-full"
+                            viewBox="0 0 32 32"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+
+                            <rect width="32" height="32" rx="6" fill="#fff7ed" />
+                            <rect x="0.5" y="0.5" width="31" height="31" rx="5.5" stroke="#e5e7eb" />
+
+                            <path
+                              d="M6 25H26"
+                              stroke="#6b7280"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                            />
+                            <path
+                              d="M8 25V9L17 5V25"
+                              stroke="#6b7280"
+                              strokeWidth="1.5"
+                              strokeLinejoin="round"
+                            />
+                            <path
+                              d="M17 13L24 16.5V25"
+                              stroke="#6b7280"
+                              strokeWidth="1.5"
+                              strokeLinejoin="round"
+                            />
+
+
+                            <path
+                              d="M11 11H14M11 15H14M11 19H14"
+                              stroke="#f97316"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                      )}
                     </div>
-                    <span className="font-semibold text-slate-800">company name</span>
+                    <span className="font-semibold text-slate-800">{item.companyName}</span>
                   </div>
                 </td>
 
-                <td className="py-4 px-4 text-slate-600 font-normal">{item.fullName}</td>
+                <td className="py-4 px-4 text-slate-600 font-normal">{item.offerTitle}</td>
 
-                <td className="py-4 px-4 text-slate-600 font-normal">date</td>
+                <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
                 <td className="py-4 px-4">
-                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.reviewProcess)}`}>
-                    {item.reviewProcess}
+                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
+                    {item.status}
                   </span>
                 </td>
                 <td className="py-4 px-4 text-right">
@@ -121,7 +175,9 @@ function UserApplicationPage() {
             ))}
           </tbody>
         </table>
-        {/* <PaginationCPaginationComponentomponent p /> */}
+        <div className="w-full flex justify-center">
+          {page && applications && applications.length > 0 && <PaginationComponent page={page} onSearch={handleNavigatePages}/>}
+        </div>
       </div>
         </div>
       </div>
