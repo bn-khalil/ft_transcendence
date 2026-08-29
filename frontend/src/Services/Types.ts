@@ -36,7 +36,6 @@ export interface FilterSectionType{
     children: React.ReactNode
 }
 
-
 export interface Offer {
   id: string;
   offerTitle: string;
@@ -50,7 +49,7 @@ export interface Offer {
   longitude: number;
   offerResponsibilities?: string[];
   offerRequirements: string[];
-  companyId?: string;
+  companyId: string;
 }
 
 export interface Page {
@@ -88,7 +87,19 @@ export interface Application {
   isInShortList: boolean,
   isInInterview: boolean,
   isRejected: boolean,
-  isHired: boolean
+  isHired: boolean,
+  companyId: string
+}
+
+export interface ApplicationsList {
+  companyName :string,
+  companyPhoto :string,
+  offerTitle :string,
+  appliedDate :Date,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  offerId :String,
+  companyId :String,
+  applicationI :String
 }
 
 export interface FormErrors {

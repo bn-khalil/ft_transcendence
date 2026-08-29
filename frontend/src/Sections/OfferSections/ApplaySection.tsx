@@ -77,8 +77,8 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           isInShortList: false,
           isInInterview: false,
           isRejected: false,
-          isHired: false
-          // company id is messing
+          isHired: false,
+          companyId: offer.companyId
         };
         console.log(applicationPayload)
         if (!resumeFile) {
