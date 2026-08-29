@@ -11,10 +11,10 @@ function Sidebar() {
                 <div className="px-3">
                     <Logo className='text-black'/>
                 </div>
-                <nav className="space-y-1 mt-6">
+                <nav className="space-y-1 mt-8">
                     {
                         sidebarItems.map((ele)=>(
-                            <Link to={`${ele.url}`} className="flex px-3 hover:bg-global/10 hover:text-global items-center gap-3 py-2.5 transition-colors">
+                            <Link to={`${ele.url}`} className="flex px-3 text-[13px] hover:bg-global/10 hover:text-global items-center gap-4 py-2.5 transition-colors">
                                 {ele.icon}
                                 <span>{ele.name}</span>
                             </Link>
@@ -24,15 +24,15 @@ function Sidebar() {
             </div>
             <hr className=" border-gray-300" />
 
-            <div className="space-y-1 p-3">
+            <div className="space-y-1 mt-3 p-3">
                 <p className=" px-3 text-md font-medium text-gray-500 uppercase mb-5">
                     SETTINGS
                 </p>
-                <Link to="/settings" className="flex p-3  items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
+                <Link to="/settings" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
                     <Settings className="w-5 h-5 " />
                     <span>Settings</span>
                 </Link>
-                <Link to="/help-center" className="flex p-3 items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
+                <Link to="/help-center" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
                     <HelpCircle className="w-5 h-5 hover:bg-global/10 hover:text-global" />
                     <span>Help Center</span>
                 </Link>
