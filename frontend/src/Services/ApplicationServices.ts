@@ -20,11 +20,12 @@ export const createApplication = async (application: Application, resumeFile: Fi
     }
 }
 
-export const getApplicationsByUser = async(userId: string, {page, size}:any) => {
+export const getApplicationsByUser = async(userId: string, {page, size}:any, category?: string) => {
     try {
         const response = await apiClient.get(`/applications/${userId}`, {params:{
             page: page,
-            size: size
+            size: size,
+            category: category
         }})
         return response;
     } catch (error: any) {

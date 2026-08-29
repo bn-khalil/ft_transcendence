@@ -46,5 +46,5 @@ export const sidebarItems = [
 ];
 
 export const applicationProcess = [
-  "All", "In Review", "Interviewing", "Assessment", "Offerd", "Hired"
+  "All", "In Review", "Shortlistes", "Interviewing", "Hireing", "Rejecting"
 ]
