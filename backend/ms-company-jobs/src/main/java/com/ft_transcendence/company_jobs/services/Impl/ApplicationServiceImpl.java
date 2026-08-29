@@ -1,12 +1,15 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
+import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Application;
+import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.ApplicationMapper;
 import com.ft_transcendence.company_jobs.repositories.ApplicationRepository;
+import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.ResumeService;
@@ -26,6 +29,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     public final ApplicationRepository applicationRepository;
     public final OfferRepository offerRepository;
     public final ResumeService resumeService;
+    public final CompanyRepository companyRepository;
 
     @Override
     @Transactional
@@ -48,17 +52,33 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
+    public ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, Pageable pageable) {
+        // note check for user id from other service
+        Page<ApplicationCompanyDto> dtoPage = this.applicationRepository.findAllByUserId(userId, pageable);
+        return new ResponsePage<>(
+                dtoPage.getContent(),
+                dtoPage.getNumber(),
+                dtoPage.getTotalPages(),
+                dtoPage.getTotalElements(),
+                dtoPage.getSize(),
+                dtoPage.hasNext(),
+                dtoPage.hasPrevious()
+        );
+    }
+
+    @Override
     @Transactional
     public ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume) {
         Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(
                 ()-> new NotFoundException("Offer Not Found!")
         );
+        Company company = this.companyRepository.findById(applicationDto.companyId()).orElseThrow(
+                ()-> new NotFoundException("Company Not Found!")
+        );
         // check user applicant
-        Application application = ApplicationMapper.toEntityWithoutReadyEntities(applicationDto);
+        Application application = ApplicationMapper.toEntityWithoutReadyEntities(applicationDto, company);
         application.setOffer(offer);
         application.setResumeStoragePath(this.resumeService.uploadFile(resume));
-        System.out.println(application.getResumeStoragePath());
-
         return ApplicationMapper.toDto(this.applicationRepository.save(application));
     }
 
