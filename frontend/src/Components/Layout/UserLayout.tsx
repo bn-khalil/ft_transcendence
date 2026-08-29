@@ -2,7 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBarUser from './TopBarUser';
 
-const MainLayoutSidebar = () => {
+const UserLayout = () => {
     return (
         <div className='text-gray-500 h-screen overflow-hidden text-sm font-sans flex'>
             <Sidebar/>
@@ -16,4 +16,4 @@ const MainLayoutSidebar = () => {
     );
 };
 
-export default MainLayoutSidebar;
+export default UserLayout;

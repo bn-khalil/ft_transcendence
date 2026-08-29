@@ -1,0 +1,57 @@
+import { HelpCircle, Settings } from 'lucide-react'
+import { sidebarItemsCompany } from '../../constants/NavItems';
+import { Link } from 'react-router-dom';
+import Logo from '../Common/Logo';
+
+function CompanySideBar() {
+    return (
+    <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between">
+        <div className=''>
+            <div className="px-3 py-6">
+                <div className="px-3">
+                    <Logo className='text-black'/>
+                </div>
+                <nav className="space-y-1 mt-8">
+                    {
+                        sidebarItemsCompany.map((ele)=>(
+                            <Link to={`${ele.url}`} className="flex px-3 text-[13px] hover:bg-global/10 hover:text-global items-center gap-4 py-2.5 transition-colors">
+                                {ele.icon}
+                                <span>{ele.name}</span>
+                            </Link>
+                        ))
+                    }
+                </nav>
+            </div>
+            <hr className=" border-gray-300" />
+
+            <div className="space-y-1 mt-3 p-3">
+                <p className=" px-3 text-md font-medium text-gray-500 uppercase mb-5">
+                    SETTINGS
+                </p>
+                <Link to="/settings" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
+                    <Settings className="w-5 h-5 " />
+                    <span>Settings</span>
+                </Link>
+                <Link to="/help-center" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
+                    <HelpCircle className="w-5 h-5 hover:bg-global/10 hover:text-global" />
+                    <span>Help Center</span>
+                </Link>
+            </div>
+        </div>
+
+        <div className="p-4 border-t border-gray-300 flex items-center gap-3">
+          <img
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
+            alt="Jake Gyll"
+            className="w-9 h-9 rounded-full object-cover"
+          />
+          <div className="overflow-hidden">
+            <h4 className="text-sm font-bold">bn</h4>
+            <p className="text-[9px] text-gray-400 truncate">bn@email.com</p>
+          </div>
+        </div>
+      </div>
+    );
+}
+
+export default CompanySideBar;
