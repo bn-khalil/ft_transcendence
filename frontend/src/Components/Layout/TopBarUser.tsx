@@ -1,12 +1,32 @@
 import { Bell } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 
 
 function TopBarUser() {
+  const location = useLocation();
+  const generateTitle = (path: string) => {
+    switch(path){
+      case "/dashboard":
+        return "Dashboard"
+      case "/@me/chats":
+        return "Messages"
+      case "/@me/applications":
+        return "My Applications"
+      case "/jobs":
+        return "Find Jobs"
+      case "/companies":
+        return "Browse Companies"
+      case "/@me/profile":
+        return "Profile"
+  
+    }
+  }
   return (
     <header className="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between">
       <h1 className="text-2xl font-black text-slate-900">
-        My Applications
+        {
+          generateTitle(location.pathname)
+        }
       </h1>
 
       <div className="flex items-center gap-4">
