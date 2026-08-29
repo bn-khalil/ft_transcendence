@@ -1,12 +1,16 @@
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
+import TopBarUser from './TopBarUser';
 
 const MainLayoutSidebar = () => {
     return (
-        <div>
+        <div className='text-gray-500 h-screen overflow-hidden text-sm font-sans flex'>
             <Sidebar/>
-            <main>
-                <Outlet/>
+            <main className='w-full'>
+                <TopBarUser/>
+                <div className="w-full h-full overflow-y-scroll">
+                    <Outlet/>
+                </div>
             </main>
         </div>
     );

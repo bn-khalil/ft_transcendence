@@ -1,0 +1,33 @@
+import { apiClient } from "./api";
+import type { Application, Page } from "./Types";
+
+export const createApplication = async (application: Application, resumeFile: File) => {
+
+    const formData = new FormData();
+
+    const jsonBlob = new Blob([JSON.stringify(application)], {
+        type: 'application/json',
+    });
+    try {
+        formData.append('applicationData', jsonBlob);
+        formData.append('resume', resumeFile);
+        const response = await apiClient.post("/offers/applications", formData, {headers:{
+            
+        }});
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+export const getApplicationsByUser = async(userId: string, {page, size}:any) => {
+    try {
+        const response = await apiClient.get(`/applications/${userId}`, {params:{
+            page: page,
+            size: size
+        }})
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
