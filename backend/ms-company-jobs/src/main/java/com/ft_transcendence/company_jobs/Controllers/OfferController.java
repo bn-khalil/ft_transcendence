@@ -43,9 +43,6 @@ public class OfferController {
             @RequestParam(name = "userLon", required = false) Double userLon,
             @RequestParam(name = "userLat", required = false) Double userLat
     ){
-        System.out.println(jobTypes);
-        System.out.println(categories);
-        System.out.println("hello");
         return ResponseEntity.ok()
                 .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userLat, pageable));
     }
