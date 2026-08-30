@@ -26,7 +26,7 @@ function SearchOfferPage({className}:searchOfferPageProps) {
     };
 
     return (
-        <div className={`relative w-[75%] max-md:w-[95%] xl:w-[65%] ${className} mx-auto scroll-smooth`}>
+        <div className={`relative w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] ${className} mx-auto scroll-smooth`}>
             <SearchOfferSection search={search} onSearch={handleSearchChange}/>
             <ListOffersSection setOffer={setOffer} search={search} onSearch={handleSearchChange} onOpen={()=>setOpen(true)}/>
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
