@@ -1,4 +1,4 @@
-package com.ft_transcendence.company_jobs.Entities;
+ package com.ft_transcendence.company_jobs.Entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
