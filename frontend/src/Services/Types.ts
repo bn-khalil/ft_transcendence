@@ -113,6 +113,15 @@ export interface ApplicationsCompany {
   applicationI :String
 }
 
+export interface OfferList {
+  offerTitle: string,
+  datePosted: Date,
+  dueDate: Date,
+  jobType: string,
+  applications: number,
+  offerId: string
+}
+
 export interface FormErrors {
   fullName?: string;
   email?: string;
