@@ -15,7 +15,7 @@ public class Member extends BaseEntity {
     @Column(nullable = false)
     private UUID userId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
     @JsonIgnore
     private Company company;
