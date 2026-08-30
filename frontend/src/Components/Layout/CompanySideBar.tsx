@@ -6,8 +6,8 @@ import Logo from '../Common/Logo';
 function CompanySideBar() {
     return (
     <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden">
-        <div className="absolute border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] bg-[#FFE8D4]  bottom -skew-y-30"></div>
-        <div className="absolute border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 bottom-[-20%] bottom -skew-y-30"></div>
+        <div className="absolute border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4]  bottom -skew-y-30"></div>
+        <div className="absolute border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] bottom -skew-y-30"></div>
         <div className='z-50'>
             <div className="px-3 py-6">
                 <div className="px-3">

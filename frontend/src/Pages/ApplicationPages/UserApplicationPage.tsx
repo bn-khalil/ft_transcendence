@@ -41,10 +41,7 @@ function UserApplicationPage() {
         setApplications(response.data.content)
         setPage(response.data)
       }
-      console.log(response);
-    } catch (error: any) {
-      
-    }
+    } catch (error: any) {}
   }
 
   useEffect(()=>{

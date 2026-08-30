@@ -14,6 +14,7 @@ import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.t
 import UserLayout from '../Components/Layout/UserLayout.tsx';
 import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
+import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
 
 function AppRoutes() {
     return (
@@ -49,7 +50,7 @@ function AppRoutes() {
                 and the once here for company 
                 <Route element={<CompanyLayout/>}>
                     <Route path='/applications' element={<CompanyApplicationPage/>}/>
-                    <Route path='/company/offers' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
+                    <Route path='/company/offers' element={<ListCompanyPage/>}/>
                     <Route path='/company/dashboard'/>
                     <Route path='/company/chats'/>
                     <Route path='/company/profile'/>

@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
@@ -48,6 +49,24 @@ public class OfferServiceImpl implements OfferService {
                 dtoPage.hasPrevious()
         );
     }
+
+    @Override
+    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable) {
+        Company company = this.companyRepository.findById(companyId).orElseThrow(
+                ()-> new NotFoundException("Company Not Found!")
+        );
+        Page<OfferListDto> offers = this.offerRepository.getOffers(companyId, pageable);
+        return new ResponsePage<>(
+                offers.getContent(),
+                offers.getNumber(),
+                offers.getTotalPages(),
+                offers.getTotalElements(),
+                offers.getSize(),
+                offers.hasNext(),
+                offers.hasPrevious()
+        );
+    }
+
 
     @Override
     public OfferDto createNewOffer(OfferDto offerDto) {

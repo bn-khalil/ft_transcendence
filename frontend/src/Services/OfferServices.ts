@@ -29,3 +29,17 @@ export const getOffer = async (id: string) => {
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+
+
+export const getOffersByCompany = async(companyId: string, {page, size}:any) => {
+    try {
+        const response = await apiClient.get(`/company/${companyId}/offers`, {params:{
+            page: page,
+            size: size
+        }})
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
