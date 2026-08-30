@@ -13,6 +13,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
+
+import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
+import com.ft_transcendence.company_jobs.services.CompanyService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -61,42 +70,42 @@ public class CompanyJobApplication {
 		}
 	}
 
-    // 	@Bean
-    // public CommandLineRunner commandLineRunner(OfferService offerService) {
-    //     return args -> {
+    	@Bean
+    public CommandLineRunner commandLineRunner(OfferService offerService) {
+        return args -> {
 
-    //         Faker fake = new Faker();
+            Faker fake = new Faker();
 
-    //         List<MoroccanCity> cities = List.of(
-    //                 new MoroccanCity("Casablanca", 33.5731, -7.5898),
-    //                 new MoroccanCity("Rabat", 34.0209, -6.8416),
-    //                 new MoroccanCity("Khouribga", 32.8810, -6.9063),
-    //                 new MoroccanCity("Tangier", 35.7595, -5.8340),
-    //                 new MoroccanCity("Marrakech", 31.6295, -7.9811),
-    //                 new MoroccanCity("Agadir", 30.4278, -9.5981),
-    //                 new MoroccanCity("Fes", 34.0331, -5.0003)
-    //         );
+            List<MoroccanCity> cities = List.of(
+                    new MoroccanCity("Casablanca", 33.5731, -7.5898),
+                    new MoroccanCity("Rabat", 34.0209, -6.8416),
+                    new MoroccanCity("Khouribga", 32.8810, -6.9063),
+                    new MoroccanCity("Tangier", 35.7595, -5.8340),
+                    new MoroccanCity("Marrakech", 31.6295, -7.9811),
+                    new MoroccanCity("Agadir", 30.4278, -9.5981),
+                    new MoroccanCity("Fes", 34.0331, -5.0003)
+            );
 
-    //         for (int i = 0; i < 20; i++) {
-    //             MoroccanCity randomCity = cities.get(fake.number().numberBetween(0, cities.size()));
+            for (int i = 0; i < 20; i++) {
+                MoroccanCity randomCity = cities.get(fake.number().numberBetween(0, cities.size()));
 
-    //             OfferDto mockOfferDto = OfferDto.builder()
-    //                     .companyId(UUID.fromString("44445fbc-e698-46e7-831b-b475788a96b3"))
-    //                     .offerTitle(fake.job().title())
-    //                     .offerBio(fake.lorem().paragraph(2))
-    //                     .jobType(fake.options().option(JobTypes.class))
-    //                     .offerCityName(randomCity.name)
-    //                     .latitude(randomCity.lat)
-    //                     .longitude(randomCity.lon)
-    //                     .offerEndsAt(LocalDateTime.now().plusDays(fake.number().numberBetween(5, 30)))
-    //                     .offerRequirements(List.of(fake.job().keySkills(), fake.job().keySkills()))
-    //                     .offerCategories(List.of(fake.options().option(Categories.class)))
-    //                     .offerAdditions(List.of("Free " + fake.food().ingredient(), fake.options().option("Remote friendly", "MacBook Pro")))
-    //                     .build();
+                OfferDto mockOfferDto = OfferDto.builder()
+                        .companyId(UUID.fromString("d9c8b162-0b07-46d4-bdc6-e8ced20f524a"))
+                        .offerTitle(fake.job().title())
+                        .offerBio(fake.lorem().paragraph(2))
+                        .jobType(fake.options().option(JobTypes.class))
+                        .offerCityName(randomCity.name)
+                        .latitude(randomCity.lat)
+                        .longitude(randomCity.lon)
+                        .offerEndsAt(LocalDateTime.now().plusDays(fake.number().numberBetween(5, 30)))
+                        .offerRequirements(List.of(fake.job().keySkills(), fake.job().keySkills()))
+                        .offerCategories(List.of(fake.options().option(Categories.class)))
+                        .offerAdditions(List.of("Free " + fake.food().ingredient(), fake.options().option("Remote friendly", "MacBook Pro")))
+                        .build();
 
-    //             offerService.createNewOffer(mockOfferDto);
-    //         }
-    //         System.out.println("✅ Successfully initialized 20 data records using Builder pattern!");
-    //     };
-    // }
+                offerService.createNewOffer(mockOfferDto);
+            }
+            System.out.println("✅ Successfully initialized 20 data records using Builder pattern!");
+        };
+    }
 }

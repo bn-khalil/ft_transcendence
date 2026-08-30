@@ -102,6 +102,17 @@ export interface ApplicationsList {
   applicationI :String
 }
 
+export interface ApplicationsCompany {
+  username :string,
+  userPhoto :string,
+  offerTitle :string,
+  appliedDate :Date,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  offerId :String,
+  companyId :String,
+  applicationI :String
+}
+
 export interface FormErrors {
   fullName?: string;
   email?: string;

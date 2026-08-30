@@ -5,8 +5,12 @@ import Logo from '../Common/Logo';
 
 function Sidebar() {
     return (
-    <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between">
-        <div className=''>
+    <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden">
+
+        <div className="absolute border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] bg-[#FFE8D4]  bottom -skew-y-30"></div>
+        <div className="absolute border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 bottom-[-20%] bottom -skew-y-30"></div>
+
+        <div className='z-50'>
             <div className="px-3 py-6">
                 <div className="px-3">
                     <Logo className='text-black'/>
@@ -39,15 +43,15 @@ function Sidebar() {
             </div>
         </div>
 
-        <div className="p-4 border-t border-gray-300 flex items-center gap-3">
+        <div className="p-4 border-t border-gray-200 flex items-center gap-3 z-50">
           <img
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
             alt="Jake Gyll"
             className="w-9 h-9 rounded-full object-cover"
           />
-          <div className="overflow-hidden">
+          <div className="overflow-hidden text-gray-700">
             <h4 className="text-sm font-bold">bn</h4>
-            <p className="text-[9px] text-gray-400 truncate">bn@email.com</p>
+            <p className="text-[9px] text-gray-700 truncate">bn@email.com</p>
           </div>
         </div>
       </div>

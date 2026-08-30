@@ -1,47 +1,65 @@
 import { ChevronsUpDown, MoreHorizontal, Search, SlidersHorizontal, Star } from 'lucide-react'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
+import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
+import { getApplicationsByCompany, getApplicationsByUser } from '../../Services/ApplicationServices';
+import { HttpStatusCode } from 'axios';
+import { format } from 'date-fns';
 
-const mockApplicants: Applicant[] = [
-  { id: '1', name: 'Jake Gyll', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'Designer' },
-  { id: '2', name: 'Guy Hawkins', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'JavaScript Dev' },
-  { id: '3', name: 'Cyndy Lillibridge', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face', score: 4.5, stage: 'Shortlisted', appliedDate: '12 July, 2021', role: 'Golang Dev' },
-  { id: '4', name: 'Rodolfo Goode', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face', score: 3.75, stage: 'Declined', appliedDate: '11 July, 2021', role: 'NET Dev' },
-  { id: '5', name: 'Leif Floyd', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face', score: 4.8, stage: 'Hired', appliedDate: '11 July, 2021', role: 'Graphic Design' },
-  { id: '6', name: 'Jenny Wilson', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face', score: 4.6, stage: 'Hired', appliedDate: '9 July, 2021', role: 'Designer' },
-  { id: '7', name: 'Jerome Bell', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face', score: 4.0, stage: 'Interviewed', appliedDate: '5 July, 2021', role: 'Designer' },
-  { id: '8', name: 'Eleanor Pena', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=face', score: 3.9, stage: 'Declined', appliedDate: '5 July, 2021', role: 'Designer' },
-  { id: '9', name: 'Darrell Steward', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=face', score: 4.2, stage: 'Shortlisted', appliedDate: '3 July, 2021', role: 'Designer' },
-  { id: '10', name: 'Floyd Miles', avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&h=100&fit=crop&crop=face', score: 4.1, stage: 'Interviewed', appliedDate: '1 July, 2021', role: 'Designer' },
-];
+// const mockApplicants: Applicant[] = [
+//   { id: '1', name: 'Jake Gyll', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'Designer' },
+//   { id: '2', name: 'Guy Hawkins', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'JavaScript Dev' },
+//   { id: '3', name: 'Cyndy Lillibridge', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face', score: 4.5, stage: 'Shortlisted', appliedDate: '12 July, 2021', role: 'Golang Dev' },
+//   { id: '4', name: 'Rodolfo Goode', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face', score: 3.75, stage: 'Declined', appliedDate: '11 July, 2021', role: 'NET Dev' },
+//   { id: '5', name: 'Leif Floyd', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face', score: 4.8, stage: 'Hired', appliedDate: '11 July, 2021', role: 'Graphic Design' },
+//   { id: '6', name: 'Jenny Wilson', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face', score: 4.6, stage: 'Hired', appliedDate: '9 July, 2021', role: 'Designer' },
+//   { id: '7', name: 'Jerome Bell', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face', score: 4.0, stage: 'Interviewed', appliedDate: '5 July, 2021', role: 'Designer' },
+//   { id: '8', name: 'Eleanor Pena', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=face', score: 3.9, stage: 'Declined', appliedDate: '5 July, 2021', role: 'Designer' },
+//   { id: '9', name: 'Darrell Steward', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=face', score: 4.2, stage: 'Shortlisted', appliedDate: '3 July, 2021', role: 'Designer' },
+//   { id: '10', name: 'Floyd Miles', avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&h=100&fit=crop&crop=face', score: 4.1, stage: 'Interviewed', appliedDate: '1 July, 2021', role: 'Designer' },
+// ];
 
-interface Applicant {
-  id: string;
-  name: string;
-  avatar: string;
-  score: number;
-  stage: 'Inreview' | 'Shortlisted' | 'Declined' | 'Hired' | 'Interviewed';
-  appliedDate: string;
-  role: string;
-}
-
-const getStageBadgeStyle = (stage: Applicant['stage']) => {
-    switch (stage) {
-      case 'Inreview':
+const getStatusStyle = (status: ApplicationsList['status']) => {
+      switch (status) {
+      case 'IN_REVIEW':
         return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
-      case 'Shortlisted':
+      case 'SHORTLISTED':
         return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
-      case 'Declined':
+      case 'REJECTED':
         return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
-      case 'Hired':
+      case 'HIRED':
         return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
-      case 'Interviewed':
+      case 'INTERVIEW':
         return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
       default:
         return 'border-gray-200 text-gray-600 bg-gray-50';
     }
-  };
+};
+
 function CompanyApplicationPage() {
+
+    const [applications, setApplications] = useState<ApplicationsCompany[]>([]);
+    const [page, setPage] = useState<Page>();
+
+      const listAllApplications = async (pageNumber = 0, category?: string) => {
+        try {
+          const response = await getApplicationsByCompany("d9c8b162-0b07-46d4-bdc6-e8ced20f524a", {
+              page: pageNumber,
+              size: 7
+          }, category);
+          if (response && response.status == HttpStatusCode.Ok){
+            setApplications(response.data.content)
+            setPage(response.data)
+          }
+          console.log(response);
+        } catch (error: any) {
+          
+        }
+      }
+    
+      useEffect(()=>{
+        listAllApplications(0);
+      },[])
 
   return (
         <div className="p-8 h-screen flex flex-col overflow-hidden">
@@ -106,9 +124,9 @@ function CompanyApplicationPage() {
 
             {/* Scrollable Body Content */}
             <tbody className="divide-y divide-slate-100">
-                {mockApplicants.map((applicant, idx) => (
+                {applications.map((applicant, idx) => (
                     <tr
-                        key={applicant.id}
+                        key={idx}
                         className={`transition-colors ${
                             idx % 2 === 1 ? 'bg-global/5' : 'bg-white'
                         }`}
@@ -116,28 +134,28 @@ function CompanyApplicationPage() {
                         <td className="py-4 px-6 font-semibold text-slate-900">
                             <div className="flex items-center gap-3">
                                 <img
-                                    src={applicant.avatar}
-                                    alt={applicant.name}
+                                    src={applicant.userPhoto}
+                                    alt={applicant.username}
                                     className="w-9 h-9 rounded-full object-cover shrink-0"
                                 />
-                                <span className="truncate">{applicant.name}</span>
+                                <span className="truncate">{applicant.username}</span>
                             </div>
                         </td>
 
                         <td className="py-4 px-4">
                             <span
-                                className={`inline-block px-3 py-1.5 rounded-full border text-xs font-semibold ${getStageBadgeStyle(applicant.stage)}`}
+                                className={`inline-block px-3 py-1.5 rounded-full border text-xs font-semibold ${getStatusStyle(applicant.status)}`}
                             >
-                                {applicant.stage}
+                                {applicant.status}
                             </span>
                         </td>
 
                         <td className="py-4 px-4 text-slate-600 font-normal text-xs">
-                            {applicant.appliedDate}
+                            {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
                         </td>
 
                         <td className="py-4 px-4 text-slate-800 font-medium text-xs">
-                            {applicant.role}
+                            {applicant.offerTitle}
                         </td>
 
                         <td className="py-4 px-6 text-right">
