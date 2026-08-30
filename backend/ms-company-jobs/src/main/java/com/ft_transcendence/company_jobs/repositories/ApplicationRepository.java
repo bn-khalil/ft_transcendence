@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.repositories;
 
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
+import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
@@ -37,4 +38,24 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
         ORDER BY ap.createdAt DESC 
     """)
     Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") UUID userId, @Param("status") ApplicationStatus status, Pageable pageable);
+
+    @Query("""
+        SELECT new com.ft_transcendence.company_jobs.Dtos.ApplicationResDto(
+                "khalil ben touda",
+                "",
+                of.offerTitle,
+                ap.createdAt,
+                ap.reviewProcess,
+                of.id,
+                co.id,
+                ap.id
+        )
+        FROM Application AS ap
+        JOIN Company as co ON co = ap.company
+        JOIN Offer as of ON of = ap.offer
+        WHERE ap.company.id = :companyId
+        ORDER BY ap.createdAt DESC
+    """)
+    Page<ApplicationResDto> findAllByCompanyId(@Param("companyId") UUID companyId, Pageable pageable);
+
 }

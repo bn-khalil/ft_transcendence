@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
+import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
@@ -51,6 +52,7 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getApplicationById(applicationId));
     }
+
     @GetMapping("/offers/{offerId}/applications")
     public ResponseEntity<ResponsePage<ApplicationDto>> getAllOfferApplications(
             @PathVariable UUID offerId,
@@ -59,6 +61,7 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
+
     @GetMapping("/applications/{userId}")
     public ResponseEntity<ResponsePage<ApplicationCompanyDto>> getApplicationsByUserId(
             @PathVariable UUID userId,
@@ -69,15 +72,15 @@ public class ApplicationController {
                 .body(applicationService.getAllApplicationsByUser(userId, category, pageable));
     }
 
-//    @GetMapping("applications/{}")
+    @GetMapping("/company/{companyId}/applications")
+    public ResponseEntity<ResponsePage<ApplicationResDto>> getApplicationsByCompany(
+            @PathVariable UUID companyId,
+            @PageableDefault(size = 5) Pageable pageable
+    ){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.getAllApplicationsByCompany(companyId, pageable));
+    }
 
-//    @PatchMapping("/applications/{applicationId}")
-//    public ResponseEntity<ApplicationDto> editApplication(
-//            @PathVariable UUID applicationId,
-//            @RequestBody ApplicationDto request){
-//        return ResponseEntity.status(HttpStatus.OK)
-//                .body(applicationService.editOffer(applicationId, request));
-//    }
 
 
 

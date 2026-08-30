@@ -9,20 +9,20 @@ import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
 
 const getStatusStyle = (status: Application['reviewProcess']) => {
-  switch (status) {
-    case 'IN_REVIEW':
-      return 'text-global border-global';
-    case 'SHORTLISTED':
-      return 'text-emerald-500 border-emerald-300';
-    case 'HIRED':
-      return 'text-indigo-600 border-indigo-400';
-    case 'INTERVIEW':
-      return 'text-amber-500 border-amber-300';
-    case 'REJECTED':
-      return 'text-rose-500 border-rose-300';
-    default:
-      return 'text-gray-500 border-gray-200';
-  }
+      switch (status) {
+      case 'IN_REVIEW':
+        return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
+      case 'SHORTLISTED':
+        return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
+      case 'REJECTED':
+        return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
+      case 'HIRED':
+        return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
+      case 'INTERVIEW':
+        return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
+      default:
+        return 'border-gray-200 text-gray-600 bg-gray-50';
+    }
 };
 
 function UserApplicationPage() {
