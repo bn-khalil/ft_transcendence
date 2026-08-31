@@ -1,6 +1,6 @@
 import type { SelectOption, TabName } from './types';
 
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9000/api/v1/companies';
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9001/api/v1/companies';
 
 export const DEFAULT_LOGO = 'https://placehold.co/80x80/e5e7eb/9ca3af?text=';
 

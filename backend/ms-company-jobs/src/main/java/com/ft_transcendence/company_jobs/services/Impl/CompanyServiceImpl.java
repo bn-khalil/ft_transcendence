@@ -146,7 +146,6 @@ public class CompanyServiceImpl implements CompanyService {
                             .method(Http.Method.GET)
                             .bucket(bucketName)
                             .object(objectKey)
-                            .expiry(7, TimeUnit.DAYS)
                             .build()
             );
 
