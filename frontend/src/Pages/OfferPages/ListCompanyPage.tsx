@@ -1,5 +1,5 @@
 import { ChevronsUpDown, MoreHorizontal } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { OfferList, Page } from '../../Services/Types';
 import { HttpStatusCode } from 'axios';
 import PaginationComponent from '../../Components/Common/PaginationComponent';

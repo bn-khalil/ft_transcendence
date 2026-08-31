@@ -113,7 +113,6 @@ public class ApplicationServiceImpl implements ApplicationService {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
-
         return ApplicationMapper.toDto(application);
     }
 

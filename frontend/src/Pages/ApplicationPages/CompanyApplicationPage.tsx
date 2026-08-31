@@ -1,4 +1,4 @@
-import { ArrowBigLeft, ArrowBigRight, ChevronsUpDown, Search, SlidersHorizontal } from 'lucide-react'
+import { ChevronsUpDown, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
 import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
@@ -6,19 +6,6 @@ import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 import { HttpStatusCode } from 'axios';
 import { format } from 'date-fns';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
-
-// const mockApplicants: Applicant[] = [
-//   { id: '1', name: 'Jake Gyll', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'Designer' },
-//   { id: '2', name: 'Guy Hawkins', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face', score: 0.0, stage: 'Inreview', appliedDate: '13 July, 2021', role: 'JavaScript Dev' },
-//   { id: '3', name: 'Cyndy Lillibridge', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face', score: 4.5, stage: 'Shortlisted', appliedDate: '12 July, 2021', role: 'Golang Dev' },
-//   { id: '4', name: 'Rodolfo Goode', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face', score: 3.75, stage: 'Declined', appliedDate: '11 July, 2021', role: 'NET Dev' },
-//   { id: '5', name: 'Leif Floyd', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face', score: 4.8, stage: 'Hired', appliedDate: '11 July, 2021', role: 'Graphic Design' },
-//   { id: '6', name: 'Jenny Wilson', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face', score: 4.6, stage: 'Hired', appliedDate: '9 July, 2021', role: 'Designer' },
-//   { id: '7', name: 'Jerome Bell', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face', score: 4.0, stage: 'Interviewed', appliedDate: '5 July, 2021', role: 'Designer' },
-//   { id: '8', name: 'Eleanor Pena', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=face', score: 3.9, stage: 'Declined', appliedDate: '5 July, 2021', role: 'Designer' },
-//   { id: '9', name: 'Darrell Steward', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop&crop=face', score: 4.2, stage: 'Shortlisted', appliedDate: '3 July, 2021', role: 'Designer' },
-//   { id: '10', name: 'Floyd Miles', avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=100&h=100&fit=crop&crop=face', score: 4.1, stage: 'Interviewed', appliedDate: '1 July, 2021', role: 'Designer' },
-// ];
 
 const getStatusStyle = (status: ApplicationsList['status']) => {
       switch (status) {
@@ -178,7 +165,7 @@ function CompanyApplicationPage() {
 
                             <td className="px-6 text-right">
                                 <Link
-                                    to={'/'}
+                                    to={`/company/application/${applicant.applicationId}/details`}
                                     className=" inline-flex items-center px-5 py-3 border rounded-md border-orange-200/60 text-global bg-[#fff7ed] font-semibold text-xs transition-colors shadow-xs"
                                 >
                                     See Application

@@ -46,7 +46,7 @@ public class ApplicationController {
                 .body(applicationService.createNewApplication(request, resume));
     }
 
-    @GetMapping("/offers/applications/{applicationId}")
+    @GetMapping("/application/{applicationId}")
     public ResponseEntity<ApplicationDto> getApplication(
             @PathVariable UUID applicationId){
         return ResponseEntity.status(HttpStatus.OK)
@@ -62,7 +62,7 @@ public class ApplicationController {
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
 
-    @GetMapping("/applications/{userId}")
+    @GetMapping("/user/{userId}/applications")
     public ResponseEntity<ResponsePage<ApplicationCompanyDto>> getApplicationsByUserId(
             @PathVariable UUID userId,
             @RequestParam(name = "category", required = false) ApplicationStatus category,

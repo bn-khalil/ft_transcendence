@@ -1,5 +1,5 @@
 import { apiClient } from "./api";
-import type { Application, Page } from "./Types";
+import type { Application } from "./Types";
 
 export const createApplication = async (application: Application, resumeFile: File) => {
 
@@ -45,4 +45,15 @@ export const getApplicationsByCompany = async(companyId: string, {page, size}:an
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+
+export const getApplication = async(applicationId: string) => {
+    try {
+        const response = await apiClient.get(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
 
