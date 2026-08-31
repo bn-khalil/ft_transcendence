@@ -110,7 +110,7 @@ export interface ApplicationsCompany {
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   offerId :String,
   companyId :String,
-  applicationI :String
+  applicationId :String
 }
 
 export interface OfferList {

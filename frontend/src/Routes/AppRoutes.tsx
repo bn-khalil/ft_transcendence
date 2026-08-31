@@ -3,7 +3,6 @@ import LandingPage from "../Pages/LandingPage.tsx";
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
-import MainLayoutSidebar from '../Components/Layout/UserLayout.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';
@@ -15,6 +14,7 @@ import UserLayout from '../Components/Layout/UserLayout.tsx';
 import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
 import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
+import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx';
 
 function AppRoutes() {
     return (
@@ -54,7 +54,7 @@ function AppRoutes() {
                     <Route path='/company/dashboard'/>
                     <Route path='/company/chats'/>
                     <Route path='/company/profile'/>
-                    
+                    <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />
