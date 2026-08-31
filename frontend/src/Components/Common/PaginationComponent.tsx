@@ -18,7 +18,6 @@ export default function PaginationComponent({page, onSearch}:{page:Page , onSear
 				backgroundColor: '#f97316 !important',
 				color: '#ffffff',
 				fontWeight: 'bold',
-				borderRadius: '0px'
 				},
 			}}
 			/>

@@ -3,7 +3,7 @@ import LandingPage from "../Pages/LandingPage.tsx";
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
-import MainLayoutSidebar from '../Components/Layout/MainLayoutSidebar.tsx';
+import MainLayoutSidebar from '../Components/Layout/UserLayout.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';
@@ -11,6 +11,10 @@ import Gettoken from '../Pages/AuthPages/Gettoken.tsx';
 import ProfileSettings from '../Pages/AuthPages/ProfileSettings.tsx';
 import LoginSettings from '../Pages/AuthPages/LoginSettings.tsx';
 import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.tsx';
+import UserLayout from '../Components/Layout/UserLayout.tsx';
+import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
+import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
+import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
 
 function AppRoutes() {
     return (
@@ -30,7 +34,8 @@ function AppRoutes() {
                     {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                 </Route>
 
-                <Route element={<MainLayoutSidebar/>}>
+                this routes here should be visible to user only
+                <Route element={<UserLayout/>}>
                     <Route path='/@me/applications' element={<UserApplicationPage/>}/>
                     <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
                     <Route path='/companies'/>
@@ -40,6 +45,16 @@ function AppRoutes() {
                     <Route path='/settings'/>
                     <Route path='/help-center'/>
                     <Route path='/offer/:id' element={<OfferPage/>}/>
+                </Route>
+
+                and the once here for company 
+                <Route element={<CompanyLayout/>}>
+                    <Route path='/applications' element={<CompanyApplicationPage/>}/>
+                    <Route path='/company/offers' element={<ListCompanyPage/>}/>
+                    <Route path='/company/dashboard'/>
+                    <Route path='/company/chats'/>
+                    <Route path='/company/profile'/>
+                    
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />
