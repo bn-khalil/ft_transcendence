@@ -15,6 +15,7 @@ import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
 import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
 import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx';
+import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 
 function AppRoutes() {
     return (
@@ -34,7 +35,7 @@ function AppRoutes() {
                     {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                 </Route>
 
-                this routes here should be visible to user only
+                {/* this routes here should be visible to user only */}
                 <Route element={<UserLayout/>}>
                     <Route path='/@me/applications' element={<UserApplicationPage/>}/>
                     <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
@@ -47,7 +48,7 @@ function AppRoutes() {
                     <Route path='/offer/:id' element={<OfferPage/>}/>
                 </Route>
 
-                and the once here for company 
+                {/* and the once here for company  */}
                 <Route element={<CompanyLayout/>}>
                     <Route path='/applications' element={<CompanyApplicationPage/>}/>
                     <Route path='/company/offers' element={<ListCompanyPage/>}/>
@@ -55,6 +56,7 @@ function AppRoutes() {
                     <Route path='/company/chats'/>
                     <Route path='/company/profile'/>
                     <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
+                    <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
                 </Route>
 
                 <Route path="*" element={<PageNotFound/>} />
