@@ -2,13 +2,16 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
+import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,6 +52,7 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getApplicationById(applicationId));
     }
+
     @GetMapping("/offers/{offerId}/applications")
     public ResponseEntity<ResponsePage<ApplicationDto>> getAllOfferApplications(
             @PathVariable UUID offerId,
@@ -57,24 +61,26 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByOffer(offerId, pageable));
     }
+
     @GetMapping("/applications/{userId}")
     public ResponseEntity<ResponsePage<ApplicationCompanyDto>> getApplicationsByUserId(
             @PathVariable UUID userId,
+            @RequestParam(name = "category", required = false) ApplicationStatus category,
             @PageableDefault(size = 5) Pageable pageable
     ){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(applicationService.getAllApplicationsByUser(userId, pageable));
+                .body(applicationService.getAllApplicationsByUser(userId, category, pageable));
     }
 
-//    @GetMapping("applications/{}")
+    @GetMapping("/company/{companyId}/applications")
+    public ResponseEntity<ResponsePage<ApplicationResDto>> getApplicationsByCompany(
+            @PathVariable UUID companyId,
+            @PageableDefault(size = 5) Pageable pageable
+    ){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.getAllApplicationsByCompany(companyId, pageable));
+    }
 
-//    @PatchMapping("/applications/{applicationId}")
-//    public ResponseEntity<ApplicationDto> editApplication(
-//            @PathVariable UUID applicationId,
-//            @RequestBody ApplicationDto request){
-//        return ResponseEntity.status(HttpStatus.OK)
-//                .body(applicationService.editOffer(applicationId, request));
-//    }
 
 
 

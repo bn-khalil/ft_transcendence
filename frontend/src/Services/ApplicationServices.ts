@@ -20,14 +20,29 @@ export const createApplication = async (application: Application, resumeFile: Fi
     }
 }
 
-export const getApplicationsByUser = async(userId: string, {page, size}:any) => {
+export const getApplicationsByUser = async(userId: string, {page, size}:any, category?: string) => {
     try {
         const response = await apiClient.get(`/applications/${userId}`, {params:{
             page: page,
-            size: size
+            size: size,
+            category: category
         }})
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+export const getApplicationsByCompany = async(companyId: string, {page, size}:any, category?: string) => {
+    try {
+        const response = await apiClient.get(`/company/${companyId}/applications`, {params:{
+            page: page,
+            size: size,
+            category: category
+        }})
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+

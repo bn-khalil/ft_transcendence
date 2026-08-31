@@ -2,11 +2,13 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
+import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.mappers.ApplicationMapper;
 import com.ft_transcendence.company_jobs.repositories.ApplicationRepository;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
@@ -52,9 +54,33 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    public ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, Pageable pageable) {
+    @Transactional
+    public ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, ApplicationStatus status, Pageable pageable) {
         // note check for user id from other service
-        Page<ApplicationCompanyDto> dtoPage = this.applicationRepository.findAllByUserId(userId, pageable);
+        Page<ApplicationCompanyDto> dtoPage = this.applicationRepository.findAllByUserId(userId, status, pageable);
+        return new ResponsePage<>(
+                dtoPage.getContent(),
+                dtoPage.getNumber(),
+                dtoPage.getTotalPages(),
+                dtoPage.getTotalElements(),
+                dtoPage.getSize(),
+                dtoPage.hasNext(),
+                dtoPage.hasPrevious()
+        );
+    }
+
+    @Override
+    @Transactional
+    public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable) {
+        Company company = this.companyRepository.findById(companyId).orElseThrow(
+                ()-> new NotFoundException("Company Not Found!")
+        );
+        Page<ApplicationResDto> dtoPage = this.applicationRepository.findAllByCompanyId(companyId, pageable);
+
+
+        // should add fetch the user name and user image from user service
+
+
         return new ResponsePage<>(
                 dtoPage.getContent(),
                 dtoPage.getNumber(),

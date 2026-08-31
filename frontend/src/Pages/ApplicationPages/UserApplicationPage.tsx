@@ -1,5 +1,5 @@
 
-import { Building, Building2, MoreHorizontal } from "lucide-react";
+import { Building, Building2, FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
@@ -9,41 +9,39 @@ import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
 
 const getStatusStyle = (status: Application['reviewProcess']) => {
-  switch (status) {
-    case 'IN_REVIEW':
-      return 'text-amber-500 border-amber-300';
-    case 'SHORTLISTED':
-      return 'text-emerald-500 border-emerald-300';
-    case 'HIRED':
-      return 'text-indigo-600 border-indigo-400';
-    case 'INTERVIEW':
-      return 'text-amber-500 border-amber-300';
-    case 'REJECTED':
-      return 'text-rose-500 border-rose-300';
-    default:
-      return 'text-gray-500 border-gray-200';
-  }
+      switch (status) {
+      case 'IN_REVIEW':
+        return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
+      case 'SHORTLISTED':
+        return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
+      case 'REJECTED':
+        return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
+      case 'HIRED':
+        return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
+      case 'INTERVIEW':
+        return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
+      default:
+        return 'border-gray-200 text-gray-600 bg-gray-50';
+    }
 };
 
 function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
+  const [category, setCategory] = useState("");
 
 
-  const listAllApplications = async (pageNumber = 0) =>{
+  const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {
       const response = await getApplicationsByUser("7f4e9184-2e6c-48c8-b572-c5df0cb32115", {
           page: pageNumber,
           size: 7
-      });
+      }, category);
       if (response && response.status == HttpStatusCode.Ok){
         setApplications(response.data.content)
         setPage(response.data)
       }
-      console.log(response);
-    } catch (error: any) {
-      
-    }
+    } catch (error: any) {}
   }
 
   useEffect(()=>{
@@ -51,7 +49,51 @@ function UserApplicationPage() {
   },[])
 
   const handleNavigatePages = ({page}: {page: number})=> {
-    listAllApplications(page);
+      switch(category){
+        case "In Review":
+          listAllApplications(page, "IN_REVIEW");
+          break;
+        case "Shortlistes":
+          listAllApplications(page, "SHORTLISTED");
+          break;
+        case "Interviewing":
+          listAllApplications(page, "INTERVIEW");
+          break;
+        case "Hireing":
+          listAllApplications(page, "HIRED");
+          break;
+        case "Rejecting":
+          listAllApplications(page, "REJECTED");
+          break;
+
+      default:
+        listAllApplications(page);
+    }
+
+  }
+
+  const handleApplicationsByCategories = (category: string)=> {
+    switch(category){
+      case "In Review":
+        listAllApplications(0, "IN_REVIEW");
+        break;
+      case "Shortlistes":
+        listAllApplications(0, "SHORTLISTED");
+        break;
+      case "Interviewing":
+        listAllApplications(0, "INTERVIEW");
+        break;
+      case "Hireing":
+        listAllApplications(0, "HIRED");
+        break;
+      case "Rejecting":
+        listAllApplications(0, "REJECTED");
+        break;
+
+      default:
+        listAllApplications(0);
+    }
+    setCategory(category);
   }
 
   return (
@@ -62,7 +104,7 @@ function UserApplicationPage() {
         <nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
           {
             applicationProcess.map((e)=>
-              <span className=" cursor-pointer hover:text-global">
+              <span className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
                 {e}
               </span>
             )
@@ -98,81 +140,118 @@ function UserApplicationPage() {
           </thead>
 
           <tbody className=" cursor-pointer">
-            {applications.map((item, idx) => (
-              <tr 
-                // key={item.id}
-                className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
-              >
-                <td className="py-4 px-4 text-slate-500">{idx}</td>
-
-                <td className="py-4 px-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded shrink-0 overflow-hidden flex items-center justify-center">
-                      {item.companyPhoto ? (
-                        <img
-                          src={item.companyPhoto}
-                          alt={item.companyName}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                          <svg
-                            className="w-full h-full"
-                            viewBox="0 0 32 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-
-                            <rect width="32" height="32" rx="6" fill="#fff7ed" />
-                            <rect x="0.5" y="0.5" width="31" height="31" rx="5.5" stroke="#e5e7eb" />
-
-                            <path
-                              d="M6 25H26"
-                              stroke="#6b7280"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
+            {
+              applications.length > 0 ? (
+                applications.map((item, idx) => (
+                  <tr 
+                    // key={item.id}
+                    className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
+                  >
+                    <td className="py-4 px-4 text-slate-500">{idx}</td>
+  
+                    <td className="py-4 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded shrink-0 overflow-hidden flex items-center justify-center">
+                          {item.companyPhoto ? (
+                            <img
+                              src={item.companyPhoto}
+                              alt={item.companyName}
+                              className="w-full h-full object-cover"
                             />
-                            <path
-                              d="M8 25V9L17 5V25"
-                              stroke="#6b7280"
-                              strokeWidth="1.5"
-                              strokeLinejoin="round"
-                            />
-                            <path
-                              d="M17 13L24 16.5V25"
-                              stroke="#6b7280"
-                              strokeWidth="1.5"
-                              strokeLinejoin="round"
-                            />
+                          ) : (
+                              <svg
+                                className="w-full h-full"
+                                viewBox="0 0 32 32"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+  
+                                <rect width="32" height="32" rx="6" fill="#fff7ed" />
+                                <rect x="0.5" y="0.5" width="31" height="31" rx="5.5" stroke="#e5e7eb" />
+  
+                                <path
+                                  d="M6 25H26"
+                                  stroke="#6b7280"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  d="M8 25V9L17 5V25"
+                                  stroke="#6b7280"
+                                  strokeWidth="1.5"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M17 13L24 16.5V25"
+                                  stroke="#6b7280"
+                                  strokeWidth="1.5"
+                                  strokeLinejoin="round"
+                                />
+  
+  
+                                <path
+                                  d="M11 11H14M11 15H14M11 19H14"
+                                  stroke="#f97316"
+                                  strokeWidth="1.5"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                          )}
+                        </div>
+                        <span className="font-semibold text-slate-800">{item.companyName}</span>
+                      </div>
+                    </td>
+  
+                    <td className="py-4 px-4 text-slate-600 font-normal">{item.offerTitle}</td>
+  
+                    <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
+                    <td className="py-4 px-4">
+                      <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="py-4 px-4 text-right">
+                      <button className="text-slate-400 hover:text-slate-600 p-1">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ):(
+                <tr>
+                  <td colSpan={6} className="py-20 px-6 text-center">
+                    <div className="flex flex-col items-center justify-center max-w-lg mx-auto">
+                      
+                      <div className="relative mb-6">
+                        <div className="w-24 h-24 rounded-3xl bg-orange-50 border border-orange-200/80 flex items-center justify-center shadow-xs">
+                          <FolderSearch className="w-12 h-12 text-[#f97316]" strokeWidth={1.5} />
+                        </div>
 
+                        <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                          <FileText className="w-4 h-4 text-slate-400" />
+                        </div>
+                      </div>
 
-                            <path
-                              d="M11 11H14M11 15H14M11 19H14"
-                              stroke="#f97316"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                      )}
+                      <h3 className="text-xl font-bold text-slate-800 tracking-tight mb-2">
+                        No Applications Found
+                      </h3>
+                      <p className="text-sm text-slate-500 leading-relaxed max-w-sm mb-8">
+                        Your application list is currently empty. Start exploring open positions and submit your profile.
+                      </p>
+
+                      <a
+                        href="/jobs"
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#f97316] hover:bg-orange-600 transition-all rounded-lg shadow-xs hover:shadow-md active:scale-[0.98]"
+                      >
+                        <Search className="w-4 h-4" />
+                        <span>Search Available Jobs</span>
+                      </a>
+
                     </div>
-                    <span className="font-semibold text-slate-800">{item.companyName}</span>
-                  </div>
-                </td>
-
-                <td className="py-4 px-4 text-slate-600 font-normal">{item.offerTitle}</td>
-
-                <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
-                <td className="py-4 px-4">
-                  <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
-                    {item.status}
-                  </span>
-                </td>
-                <td className="py-4 px-4 text-right">
-                  <button className="text-slate-400 hover:text-slate-600 p-1">
-                    <MoreHorizontal className="w-4 h-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              )
+            }
           </tbody>
         </table>
         <div className="w-full flex justify-center">
