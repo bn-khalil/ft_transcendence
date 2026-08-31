@@ -1,4 +1,4 @@
-import { ChevronsUpDown, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowBigLeft, ArrowBigRight, ChevronsUpDown, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
 import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
@@ -91,7 +91,7 @@ function CompanyApplicationPage() {
     <div className="flex flex-col justify-between h-[75vh] gap-4">
         <div className="border border-slate-200 bg-white overflow-hidden flex-1 flex flex-col">
             <table className="w-full h-full text-left text-sm table-fixed border-collapse">
-                <thead className="border-b border-slate-200 bg-white shadow-xs shrink-0">
+                <thead className="border-b border-slate-200 bg-white shadow-xs">
                     <tr className="text-gray-500 font-medium text-xs">
                         <th className="py-4 px-6 font-semibold text-gray-600 w-[30%] bg-white">
                             <div className="flex items-center gap-1.5 cursor-pointer">
@@ -136,7 +136,7 @@ function CompanyApplicationPage() {
                         >
                             <td className="px-6 font-semibold text-slate-900">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-full shrink-0 overflow-hidden flex items-center justify-center border border-orange-200/60 bg-[#fff7ed] text-[#ea580c] text-xs font-bold select-none">
+                                    <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-orange-200/60 bg-[#fff7ed] text-[#ea580c] text-xs font-bold">
                                         {applicant.userPhoto ? (
                                             <img
                                                 src={applicant.userPhoto}
@@ -162,7 +162,7 @@ function CompanyApplicationPage() {
 
                             <td className="px-4">
                                 <span
-                                    className={`inline-block px-3 py-1.5 rounded-full border text-xs font-semibold ${getStatusStyle(applicant.status)}`}
+                                    className={` px-3 py-1.5 rounded-full border text-xs font-semibold ${getStatusStyle(applicant.status)}`}
                                 >
                                     {applicant.status}
                                 </span>
@@ -179,7 +179,7 @@ function CompanyApplicationPage() {
                             <td className="px-6 text-right">
                                 <Link
                                     to={'/'}
-                                    className="inline-block px-5 py-2.5 border border-global text-global bg-global/10 font-semibold text-xs transition-colors shadow-sm whitespace-nowrap"
+                                    className=" inline-flex items-center px-5 py-3 border rounded-md border-orange-200/60 text-global bg-[#fff7ed] font-semibold text-xs transition-colors shadow-xs"
                                 >
                                     See Application
                                 </Link>
