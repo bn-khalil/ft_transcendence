@@ -36,6 +36,7 @@ function AppRoutes() {
                 </Route>
 
                 {/* this routes here should be visible to user only */}
+                
                 <Route element={<UserLayout/>}>
                     <Route path='/@me/applications' element={<UserApplicationPage/>}/>
                     <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>

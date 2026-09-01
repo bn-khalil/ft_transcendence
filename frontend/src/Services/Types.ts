@@ -131,3 +131,12 @@ export interface FormErrors {
   githubUrl?: string;
   resumeFile?: string;
 }
+export interface ProfessionalINfoProps{
+    title:string,
+    desc: string,
+    value?: string,
+    onChange?: any,
+    palaceholder: string,
+    charSize?: number,
+    setValue?: any
+}

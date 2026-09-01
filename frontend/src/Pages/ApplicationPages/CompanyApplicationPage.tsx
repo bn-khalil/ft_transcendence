@@ -114,7 +114,7 @@ function CompanyApplicationPage() {
                 </thead>
 
                 <tbody className="divide-slate-100">
-                    {applications.map((applicant, idx) => (
+                    {applications && applications.length > 0 && applications.map((applicant, idx) => (
                         <tr
                             key={idx}
                             className={`h-[14.28%] transition-colors ${
@@ -172,9 +172,10 @@ function CompanyApplicationPage() {
                                 </Link>
                             </td>
                         </tr>
-                    ))}
+                        ))
+                    }
 
-                    {applications.length < 7 &&
+                    {applications && applications.length < 7 &&
                         Array.from({ length: 7 - applications.length }).map((_, emptyIdx) => (
                             <tr
                                 key={`empty-${emptyIdx}`}

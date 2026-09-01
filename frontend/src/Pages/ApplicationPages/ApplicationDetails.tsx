@@ -7,7 +7,7 @@ import { ArrowLeft, Globe, Mail, MessageSquareText, Smartphone, Star } from "luc
 import { FaInstagram, FaTwitter } from "react-icons/fa";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
-import subject from "../../../public/subject.pdf"
+import subject from "../../../subject.pdf"
 
 // import {  
 //   ChevronDown, 
@@ -63,7 +63,7 @@ function ApplicationDetails() {
     }
 
   return (
-    <div className='p-8 h-screen flex flex-col overflow-hidden'>
+    <div className='p-8 h-screen w-full flex flex-col overflow-hidden'>
         <div className="flex items-center justify-between gap-4 mb-6">
             <div className=" inline-flex text-slate-900 items-center gap-4">
                 <ArrowLeft onClick={()=>navigate(-1)} className=" cursor-pointer"/>
@@ -71,8 +71,8 @@ function ApplicationDetails() {
             </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-4 xl:col-span-3.5 bg-white border  border-gray-200 p-4 space-y-6">
+        <div className="grid grid-cols-1 h-[89%] w-full lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 xl:col-span-3.5 bg-white border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
                     <img
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
@@ -128,7 +128,7 @@ function ApplicationDetails() {
                 <div className="">
                     <h3 className=" tracking-wider font-bold text-gray-700 pb-3">Contact</h3>
 
-                    <div className="h-[200px] overflow-scroll ">
+                    <div className=" overflow-scroll ">
                         <div className="space-y-5 text-xs">
                             <div className="flex items-center gap-4">
                                 <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
@@ -180,8 +180,8 @@ function ApplicationDetails() {
                 </div>
             </div>
 
-            <div className="lg:col-span-8 xl:col-span-8.5 bg-white border h-[670px] border-gray-200 py-4 md:py-4">
-                <div className="flex items-center justify-between px-6 md:px-8 gap-4 sm:gap-6 border-gray-200 overflow-x-auto no-scrollbar text-xs sm:text-sm">
+            <div className="lg:col-span-8 xl:col-span-8.5 w-full bg-white border h-full border-gray-200 py-4 md:py-4">
+                <div className="flex items-center w-full justify-between px-6 md:px-8 gap-4 sm:gap-6 border-gray-200 overflow-x-auto no-scrollbar text-xs sm:text-sm">
                     {[
                     { id: 'profile', label: 'Applicant Profile' },
                     { id: 'resume', label: 'Resume' },
