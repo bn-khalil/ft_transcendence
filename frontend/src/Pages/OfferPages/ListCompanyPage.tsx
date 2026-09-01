@@ -28,6 +28,7 @@ function ListCompanyPage() {
     
     useEffect(()=>{
         listAllOffers(0);
+        console.log(loading)
     },[])
 
     const handleNavigatePages = ({page}: {page: number})=> {
@@ -88,7 +89,7 @@ function ListCompanyPage() {
                         </tr>
                     </thead>
                 <tbody>
-                {loading ? (
+                {loading || offers == null ? (
                     Array.from({ length: 7 }).map((_, idx) => (
                     <tr
                         key={`skeleton-${idx}`}

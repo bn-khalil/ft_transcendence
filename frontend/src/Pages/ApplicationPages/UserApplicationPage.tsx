@@ -141,7 +141,7 @@ function UserApplicationPage() {
 
           <tbody className=" cursor-pointer">
             {
-              applications.length > 0 ? (
+              applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
                   <tr 
                     // key={item.id}

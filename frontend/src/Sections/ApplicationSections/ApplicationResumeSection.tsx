@@ -7,7 +7,7 @@ function ApplicationResumeSection({pdf}:{pdf: string}) {
                 <iframe
                     src={`${pdf}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
                     title="Applicant Resume"
-                    className="w-full h-full border-none"
+                    className="w-full h-full border-none bg-white"
                 />
             </div>
         </div>
