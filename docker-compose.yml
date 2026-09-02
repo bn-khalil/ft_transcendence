@@ -2,51 +2,51 @@ networks:
   tranceNet:
 
 volumes:
-   tranceDbVol:
-   tranceChatDbVol:
-   minioVol:
+    tranceDbVol:
+    tranceChatDbVol:
+    minioVol:
 
-#  auth_database:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: databases/auth
-#
-#  user_database:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: databases/user
-#
-#  ms-gateway:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-gateway/app
-#
-#  ms-auth:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-auth/app
-#
-#  ms-user:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-user/app
-#
-#  frontend:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: frontend/
+    auth_database:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: databases/auth
+
+    user_database:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: databases/user
+
+    ms-gateway:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: backend/ms-gateway/app
+
+    ms-auth:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: backend/ms-auth/app
+
+    ms-user:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: backend/ms-user/app
+
+    frontend:
+      driver: local
+      driver_opts:
+        type: none
+        o: bind
+        device: frontend/
 
 services:
   # ms-company-jobs:
@@ -138,97 +138,96 @@ services:
   #     - /app/node_modules
 
 
-# services:
-  # auth_database:
-  #   container_name: auth_database
-  #   image: postgres:18-alpine3.22
-  #   env_file: .env
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - auth_database:/var/lib/postgresql
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-  #   restart: on-failure
+  auth_database:
+    container_name: auth_database
+    image: postgres:18-alpine3.22
+    env_file: .env
+    networks:
+      - tranceNet
+    volumes:
+      - auth_database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: on-failure
 
-  # user_database:
-  #   container_name: user_database
-  #   image: postgres:18-alpine3.22
-  #   env_file: .env
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - user_database:/var/lib/postgresql
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-  #   restart: on-failure
+  user_database:
+    container_name: user_database
+    image: postgres:18-alpine3.22
+    env_file: .env
+    networks:
+      - tranceNet
+    volumes:
+      - user_database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: on-failure
 
-  # ms-gateway:
-  #   container_name: ms-gateway
-  #   image: ms-gateway
-  #   env_file: .env
-  #   build:  backend/ms-gateway/.
-  #   depends_on:
-  #     - ms-auth
-  #     - ms-user
-  #   ports:
-  #     - 3000:3000
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - ms-gateway:/ms-gateway
-  #   restart: on-failure
+  ms-gateway:
+    container_name: ms-gateway
+    image: ms-gateway
+    env_file: .env
+    build:  backend/ms-gateway/.
+    depends_on:
+      - ms-auth
+      - ms-user
+    ports:
+      - 3000:3000
+    networks:
+      - tranceNet
+    volumes:
+      - ms-gateway:/ms-gateway
+    restart: on-failure
 
-  # ms-auth:
-  #   container_name: ms-auth
-  #   image: ms-auth
-  #   env_file: .env
-  #   build:  backend/ms-auth/.
-  #   depends_on:
-  #     auth_database:
-  #       condition: service_healthy
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - ms-auth:/ms-auth
-  #   restart: on-failure
+  ms-auth:
+    container_name: ms-auth
+    image: ms-auth
+    env_file: .env
+    build:  backend/ms-auth/.
+    depends_on:
+      auth_database:
+        condition: service_healthy
+    networks:
+      - tranceNet
+    volumes:
+      - ms-auth:/ms-auth
+    restart: on-failure
 
-  # ms-user:
-  #   container_name: ms-user
-  #   image: ms-user
-  #   env_file: .env
-  #   build:  backend/ms-user/.
-  #   depends_on:
-  #     user_database:
-  #       condition: service_healthy
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - ms-user:/ms-user
-  #   restart: on-failure
+  ms-user:
+    container_name: ms-user
+    image: ms-user
+    env_file: .env
+    build:  backend/ms-user/.
+    depends_on:
+      user_database:
+        condition: service_healthy
+    networks:
+      - tranceNet
+    volumes:
+      - ms-user:/ms-user
+    restart: on-failure
 
-  # frontend:
-  #   container_name: frontend
-  #   image: frontend
-  #   env_file: .env
-  #   build:  frontend/.
-  #   depends_on:
-  #     - ms-gateway
-  #   ports:
-  #     - 5173:5173
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - frontend:/frontend
-  #   restart: on-failure
+  frontend:
+    container_name: frontend
+    image: frontend
+    env_file: .env
+    build:  frontend/.
+    depends_on:
+      - ms-gateway
+    ports:
+      - 5173:5173
+    networks:
+      - tranceNet
+    volumes:
+      - frontend:/frontend
+    restart: on-failure
 
 # networks:
 #   net:
