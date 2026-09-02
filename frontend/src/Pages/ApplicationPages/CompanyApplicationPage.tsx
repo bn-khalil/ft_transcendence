@@ -31,7 +31,7 @@ function CompanyApplicationPage() {
 
       const listAllApplications = async (pageNumber = 0) => {
         try {
-          const response = await getApplicationsByCompany("f24f5a93-41cc-4e17-ace5-493142f89db5", {
+          const response = await getApplicationsByCompany("215027fe-5aa8-4f55-8253-270e1475ea11", {
               page: pageNumber,
               size: 7
           });

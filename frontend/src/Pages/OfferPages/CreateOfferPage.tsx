@@ -1,15 +1,74 @@
-import { ArrowLeft, Backpack, Briefcase, ChevronDown, ChevronLeft, FileText, Gift } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, ChevronLeft } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
-import PersonalInfo from '../../Sections/OfferSections/PersonalInfo';
-import ProfessionalINfo from '../../Sections/OfferSections/ProfessionalINfo';
 import Backdrop from '@mui/material/Backdrop';
+import type { BasicInfoErrors, CreateOffer, Offer, OfferDtailErrors } from '../../Services/Types';
+import BasicInfo from '../../Sections/OfferSections/BasicInfo';
+import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
+import {
+  fromAddress,
+  setKey
+} from "react-geocode";
+import { HttpStatusCode } from 'axios';
+import { createOffer } from '../../Services/OfferServices';
+
+
 
 function CreateOfferPage() {
     const navigate = useNavigate();
     const [currentStep, setCurrentStep] = useState<number>(1);
-    const [jobtypes, setJobTypes] = useState<String[]>([]);
+    const [offer, setOffer] = useState<CreateOffer>();
+    const [errors, setErrors] = useState<BasicInfoErrors>({});
+    const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
+
+
+    const validateBasicInfo = (): boolean => {
+        const errs: BasicInfoErrors = {};
+
+        if (!offer?.offerTitle?.trim()) {
+            errs.offerTitle = 'Job title is required';
+        }
+        if (!offer?.offerCityName?.trim()) {
+            errs.offerCityName = 'Job city is required';
+        }
+        if (!offer?.jobType) {
+            errs.jobType = 'Please select a job type';
+        }
+        if (!offer?.offerCategories || offer.offerCategories.length === 0) {
+            errs.offerCategories = 'Please select at least one category';
+        }
+        setErrors(errs);
+        return !errs.offerTitle && !errs.offerCityName && !errs.jobType && !errs.offerCategories;
+    };
+
+    const validateOfferDetails = (): boolean => {
+      const errs: OfferDtailErrors = {};
+
+      if (!offer?.offerBio?.trim()) {
+          errs.offerBio = 'Job description is required';
+      }
+      if (!offer?.offerRequirements || offer.offerRequirements.length === 0 || !offer.offerRequirements[0]?.trim()) {
+          errs.offerRequirements = 'Please provide at least one requirement';
+      }
+      if (!offer?.offerResponsibilities?.trim()) {
+          errs.offerResponsibilities = 'Job responsibility is required';
+      }
+
+      setErrorsDetails(errs);
+      return !errs.offerBio && !errs.offerRequirements && !errs.offerResponsibilities;
+    };
+
+    const handleNext = () => {
+        if (currentStep === 1) {
+            if (validateBasicInfo()) {
+                setCurrentStep((prev) => prev + 1);
+            }
+        } else {
+            setCurrentStep((prev) => prev + 1);
+        }
+    };
+
 
     const handleBack = () => {
         if (currentStep > 1)
@@ -17,52 +76,103 @@ function CreateOfferPage() {
     };
 
 
-	const handleJobTypesChange = (jobType: string) => {
-		setJobTypes((prev)=> {
-			let updated = jobtypes;
-			if (prev.includes(jobType))
-				updated = prev.filter((item) => item !== jobType);
-			else
-				updated = [...prev, jobType];
-			return updated;
-		})
+    const handleCrateNewOffer = async(e: React.FormEvent) =>{
+        e.preventDefault();
+        if (offer == null)
+            return;
+        try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(
+                  offer.offerCityName
+              )}`
+            );
+            const results = await res.json();
+
+            if (!results || results.length === 0) {
+                alert("City not found. Please enter a valid city name.");
+                return;
+            }
+
+            const lat = parseFloat(results[0].lat);
+            const lon = parseFloat(results[0].lon);
+
+            const data: CreateOffer = {
+                offerTitle: offer?.offerTitle ?? '',
+                offerBio: offer?.offerBio ?? '',
+                jobType: offer?.jobType ?? '',
+                offerCityName: offer?.offerCityName ?? '',
+                offerEndsAt: offer?.offerEndsAt ?? new Date(),
+                offerCategories: offer?.offerCategories ?? [],
+                offerAdditions: offer?.offerAdditions ?? [],
+                latitude: lat ?? 0,
+                longitude: lon ?? 0,
+                offerResponsibilities: offer?.offerResponsibilities ?? [],
+                offerRequirements: offer?.offerRequirements ?? [],
+                companyId: "215027fe-5aa8-4f55-8253-270e1475ea11",
+            };
+            if (!validateOfferDetails())
+              return;
+            const response = await createOffer(data);
+            if (response && response.status == HttpStatusCode.Created){
+              navigate("/company/offers");
+              console.log(data)
+            }
+        } catch (error: any) {
+            
+        }
     }
   return (
-    <div className='p-8 h-screen flex flex-col overflow-hidden'>
-        <div className="flex items-center justify-between gap-4 mb-6">
-            <div className="inline-flex text-slate-900 items-center gap-4">
-                <ArrowLeft onClick={() => navigate(-1)} className="cursor-pointer" />
-                <h1 className="text-lg font-bold tracking-wider">Post a Job</h1>
-            </div>
-        </div>
+<div className="flex flex-col h-full max-h-[calc(100vh-4.5rem)] px-8 py-5 bg-white overflow-hidden">
+  
+  <div className="flex items-center gap-4 mb-4">
+    <ArrowLeft onClick={() => navigate(-1)} className="cursor-pointer text-slate-900 w-5 h-5" />
+    <h1 className="text-xl font-bold tracking-tight text-slate-900">Post a Job</h1>
+  </div>
 
-        <div className="flex flex-col h-[93%] justify-between">
-                <CreateOfferStepSection currentStep={currentStep}/>
+  <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-6 w-full">
+    <div className="space-y-6 w-full">
+      <CreateOfferStepSection currentStep={currentStep} />
 
-                {
-                    currentStep == 1 ?
-                        <PersonalInfo handleJobTypesChange={handleJobTypesChange}/>
-                    : 
-                        <ProfessionalINfo/>
-                }
-
-
-            <div className="flex justify-end pt-4 border-t border-gray-200">
-                <div className="space-x-6 flex">
-                    <button className={`${currentStep == 1 ?"hidden":""}   text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1`} onClick={()=>handleBack()}> <ChevronLeft/>  Back</button>
-                    <button
-                        onClick={()=>setCurrentStep(currentStep + 1)}
-                        type="button"
-                        className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors"
-                    >
-                        Next Step
-                    </button>
-
-                </div>
-            </div>
-        </div>
-
+      {currentStep === 1 ? (
+        <BasicInfo offer={offer} setOffer={setOffer} errors={errors}/>
+      ) : (
+        <OfferDetailInfo offer={offer} setOffer={setOffer} errors={errorsDetails} />
+      )}
     </div>
+  </div>
+
+  <div className="border-t border-gray-200 pt-3 pb-1 shrink-0 bg-white w-full">
+    <div className="flex justify-between items-center w-full">
+      {currentStep > 1 ? (
+        <>
+            <button
+            type="button"
+            onClick={() => handleBack()}
+            className="text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1"
+            >
+            <ChevronLeft className="w-4 h-4" /> Back
+            </button>
+            <button
+                onClick={(e) => handleCrateNewOffer(e)}
+                type="submit"
+                className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
+            >
+            Submit
+        </button>
+        </>
+      ) : (
+        <button
+                onClick={() => handleNext()}
+                type="button"
+                className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
+            >
+            Next Step
+        </button>
+      )}
+    </div>
+  </div>
+
+</div>
   )
 }
 
