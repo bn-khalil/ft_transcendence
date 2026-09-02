@@ -56,6 +56,7 @@ function AppRoutes() {
                     <Route path='/company/dashboard'/>
                     <Route path='/company/chats'/>
                     <Route path='/company/profile'/>
+                    <Route path='/company/setting' />
                     <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
                     <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
                 </Route>
