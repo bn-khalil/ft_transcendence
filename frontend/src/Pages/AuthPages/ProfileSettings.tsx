@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 // import { Link } from "react-router";
 import useDataStore from "./store";
-import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
+import { getAuthProfile, getAuthProfileWithID, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { Link } from "react-router-dom";
 
