@@ -2,18 +2,19 @@
 import { apiClient } from "./api"
 import type { searchQueries } from "./Types";
 
-
 export const offersList = async (searchObject: searchQueries ) => {
     try {
-        const response = await apiClient.get("/offers",{params:{
-            page: searchObject?.page,
-            size: searchObject?.size || 7,
-            search: searchObject?.searchKey || undefined,
-            categories: searchObject?.categories,
-            jobtypes: searchObject?.jobTypes,
-            userLon: searchObject?.userLon || 0.0,
-            userLat: searchObject?.userLat || 0.0,
-        }});
+        const response = await apiClient.get("/offers",{
+            params:{
+                page: searchObject?.page,
+                size: searchObject?.size || 7,
+                search: searchObject?.searchKey || undefined,
+                categories: searchObject?.categories,
+                jobtypes: searchObject?.jobTypes,
+                userLon: searchObject?.userLon || 0.0,
+                userLat: searchObject?.userLat || 0.0
+            }
+        });
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"
@@ -23,6 +24,20 @@ export const offersList = async (searchObject: searchQueries ) => {
 export const getOffer = async (id: string) => {
     try {
         const response = await apiClient.get(`/offers/${id}`)
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
+
+export const getOffersByCompany = async(companyId: string, {page, size}:any) => {
+    try {
+        const response = await apiClient.get(`/company/${companyId}/offers`, {params:{
+            page: page,
+            size: size
+        }})
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error"

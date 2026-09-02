@@ -3,7 +3,8 @@ import type React from "react"
 export interface ButtonProps{
     value: string,
     className?: string,
-    type?: "button" | "submit" | "reset" | undefined
+    type?: "button" | "submit" | "reset" | undefined,
+    onClick?:()=>void
 }
 
 export interface SearchOfferProps{
@@ -13,7 +14,9 @@ export interface SearchOfferProps{
 
 export interface ListOfferProps{
   search: searchQueries,
-  onSearch: any
+  onSearch: any,
+  onOpen: any,
+  setOffer: any
 }
 
 export interface searchQueries{
@@ -33,7 +36,6 @@ export interface FilterSectionType{
     children: React.ReactNode
 }
 
-
 export interface Offer {
   id: string;
   offerTitle: string;
@@ -47,7 +49,7 @@ export interface Offer {
   longitude: number;
   offerResponsibilities?: string[];
   offerRequirements: string[];
-  companyId?: string;
+  companyId: string;
 }
 
 export interface Page {
@@ -64,4 +66,77 @@ export interface City {
   label: string,
   lat: number,
   lon: number
+}
+
+export interface AppaySectionProps {
+  close: boolean,
+  onClose?: ()=>void,
+  offer?: Offer
+}
+
+export interface Application {
+  offerId: string,
+  userId: string,
+  reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  applicationEmail: string,
+  applicationPhone: string,
+  applicationUrls: string[],
+  description: string,
+  fullName: string,
+  isInReview: boolean,
+  isInShortList: boolean,
+  isInInterview: boolean,
+  isRejected: boolean,
+  isHired: boolean,
+  companyId: string
+}
+
+export interface ApplicationsList {
+  companyName :string,
+  companyPhoto :string,
+  offerTitle :string,
+  appliedDate :Date,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  offerId :String,
+  companyId :String,
+  applicationI :String
+}
+
+export interface ApplicationsCompany {
+  username :string,
+  userPhoto :string,
+  offerTitle :string,
+  appliedDate :Date,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  offerId :String,
+  companyId :String,
+  applicationId :String
+}
+
+export interface OfferList {
+  offerTitle: string,
+  datePosted: Date,
+  dueDate: Date,
+  jobType: string,
+  applications: number,
+  offerId: string
+}
+
+export interface FormErrors {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  linkedInUrl?: string;
+  portfolioUrl?: string;
+  githubUrl?: string;
+  resumeFile?: string;
+}
+export interface ProfessionalINfoProps{
+    title:string,
+    desc: string,
+    value?: string,
+    onChange?: any,
+    palaceholder: string,
+    charSize?: number,
+    setValue?: any
 }

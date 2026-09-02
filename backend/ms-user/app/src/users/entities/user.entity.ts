@@ -1,0 +1,28 @@
+import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+
+@Entity()
+export class User {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ default: null })
+  userId: number;
+
+  @Column({ default: null })
+  firstname: string;
+
+  @Column({ default: null })
+  lastname: string;
+
+  @Column({ default: 'https://avatarfiles.alphacoders.com/365/thumb-1920-365293.jpg' })
+  image: string
+
+  @Column({ default: null })
+  number: string
+
+  @Column({ default: null })
+  date: Date
+
+  @Column({ default: null })
+  gender: string
+}

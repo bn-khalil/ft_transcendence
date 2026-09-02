@@ -1,7 +1,7 @@
 import type { Page } from '../../Services/Types';
 import Pagination from '@mui/material/Pagination';
 
-export default function PaginationComponent({page, onSearch}:{page:Page, onSearch:any}) {
+export default function PaginationComponent({page, onSearch}:{page:Page , onSearch?:any}) {
   	const { currentPage, totalPages } = page;
 
 	if (totalPages <= 1) 
@@ -18,7 +18,6 @@ export default function PaginationComponent({page, onSearch}:{page:Page, onSearc
 				backgroundColor: '#f97316 !important',
 				color: '#ffffff',
 				fontWeight: 'bold',
-				borderRadius: '0px'
 				},
 			}}
 			/>

@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.repositories;
 
+import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -11,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,4 +54,26 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             @Param("userLon") Double longitude,
             @Param("userLat") Double latitude,
             Pageable pageable);
+
+//    String offerTitle,
+//    LocalDateTime datePosted,
+//    LocalDateTime dueDate,
+//    JobTypes jobType,
+//    long applications,
+//    UUID offerId
+
+    @Query("""
+    SELECT new com.ft_transcendence.company_jobs.Dtos.OfferListDto(
+            of.offerTitle,
+            of.createdAt,
+            of.offerEndsAt,
+            of.offerJobType,
+            (SELECT COUNT(ap) FROM Application ap WHERE ap.offer = of),
+            of.id
+        )
+    FROM Offer as of
+    WHERE of.company.id = :companyId
+    ORDER BY of.createdAt desc 
+    """)
+    Page<OfferListDto> getOffers(@Param("companyId") UUID companyId, Pageable pageable);
 }
