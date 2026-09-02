@@ -1,6 +1,6 @@
 
 import { apiClient } from "./api"
-import type { searchQueries } from "./Types";
+import type { CreateOffer, searchQueries } from "./Types";
 
 export const offersList = async (searchObject: searchQueries ) => {
     try {
@@ -43,3 +43,15 @@ export const getOffersByCompany = async(companyId: string, {page, size}:any) => 
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+export const createOffer = async(offer: CreateOffer) => {
+    try {
+        const response = await apiClient.post(`/offers`, offer)
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
+

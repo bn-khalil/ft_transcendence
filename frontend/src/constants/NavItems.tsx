@@ -78,3 +78,10 @@ export const sidebarItemsCompany = [
 export const applicationProcess = [
   "All", "In Review", "Shortlistes", "Interviewing", "Hireing", "Rejecting"
 ]
+
+export const jobTypesLabel = [
+  { label: 'Full-Time', value: 'FULL_TIME', checked: false },
+  { label: 'Part-Time', value: 'PART_TIME', checked: false },
+  { label: 'Remote', value: 'REMOTE', checked: false },
+  { label: 'Internship', value: 'INTERNSHIP', checked: false },
+];

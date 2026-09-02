@@ -52,6 +52,21 @@ export interface Offer {
   companyId: string;
 }
 
+export interface CreateOffer {
+  offerTitle: string;
+  offerBio: string;
+  jobType: string;
+  offerCityName: string;
+  offerEndsAt: Date;
+  offerCategories: string[];
+  offerAdditions: string[];
+  latitude: number;
+  longitude: number;
+  offerResponsibilities: string;
+  offerRequirements: string[];
+  companyId: string;
+}
+
 export interface Page {
     currentPage: number,
     totalPages: number,
@@ -131,12 +146,44 @@ export interface FormErrors {
   githubUrl?: string;
   resumeFile?: string;
 }
-export interface ProfessionalINfoProps{
+export interface OfferDetailInfoProps{
     title:string,
     desc: string,
     value?: string,
     onChange?: any,
     palaceholder: string,
     charSize?: number,
-    setValue?: any
+    setValue?: any,
+    message?: string,
+    error?: string,
+    offerEndsAt?: Date
 }
+
+export interface BasicIntoProps {
+    offer?: CreateOffer,
+    // handleJobTypesChange:any,
+    setOffer: any,
+    errors?: BasicInfoErrors,
+}
+
+export interface OfferDtailProps {
+    offer?: CreateOffer,
+    // handleJobTypesChange:any,
+    setOffer: any,
+    errors?: OfferDtailErrors,
+}
+
+export interface BasicInfoErrors {
+  offerTitle?: string;
+  offerCityName?: string;
+  jobType?: string;
+  offerCategories?: string;
+}
+
+export interface OfferDtailErrors {
+  offerBio?: string;
+  offerRequirements?: string;
+  offerResponsibilities?: string;
+  offerAdditions?: string;
+}
+
