@@ -8,6 +8,7 @@ import { FaInstagram, FaTwitter } from "react-icons/fa";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import subject from "../../../subject.pdf"
+import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
 
 // import {  
 //   ChevronDown, 
@@ -26,9 +27,12 @@ function ApplicationDetails() {
 
     const [application, setApplication] = useState<Application>();
     const [loading, setLoading] = useState(true);
+    const [userLoadoing, setUserLoading] = useState(true);
     const {id} = useParams();
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
+    // const {userId} = ;
+    const [user, setUser] = useState();
 
     const applicationDetails = async () => {
         try {
@@ -44,6 +48,23 @@ function ApplicationDetails() {
         } catch (error: any) {}
     }
 
+    // const applicationUserDetails = async (userId: number) => {
+    //     try {
+    //         if (!id)
+    //             return; 
+    //         console.log("hello")
+    //         const response = await getUser(userId);
+    //         if (response && response.status == HttpStatusCode.Ok){
+    //             setUser(response.data)
+    //             setUser({
+                    
+    //             })
+    //             setUserLoading(false)
+    //         }
+    //         console.log(response);
+    //     } catch (error: any) {}
+    // }
+
     useEffect(()=>{
         applicationDetails();
     },[]) 
@@ -57,6 +78,8 @@ function ApplicationDetails() {
                 return <ApplicationInfoSection/>
             case 'resume':
                 return <ApplicationResumeSection pdf={subject}/>
+            case 'progress':
+                return <ApplicationProcess/>
             default :
                 return <ApplicationInfoSection/>
         }
