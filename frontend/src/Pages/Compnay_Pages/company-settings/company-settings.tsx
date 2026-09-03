@@ -1,35 +1,23 @@
 import { useEffect, useState, type FC } from 'react';
 import { API_BASE, TABS } from './constants';
-import { Sidebar, TopBar } from './layout';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
 import { Toast } from './toast';
 import type { CompanyData, CompanySettingsProps, TabName, ToastType, ToastState } from './types';
 
 const createEmptyCompany = (): CompanyData => ({
-  name: '',
-  description: '',
-  logoUrl: '',
-  url: '',
-  bio: '',
-  companyOffers: '',
-  companyTeam: '',
-  socialLinks: [],
-  photoUrls: [],
-  industry: 'Technology',
-  employees: '1 - 50',
-  foundedDate: new Date().toISOString().split('T')[0],
-  locations: [],
-  techStack: [],
+  name: '', description: '', logoUrl: '', url: '', bio: '', companyOffers: '',
+  companyTeam: '', socialLinks: [], photoUrls: [], industry: 'Technology',
+  employees: '1 - 50', foundedDate: new Date().toISOString().split('T')[0],
+  locations: [], techStack: [],
 });
 
-const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) => {
+const CompanySettings: FC<CompanySettingsProps> = ({ companyId }) => {
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
   const [company, setCompany] = useState<CompanyData>(createEmptyCompany());
   const [loading, setLoading] = useState(Boolean(companyId));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>({ show: false, message: '', type: 'success' });
 
   const showToast = (message: string, type: ToastType = 'success') => {
@@ -52,7 +40,6 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
         setLoading(false);
       }
     };
-
     loadCompany();
   }, [companyId]);
 
@@ -61,7 +48,6 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
 
   const handleSave = async () => {
     if (!companyId) return;
-
     setSaving(true);
     setError(null);
 
@@ -106,13 +92,9 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
-      <Sidebar user={currentUser} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      <div className="lg:ml-64 min-h-screen flex flex-col transition-all duration-300">
-        <TopBar company={company} loading={loading} onOpenSidebar={() => setIsSidebarOpen(true)} />
-
+      <div className="min-h-screen flex flex-col transition-all duration-300">
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full max-w-5xl mx-auto relative overflow-x-hidden">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e] mb-6">Settings</h1>
-
           <div className="flex gap-6 sm:gap-8 border-b border-gray-200 mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {TABS.map((tab) => (
               <button
@@ -160,6 +142,7 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
               )}
             </>
           )}
+
         </main>
       </div>
 

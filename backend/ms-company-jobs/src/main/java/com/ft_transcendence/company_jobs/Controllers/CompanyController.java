@@ -86,4 +86,16 @@ public class CompanyController {
         companyService.fireEmployee(companyId, userId);
         return ResponseEntity.ok("Employee Removed Successfully!");
     }
+
+    @PostMapping("/{id}/upload-photo")
+    public ResponseEntity<String> uploadPhoto(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        // Hand the file to the worker we just built, and get the link back
+        String photoUrl = companyService.uploadCompanyPhoto(id, file);
+
+        // Send the link back to the React website
+        return ResponseEntity.ok(photoUrl);
+    }
 }

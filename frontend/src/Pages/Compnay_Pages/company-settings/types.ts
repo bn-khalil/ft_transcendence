@@ -17,6 +17,7 @@ export interface CompanyData {
   bio: string;
   companyOffers: string;
   companyTeam: string;
+  companyContact?: string;
   socialLinks: string[];
   photoUrls: string[];
   industry: string;
