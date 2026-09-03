@@ -59,7 +59,7 @@ export class AuthController {
     }
   }
 
-  // @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard)
   @Get('getUser/:id')
   async getUser(@Param('id') id) {
     try {

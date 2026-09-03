@@ -30,6 +30,17 @@ export class UsersController {
     }
   }
 
+
+  @UseGuards(AuthNestGuard)
+  @Get('getUser/:id')
+  async getUser(@Param('id') id) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'profile' }, id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   // @UseGuards(AuthNestGuard)
   // @Get(':id')
   // findOne(@Param('id') id: string, @Req() req) {
