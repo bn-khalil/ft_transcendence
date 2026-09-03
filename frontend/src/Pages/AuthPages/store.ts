@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 type State = {
+	id: string
 	username: string
 	email: string
 	role: string
@@ -15,6 +16,7 @@ type State = {
 }
 
 type Action = {
+	updateId: (id: State['id']) => void
 	updateUsername: (username: State['username']) => void
 	updateEmail: (email: State['email']) => void
 	updateRole: (role: State['role']) => void
@@ -28,6 +30,7 @@ type Action = {
 }
 
 const useDataStore = create<State & Action>()(persist((set) => ({
+	id: '',
 	username: '',
 	email: '',
 	role: '',
@@ -38,6 +41,7 @@ const useDataStore = create<State & Action>()(persist((set) => ({
 	date: '',
 	number: '',
 	image: '',
+	updateId: (id) => set(() => ({ id: id })),
 	updateUsername: (username) => set(() => ({ username: username })),
 	updateEmail: (email) => set(() => ({ email: email })),
 	updateRole: (role) => set(() => ({ role: role })),

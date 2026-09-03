@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 
 function Checkbox({children, checked = false, onChange}:{children:ReactNode, checked?:boolean, onChange:any}) {
+  
   return (
     <label className="flex items-center justify-between text-sm cursor-pointer select-none">
       <div className="flex items-center gap-3">

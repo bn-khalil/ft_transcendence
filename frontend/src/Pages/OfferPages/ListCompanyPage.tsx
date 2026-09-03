@@ -1,5 +1,5 @@
 import { ChevronsUpDown, MoreHorizontal } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { OfferList, Page } from '../../Services/Types';
 import { HttpStatusCode } from 'axios';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
@@ -12,8 +12,9 @@ function ListCompanyPage() {
     const [loading, setLoading] = useState(true);
 
     const listAllOffers= async (pageNumber = 0) => {
+        console.log("hello this")
         try {
-            const response = await getOffersByCompany("215027fe-5aa8-4f55-8253-270e1475ea11", {
+            const response = await getOffersByCompany("f24f5a93-41cc-4e17-ace5-493142f89db5", {
                 page: pageNumber,
                 size: 7
             });
@@ -28,6 +29,7 @@ function ListCompanyPage() {
     
     useEffect(()=>{
         listAllOffers(0);
+        console.log(loading)
     },[])
 
     const handleNavigatePages = ({page}: {page: number})=> {
@@ -88,7 +90,7 @@ function ListCompanyPage() {
                         </tr>
                     </thead>
                 <tbody>
-                {loading ? (
+                {loading || offers == null ? (
                     Array.from({ length: 7 }).map((_, idx) => (
                     <tr
                         key={`skeleton-${idx}`}

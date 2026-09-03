@@ -52,6 +52,21 @@ export interface Offer {
   companyId: string;
 }
 
+export interface CreateOffer {
+  offerTitle: string;
+  offerBio: string;
+  jobType: string;
+  offerCityName: string;
+  offerEndsAt: Date;
+  offerCategories: string[];
+  offerAdditions: string[];
+  latitude: number;
+  longitude: number;
+  offerResponsibilities: string;
+  offerRequirements: string[];
+  companyId: string;
+}
+
 export interface Page {
     currentPage: number,
     totalPages: number,
@@ -110,7 +125,7 @@ export interface ApplicationsCompany {
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   offerId :String,
   companyId :String,
-  applicationI :String
+  applicationId :String
 }
 
 export interface OfferList {
@@ -130,4 +145,51 @@ export interface FormErrors {
   portfolioUrl?: string;
   githubUrl?: string;
   resumeFile?: string;
+}
+export interface OfferDetailInfoProps{
+    title:string,
+    desc: string,
+    value?: string,
+    onChange?: any,
+    palaceholder: string,
+    charSize?: number,
+    setValue?: any,
+    message?: string,
+    error?: string,
+    offerEndsAt?: Date
+}
+
+export interface BasicIntoProps {
+    offer?: CreateOffer,
+    // handleJobTypesChange:any,
+    setOffer: any,
+    errors?: BasicInfoErrors,
+}
+
+export interface OfferDtailProps {
+    offer?: CreateOffer,
+    // handleJobTypesChange:any,
+    setOffer: any,
+    errors?: OfferDtailErrors,
+}
+
+export interface BasicInfoErrors {
+  offerTitle?: string;
+  offerCityName?: string;
+  jobType?: string;
+  offerCategories?: string;
+}
+
+export interface OfferDtailErrors {
+  offerBio?: string;
+  offerRequirements?: string;
+  offerResponsibilities?: string;
+  offerAdditions?: string;
+}
+
+export interface MessageProps {
+  type: 'success' | 'error';
+  message: string;
+  isOpen: boolean;
+  title: string;
 }

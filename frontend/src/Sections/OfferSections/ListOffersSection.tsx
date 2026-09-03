@@ -27,6 +27,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
           setOffers(response.data.content);
           setPage(response.data);
         }
+        console.log(response)
       } catch (error: any){
         setOffers(undefined);
         // i need to set message later here
@@ -35,6 +36,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
 
     useEffect(()=>{
       fetchOfferPage(search);
+      console.log("hello")
     },[search])
 
 	const handleCategoryChange = (category: string) => {

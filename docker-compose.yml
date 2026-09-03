@@ -2,44 +2,44 @@ networks:
   tranceNet:
 
 volumes:
-   tranceDbVol:
-   tranceChatDbVol:
-   minioVol:
+    tranceDbVol:
+    tranceChatDbVol:
+    minioVol:
 
-#  auth_database:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: databases/auth
-#
-#  user_database:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: databases/user
-#
-#  ms-gateway:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-gateway/app
-#
-#  ms-auth:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-auth/app
-#
-#  ms-user:
-#    driver: local
-#    driver_opts:
-#      type: none
-#      o: bind
-#      device: backend/ms-user/app
+    # auth_database:
+    #   driver: local
+    #   driver_opts:
+    #     type: none
+    #     o: bind
+    #     device: databases/auth
+
+    # user_database:
+    #   driver: local
+    #   driver_opts:
+    #     type: none
+    #     o: bind
+    #     device: databases/user
+
+    # ms-gateway:
+    #   driver: local
+    #   driver_opts:
+    #     type: none
+    #     o: bind
+    #     device: backend/ms-gateway/app
+
+    # ms-auth:
+    #   driver: local
+    #   driver_opts:
+    #     type: none
+    #     o: bind
+    #     device: backend/ms-auth/app
+
+    # ms-user:
+    #   driver: local
+    #   driver_opts:
+    #     type: none
+    #     o: bind
+    #     device: backend/ms-user/app
 #
 #  frontend:
 #    driver: local
