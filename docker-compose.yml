@@ -229,58 +229,6 @@ services:
       - frontend:/frontend
     restart: on-failure
 
-# networks:
-#   net:
-
-# volumes:
-#   auth_database:volumes:
-#   auth_database:
-#     driver: local
-#     driver_opts:
-#       type: none
-#       o: bind
-#       device: databases/auth
-
-#   user_database:
-#     driver: local
-#     driver_opts:
-#       type: none
-#       o: bind
-#       device: databases/user
-#     driver: local
-#     driver_opts:
-#       type: none
-#       o: bind
-#       device: databases/auth
-
-#   user_database:
-#     driver: local
-#     driver_opts:
-#       type: none
-#       o: bind
-#       device: databases/user
-
-  # ms-gateway:
-  #   driver: local
-  #   driver_opts:
-  #     type: none
-  #     o: bind
-  #     device: backend/ms-gateway/app
-
-  # ms-auth:
-  #   driver: local
-  #   driver_opts:
-  #     type: none
-  #     o: bind
-  #     device: backend/ms-auth/app
-
-  # ms-user:
-  #   driver: local
-  #   driver_opts:
-  #     type: none
-  #     o: bind
-  #     device: backend/ms-user/app
-
   # frontend:
   #   driver: local  # ms-company-jobs:
   #   container_name: company-jobs-service
