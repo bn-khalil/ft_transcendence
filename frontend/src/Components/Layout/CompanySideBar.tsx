@@ -2,8 +2,11 @@ import { HelpCircle, Settings } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link } from 'react-router-dom';
 import Logo from '../Common/Logo';
+import useDataStore from '../../Pages/AuthPages/store';
 
 function CompanySideBar() {
+    const user = useDataStore((state) => state);
+
     return (
     <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden">
         <div className="absolute border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4]  bottom -skew-y-30"></div>
@@ -47,9 +50,9 @@ function CompanySideBar() {
             alt="Jake Gyll"
             className="w-9 h-9 rounded-full object-cover"
           />
-          <div className="overflow-hidden">
-            <h4 className="text-sm font-bold">bn</h4>
-            <p className="text-[9px] text-gray-400 truncate">bn@email.com</p>
+            <div className="overflow-hidden text-gray-700">
+                <h4 className="text-sm font-bold">{user.username} </h4>
+                <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
           </div>
         </div>
       </div>

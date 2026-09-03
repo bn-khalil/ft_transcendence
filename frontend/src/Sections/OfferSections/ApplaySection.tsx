@@ -3,6 +3,8 @@ import Button from "../../Components/Common/Button";
 import type { AppaySectionProps, Application, FormErrors } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
 import { useState } from "react";
+import useDataStore from "../../Pages/AuthPages/store";
+import { useMessage } from "../../context/MessageContext";
 
 function ApplaySection({onClose, close, offer}:AppaySectionProps) {
   const [email, setEmail] = useState('');
@@ -14,10 +16,11 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
   const [fullName, setFullName] = useState('');
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
+  const user = useDataStore((state)=>state)
+		const {showMessage} = useMessage();
 
   if (!close || !offer) 
       return null;
-
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
     const urlPattern = /^(https?:\/\/)?([\w\d-]+\.)+[\w-]+(\/.*)?$/i;
@@ -66,7 +69,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
     try {
         const applicationPayload: Application = {
           offerId: offer.id,
-          userId: "7f4e9184-2e6c-48c8-b572-c5df0cb32115", // fake user id
+          userId: parseInt(user.id), // fake user id
           applicationEmail: email,
           applicationPhone: phone,
           applicationUrls: [linkedInUrl, portfolioUrl, githubUrl].filter((url) => url.trim() !== ''),
@@ -80,7 +83,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           isHired: false,
           companyId: offer.companyId
         };
-        console.log(applicationPayload)
+        
         if (!resumeFile) {
           console.log('File is empty')
           return ;
@@ -94,10 +97,12 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           setPortfolioUrl('');
           setAdditionalInfo('');
           setResumeFile(null);
+          showMessage('success', "Your application for "+ offer.offerTitle +" has been send", "Send Application")
           onClose && onClose();
         }
     } catch (error: any) {
-      
+			    const errorMsg: string = error?.message || 'Failed to apply. Please try again.'
+          showMessage('error', errorMsg, "Failed send application")
     }
   }
 

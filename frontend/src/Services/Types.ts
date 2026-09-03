@@ -91,7 +91,7 @@ export interface AppaySectionProps {
 
 export interface Application {
   offerId: string,
-  userId: string,
+  userId: number,
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,

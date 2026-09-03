@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 
 export default function ProfileSettings() {
 	const role = useDataStore((state) => state.role)
+	const id = useDataStore((state) => state.id)
 	const [userRole, setUserRole] = useState(role)
 	const firstname = useDataStore((state) => state.firstname)
 	const lastname = useDataStore((state) => state.lastname)
