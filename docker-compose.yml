@@ -214,20 +214,20 @@ services:
       - ms-user:/ms-user
     restart: on-failure
 
-  frontend:
-    container_name: frontend
-    image: frontend
-    env_file: .env
-    build:  frontend/.
-    depends_on:
-      - ms-gateway
-    ports:
-      - 5173:5173
-    networks:
-      - tranceNet
-    volumes:
-      - frontend:/frontend
-    restart: on-failure
+  # frontend:
+  #   container_name: frontend
+  #   image: frontend
+  #   env_file: .env
+  #   build:  frontend/.
+  #   depends_on:
+  #     - ms-gateway
+  #   ports:
+  #     - 5173:5173
+  #   networks:
+  #     - tranceNet
+  #   volumes:
+  #     - frontend:/frontend
+  #   restart: on-failure
 
   # frontend:
   #   driver: local  # ms-company-jobs:

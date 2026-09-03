@@ -9,6 +9,7 @@ import ApplicationInfoSection from "../../Sections/ApplicationSections/Applicati
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
+import useDataStore from "../AuthPages/store";
 
 // import {  
 //   ChevronDown, 
@@ -31,14 +32,11 @@ function ApplicationDetails() {
     const {id} = useParams();
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
-    // const {userId} = ;
-    const [user, setUser] = useState();
 
     const applicationDetails = async () => {
         try {
             if (!id)
                 return; 
-            console.log("hello")
             const response = await getApplication(id);
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)

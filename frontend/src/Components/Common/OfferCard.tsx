@@ -42,7 +42,7 @@ function OfferCard({offer, onClick}:OfferCardProps) {
       </div>
 
       <div className="text-xs">
-        <Button onClick={onClick} value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
+        <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
         <p className="pt-2 text-center font-bold max-md:text-[10px]">
           <span className='mr-1 text-black max-md:text-[10px]'>14</span>
             application
