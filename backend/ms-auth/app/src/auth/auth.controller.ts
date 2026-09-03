@@ -28,7 +28,6 @@ export class AuthController {
     return this.authService.profile(id);
   }
 
-
   // @Delete('delete')
   @MessagePattern({ cmd: 'delete' })
   remove(id : number)
