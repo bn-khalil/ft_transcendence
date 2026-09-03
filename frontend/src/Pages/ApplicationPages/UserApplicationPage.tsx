@@ -1,5 +1,5 @@
 
-import { Building, Building2, FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
+import { FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
@@ -141,7 +141,7 @@ function UserApplicationPage() {
 
           <tbody className=" cursor-pointer">
             {
-              applications.length > 0 ? (
+              applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
                   <tr 
                     // key={item.id}

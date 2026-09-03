@@ -65,6 +65,4 @@ public class Application extends BaseEntity {
     @Column(nullable = false)
     private boolean isRejected = false;
 
-    // company id
-
 }

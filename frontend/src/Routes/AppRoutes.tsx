@@ -3,7 +3,6 @@ import LandingPage from "../Pages/LandingPage.tsx";
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
-import MainLayoutSidebar from '../Components/Layout/UserLayout.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';
@@ -15,51 +14,61 @@ import UserLayout from '../Components/Layout/UserLayout.tsx';
 import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
 import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
+import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx';
+import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
+import Message from '../Components/Common/Message.tsx';
+import { MessageProvider } from '../context/MessageContext.tsx';
 
 function AppRoutes() {
+
     return (
-        <BrowserRouter>
-            <Routes>
-                    <Route path="/accounts/login" element={<Signin/>} />
-                    <Route path="/accounts/register" element={<Signup/>} />
-                    <Route path="/gettoken" element={<Gettoken/>} />
-                    <Route path="/settings" element={<ProfileSettings/>} />
-                    <Route path="/LoginSettings" element={<LoginSettings/>} />
+        <MessageProvider>
+            <BrowserRouter>
+                <Routes>
+                        <Route path="/accounts/login" element={<Signin/>} />
+                        <Route path="/accounts/register" element={<Signup/>} />
+                        <Route path="/gettoken" element={<Gettoken/>} />
+                        <Route path="/settings" element={<ProfileSettings/>} />
+                        <Route path="/LoginSettings" element={<LoginSettings/>} />
 
-                <Route element={<MainLayoutNavbar/>}>
-                    <Route index element={<LandingPage />} />
-                    <Route path="/find-jobs" element={<SearchOfferPage/>} />
-                    <Route path="/job/:id" element={<OfferPage/>} />
+                    <Route element={<MainLayoutNavbar/>}>
+                        <Route index element={<LandingPage />} />
+                        <Route path="/find-jobs" element={<SearchOfferPage/>} />
+                        <Route path="/job/:id" element={<OfferPage/>} />
 
-                    {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
-                </Route>
+                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                    </Route>
 
-                this routes here should be visible to user only
-                <Route element={<UserLayout/>}>
-                    <Route path='/@me/applications' element={<UserApplicationPage/>}/>
-                    <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
-                    <Route path='/companies'/>
-                    <Route path='/@me/chats' />
-                    <Route path='/@me/profile' />
-                    <Route path='/dashboard'/>
-                    <Route path='/settings'/>
-                    <Route path='/help-center'/>
-                    <Route path='/offer/:id' element={<OfferPage/>}/>
-                </Route>
-
-                and the once here for company 
-                <Route element={<CompanyLayout/>}>
-                    <Route path='/applications' element={<CompanyApplicationPage/>}/>
-                    <Route path='/company/offers' element={<ListCompanyPage/>}/>
-                    <Route path='/company/dashboard'/>
-                    <Route path='/company/chats'/>
-                    <Route path='/company/profile'/>
+                    {/* this routes here should be visible to user only */}
                     
-                </Route>
+                    <Route element={<UserLayout/>}>
+                        <Route path='/@me/applications' element={<UserApplicationPage/>}/>
+                        <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
+                        <Route path='/companies'/>
+                        <Route path='/@me/chats' />
+                        <Route path='/@me/profile' />
+                        <Route path='/dashboard'/>
+                        <Route path='/settings'/>
+                        <Route path='/help-center'/>
+                        <Route path='/offer/:id' element={<OfferPage/>}/>
+                    </Route>
 
-                <Route path="*" element={<PageNotFound/>} />
-            </Routes>
-        </BrowserRouter>
+                    {/* and the once here for company  */}
+                    <Route element={<CompanyLayout/>}>
+                        <Route path='/applications' element={<CompanyApplicationPage/>}/>
+                        <Route path='/company/offers' element={<ListCompanyPage/>}/>
+                        <Route path='/company/dashboard'/>
+                        <Route path='/company/chats'/>
+                        <Route path='/company/profile'/>
+                        <Route path='/company/setting' />
+                        <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
+                        <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
+                    </Route>
+
+                    <Route path="*" element={<PageNotFound/>} />
+                </Routes>
+            </BrowserRouter>
+        </MessageProvider>
     );
 }
 
