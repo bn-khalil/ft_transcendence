@@ -19,7 +19,7 @@ function AppRoutes() {
                 <Route element={<MainLayoutSidebar/>}>
                 </Route>
 
-                <Route path="/settings" element={<CompanySettings companyId="9b9937f8-5c4c-48fc-ae83-8bcb31297572" />} />
+                <Route path="/settings" element={<CompanySettings companyId="d9f41d76-11aa-4e1a-a5ad-9b3f6ef6bb8b" />} />
                 <Route path="*" element={<PageNotFound/>} />
             </Routes>
         </BrowserRouter>

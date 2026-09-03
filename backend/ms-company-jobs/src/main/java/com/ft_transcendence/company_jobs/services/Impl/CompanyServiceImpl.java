@@ -22,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 
 @Service
@@ -164,6 +163,43 @@ public class CompanyServiceImpl implements CompanyService {
         return memberRepository.findByCompanyId(companyId);
     }
 
+    @Override
+    @Transactional
+    public String uploadCompanyPhoto(UUID companyId, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Cannot upload an empty or null file");
+        }
+
+        String extension = imageExtension(file.getContentType());
+
+        String objectKey = "company-photos/" + companyId + "/" + UUID.randomUUID() + extension;
+
+        try {
+            ensureBucketExists();
+
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .stream(file.getInputStream(), file.getSize(), -1L)
+                            .contentType(file.getContentType())
+                            .build()
+            );
+
+            String photoUrl = minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Http.Method.GET)
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .build()
+            );
+
+            return photoUrl;
+
+        } catch (Exception e) {
+            throw new StorageException("Failed to upload photo to storage: " + e.getMessage());
+        }
+    }
     private String imageExtension(String contentType) {
         return switch (contentType) {
             case "image/jpeg" -> ".jpg";
