@@ -26,35 +26,9 @@ export interface CompanyData {
   techStack: string[];
 }
 
-export interface User {
-  fullName: string;
-  email: string;
-  avatar: string;
-}
-
 export interface SelectOption {
   value: string;
   label: string;
-}
-
-export interface SidebarItemProps {
-  icon: FC;
-  label: string;
-  active?: boolean;
-  badge?: number;
-  onClick?: () => void;
-}
-
-export interface SidebarProps {
-  user?: User;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface TopBarProps {
-  company: CompanyData | null;
-  loading: boolean;
-  onOpenSidebar: () => void;
 }
 
 export interface SectionHeaderProps {
@@ -94,7 +68,6 @@ export interface SocialLinksTabProps {
 
 export interface CompanySettingsProps {
   companyId?: string;
-  currentUser?: User;
 }
 
 export type TabName = 'Overview' | 'Social Links';

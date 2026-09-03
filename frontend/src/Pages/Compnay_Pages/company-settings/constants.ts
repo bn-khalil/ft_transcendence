@@ -3,6 +3,7 @@ import type { SelectOption, TabName } from './types';
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9001/api/v1/companies';
 
 export const DEFAULT_LOGO = 'https://placehold.co/80x80/e5e7eb/9ca3af?text=';
+export const MAX_COMPANY_PHOTOS = 3;
 
 export const TABS: TabName[] = ['Overview', 'Social Links'];
 
@@ -55,11 +56,3 @@ export const SOCIAL_PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'Enter your LinkedIn address', index: 3 },
   { key: 'youtube', label: 'Youtube', placeholder: 'Enter your youtube address', index: 4 },
 ];
-
-export const NAV_ITEMS = [
-  { icon: 'Dashboard', label: 'Dashboard' },
-  { icon: 'Messages', label: 'Messages', badge: 1 },
-  { icon: 'Applications', label: 'My Applications' },
-  { icon: 'FindJobs', label: 'Find Jobs' },
-  { icon: 'Companies', label: 'Browse Companies' },
-] as const;

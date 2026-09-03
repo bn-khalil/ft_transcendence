@@ -1,11 +1,12 @@
 import { useRef, useState, type ChangeEvent, type FC } from 'react';
 import { Icon } from './icons';
-import { API_BASE, DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS } from './constants';
+import { API_BASE, DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, MAX_COMPANY_PHOTOS } from './constants';
 import { SectionHeader, SelectField, TextField } from './shared-components';
 import type { OverviewTabProps } from './types';
 
 export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, saving, showToast }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photosInputRef = useRef<HTMLInputElement>(null);
   const [descLength, setDescLength] = useState(data.description?.length || 0);
 
   const foundedDate = data.foundedDate ? new Date(data.foundedDate) : new Date();
@@ -58,6 +59,31 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
     }
   };
 
+  const handlePhotosChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []).slice(0, MAX_COMPANY_PHOTOS - data.photoUrls.length);
+    if (!files.length) return;
+
+    Promise.all(
+      files.map(
+        (file) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = () => reject(new Error('Could not read the selected image'));
+            reader.readAsDataURL(file);
+          }),
+      ),
+    )
+      .then((photos) => onChange('photoUrls', [...data.photoUrls, ...photos].slice(0, MAX_COMPANY_PHOTOS)))
+      .catch(() => showToast('Could not read one of the selected images', 'error'));
+
+    e.target.value = '';
+  };
+
+  const removePhoto = (index: number) => {
+    onChange('photoUrls', data.photoUrls.filter((_, photoIndex) => photoIndex !== index));
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
@@ -79,6 +105,39 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
             <p className="text-xs text-gray-400 mt-1 text-center">SVG, PNG, JPG or GIF (max. 400 x 400px)</p>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
           </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
+        <SectionHeader title="Company Photos" subtitle="Choose up to three photos to show on your company profile." />
+        <div className="flex-1 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {data.photoUrls.map((photo, index) => (
+              <div key={`${photo}-${index}`} className="relative aspect-video rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
+                <img src={photo} alt={`Company photo ${index + 1}`} className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removePhoto(index)}
+                  aria-label={`Remove company photo ${index + 1}`}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
+                >
+                  <Icon.X />
+                </button>
+              </div>
+            ))}
+            {data.photoUrls.length < MAX_COMPANY_PHOTOS && (
+              <button
+                type="button"
+                onClick={() => photosInputRef.current?.click()}
+                className="aspect-video border-2 border-dashed border-[#FF8C42] rounded-lg flex flex-col items-center justify-center text-[#FF8C42] hover:bg-[#FFF8F0] transition-colors"
+              >
+                <Icon.Image />
+                <span className="text-sm font-medium mt-2">Add photo</span>
+              </button>
+            )}
+          </div>
+          <p className="text-xs text-gray-400 mt-2">{data.photoUrls.length} / {MAX_COMPANY_PHOTOS} photos selected</p>
+          <input ref={photosInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handlePhotosChange} />
         </div>
       </div>
 
