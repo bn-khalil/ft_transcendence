@@ -51,7 +51,6 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
             charSize: offer?.offerResponsibilities?.length ?? 0,
             value: offer?.offerResponsibilities,
             setValue: handleResponsibilities,
-            message: "Please separate Responsibilities by (,)",
             error: errors?.offerResponsibilities
         },
         {

@@ -187,3 +187,9 @@ export interface OfferDtailErrors {
   offerAdditions?: string;
 }
 
+export interface MessageProps {
+  type: 'success' | 'error';
+  message: string;
+  isOpen: boolean;
+  title: string;
+}

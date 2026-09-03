@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
 import Backdrop from '@mui/material/Backdrop';
-import type { BasicInfoErrors, CreateOffer, Offer, OfferDtailErrors } from '../../Services/Types';
+import type { BasicInfoErrors, CreateOffer, MessageProps, Offer, OfferDtailErrors } from '../../Services/Types';
 import BasicInfo from '../../Sections/OfferSections/BasicInfo';
 import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
 import {
@@ -12,6 +12,8 @@ import {
 } from "react-geocode";
 import { HttpStatusCode } from 'axios';
 import { createOffer } from '../../Services/OfferServices';
+import Message from '../../Components/Common/Message';
+import { useMessage } from '../../context/MessageContext';
 
 
 
@@ -21,6 +23,9 @@ function CreateOfferPage() {
     const [offer, setOffer] = useState<CreateOffer>();
     const [errors, setErrors] = useState<BasicInfoErrors>({});
     const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
+	const [lon, setLon] = useState<number>(0);
+	const [lat, setLat] = useState<number>(0);
+	const {showMessage} = useMessage();
 
 
     const validateBasicInfo = (): boolean => {
@@ -31,13 +36,18 @@ function CreateOfferPage() {
         }
         if (!offer?.offerCityName?.trim()) {
             errs.offerCityName = 'Job city is required';
-        }
+        } else {
+			checkLocation(offer.offerCityName)
+		}
         if (!offer?.jobType) {
             errs.jobType = 'Please select a job type';
         }
         if (!offer?.offerCategories || offer.offerCategories.length === 0) {
             errs.offerCategories = 'Please select at least one category';
         }
+		
+
+
         setErrors(errs);
         return !errs.offerTitle && !errs.offerCityName && !errs.jobType && !errs.offerCategories;
     };
@@ -59,6 +69,22 @@ function CreateOfferPage() {
       return !errs.offerBio && !errs.offerRequirements && !errs.offerResponsibilities;
     };
 
+	const checkLocation = async(offerCityName: string) => {
+		    const res = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(
+                  offerCityName
+              )}`
+            );
+            const results = await res.json();
+
+            if (!results || results.length === 0) {
+                setErrors((prev)=> ({...prev, offerCityName: "The city name is not exists"}))
+                return;
+            }
+			setLat(parseFloat(results[0].lat));
+			setLon(parseFloat(results[0].lon))
+	}
+
     const handleNext = () => {
         if (currentStep === 1) {
             if (validateBasicInfo()) {
@@ -75,27 +101,11 @@ function CreateOfferPage() {
             setCurrentStep((prev) => prev - 1);
     };
 
-
     const handleCrateNewOffer = async(e: React.FormEvent) =>{
         e.preventDefault();
         if (offer == null)
             return;
         try {
-            const res = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(
-                  offer.offerCityName
-              )}`
-            );
-            const results = await res.json();
-
-            if (!results || results.length === 0) {
-                alert("City not found. Please enter a valid city name.");
-                return;
-            }
-
-            const lat = parseFloat(results[0].lat);
-            const lon = parseFloat(results[0].lon);
-
             const data: CreateOffer = {
                 offerTitle: offer?.offerTitle ?? '',
                 offerBio: offer?.offerBio ?? '',
@@ -104,21 +114,25 @@ function CreateOfferPage() {
                 offerEndsAt: offer?.offerEndsAt ?? new Date(),
                 offerCategories: offer?.offerCategories ?? [],
                 offerAdditions: offer?.offerAdditions ?? [],
-                latitude: lat ?? 0,
-                longitude: lon ?? 0,
+                latitude: 0,
+                longitude: 0,
                 offerResponsibilities: offer?.offerResponsibilities ?? [],
                 offerRequirements: offer?.offerRequirements ?? [],
-                companyId: "215027fe-5aa8-4f55-8253-270e1475ea11",
+                companyId: "f24f5a93-41cc-4e17-ace5-493142f89db5",
             };
             if (!validateOfferDetails())
               return;
+			data.latitude = lat;
+			data.longitude = lon;
             const response = await createOffer(data);
             if (response && response.status == HttpStatusCode.Created){
               navigate("/company/offers");
-              console.log(data)
+            	showMessage('success', "New offer created seccussful", "Create Offer")
             }
         } catch (error: any) {
-            
+			console.log(error)
+			const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
+            showMessage('error', errorMsg, "Failed Create Process")
         }
     }
   return (
@@ -171,6 +185,7 @@ function CreateOfferPage() {
       )}
     </div>
   </div>
+	
 
 </div>
   )

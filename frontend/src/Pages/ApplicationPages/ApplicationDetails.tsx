@@ -48,30 +48,11 @@ function ApplicationDetails() {
         } catch (error: any) {}
     }
 
-    // const applicationUserDetails = async (userId: number) => {
-    //     try {
-    //         if (!id)
-    //             return; 
-    //         console.log("hello")
-    //         const response = await getUser(userId);
-    //         if (response && response.status == HttpStatusCode.Ok){
-    //             setUser(response.data)
-    //             setUser({
-                    
-    //             })
-    //             setUserLoading(false)
-    //         }
-    //         console.log(response);
-    //     } catch (error: any) {}
-    // }
 
     useEffect(()=>{
         applicationDetails();
     },[]) 
-// profile
-// resume
-// progress
-// schedule
+
     const navigateTabs = () => {
         switch(navTab){
             case 'profile':
