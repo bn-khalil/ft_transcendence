@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req, Res, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req, Res, BadRequestException, Query } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from '@nestjs/passport';
@@ -54,6 +54,16 @@ export class AuthController {
   async getProfile(@Req() req) {
     try {
       return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Get('getUser/:id')
+  async getUser(@Param('id') id) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'profile' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
