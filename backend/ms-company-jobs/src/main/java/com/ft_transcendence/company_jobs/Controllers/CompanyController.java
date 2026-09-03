@@ -43,8 +43,8 @@ public class CompanyController {
 
     //members
     @GetMapping("/companies/{companyId}/members")  public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) { return ResponseEntity.ok(companyService.getCompanyMembers(companyId));}
-    @PostMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> hireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.hireEmployee(companyId, userId);return ResponseEntity.ok("Employee Hired Successfully!"); }
-    @DeleteMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> fireEmployee( @PathVariable UUID companyId, @PathVariable UUID userId) { companyService.fireEmployee(companyId, userId); return ResponseEntity.ok("Employee Removed Successfully!");}
+    @PostMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> hireEmployee( @PathVariable UUID companyId, @PathVariable Long userId) { companyService.hireEmployee(companyId, userId);return ResponseEntity.ok("Employee Hired Successfully!"); }
+    @DeleteMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> fireEmployee( @PathVariable UUID companyId, @PathVariable Long userId) { companyService.fireEmployee(companyId, userId); return ResponseEntity.ok("Employee Removed Successfully!");}
 
     // store the member in database with link each one with its own company and
     // delet it

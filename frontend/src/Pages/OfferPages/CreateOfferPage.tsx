@@ -133,6 +133,7 @@ function CreateOfferPage() {
 			console.log(error)
 			const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
             showMessage('error', errorMsg, "Failed Create Process")
+		
         }
     }
   return (

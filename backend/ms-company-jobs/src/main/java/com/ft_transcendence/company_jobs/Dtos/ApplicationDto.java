@@ -13,7 +13,7 @@ public record ApplicationDto(
         UUID offerId,
 
         @NotNull(message = "User id cannot be empty or blank")
-        UUID userId,
+        Long userId,
 
         @NotNull(message = "Application should have status")
         ApplicationStatus reviewProcess,
