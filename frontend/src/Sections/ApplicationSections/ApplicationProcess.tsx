@@ -1,22 +1,61 @@
-import React from 'react'
+import { useState } from 'react';
+import { ShortlistedStage } from './ShortlistedStage';
+import { InterviewStage } from './InterviewStage';
+import { HiredStage } from './HiredStage';
+import { InReviewStage } from './InreviewStage';
+
+const STAGES = [
+  { label: 'In-Review' },
+  { label: 'Shortlisted' },
+  { label: 'Interview' },
+  { label: 'Hired / Rejected' },
+];
 
 function ApplicationProcess() {
+  const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
+
+  const handleNextStep = () => {
+    if (currentStageIndex < STAGES.length - 1) {
+      setCurrentStageIndex((prev) => prev + 1);
+    }
+  };
+
   return (
-    <div className='px-6 md:px-8 mt-4'>
-            <h2 className="text-base font-bold text-gray-700 tracking-wider  mb-5">Current Stage</h2>
-            <div className="w-full grid grid-cols-4 gap-2 text-center">
-                <div className="bg-global text-white font-bold text-md flex justify-center tracking-wider items-center py-2 ">In-Review</div>
-                <div className="bg-global/5 tracking-wider flex justify-center  font-bold items-center py-2 text-global text-md ">Shortlisted</div>
-                <div className="bg-global/5 tracking-wider flex justify-center font-bold items-center py-2 text-global text-md ">Interview</div>
-                <div className="bg-global/5 tracking-wider flex justify-center font-bold items-center py-2 text-global text-md ">Hired / Rejected</div>
-            </div>
+    <div className="px-6 md:px-8 mt-4 h-full">
+      <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
 
-            <div className="h-full w-full mt-7">
-                <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md ">Stage</h1>
-            </div>
+      {/* Progress Bar: all steps up to current index remain orange */}
+      <div className="w-full grid grid-cols-4 gap-2 text-center">
+        {STAGES.map((stage, index) => {
+          const isPassedOrActive = index <= currentStageIndex;
 
+          return (
+            <button
+              key={stage.label}
+              type="button"
+              onClick={() => setCurrentStageIndex(index)}
+              className={`cursor-pointer transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
+                isPassedOrActive
+                  ? 'bg-global text-white'
+                  : 'bg-global/5 text-global hover:bg-global/10'
+              }`}
+            >
+              {stage.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className=" h-full w-full mt-7">
+        <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md">Stage Info</h1>
+
+        {currentStageIndex === 0 && <InReviewStage onNext={handleNextStep} />}
+        {currentStageIndex === 1 && <ShortlistedStage onNext={handleNextStep} />}
+        {currentStageIndex === 2 && <InterviewStage onNext={handleNextStep} />}
+        {currentStageIndex === 3 && <HiredStage />}
+      </div>
     </div>
-  )
+  );
 }
 
-export default ApplicationProcess
+export default ApplicationProcess;
