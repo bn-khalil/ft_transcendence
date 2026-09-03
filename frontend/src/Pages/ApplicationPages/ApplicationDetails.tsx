@@ -73,8 +73,8 @@ function ApplicationDetails() {
             </div>
         </div>
 
-        <div className="grid grid-cols-1 h-[89%] w-full lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-4 xl:col-span-3.5 bg-white border h-full border-gray-200 p-4 space-y-6">
+        <div className="grid grid-cols-1 bg-amber-700 w-full lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 xl:col-span-3.5 border h-full bg-amber-800 border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
                     <img
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
