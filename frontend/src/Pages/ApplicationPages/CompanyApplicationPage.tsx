@@ -30,8 +30,9 @@ function CompanyApplicationPage() {
     const [page, setPage] = useState<Page>();
 
       const listAllApplications = async (pageNumber = 0) => {
+        
         try {
-          const response = await getApplicationsByCompany("215027fe-5aa8-4f55-8253-270e1475ea11", {
+          const response = await getApplicationsByCompany("f24f5a93-41cc-4e17-ace5-493142f89db5", {
               page: pageNumber,
               size: 7
           });
@@ -39,7 +40,6 @@ function CompanyApplicationPage() {
             setApplications(response.data.content)
             setPage(response.data)
           }
-          console.log(response);
         } catch (error: any) {}
       }
     

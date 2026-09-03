@@ -14,7 +14,7 @@ function ListCompanyPage() {
     const listAllOffers= async (pageNumber = 0) => {
         console.log("hello this")
         try {
-            const response = await getOffersByCompany("215027fe-5aa8-4f55-8253-270e1475ea11", {
+            const response = await getOffersByCompany("f24f5a93-41cc-4e17-ace5-493142f89db5", {
                 page: pageNumber,
                 size: 7
             });
