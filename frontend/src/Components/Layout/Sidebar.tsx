@@ -2,8 +2,11 @@ import { HelpCircle, Settings } from 'lucide-react'
 import { sidebarItems } from '../../constants/NavItems';
 import { Link } from 'react-router-dom';
 import Logo from '../Common/Logo';
+import useDataStore from '../../Pages/AuthPages/store';
 
 function Sidebar() {
+    const user = useDataStore((state) => state);
+
     return (
     <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden">
 
@@ -43,15 +46,15 @@ function Sidebar() {
             </div>
         </div>
 
-        <div className="p-4 border-t border-gray-200 flex items-center gap-3 z-50">
+        <div className="p-4 border-t border-gray-300 flex items-center gap-3 z-50">
           <img
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
             alt="Jake Gyll"
             className="w-9 h-9 rounded-full object-cover"
           />
           <div className="overflow-hidden text-gray-700">
-            <h4 className="text-sm font-bold">bn</h4>
-            <p className="text-[9px] text-gray-700 truncate">bn@email.com</p>
+            <h4 className="text-sm font-bold">{user.username} </h4>
+            <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
           </div>
         </div>
       </div>

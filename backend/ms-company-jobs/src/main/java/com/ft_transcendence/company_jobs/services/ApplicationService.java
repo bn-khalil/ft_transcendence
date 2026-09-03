@@ -13,7 +13,7 @@ import java.util.UUID;
 
 public interface ApplicationService {
     ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, Pageable pageable);
-    ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, ApplicationStatus category, Pageable pageable);
+    ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(Long userId, ApplicationStatus category, Pageable pageable);
     ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable);
     ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume);
     ApplicationDto getApplicationById(UUID applicationId);

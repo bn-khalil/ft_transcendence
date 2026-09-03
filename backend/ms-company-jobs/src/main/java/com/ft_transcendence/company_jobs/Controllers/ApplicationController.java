@@ -64,7 +64,7 @@ public class ApplicationController {
 
     @GetMapping("/user/{userId}/applications")
     public ResponseEntity<ResponsePage<ApplicationCompanyDto>> getApplicationsByUserId(
-            @PathVariable UUID userId,
+            @PathVariable Long userId,
             @RequestParam(name = "category", required = false) ApplicationStatus category,
             @PageableDefault(size = 5) Pageable pageable
     ){
