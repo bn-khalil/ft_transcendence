@@ -14,43 +14,45 @@ public class Company extends BaseEntity {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 2000)
+    @Column(length = 2000)
     private String description;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    // Expanded to hold massive image strings
+    @Column(columnDefinition = "TEXT")
     private String logoUrl;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String bio;
 
-    @Column(nullable = false)
+    @Column
     private String url;
 
-    @Column(nullable = false)
+    @Column
     private String companyOffers;
 
-    @Column(nullable = false)
+    @Column
     private String companyTeam;
 
-    @Column(nullable = false)
+    @Column
     private String companyContact;
 
-    @Column(nullable = false)
+    @Column
     private String industry;
 
-    @Column(nullable = false)
+    @Column
     private String employees;
 
-    @Column(nullable = false)
+    @Column
     private String foundedDate;
 
     @ElementCollection
     @CollectionTable(name = "company_social_links", joinColumns = @JoinColumn(name = "company_id"))
-    @Column(name = "social_link", nullable = false)
+    @Column(name = "social_link")
     private List<String> socialLinks;
 
     @ElementCollection
     @CollectionTable(name = "company_photos", joinColumns = @JoinColumn(name = "company_id"))
-    @Column(name = "photo_url", nullable = false, columnDefinition = "TEXT")
+    // Expanded to hold massive image strings
+    @Column(name = "photo_url", columnDefinition = "TEXT")
     private List<String> photoUrls;
 }
