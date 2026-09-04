@@ -11,6 +11,7 @@ import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
 import useDataStore from "../AuthPages/store";
 import { getUserProfileWithID } from "../../network/lib/user";
+import { statues } from "../../constants/Filters";
 
 // import {  
 //   ChevronDown, 
@@ -35,6 +36,7 @@ function ApplicationDetails() {
     const [navTab, setNavTab] = useState('profile');
     const [stage, setStage] = useState<number>(0);
     const [user, setUser] = useState();
+    const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
 
 
     const applicationDetails = async () => {
@@ -46,30 +48,32 @@ function ApplicationDetails() {
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
                 setLoading(false)
-            }
-            console.log(response);
-        } catch (error: any) {}
-    }
-
-
-    const getUser = async () => {
-
-        try {
-            if (!id)
-                return;
-            console.log(id);
-            const response = await getUserProfileWithID({id: id});
-            if (response && response.status == HttpStatusCode.Ok){
-                setUser(response?.data);
+                getUser(response?.data?.userId)
+                handleStage(response?.data?.reviewProcess);
             }
             console.log(response)
         } catch (error: any) {}
     }
 
-    useEffect(()=> {
-        getUser(); 
-    },[])
 
+    const getUser = async (id: number) => {
+
+        try {
+            if (!id)
+                return;
+            const response = await getUserProfileWithID({id: id});
+            if (response && response.status == HttpStatusCode.Ok){
+                setUser(response?.data);
+            }
+        } catch (error: any) {}
+    }
+
+    const handleStage = (reviewProcess: string) =>{
+        statues.map((status, idx)=>{
+        if (status === reviewProcess)
+            setCurrentStageIndex(idx);
+        })
+    }
 
     useEffect(()=>{
         applicationDetails();
@@ -82,7 +86,7 @@ function ApplicationDetails() {
             case 'resume':
                 return <ApplicationResumeSection pdf={subject}/>
             case 'progress':
-                return <ApplicationProcess setStage={setStage}/>
+                return <ApplicationProcess setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default :
                 return <ApplicationInfoSection/>
         }
