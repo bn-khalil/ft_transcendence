@@ -7,6 +7,7 @@ import type { Application, ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
+import useDataStore from "../AuthPages/store";
 
 const getStatusStyle = (status: Application['reviewProcess']) => {
       switch (status) {
@@ -29,11 +30,11 @@ function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
-
+  const state = useDataStore(state=>state);
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {
-      const response = await getApplicationsByUser("7f4e9184-2e6c-48c8-b572-c5df0cb32115", {
+      const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
           size: 7
       }, category);

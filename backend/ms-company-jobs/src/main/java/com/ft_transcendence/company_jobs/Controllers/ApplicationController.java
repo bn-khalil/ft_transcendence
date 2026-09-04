@@ -54,11 +54,11 @@ public class ApplicationController {
     }
 
         @PatchMapping("/application/{applicationId}")
-    public ResponseEntity<ApplicationDto> getApplication(
+    public ResponseEntity<ApplicationDto> editApplication(
             @PathVariable UUID applicationId,
-            @RequestBody ){
+            @RequestBody ApplicationDto applicationDto ){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(applicationService.getApplicationById(applicationId));
+                .body(applicationService.editOffer(applicationId, applicationDto));
     }
 
     @GetMapping("/offers/{offerId}/applications")

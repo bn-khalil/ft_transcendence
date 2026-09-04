@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { Calendar as CalendarIcon, MapPin } from "lucide-react";
 import { DatePicker } from "../../Components/Common/DatePicker";
 
-export function InterviewStage({ onNext }: { onNext: () => void }) {
+export function InterviewStage() {
   const [selectedDay, setSelectedDay] = useState<Date | undefined>();
   const [location, setLocation] = useState<string>("");
 
@@ -60,15 +60,6 @@ export function InterviewStage({ onNext }: { onNext: () => void }) {
         </div>
       </div>
 
-      <div className="pt-2 border-t border-gray-100">
-        <button
-          type="button"
-          onClick={onNext}
-          className="px-5 py-2.5 bg-global/10 text-global font-bold text-xs hover:bg-global hover:text-white transition-colors cursor-pointer"
-        >
-          Move To Next Step
-        </button>
-      </div>
     </div>
   );
 }

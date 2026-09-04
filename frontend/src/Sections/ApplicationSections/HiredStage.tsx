@@ -1,8 +1,10 @@
 import { Clock } from 'lucide-react';
 import { useState } from 'react';
 
-export function HiredStage() {
-  const [decision, setDecision] = useState<'hired' | 'rejected'>('hired');
+export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
+  const [decision, setDecision] = useState<'hired' | 'rejected'>();
+
+
 
   return (
     <div className="space-y-6 ">
@@ -20,7 +22,7 @@ export function HiredStage() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => setDecision('hired')}
+          onClick={() => (setDecision('hired'), handlEditStatus(3))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer  ${
             decision === 'hired'
               ? 'bg-emerald-500 text-white shadow-xs'
@@ -31,7 +33,7 @@ export function HiredStage() {
         </button>
         <button
           type="button"
-          onClick={() => setDecision('rejected')}
+          onClick={() => (setDecision('rejected'), handlEditStatus(4))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer rounded-xs ${
             decision === 'rejected'
               ? 'bg-rose-500 text-white shadow-xs'

@@ -10,7 +10,8 @@ public class ApplicationMapper {
             return null;
 
         return ApplicationDto.builder()
-                .companyId(entity.getId())
+                .id(entity.getId())
+                .companyId(entity.getCompany().getId())
                 .offerId(entity.getOffer().getId())
                 .userId(entity.getUserId())
                 .reviewProcess(entity.getReviewProcess())

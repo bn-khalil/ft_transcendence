@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 
 // ShortlistedStage.tsx
-export function ShortlistedStage({ onNext }: { onNext: () => void }) {
+export function ShortlistedStage() {
   return (
     <div className="space-y-6">
       
@@ -43,15 +43,6 @@ export function ShortlistedStage({ onNext }: { onNext: () => void }) {
         <div>
           <p className="text-xs text-gray-400">Assigned To</p>
           <p className="text-sm font-semibold text-gray-700 mt-1">Technical Lead</p>
-        </div>
-        <div className="col-span-full pt-2">
-          <button
-            type="button"
-            onClick={onNext}
-            className="px-5 py-2.5 bg-global/10 text-global font-bold text-xs hover:bg-global hover:text-white transition-colors cursor-pointer"
-          >
-            Move To Next Step
-          </button>
         </div>
       </div>
     </div>

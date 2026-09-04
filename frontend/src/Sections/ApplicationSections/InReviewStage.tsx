@@ -1,8 +1,8 @@
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 
-export function InReviewStage({ onNext }: { onNext: () => void }) {
+export function InReviewStage() {
   return (
-    <div className="space-y-6 h-full">
+    <div className="space-y-6">
       {/* Notice Banner */}
       <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -73,17 +73,6 @@ export function InReviewStage({ onNext }: { onNext: () => void }) {
             Carefully review the candidate's personal details and submitted documents across the tabs above. If qualifications meet the criteria, advance the application to the shortlisted stage to prepare for interviews.
           </p>
         </div>
-      </div>
-
-      {/* Action Button */}
-      <div className="pt-2 border-t border-gray-100">
-        <button
-          type="button"
-          onClick={onNext}
-          className="px-5 py-2.5 bg-global/10 text-global font-bold text-xs hover:bg-global hover:text-white transition-colors cursor-pointer"
-        >
-          Move To Next Step
-        </button>
       </div>
     </div>
   );
