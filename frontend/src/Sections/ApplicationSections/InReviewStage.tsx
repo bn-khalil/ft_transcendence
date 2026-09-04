@@ -2,7 +2,7 @@ import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 
 export function InReviewStage({ onNext }: { onNext: () => void }) {
   return (
-    <div className="space-y-6 max-w-2xl h-full overflow-y-scroll">
+    <div className="space-y-6 h-full">
       {/* Notice Banner */}
       <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
         <div className="flex items-center gap-2">
