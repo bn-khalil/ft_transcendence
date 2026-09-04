@@ -34,6 +34,15 @@ public class CompanyServiceImpl implements CompanyService {
     @Value("${minio.bucket-name}")
     private String bucketName;
 
+    @Value("${minio.public-url}")
+    private String publicUrl;
+
+    @Value("${minio.access-key}")
+    private String minioAccessKey;
+
+    @Value("${minio.secret-key}")
+    private String minioSecretKey;
+
     @Override
     @Transactional(readOnly = true)
     public Company getCompanyById(UUID id) {
@@ -172,13 +181,13 @@ public class CompanyServiceImpl implements CompanyService {
                             .build()
             );
 
-            String logoUrl = browserUrl(minioClient.getPresignedObjectUrl(
+            String logoUrl = publicMinioClient().getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Http.Method.GET)
                             .bucket(bucketName)
                             .object(objectKey)
                             .build()
-            ));
+            );
 
             company.setLogoUrl(logoUrl);
             companyRepository.save(company);
@@ -218,13 +227,13 @@ public class CompanyServiceImpl implements CompanyService {
                             .build()
             );
 
-            String photoUrl = browserUrl(minioClient.getPresignedObjectUrl(
+            String photoUrl = publicMinioClient().getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Http.Method.GET)
                             .bucket(bucketName)
                             .object(objectKey)
                             .build()
-            ));
+            );
 
             return photoUrl;
 
@@ -246,8 +255,17 @@ public class CompanyServiceImpl implements CompanyService {
         };
     }
 
-    private String browserUrl(String internalUrl) {
-        return internalUrl.replace("http://minio:9000", "http://localhost:9000");
+    /**
+     * Uploads use Docker's internal MinIO hostname, but presigned URLs are consumed by the
+     * browser. The hostname is part of the AWS signature, so replacing it after signing makes
+     * MinIO reject the request. Sign with the public endpoint from the outset instead.
+     */
+    private MinioClient publicMinioClient() {
+        return MinioClient.builder()
+                .endpoint(publicUrl)
+                .region("us-east-1")
+                .credentials(minioAccessKey, minioSecretKey)
+                .build();
     }
 
     private void ensureBucketExists() throws Exception {
