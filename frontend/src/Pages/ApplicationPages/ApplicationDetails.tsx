@@ -10,6 +10,7 @@ import ApplicationResumeSection from "../../Sections/ApplicationSections/Applica
 import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
 import useDataStore from "../AuthPages/store";
+import { getUserProfileWithID } from "../../network/lib/user";
 
 // import {  
 //   ChevronDown, 
@@ -33,6 +34,8 @@ function ApplicationDetails() {
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
     const [stage, setStage] = useState<number>(0);
+    const [user, setUser] = useState();
+
 
     const applicationDetails = async () => {
 
@@ -47,6 +50,25 @@ function ApplicationDetails() {
             console.log(response);
         } catch (error: any) {}
     }
+
+
+    const getUser = async () => {
+
+        try {
+            if (!id)
+                return;
+            console.log(id);
+            const response = await getUserProfileWithID({id: id});
+            if (response && response.status == HttpStatusCode.Ok){
+                setUser(response?.data);
+            }
+            console.log(response)
+        } catch (error: any) {}
+    }
+
+    useEffect(()=> {
+        getUser(); 
+    },[])
 
 
     useEffect(()=>{
@@ -78,13 +100,13 @@ function ApplicationDetails() {
         <div className="grid row-span-14 grid-cols-1  w-full h-full lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-4 xl:col-span-3.5 border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
-                    <img
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
-                    alt="Jerome Bell"
-                    className="w-16 h-16 rounded-full object-cover shrink-0"
-                    />
+                        <img
+                        src={user && user?.image}
+                        alt="Jerome Bell"
+                        className="w-16 h-16 rounded-full object-cover shrink-0"
+                        />
                     <div>
-                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">Jerome Bell</h2>
+                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">{user && user?.username}</h2>
                     <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5">Product Designer</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
