@@ -17,7 +17,7 @@ public class Company extends BaseEntity {
     @Column(nullable = false, length = 2000)
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String logoUrl;
 
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -51,6 +51,6 @@ public class Company extends BaseEntity {
 
     @ElementCollection
     @CollectionTable(name = "company_photos", joinColumns = @JoinColumn(name = "company_id"))
-    @Column(name = "photo_url", nullable = false)
+    @Column(name = "photo_url", nullable = false, columnDefinition = "TEXT")
     private List<String> photoUrls;
 }

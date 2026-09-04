@@ -42,7 +42,10 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
         method: 'POST',
         body: formData,
       });
-      if (!res.ok) throw new Error('Upload failed. File might be too large.');
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || `Logo upload failed (${res.status})`);
+      }
 
       const uploadedLogoUrl = (await res.text()).trim().replace(/^"|"$/g, '');
       if (!uploadedLogoUrl.startsWith('http') && !uploadedLogoUrl.startsWith('/')) {
@@ -53,8 +56,34 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
       showToast('Logo updated successfully!', 'success');
     } catch (err) {
       console.error('Logo upload error:', err);
-      showToast('Failed to upload logo', 'error');
+      showToast(`Failed to upload logo: ${(err as Error).message}`, 'error');
       onChange('logoUrl', originalUrl);
+    }
+  };
+
+  const handlePhotoUpload = async (index: number, e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !data.id) return;
+    const photos = [data.photoUrls[0] || '', data.photoUrls[1] || '', data.photoUrls[2] || ''];
+    const originalPhoto = photos[index];
+    const localPreview = URL.createObjectURL(file);
+    photos[index] = localPreview;
+    onChange('photoUrls', photos);
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res = await fetch(`${API_BASE}/${data.id}/upload-photo`, { method: 'POST', body: formData });
+      if (!res.ok) throw new Error('Photo upload failed');
+      photos[index] = (await res.text()).trim().replace(/^"|"$/g, '');
+      onChange('photoUrls', photos);
+      showToast(`Photo ${index + 1} updated successfully!`, 'success');
+    } catch (err) {
+      console.error('Photo upload error:', err);
+      photos[index] = originalPhoto;
+      onChange('photoUrls', photos);
+      showToast(`Failed to upload photo ${index + 1}`, 'error');
+    } finally {
+      URL.revokeObjectURL(localPreview);
     }
   };
 
@@ -123,6 +152,21 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
             <span className="text-xs text-gray-400">Maximum 500 characters</span>
             <span className="text-xs text-gray-400">{descLength} / 500</span>
           </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4 border-t border-gray-200 pt-8">
+        <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company board." />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((index) => {
+            const photo = data.photoUrls[index] || '';
+            return (
+              <label key={index} className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-[#FF8C42] hover:bg-[#FFF8F0]">
+                {photo ? <img src={photo} alt={`Company photo ${index + 1}`} className="absolute inset-0 h-full w-full object-cover" /> : <span className="text-sm text-[#FF8C42]">Choose photo {index + 1}</span>}
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoUpload(index, e)} />
+              </label>
+            );
+          })}
         </div>
       </div>
 

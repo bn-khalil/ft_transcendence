@@ -24,6 +24,16 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
+    @GetMapping("/current")
+    public ResponseEntity<Company> getCurrentCompany() {
+        return ResponseEntity.ok(companyService.getCurrentCompany());
+    }
+
+    @PostMapping("/draft")
+    public ResponseEntity<Company> createDraftCompany() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createDraftCompany());
+    }
+
     // get company details by id
     @GetMapping("/{id}")
     public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
