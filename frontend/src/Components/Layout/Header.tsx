@@ -2,25 +2,17 @@ import { useState } from 'react'
 import Logo from '../Common/Logo'
 import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
+import { navItems } from '../../constants/NavItems';
+import { useNavigate } from 'react-router-dom';
 
-
-const navItems = [
-    {
-        name: "find-jobs",
-        path: "/find-jobs"
-    },
-    {
-        name: "brows-companies",
-        path: "/companies"
-    }
-]
 
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
+    const navigate = useNavigate();
 
     return (
         <header className="w-full bg-white border-gray-100">
-            <nav className="w-[75%] max-md:w-[95%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
+            <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
                 <div className="flex items-center">
                     <Logo className="text-black" />
                     
@@ -36,10 +28,10 @@ function Header() {
                 </div>
 
                 <div className="hidden md:flex items-center gap-4">
-                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer">
+                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={(e)=>navigate('/accounts/login')}>
                         Login
                     </button>
-                    <Button value='Sing In'/>
+                    <Button value='Sing In' onClick={()=>navigate('/accounts/register')}/>
                 </div>
 
                 <button
@@ -69,10 +61,10 @@ function Header() {
                     <hr className="border-gray-100 my-2" />
 
                     <div className="flex flex-col gap-2 pt-1">
-                        <button className="w-full py-2 text-xs  text-global border border-global cursor-pointer">
+                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={(e)=>navigate('/signin')}>
                             Login
                         </button>
-                        <Button value='Sing In'/>
+                        <Button value='Sing In' onClick={()=>navigate('signup')}/>
                     </div>
                 </div>
             ): "" }
