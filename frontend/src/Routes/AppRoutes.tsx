@@ -73,10 +73,6 @@ function AppRoutes() {
                     </Route>
 
                     <Route path="/gettoken" element={<Gettoken />} />
-                    <Route path="/settings" element={<ProfileSettings />} />
-                    <Route element={<ProtectedRoute />}>
-                        <Route path="/LoginSettings" element={<LoginSettings />} />
-                    </Route>
 
                     <Route element={<MainLayoutNavbar />}>
                         <Route index element={<LandingPage />} />
@@ -97,9 +93,10 @@ function AppRoutes() {
                             <Route path='/@me/chats' />
                             <Route path='/@me/profile' />
                             <Route path='/dashboard' />
-                            <Route path='/settings' />
+                            <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' />
                             <Route path='/offer/:id' element={<OfferPage />} />
+                            <Route path="/LoginSettings" element={<LoginSettings />} />
                         </Route>
                     </Route>
 
