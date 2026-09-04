@@ -5,7 +5,7 @@ export function HiredStage() {
   const [decision, setDecision] = useState<'hired' | 'rejected'>('hired');
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 ">
     <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-global shrink-0" />

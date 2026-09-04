@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 // ShortlistedStage.tsx
 export function ShortlistedStage({ onNext }: { onNext: () => void }) {
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       
 
       <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
