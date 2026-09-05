@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -9,7 +10,6 @@ import com.ft_transcendence.company_jobs.services.OfferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,13 +19,12 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/offers")
 @RequiredArgsConstructor
 public class OfferController {
     private final OfferService offerService;
     private final OfferRepository offerRepository;
 
-    @PostMapping
+    @PostMapping("/offers")
     public ResponseEntity<OfferDto> createNewOffer(
             @RequestBody @Valid OfferDto offerDto
     ){
@@ -34,7 +33,7 @@ public class OfferController {
                 .body(this.offerService.createNewOffer(offerDto));
     }
 
-    @GetMapping
+    @GetMapping("/offers")
     public  ResponseEntity<ResponsePage<OfferDto>> getAllOffers(
             @PageableDefault(size = 5) Pageable pageable,
             @RequestParam(name = "search", required = false) String searchKey,
@@ -43,14 +42,22 @@ public class OfferController {
             @RequestParam(name = "userLon", required = false) Double userLon,
             @RequestParam(name = "userLat", required = false) Double userLat
     ){
-        System.out.println(jobTypes);
-        System.out.println(categories);
-        System.out.println("hello");
         return ResponseEntity.ok()
                 .body(this.offerService.getAllOffers(searchKey, categories, jobTypes, userLon, userLat, pageable));
     }
 
-    @GetMapping("{offerId}")
+    @GetMapping("/company/{companyId}/offers")
+    public ResponseEntity<ResponsePage<OfferListDto>> getOfferListByCompany(
+            @PathVariable UUID companyId,
+            @PageableDefault(size = 5) Pageable pageable
+    ){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(this.offerService.getOffersByCompany(companyId, pageable));
+    }
+
+
+    @GetMapping("/offers/{offerId}")
     public ResponseEntity<OfferDto> getSingleOffer(
             @PathVariable UUID offerId
     ){
@@ -59,7 +66,8 @@ public class OfferController {
                 .body(this.offerService.getOfferById(offerId));
     }
 
-    @PatchMapping("{offerId}")
+
+    @PatchMapping("/offers/{offerId}")
     public ResponseEntity<OfferDto> editAnOffer(
             @PathVariable UUID offerId,
             @RequestBody OfferDto offerDto
@@ -68,7 +76,7 @@ public class OfferController {
                 .body(this.offerService.editOffer(offerId, offerDto));
     }
 
-    @DeleteMapping("{offerId}")
+    @DeleteMapping("/offers/{offerId}")
     public ResponseEntity<Void> deleteAnOffer(
             @PathVariable UUID offerId
     ){

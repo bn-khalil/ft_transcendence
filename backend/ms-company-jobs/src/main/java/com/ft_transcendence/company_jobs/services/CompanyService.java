@@ -12,7 +12,7 @@ public interface CompanyService {
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
     Company createCompany(CompanyUpdateDto companyDto);
     Company createCompany(Company company);
-    void hireEmployee(UUID companyId, UUID userId);
-    void fireEmployee(UUID companyId, UUID userId);
+    void hireEmployee(UUID companyId, Long userId);
+    void fireEmployee(UUID companyId, Long userId);
     List<Member> getCompanyMembers(UUID companyId);
 }

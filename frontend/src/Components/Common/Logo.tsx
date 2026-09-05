@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 
-function Logo({className}:{className:string}) {
+function Logo({className}:{className?:string}) {
     const navigate = useNavigate();
     return (
         <div className="flex items-center gap-1 cursor-pointer" onClick={() => navigate("/")}>

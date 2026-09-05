@@ -33,6 +33,9 @@ public class Offer extends BaseEntity{
     @Column(columnDefinition = "geometry(Point, 4326)")
     private Point offerLocation;
 
+    @ManyToOne // in production should be nullable
+    private Company company;
+
     @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
 
@@ -59,5 +62,4 @@ public class Offer extends BaseEntity{
 
     // skills list should be added
 
-    // company id
 }

@@ -1,6 +1,6 @@
 const  CompanySection = () => {
   return (
-    <section className="w-[75%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 border-t border-slate-200">
+    <section className="md:w-[75%] xl:w-[65%] 2xl:w-[50%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 border-t border-slate-200">
       <div className="mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
         
         <div className="flex-1 space-y-6">
