@@ -7,7 +7,7 @@ export const navItems = [
     },
     {
         name: "brows-companies",
-        path: "/companies"
+        path: "/brows-companies"
     }
 ]
 

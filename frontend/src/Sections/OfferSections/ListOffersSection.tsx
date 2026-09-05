@@ -92,7 +92,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
 				}
             </FilterSection>
           </div>
-          <main className="w-full col-span-10 pl-7 max-md:px-4 max-md:col-span-12">
+          <main className="w-full col-span-10 pl-7 max-md:px-4 max-md:col-span-12 bg-white">
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>
