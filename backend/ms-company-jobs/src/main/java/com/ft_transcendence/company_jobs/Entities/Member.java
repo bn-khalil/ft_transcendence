@@ -13,7 +13,7 @@ import java.util.UUID;
 public class Member extends BaseEntity {
 
     @Column(nullable = false)
-    private UUID userId;
+    private Long userId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)

@@ -1,14 +1,8 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
-import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.JoinColumn;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
-import org.springframework.format.annotation.NumberFormat;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +13,7 @@ public record ApplicationDto(
         UUID offerId,
 
         @NotNull(message = "User id cannot be empty or blank")
-        UUID userId,
+        Long userId,
 
         @NotNull(message = "Application should have status")
         ApplicationStatus reviewProcess,
@@ -35,6 +29,13 @@ public record ApplicationDto(
         )
         String applicationPhone,
 
+        @NotBlank(message = "user full name can not be empty")
+        String fullName,
+
+        @NotNull(message = "company is can not be null")
+        UUID companyId,
+
+        String description,
         String resumeStoragePath,
         List<String>applicationUrls,
         Boolean isHired,
