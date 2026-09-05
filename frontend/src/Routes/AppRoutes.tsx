@@ -77,7 +77,7 @@ function AppRoutes() {
                     <Route element={<MainLayoutNavbar />}>
                         <Route index element={<LandingPage />} />
                         <Route path="/find-jobs" element={<SearchOfferPage />} />
-                        <Route path="/job/:id" element={<OfferPage />} />
+                        <Route path='/offer/:id' element={<OfferPage />} />
 
                         {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                     </Route>

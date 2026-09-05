@@ -18,9 +18,9 @@ function OfferCard({offer, onClick}:OfferCardProps) {
     <div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
       
       <div className="flex items-start gap-4">
-        <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
+        {/* <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
           {offer.companyId}
-        </div>
+        </div> */}
 
         <div className="space-y-2 ">
           <h3 className="font-bold text-lg text-gray-900 max-md:text-sm">{offer.offerTitle}</h3>
