@@ -4,8 +4,6 @@ import { useState } from 'react';
 export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
   const [decision, setDecision] = useState<'hired' | 'rejected'>();
 
-
-
   return (
     <div className="space-y-6 ">
     <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">

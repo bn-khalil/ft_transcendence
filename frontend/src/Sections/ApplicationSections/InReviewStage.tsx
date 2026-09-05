@@ -3,7 +3,6 @@ import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 export function InReviewStage() {
   return (
     <div className="space-y-6">
-      {/* Notice Banner */}
       <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-global shrink-0" />
@@ -16,7 +15,6 @@ export function InReviewStage() {
         </span>
       </div>
 
-      {/* Main Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-xs text-gray-400">Review Date</p>
@@ -38,7 +36,6 @@ export function InReviewStage() {
         </div>
       </div>
 
-      {/* Generic Recruiter Screening Checklist */}
       <div className="border-t border-gray-100 pt-5 space-y-4">
         <div>
           <h4 className="text-xs font-bold text-gray-700 tracking-wider uppercase mb-2.5">
@@ -64,7 +61,6 @@ export function InReviewStage() {
           </div>
         </div>
 
-        {/* Recruiter Guidance */}
         <div>
           <h4 className="text-xs font-bold text-gray-700 tracking-wider uppercase mb-1">
             Recruiter Guidance

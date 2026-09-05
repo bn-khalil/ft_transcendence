@@ -12,6 +12,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -24,21 +26,43 @@ public class InterviewImpl implements InterviewService {
     @Override
     @Transactional
     public InterviewDto createInterview(InterviewDto interviewDto) {
-        Application application = this.applicationRepository.findById(interviewDto.id()).orElseThrow(
+        Application application = this.applicationRepository.findById(interviewDto.applicationId()).orElseThrow(
                 ()-> new NotFoundException("Application not found for this interview")
         );
         return InterviewMapper.toDto(this.interviewRepository.save(InterviewMapper.toEntity(interviewDto, application)));
     }
 
     @Override
+    public InterviewDto getInterviewWithApplication(UUID applicationId) {
+       if (!this.applicationRepository.existsById(applicationId))
+           throw new NotFoundException("Application not found for this interview");
+        return InterviewMapper.toDto(this.interviewRepository.findByApplicationId(applicationId));
+    }
+
+    @Override
     @Transactional
     public InterviewDto editInterview(UUID interviewId, InterviewDto interviewDto) {
-        Interview interview = this.interviewRepository.findById(interviewId).orElseThrow(
-                ()-> new NotFoundException("interview not found for this interview")
+        Interview interview = this.interviewRepository.findById(interviewId).orElseGet(()->
+                {
+                    Application application = this.applicationRepository.findById(interviewDto.applicationId())
+                            .orElseThrow(() -> new NotFoundException("Application not found for this interview"));
+                    return InterviewMapper.toEntity(interviewDto, application);
+                }
         );
 
+        if (!Objects.equals(interviewDto.interviewDate(), interview.getInterviewDate())) {
+            interview.setInterviewDate(interviewDto.interviewDate());
+        }
+        if (!Objects.equals(interviewDto.status(), interview.getStatus())) {
+            interview.setStatus(interviewDto.status());
+        }
+        if (!Objects.equals(interviewDto.notes(), interview.getNotes())) {
+            interview.setNotes(interviewDto.notes());
+        }
+        if (!Objects.equals(interviewDto.location(), interview.getLocation())) {
+            interview.setLocation(interviewDto.location());
+        }
 
-
-        return null;
+        return InterviewMapper.toDto(this.interviewRepository.save(interview));
     }
 }
