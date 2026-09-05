@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { Application } from "../../Services/Types";
+import type { Application, InterviewDto } from "../../Services/Types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
@@ -12,6 +12,7 @@ import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationPr
 import useDataStore from "../AuthPages/store";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { statues } from "../../constants/Filters";
+import { getInterviewWithApplicationId } from "../../Services/InterviewService";
 
 // import {  
 //   ChevronDown, 
@@ -37,6 +38,7 @@ function ApplicationDetails() {
     const [stage, setStage] = useState<number>(0);
     const [user, setUser] = useState();
     const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
+    const [interview, setInterview] = useState<InterviewDto>();
 
 
     const applicationDetails = async () => {
@@ -47,14 +49,22 @@ function ApplicationDetails() {
             const response = await getApplication(id);
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
+                getInterview(response?.data?.id);
                 setLoading(false)
                 getUser(response?.data?.userId)
                 handleStage(response?.data?.reviewProcess);
             }
-            console.log(response)
         } catch (error: any) {}
     }
 
+    const getInterview = async(applicationId: string)=> {
+        try {
+            const response = await getInterviewWithApplicationId(applicationId);
+            if (response && response.status == HttpStatusCode.Ok){
+                setInterview(response.data)
+            }
+        } catch (error: any) {}
+    }
 
     const getUser = async (id: number) => {
 
@@ -64,7 +74,9 @@ function ApplicationDetails() {
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
                 setUser(response?.data);
+                console.log(response)
             }
+            
         } catch (error: any) {}
     }
 
@@ -72,6 +84,7 @@ function ApplicationDetails() {
         statues.map((status, idx)=>{
         if (status === reviewProcess)
             setCurrentStageIndex(idx);
+            setStage(idx)
         })
     }
 
@@ -86,7 +99,7 @@ function ApplicationDetails() {
             case 'resume':
                 return <ApplicationResumeSection pdf={subject}/>
             case 'progress':
-                return <ApplicationProcess setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
+                return <ApplicationProcess interview={interview} setInterview={setInterview} setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default :
                 return <ApplicationInfoSection/>
         }
@@ -137,10 +150,10 @@ function ApplicationDetails() {
                         </span>
                     </div>
                     <div className="grid grid-cols-4 gap-0.5 h-2">
-                        <div className={`${stage >= 0?"bg-global":"bg-gray-200"}`}></div>
-                        <div className={`${stage >= 1?"bg-global":"bg-gray-200"}`}></div>
-                        <div className={`${stage >= 2?"bg-global":"bg-gray-200"}`}></div>
-                        <div className={`${stage >= 3?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 0?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 1?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 2?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 3?"bg-global":"bg-gray-200"}`}></div>
                     </div>
                 </div>
 

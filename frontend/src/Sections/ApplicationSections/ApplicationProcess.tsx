@@ -3,10 +3,13 @@ import { ShortlistedStage } from './ShortlistedStage';
 import { InterviewStage } from './InterviewStage';
 import { HiredStage } from './HiredStage';
 import { InReviewStage } from './InReviewStage';
-import type { Application } from '../../Services/Types';
+import type { Application, InterviewDto } from '../../Services/Types';
 import { HttpStatusCode } from 'axios';
 import { editApplicationStatus } from '../../Services/ApplicationServices';
 import { statues } from '../../constants/Filters';
+import { useMessage } from '../../context/MessageContext';
+import { createOrEditInterview } from '../../Services/InterviewService';
+import { format } from 'date-fns';
 
 const STAGES = [
   { label: 'In-Review' },
@@ -19,41 +22,125 @@ export interface ApplicationProcessProps {
   setStage: any,
   application?: Application,
   currentStageIndex: number,
-  setCurrentStageIndex: any
+  setCurrentStageIndex: any,
+  interview?: InterviewDto, 
+  setInterview: any;
 }
 
-function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex}:ApplicationProcessProps) {
+function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
 
+  const [interviewDate, setIntervivewDate] = useState<Date>()
+  const [location, setLocation] = useState('')
+  const {showMessage} = useMessage();
+  const [note, setNote] = useState("");
+
+  
   if (!application)
       return;
   const handlEditStatus = async(stage: number) => {
     try {
+        if (interview && interview.id && stage >= 2) {
+          const newStatus = stage === 3 ? "COMPLETED" : stage === 2 ? "SCHEDULED" : "CANCELLED";
+
+          const updateData: InterviewDto = {
+            ...interview,
+            location: location,
+            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            status: newStatus,
+            applicationId: application.id,
+            notes: note
+          };
+
+          const response = await createOrEditInterview(interview.id, updateData);
+
+          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)) {
+            setInterview(response.data);
+            showMessage(
+              "success",
+              `Interview marked as ${newStatus.toLowerCase()}.`,
+              "Interview Status"
+            );
+          }
+        }
         const response = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
         if (response && response.status == HttpStatusCode.Ok){
-            console.log(response)
+            showMessage(
+              "success",
+              `Candidate moved to ${statues[stage].replace(/_/g, " ").toLowerCase()} stage.`,
+              "Status Updated"
+            );
         }
     } catch (error: any) {
-      console.log(error)
+        const backendMessage =
+              error?.response ||
+              "Could not update the application stage. Please try again.";
+
+            showMessage("error", backendMessage, "Update Failed");
     }
   }
 
+  const handleInterview = async (): Promise<boolean> => {
+    try {
+          if (!interview)
+              return false;
+          const interviewData : InterviewDto = {
+            location: location,
+            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            applicationId: application.id,
+            status: "SCHEDULED",
+            notes: note
+          }
+          console.log(interviewData)
+          const response =  await createOrEditInterview(interview.id || '00000000-0000-0000-0000-000000000000', interviewData);
+          console.log(response)
+          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)){
+              setInterview(response.data)
+              showMessage(
+                "success",
+                "Interview has been successfully scheduled.",
+                "Interview Scheduled"
+              );
+              return true;
+          }
+          return false;
+      } catch (error: any) {
+          const backendMessage = error?.message || `Try again there was problem to select an interview`
+          showMessage("error", backendMessage, "Interview Booked");
+          return false;
+      }
+  }
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (currentStageIndex < STAGES.length - 1) {
+      if (currentStageIndex + 1 == 3) {
+        const isSuccess = await handleInterview();
+        if (!isSuccess) return;
+      }
       setCurrentStageIndex(currentStageIndex + 1);
-      if (currentStageIndex + 1 != 3)
-        handlEditStatus(currentStageIndex + 1);
+      handlEditStatus(currentStageIndex + 1);
+      setStage(currentStageIndex + 1);
     }
-    setStage(currentStageIndex);
   };
 
   const handleBack = () => {
     if (currentStageIndex > 0) {
       setCurrentStageIndex(currentStageIndex - 1);
       handlEditStatus(currentStageIndex - 1);
+      setStage(currentStageIndex - 1);
     }
   }
-  console.log(currentStageIndex)
+
+  useEffect(() => {
+    if (interview) {
+      if (interview.interviewDate) {
+        setIntervivewDate(new Date(interview.interviewDate));
+      }
+      if (interview.location) {
+        setLocation(interview.location);
+      }
+    }
+  }, [interview]);
+
   return (
     <div className="px-6 md:px-8 mt-4 h-full">
       <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
@@ -79,15 +166,15 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
         })}
       </div>
 
-      <div className=" h-full w-full  mt-7">
+      <div className=" h-full w-full   mt-7">
         <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md">Stage Info</h1>
 
         {currentStageIndex === 0 && <InReviewStage  />}
         {currentStageIndex === 1 && <ShortlistedStage  />}
-        {currentStageIndex === 2 && <InterviewStage  />}
+        {currentStageIndex === 2 && <InterviewStage note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
         {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus}/>}
 
-        <div className="pt-2 flex justify-between items-center mt-5">
+        <div className="pt-2  flex justify-between items-center mt-5">
           {
             currentStageIndex > 0 &&
                         <button

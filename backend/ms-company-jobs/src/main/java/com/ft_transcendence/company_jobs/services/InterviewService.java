@@ -6,5 +6,6 @@ import java.util.UUID;
 
 public interface InterviewService {
     InterviewDto createInterview(InterviewDto interviewDto);
+    InterviewDto getInterviewWithApplication(UUID applicationId);
     InterviewDto editInterview(UUID interviewId, InterviewDto interviewDto);
 }

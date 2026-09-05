@@ -194,3 +194,12 @@ export interface MessageProps {
   isOpen: boolean;
   title: string;
 }
+
+export interface InterviewDto {
+  id?: string,
+  applicationId?: string,
+  interviewDate?: string,
+  location?: string,
+  notes?: string,
+  status: "SCHEDULED" | "COMPLETED" | "CANCELLED"
+}
