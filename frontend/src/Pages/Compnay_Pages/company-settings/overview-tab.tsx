@@ -4,7 +4,7 @@ import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTION
 import { SectionHeader, SelectField, TextField } from './shared-components';
 import type { OverviewTabProps } from './types';
 
-export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, saving, showToast }) => {
+export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, saving, showToast, hideSaveButton = false }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [descLength, setDescLength] = useState(data.description?.length || 0);
 
@@ -190,16 +190,18 @@ export const OverviewTab: FC<OverviewTabProps> = ({ data, onChange, onSave, savi
           </div>
         </div>
 
-        {/* 5. Save Button */}
-        <div className="flex justify-end pt-4 border-t border-gray-200">
-          <button
-              onClick={onSave}
-              disabled={saving}
-              className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors min-w-[160px]"
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
-        </div>
+        {/* 5. Save Button (hidden when embedded in onboarding, which has its own shared save) */}
+        {!hideSaveButton && (
+          <div className="flex justify-end pt-4 border-t border-gray-200">
+            <button
+                onClick={onSave}
+                disabled={saving}
+                className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors min-w-[160px]"
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        )}
       </div>
   );
 };

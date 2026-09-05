@@ -3,7 +3,7 @@ import { SOCIAL_PLATFORMS } from './constants';
 import { SectionHeader, TextField } from './shared-components';
 import type { SocialLinksTabProps } from './types';
 
-export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave, saving }) => {
+export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave, saving, hideSaveButton = false }) => {
   const links = data.socialLinks.length ? data.socialLinks : Array(5).fill('');
 
   const updateLink = (index: number, value: string) => {
@@ -31,15 +31,17 @@ export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave
           ))}
         </div>
       </div>
-      <div className="flex justify-end pt-4 border-t border-gray-200">
-        <button
-          onClick={onSave}
-          disabled={saving}
-          className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors min-w-[160px]"
-        >
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
-      </div>
+      {!hideSaveButton && (
+        <div className="flex justify-end pt-4 border-t border-gray-200">
+          <button
+            onClick={onSave}
+            disabled={saving}
+            className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors min-w-[160px]"
+          >
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
