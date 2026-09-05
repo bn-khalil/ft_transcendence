@@ -23,84 +23,28 @@ export default function LoginSettings() {
 	}
 
 	return (
-		<div className="min-h-screen w-full flex text-black bg-gray-50">
+		<div className="min-h-screen w-full flex bg-gray-50 bg-white">
 
-			{/* Main content */}
-			<div className="w-full lg:w-5/6 min-h-screen">
+			<div className="w-full min-h-screen bg-white">
 
-				{/* Header separator */}
-				<div className="w-full h-px bg-black"></div>
+				<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50 bg-white">
 
+					<nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
+						<Link to="/settings"> My Profile </Link>
+						<span className="text-orange-400" >Login Details</span>
+					</nav>
 
-				{/* Settings content */}
-				<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50">
-
-					{/* Tabs */}
-					<div className="flex items-center gap-6 sm:gap-8 font-bold mb-4">
-
-						<Link
-							className="text-gray-500"
-							to="/settings"
-						>
-							My Profile
-						</Link>
-
-						<p className="text-orange-400">
-							Login Details
-						</p>
-
+					<div className="py-6 border-b border-slate-200 font-medium w-full">
+						<p className="text-xl text-slate-900 font-bold tracking-tight px-8">Basic Information </p>
+						<p className="tracking-widest mt-2 px-8"> This is login information that you can update anytime.</p>
 					</div>
 
+					<UpdateEmail />
 
-					<div className="w-full h-px bg-black"></div>
+					<UpdatePassword />
 
-
-					{/* Basic Information */}
-					<div className="py-6">
-
-						<p className="font-bold text-lg">
-							Basic Information
-						</p>
-
-						<p className="text-gray-500 mt-1">
-							This is login information that you can update anytime.
-						</p>
-
-					</div>
-
-
-					<div className="w-full h-px bg-black"></div>
-
-
-					{/* Update Email */}
-					<div className="py-6">
-						<UpdateEmail />
-					</div>
-
-
-					<div className="w-full h-px bg-black"></div>
-
-
-					{/* Update Password */}
-					<div className="py-6">
-						<UpdatePassword />
-					</div>
-
-
-					<div className="w-full h-px bg-black"></div>
-
-
-					{/* Close Account */}
-					<div className="flex items-center justify-start sm:justify-end w-full py-6">
-
-						<button
-							type="button"
-							className="text-red-500 font-bold hover:text-red-600 transition"
-							onClick={() => removeUser()}
-						>
-							Close Account
-						</button>
-
+					<div className="flex items-center justify-start sm:justify-end w-full py-6 ">
+						<button type="button" className="text-red-500 font-bold hover:text-red-600 transition text-lg tracking-tight" onClick={() => removeUser()}>Close Account</button>
 					</div>
 
 				</div>
