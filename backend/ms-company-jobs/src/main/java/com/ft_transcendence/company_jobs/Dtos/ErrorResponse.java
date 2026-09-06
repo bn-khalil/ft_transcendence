@@ -1,7 +1,6 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
 import lombok.Builder;
-import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
 

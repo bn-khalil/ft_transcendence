@@ -22,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 
 @Service
@@ -35,11 +34,47 @@ public class CompanyServiceImpl implements CompanyService {
     @Value("${minio.bucket-name}")
     private String bucketName;
 
+    @Value("${minio.public-url}")
+    private String publicUrl;
+
+    @Value("${minio.access-key}")
+    private String minioAccessKey;
+
+    @Value("${minio.secret-key}")
+    private String minioSecretKey;
+
     @Override
     @Transactional(readOnly = true)
     public Company getCompanyById(UUID id) {
         return companyRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("Company not found with ID: " + id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Company getCurrentCompany() {
+        return companyRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new NotFoundException("No company has been created yet"));
+    }
+
+    @Override
+    @Transactional
+    public Company createDraftCompany() {
+        Company company = new Company();
+        company.setName("");
+        company.setDescription("");
+        company.setLogoUrl("");
+        company.setBio("");
+        company.setUrl("");
+        company.setCompanyOffers("");
+        company.setCompanyTeam("");
+        company.setCompanyContact("");
+        company.setIndustry("");
+        company.setEmployees("");
+        company.setFoundedDate("");
+        company.setSocialLinks(new ArrayList<>());
+        company.setPhotoUrls(new ArrayList<>());
+        return companyRepository.save(company);
     }
 
     @Override
@@ -67,8 +102,12 @@ public class CompanyServiceImpl implements CompanyService {
             existingCompany.setBio(updateDto.bio());
         if (updateDto.url() != null)
             existingCompany.setUrl(updateDto.url());
+        if (updateDto.companyOffers() != null)
+            existingCompany.setCompanyOffers(updateDto.companyOffers());
         if (updateDto.companyTeam() != null)
             existingCompany.setCompanyTeam(updateDto.companyTeam());
+        if (updateDto.companyContact() != null)
+            existingCompany.setCompanyContact(updateDto.companyContact());
         if (updateDto.industry() != null)
             existingCompany.setIndustry(updateDto.industry());
         if (updateDto.employees() != null)
@@ -76,6 +115,7 @@ public class CompanyServiceImpl implements CompanyService {
         if (updateDto.foundedDate() != null)
             existingCompany.setFoundedDate(updateDto.foundedDate());
         existingCompany.setSocialLinks(replaceList(existingCompany.getSocialLinks(), updateDto.socialLinks()));
+        existingCompany.setPhotoUrls(replaceList(existingCompany.getPhotoUrls(), updateDto.photoUrls()));
         return existingCompany;
     }
 
@@ -99,7 +139,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
-    public void hireEmployee(UUID companyId, UUID userId) {
+    public void hireEmployee(UUID companyId, Long userId) {
         Company company = getCompanyById(companyId);
 
         if (memberRepository.findByCompanyIdAndUserId(companyId, userId).isPresent()) {
@@ -114,7 +154,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
-    public void fireEmployee(UUID companyId, UUID userId) {
+    public void fireEmployee(UUID companyId, Long userId) {
         Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId).orElseThrow(() -> new NotFoundException("Employee not found in this company"));
         memberRepository.delete(member);
     }
@@ -141,7 +181,7 @@ public class CompanyServiceImpl implements CompanyService {
                             .build()
             );
 
-            String logoUrl = minioClient.getPresignedObjectUrl(
+            String logoUrl = publicMinioClient().getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Http.Method.GET)
                             .bucket(bucketName)
@@ -164,14 +204,68 @@ public class CompanyServiceImpl implements CompanyService {
         return memberRepository.findByCompanyId(companyId);
     }
 
+    @Override
+    @Transactional
+    public String uploadCompanyPhoto(UUID companyId, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Cannot upload an empty or null file");
+        }
+
+        String extension = imageExtension(file.getContentType());
+
+        String objectKey = "company-photos/" + companyId + "/" + UUID.randomUUID() + extension;
+
+        try {
+            ensureBucketExists();
+
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .stream(file.getInputStream(), file.getSize(), -1L)
+                            .contentType(file.getContentType())
+                            .build()
+            );
+
+            String photoUrl = publicMinioClient().getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Http.Method.GET)
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .build()
+            );
+
+            return photoUrl;
+
+        } catch (Exception e) {
+            throw new StorageException("Failed to upload photo to storage: " + e.getMessage());
+        }
+    }
     private String imageExtension(String contentType) {
+        if (contentType == null) {
+            throw new IllegalArgumentException("Image content type is required");
+        }
         return switch (contentType) {
             case "image/jpeg" -> ".jpg";
             case "image/png" -> ".png";
             case "image/gif" -> ".gif";
             case "image/webp" -> ".webp";
-            default -> throw new IllegalArgumentException("logo must be a jpeg, png, gif, or webp image");
+            case "image/svg+xml" -> ".svg";
+            default -> throw new IllegalArgumentException("Logo must be a JPEG, PNG, GIF, WEBP, or SVG image");
         };
+    }
+
+    /**
+     * Uploads use Docker's internal MinIO hostname, but presigned URLs are consumed by the
+     * browser. The hostname is part of the AWS signature, so replacing it after signing makes
+     * MinIO reject the request. Sign with the public endpoint from the outset instead.
+     */
+    private MinioClient publicMinioClient() {
+        return MinioClient.builder()
+                .endpoint(publicUrl)
+                .region("us-east-1")
+                .credentials(minioAccessKey, minioSecretKey)
+                .build();
     }
 
     private void ensureBucketExists() throws Exception {

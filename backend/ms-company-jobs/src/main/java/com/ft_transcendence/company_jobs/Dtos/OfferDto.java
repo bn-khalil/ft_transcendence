@@ -14,6 +14,10 @@ import java.util.UUID;
 public record OfferDto(
         UUID id,
 
+        // in production should be notnull
+        @NotNull(message = "Company cannot be empty or blank")
+        UUID companyId,
+
         @NotBlank(message = "Offer title cannot be empty or blank")
         @Size(max = 160, message = "Maximum length for title is 160 characters")
         String offerTitle,
@@ -50,5 +54,3 @@ public record OfferDto(
         List<String> offerRequirements
 ) {
 }
-
-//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f
