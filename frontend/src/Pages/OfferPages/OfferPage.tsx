@@ -7,6 +7,7 @@ import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
 import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
+import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 
 function OfferPage() {
 
@@ -14,6 +15,7 @@ function OfferPage() {
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<Offer[]>();
+    const [open, setOpen] = useState(false);
 
     const fetchOfferData = async () =>{
         try {
@@ -47,9 +49,7 @@ function OfferPage() {
     }
 
     useEffect(()=>{
-        console.log(offer)
         fetchOfferData();
-        console.log(offer)
     },[id])
 
     useEffect(()=>{
@@ -57,13 +57,15 @@ function OfferPage() {
     },[offer])
 
 
+
 	return (
-		<>
-			<HeroApply offer={offer}/>
+		<div className='relative'>
+			<HeroApply onClose={()=>setOpen(true)} offer={offer} />  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection/>
             <SimilarJobsSection similarJobs={offers}/>
-		</>
+            <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
+		</div>
 	)
 }
 
