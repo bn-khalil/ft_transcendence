@@ -139,7 +139,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
-    public void hireEmployee(UUID companyId, Long userId) {
+    public void hireEmployee(UUID companyId, UUID userId) {
         Company company = getCompanyById(companyId);
 
         if (memberRepository.findByCompanyIdAndUserId(companyId, userId).isPresent()) {
@@ -154,7 +154,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
-    public void fireEmployee(UUID companyId, Long userId) {
+    public void fireEmployee(UUID companyId, UUID userId) {
         Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId).orElseThrow(() -> new NotFoundException("Employee not found in this company"));
         memberRepository.delete(member);
     }

@@ -33,7 +33,7 @@ function CompanySideBar() {
                 <p className=" px-3 text-md font-medium text-gray-500 uppercase mb-5">
                     SETTINGS
                 </p>
-                <Link to="/settings" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
+                <Link to="/company/setting" className="flex p-3 text-[12px] items-center hover:bg-global/10 hover:text-global gap-3 py-2.5 text-sm transition-colors">
                     <Settings className="w-5 h-5 " />
                     <span>Settings</span>
                 </Link>
