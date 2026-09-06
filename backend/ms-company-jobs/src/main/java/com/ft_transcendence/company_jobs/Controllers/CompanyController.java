@@ -4,103 +4,108 @@ import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.services.CompanyService;
-
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-// import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.*;
-// import org.springframework.web.bind.annotation.RequestParam;
-// import org.springframework.web.multipart.MultipartFile;
-// import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.multipart.MultipartFile;
 
-// import java.io.IOException;
-// import java.nio.file.Files;
-// import java.nio.file.Path;
-// import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-// rest controller tell spring that this class will handle the restapi request
-// @RequestMapping("/companies")
-// @CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*")
+@RequestMapping("/companies")
 public class CompanyController {
-    // private static final Path UPLOAD_DIRECTORY = Paths.get("uploads").toAbsolutePath().normalize();
+
     private final CompanyService companyService;
 
-    public CompanyController(CompanyService companyService) { this.companyService = companyService; }
+    public CompanyController(CompanyService companyService) {
+        this.companyService = companyService;
+    }
 
-    //company
-    @GetMapping("/companies/{id}")  public ResponseEntity<Company> getCompany(@PathVariable UUID id) {  return ResponseEntity.ok(companyService.getCompanyById(id));   }
-    @PutMapping("/companies/{id}")  public ResponseEntity<Company> updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto updateDto) { return ResponseEntity.ok(companyService.updateCompanyProfile(id, updateDto)); }
-    @PostMapping("/companies/") public ResponseEntity<Company> createNewCompany(@Valid @RequestBody CompanyUpdateDto companyDto) { return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(companyDto)); }
+    @GetMapping("/current")
+    public ResponseEntity<Company> getCurrentCompany() {
+        return ResponseEntity.ok(companyService.getCurrentCompany());
+    }
 
-    //@PathVariable : extract and convert the id from the request and add it as UUID in the param of the method
-    //@Valid: check the converted object against its validation rules (like @NotBlank, @Size) before letting the method run — rejects the request with a 400 if any rule fails
-    //@RequestBody : take the JSON and convert it to object in our class
+    @PostMapping("/draft")
+    public ResponseEntity<Company> createDraftCompany() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createDraftCompany());
+    }
 
-    //members
-    @GetMapping("/companies/{companyId}/members")  public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) { return ResponseEntity.ok(companyService.getCompanyMembers(companyId));}
-    @PostMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> hireEmployee( @PathVariable UUID companyId, @PathVariable Long userId) { companyService.hireEmployee(companyId, userId);return ResponseEntity.ok("Employee Hired Successfully!"); }
-    @DeleteMapping("/companies/{companyId}/members/{userId}")  public ResponseEntity<String> fireEmployee( @PathVariable UUID companyId, @PathVariable Long userId) { companyService.fireEmployee(companyId, userId); return ResponseEntity.ok("Employee Removed Successfully!");}
+    // get company details by id
+    @GetMapping("/{id}")
+    public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
+        Company company = companyService.getCompanyById(id);
+        return ResponseEntity.ok(company);
+    }
 
-    // store the member in database with link each one with its own company and
-    // delet it
+    // create a new company
+    @PostMapping
+    public ResponseEntity<Company> createNewCompany(
+            @Valid @RequestBody CompanyUpdateDto companyDto
+    ) {
+        Company createdCompany = companyService.createCompany(companyDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdCompany);
+    }
 
-    // @PostMapping("/companies/{id}/upload-logo")
-    // public ResponseEntity<String> uploadLogo(
-    //         @PathVariable UUID id,
-    //         @RequestParam("file") MultipartFile file) {
-    //     try {
-    //         companyService.getCompanyById(id);
-    //         String fileName = storeLogo(file);
-    //         // generates the url based on the current request environment
-    //         String fileUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-    //                 .path("/uploads/")
-    //                 .path(fileName)
-    //                 .toUriString();
-    //         CompanyUpdateDto updateDto = new CompanyUpdateDto(
-    //                 null, null, fileUrl, null, null, null, null, null, null, null);
-    //         companyService.updateCompanyProfile(id, updateDto);
-    //         return ResponseEntity.ok(fileUrl);
-    //     } catch (IOException e) {
-    //         throw new IllegalStateException("could not store the logo", e);
-    //     }
-    // }
+    // update existing company profile
+    @PutMapping("/{id}")
+    public ResponseEntity<Company> updateCompany(
+            @PathVariable UUID id,
+            @Valid @RequestBody CompanyUpdateDto updateDto
+    ) {
+        Company updatedCompany = companyService.updateCompanyProfile(id, updateDto);
+        return ResponseEntity.ok(updatedCompany);
+    }
 
-    // @DeleteMapping("/companies/{id}/upload-logo")
-    // public ResponseEntity<String> deleteLogo(@PathVariable UUID id) {
-    //     Company company = companyService.getCompanyById(id);
-    //     String currentLogoUrl = company.getLogoUrl();
-    //     if (currentLogoUrl != null && !currentLogoUrl.isBlank()) {
-    //         try {
-    //             String fileName = currentLogoUrl.substring(currentLogoUrl.lastIndexOf("/") + 1);
-    //             Path filePath = UPLOAD_DIRECTORY.resolve(fileName).normalize();
-    //             Files.deleteIfExists(filePath);
-    //         } catch (IOException e) {
-    //             System.err.println("Could not delete old logo file: " + e.getMessage());
-    //         }
-    //     }
-    //     CompanyUpdateDto updateDto = new CompanyUpdateDto(null, null, "", null, null, null, null, null, null, null);
-    //     companyService.updateCompanyProfile(id, updateDto);
-    //     return ResponseEntity.ok("Logo removed successfully");
-    // }
+    // upload company logo
+    @PostMapping("/{id}/upload-logo")
+    public ResponseEntity<String> uploadLogo(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        String logoUrl = companyService.uploadCompanyLogo(id, file);
+        return ResponseEntity.ok(logoUrl);
+    }
 
-    // private String storeLogo(MultipartFile file) throws IOException {
-    //     Files.createDirectories(UPLOAD_DIRECTORY);
-    //     String fileName = UUID.randomUUID() + imageExtension(file.getContentType());
-    //     Files.copy(file.getInputStream(), UPLOAD_DIRECTORY.resolve(fileName));
-    //     return fileName;
-    // }
+    // get all members of a company
+    @GetMapping("/{companyId}/members")
+    public ResponseEntity<List<Member>> getCompanyMembers(@PathVariable UUID companyId) {
+        List<Member> members = companyService.getCompanyMembers(companyId);
+        return ResponseEntity.ok(members);
+    }
 
-    // private String imageExtension(String contentType) {
-    //     return switch (contentType) {
-    //         case "image/jpeg" -> ".jpg";
-    //         case "image/png" -> ".png";
-    //         case "image/gif" -> ".gif";
-    //         default -> throw new IllegalArgumentException("logo must be a jpeg, png, or gif image");
-    //     };
-    // }
+    // hire and  add member to a company
+    @PostMapping("/{companyId}/members/{userId}")
+    public ResponseEntity<String> hireEmployee(
+            @PathVariable UUID companyId,
+            @PathVariable UUID userId
+    ) {
+        companyService.hireEmployee(companyId, userId);
+        return ResponseEntity.ok("Employee Hired Successfully!");
+    }
+
+    // fire and remove member from a company
+    @DeleteMapping("/{companyId}/members/{userId}")
+    public ResponseEntity<String> fireEmployee(
+            @PathVariable UUID companyId,
+            @PathVariable UUID userId
+    ) {
+        companyService.fireEmployee(companyId, userId);
+        return ResponseEntity.ok("Employee Removed Successfully!");
+    }
+
+    @PostMapping("/{id}/upload-photo")
+    public ResponseEntity<String> uploadPhoto(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        // Hand the file to the worker we just built, and get the link back
+        String photoUrl = companyService.uploadCompanyPhoto(id, file);
+
+        // Send the link back to the React website
+        return ResponseEntity.ok(photoUrl);
+    }
 }

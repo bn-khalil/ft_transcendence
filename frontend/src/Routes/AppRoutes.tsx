@@ -1,9 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import LandingPage from "../Pages/LandingPage.tsx";
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
+import CompanySettings from '../Pages/Compnay_Pages/CompanySetting.tsx';
+import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/CompanyOnboarding.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';
 import Gettoken from '../Pages/AuthPages/Gettoken.tsx';
