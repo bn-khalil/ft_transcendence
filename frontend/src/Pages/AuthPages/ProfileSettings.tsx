@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 
 export default function ProfileSettings() {
 	const role = useDataStore((state) => state.role)
-	const id = useDataStore((state) => state.id)
 	const [userRole, setUserRole] = useState(role)
 	const firstname = useDataStore((state) => state.firstname)
 	const lastname = useDataStore((state) => state.lastname)
@@ -15,11 +14,7 @@ export default function ProfileSettings() {
 	const date = useDataStore((state) => state.date)
 	const number = useDataStore((state) => state.number)
 	const image = useDataStore((state) => state.image)
-	const updateId = useDataStore((state) => state.updateId)
-	const updateUsername = useDataStore((state) => state.updateUsername)
-	const updateEmail = useDataStore((state) => state.updateEmail)
 	const updateRole = useDataStore((state) => state.updateRole)
-	const updateGauth = useDataStore((state) => state.updateGauth)
 	const updateFirstname = useDataStore((state) => state.updateFirstname)
 	const updateLastname = useDataStore((state) => state.updateLastname)
 	const updateGender = useDataStore((state) => state.updateGender)
@@ -47,12 +42,8 @@ export default function ProfileSettings() {
 
 		getAuthProfile()
 			.then((response) => {
-				updateId(response.data.id)
-				updateUsername(response.data.username)
-				updateEmail(response.data.email)
 				updateRole(response.data.role)
 				setUserRole(response.data.role)
-				updateGauth(response.data.gauth)
 			})
 			.catch((error) => {
 				console.error(error);
@@ -112,11 +103,8 @@ export default function ProfileSettings() {
 
 		getAuthProfile()
 			.then((response) => {
-				updateUsername(response.data.username)
-				updateEmail(response.data.email)
 				updateRole(response.data.role)
 				setUserRole(response.data.role)
-				updateGauth(response.data.gauth)
 			})
 			.catch((error) => {
 				console.error(error);

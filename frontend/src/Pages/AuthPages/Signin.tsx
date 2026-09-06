@@ -1,17 +1,37 @@
 import { useForm } from "react-hook-form"
-import { signin } from "../../network/lib/auth";
+import { getAuthProfile, signin } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
+import useDataStore from "./store";
 
 export default function Signin() {
 
 	const { register, formState: { errors }, handleSubmit } = useForm()
 	let navigate = useNavigate();
+	const updateId = useDataStore((state) => state.updateId)
+	const updateUsername = useDataStore((state) => state.updateUsername)
+	const updateEmail = useDataStore((state) => state.updateEmail)
+	const updateRole = useDataStore((state) => state.updateRole)
+	const updateGauth = useDataStore((state) => state.updateGauth)
 
 	const onSubmit = (data: any) => {
 		signin({ email: data.email, password: data.password })
 			.then((response) => {
 				localStorage.setItem("token", response.data.token);
 				console.log("token" + localStorage.getItem("token"));
+				getAuthProfile()
+					.then((response) => {
+						updateId(response.data.id)
+						updateUsername(response.data.username)
+						updateEmail(response.data.email)
+						updateRole(response.data.role)
+						updateGauth(response.data.gauth)
+					})
+					.catch((error) => {
+						console.error(error);
+					})
+					.finally(() => {
+						console.log("Request completed");
+					});
 				navigate("/settings");
 			})
 			.catch((error) => {
@@ -51,9 +71,9 @@ export default function Signin() {
 							<input
 								{...register("email", {
 									required: "email is required",
-									minLength: {value: 8,message: "email must be at least 8 characters",},
-									maxLength: {value: 20,message: "email must not exceed 20 characters",},
-									pattern: {value: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i,message: "Please enter a valid email address"}
+									minLength: { value: 8, message: "email must be at least 8 characters", },
+									maxLength: { value: 20, message: "email must not exceed 20 characters", },
+									pattern: { value: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i, message: "Please enter a valid email address" }
 								})}
 								type="text"
 								className="w-full h-14 border border-gray-500 pl-4 pr-4 placeholder:text-gray-400 font-bold tracking-tight"
@@ -68,8 +88,8 @@ export default function Signin() {
 								id="password"
 								{...register("password", {
 									required: "password is required",
-									minLength: {value: 8,message: "password must be at least 8 characters",},
-									maxLength: {value: 20,message: "password must not exceed 20 characters",},
+									minLength: { value: 8, message: "password must be at least 8 characters", },
+									maxLength: { value: 20, message: "password must not exceed 20 characters", },
 								})}
 								type="password"
 								className="w-full h-14 border border-gray-500 pl-4 pr-4 placeholder:text-gray-400 font-bold tracking-tight"
