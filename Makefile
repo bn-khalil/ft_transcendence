@@ -1,40 +1,14 @@
-.DEFAULT_GOAL := up
+all:
+	mkdir -p databases/auth databases/user
+	touch .env
+	docker compose up --build
 
-COMPOSE := docker compose
+clean:
+	docker compose down
 
-.PHONY: up down restart rebuild ps logs logs-backend logs-frontend fresh test build
-
-up:
-	$(COMPOSE) up -d --build
-
-down:
-	$(COMPOSE) down --remove-orphans
-
-restart:
-	$(COMPOSE) down --remove-orphans
-	$(COMPOSE) up -d
-
-rebuild:
-	$(COMPOSE) up -d --build
-
-ps:
-	$(COMPOSE) ps
-
-logs:
-	$(COMPOSE) logs -f
-
-logs-backend:
-	$(COMPOSE) logs -f ms-company-jobs
-
-logs-frontend:
-	$(COMPOSE) logs -f frontend
-
-fresh:
-	$(COMPOSE) down -v --remove-orphans
-	$(COMPOSE) up -d --build
-
-test:
-	cd backend/ms-company-jobs && ./mvnw test
-
-build:
-	cd frontend && npm run build
+fclean: clean
+	docker stop $(docker ps -qa)
+	docker rm $(docker ps -qa)
+	docker rmi -f $(docker images -qa)
+	docker volume rm $(docker volume ls -q)
+	docker network rm $(docker network ls -q)

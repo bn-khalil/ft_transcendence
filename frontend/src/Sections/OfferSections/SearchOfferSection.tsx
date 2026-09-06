@@ -58,7 +58,7 @@ function SearchOfferSection({search, onSearch}: SearchOfferProps) {
                 className="w-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none border-b border-gray-200 focus:border-gray-400 py-2 transition-colors"
               />
             </div>
-
+            
             <div className="relative flex-1 flex items-center justify-between gap-3 px-4 py-2">
               <button
                 type="button"

@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.mappers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
+import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.utils.GeometryUtils;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ public class OfferMapper {
             return null;
         return OfferDto.builder()
                 .id(offer.getId())
+                .companyId(offer.getCompany().getId())
                 .offerTitle(offer.getOfferTitle())
                 .offerCityName(offer.getOfferCityName())
                 .offerBio(offer.getOfferBio())
@@ -26,11 +28,12 @@ public class OfferMapper {
                 .build();
     }
 
-    static public Offer toEntity(OfferDto offerDto) {
+    static public Offer toEntity(OfferDto offerDto, Company company) {
         if (offerDto == null)
             return null;
         return Offer.builder()
                 .offerTitle(offerDto.offerTitle())
+                .company(company)
                 .offerCityName(offerDto.offerCityName())
                 .offerBio(offerDto.offerBio())
                 .offerEndsAt(offerDto.offerEndsAt())

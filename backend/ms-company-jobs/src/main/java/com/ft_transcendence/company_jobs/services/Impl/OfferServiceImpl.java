@@ -2,14 +2,18 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 import com.ft_transcendence.company_jobs.mappers.OfferMapper;
+import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
+import lombok.RequiredArgsConstructor;
 import org.locationtech.jts.geom.Point;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,16 +24,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class OfferServiceImpl implements OfferService {
 
     private final OfferRepository offerRepository;
-    public OfferServiceImpl(
-            OfferRepository offerRepository,
-            OfferMapper offerMapper
-    ){
-        this.offerRepository = offerRepository;
-    }
-
+    private final CompanyRepository companyRepository;
 
     @Transactional(readOnly = true)
     @Override
@@ -52,8 +51,29 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable) {
+        Company company = this.companyRepository.findById(companyId).orElseThrow(
+                ()-> new NotFoundException("Company Not Found!")
+        );
+        Page<OfferListDto> offers = this.offerRepository.getOffers(companyId, pageable);
+        return new ResponsePage<>(
+                offers.getContent(),
+                offers.getNumber(),
+                offers.getTotalPages(),
+                offers.getTotalElements(),
+                offers.getSize(),
+                offers.hasNext(),
+                offers.hasPrevious()
+        );
+    }
+
+
+    @Override
     public OfferDto createNewOffer(OfferDto offerDto) {
-        Offer offer = OfferMapper.toEntity(offerDto);
+        Company company = this.companyRepository.findById(offerDto.companyId()).orElseThrow(
+                ()-> new NotFoundException("Company Not Found!")
+        );
+        Offer offer = OfferMapper.toEntity(offerDto, company);
         Offer createdOffer = this.offerRepository.save(offer);
         return OfferMapper.toDto(createdOffer);
     }
