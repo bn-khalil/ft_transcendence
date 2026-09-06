@@ -108,7 +108,6 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId }) => {
         try {
           message = JSON.parse(responseText).message || message;
         } catch {
-          // Keep the plain response when the backend does not return JSON.
         }
         throw new Error(message);
       }
