@@ -1,35 +1,28 @@
 import { useEffect, useState, type FC } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { API_BASE, TABS } from './constants';
-import { Sidebar, TopBar } from './layout';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
 import { Toast } from './toast';
 import type { CompanyData, CompanySettingsProps, TabName, ToastType, ToastState } from './types';
 
 const createEmptyCompany = (): CompanyData => ({
-  name: '',
-  description: '',
-  logoUrl: '',
-  url: '',
-  bio: '',
-  companyOffers: '',
-  companyTeam: '',
-  socialLinks: [],
-  photoUrls: [],
-  industry: 'Technology',
-  employees: '1 - 50',
-  foundedDate: new Date().toISOString().split('T')[0],
-  locations: [],
-  techStack: [],
+  name: '', description: '', logoUrl: '', url: '', bio: '', companyOffers: '',
+  companyTeam: '', socialLinks: [], photoUrls: [], industry: 'Technology',
+  employees: '1 - 50', foundedDate: new Date().toISOString().split('T')[0],
+  locations: [], techStack: [],
 });
 
-const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) => {
+const CompanySettings: FC<CompanySettingsProps> = ({ companyId }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const passedCompany = (location.state as { company?: CompanyData } | null)?.company;
   const [activeTab, setActiveTab] = useState<TabName>('Overview');
-  const [company, setCompany] = useState<CompanyData>(createEmptyCompany());
-  const [loading, setLoading] = useState(Boolean(companyId));
+  const [company, setCompany] = useState<CompanyData>(passedCompany || createEmptyCompany());
+  const [activeCompanyId, setActiveCompanyId] = useState(companyId || passedCompany?.id);
+  const [loading, setLoading] = useState(!passedCompany);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState<ToastState>({ show: false, message: '', type: 'success' });
 
   const showToast = (message: string, type: ToastType = 'success') => {
@@ -38,30 +31,44 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
   };
 
   useEffect(() => {
-    if (!companyId) return;
-
+    if (passedCompany?.id) {
+      setActiveCompanyId(passedCompany.id);
+      setLoading(false);
+      return;
+    }
     const loadCompany = async () => {
       try {
-        const res = await fetch(`${API_BASE}/${companyId}`);
+        const res = await fetch(companyId ? `${API_BASE}/${companyId}` : `${API_BASE}/current`);
         if (!res.ok) throw new Error('Failed to fetch company');
         const data = await res.json();
-        setCompany((prev) => ({ ...prev, ...data }));
+        setActiveCompanyId(data.id);
+        setCompany((prev) => ({
+          ...prev,
+          ...data,
+          description: data.description ?? '',
+          logoUrl: data.logoUrl ?? '',
+          url: data.url ?? '',
+          bio: data.bio ?? '',
+          companyOffers: data.companyOffers ?? '',
+          companyTeam: data.companyTeam ?? '',
+          companyContact: data.companyContact ?? '',
+          socialLinks: data.socialLinks ?? [],
+          photoUrls: data.photoUrls ?? [],
+        }));
       } catch (err) {
         console.warn('Using empty data:', (err as Error).message);
       } finally {
         setLoading(false);
       }
     };
-
     loadCompany();
-  }, [companyId]);
+  }, [companyId, passedCompany]);
 
   const handleFieldChange = <K extends keyof CompanyData>(field: K, value: CompanyData[K]) =>
     setCompany((prev) => ({ ...prev, [field]: value }));
 
   const handleSave = async () => {
-    if (!companyId) return;
-
+    if (!activeCompanyId) return;
     setSaving(true);
     setError(null);
 
@@ -75,6 +82,7 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
       url: company.url?.trim() || null,
       companyOffers: company.companyOffers,
       companyTeam: company.companyTeam,
+      companyContact: company.companyContact || '',
       photoUrls: company.photoUrls,
       industry: company.industry,
       employees: company.employees,
@@ -85,18 +93,33 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
     };
 
     try {
-      const res = await fetch(`${API_BASE}/${companyId}`, {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(`${API_BASE}/${activeCompanyId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updateDto),
+        signal: controller.signal,
       });
-      if (!res.ok) throw new Error((await res.text()) || 'Update failed');
+      window.clearTimeout(timeout);
+      const responseText = await res.text();
+      if (!res.ok) {
+        let message = responseText || `Update failed (${res.status})`;
+        try {
+          message = JSON.parse(responseText).message || message;
+        } catch {
+        }
+        throw new Error(message);
+      }
 
-      const data = await res.json();
+      const data = responseText ? JSON.parse(responseText) : company;
       setCompany((prev) => ({ ...prev, ...data }));
       showToast('Changes saved successfully!', 'success');
+      window.setTimeout(() => navigate('/'), 800);
     } catch (err) {
-      const message = (err as Error).message;
+      const message = (err as Error).name === 'AbortError'
+        ? 'Save timed out. Please check that the backend is running.'
+        : (err as Error).message;
       setError(message);
       showToast(`Failed to save: ${message}`, 'error');
     } finally {
@@ -106,13 +129,9 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
-      <Sidebar user={currentUser} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      <div className="lg:ml-64 min-h-screen flex flex-col transition-all duration-300">
-        <TopBar company={company} loading={loading} onOpenSidebar={() => setIsSidebarOpen(true)} />
-
+      <div className="min-h-screen flex flex-col transition-all duration-300">
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full max-w-5xl mx-auto relative overflow-x-hidden">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e] mb-6">Settings</h1>
-
           <div className="flex gap-6 sm:gap-8 border-b border-gray-200 mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {TABS.map((tab) => (
               <button
@@ -160,6 +179,7 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId, currentUser }) =
               )}
             </>
           )}
+
         </main>
       </div>
 

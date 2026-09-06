@@ -24,6 +24,16 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
+    @GetMapping("/current")
+    public ResponseEntity<Company> getCurrentCompany() {
+        return ResponseEntity.ok(companyService.getCurrentCompany());
+    }
+
+    @PostMapping("/draft")
+    public ResponseEntity<Company> createDraftCompany() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createDraftCompany());
+    }
+
     // get company details by id
     @GetMapping("/{id}")
     public ResponseEntity<Company> getCompany(@PathVariable UUID id) {
@@ -85,5 +95,17 @@ public class CompanyController {
     ) {
         companyService.fireEmployee(companyId, userId);
         return ResponseEntity.ok("Employee Removed Successfully!");
+    }
+
+    @PostMapping("/{id}/upload-photo")
+    public ResponseEntity<String> uploadPhoto(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        // Hand the file to the worker we just built, and get the link back
+        String photoUrl = companyService.uploadCompanyPhoto(id, file);
+
+        // Send the link back to the React website
+        return ResponseEntity.ok(photoUrl);
     }
 }

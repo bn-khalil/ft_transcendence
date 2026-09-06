@@ -1,0 +1,59 @@
+import { apiClient } from "./api";
+import type { Application } from "./Types";
+
+export const createApplication = async (application: Application, resumeFile: File) => {
+
+    const formData = new FormData();
+
+    const jsonBlob = new Blob([JSON.stringify(application)], {
+        type: 'application/json',
+    });
+    try {
+        formData.append('applicationData', jsonBlob);
+        formData.append('resume', resumeFile);
+        const response = await apiClient.post("/offers/applications", formData, {headers:{
+            
+        }});
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+export const getApplicationsByUser = async(userId: string, {page, size}:any, category?: string) => {
+    try {
+        const response = await apiClient.get(`/applications/${userId}`, {params:{
+            page: page,
+            size: size,
+            category: category
+        }})
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+export const getApplicationsByCompany = async(companyId: string, {page, size}:any, category?: string) => {
+    try {
+        const response = await apiClient.get(`/company/${companyId}/applications`, {params:{
+            page: page,
+            size: size,
+            category: category
+        }})
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
+export const getApplication = async(applicationId: string) => {
+    try {
+        const response = await apiClient.get(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
