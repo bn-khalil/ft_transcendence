@@ -28,19 +28,28 @@ function CompanyOnboarding() {
     window.setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
   };
 
-  // First-time only: create a fresh draft company, no need to check for existing data.
+  // Reuse an unfinished draft when one exists; otherwise create the first draft.
   useEffect(() => {
-    fetch(`${API_BASE}/draft`, { method: 'POST' })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to create company draft');
-        return res.json();
-      })
-      .then((data) => {
+    const loadOrCreateDraft = async () => {
+      try {
+        const currentResponse = await fetch(`${API_BASE}/current`);
+        const response = currentResponse.ok
+          ? currentResponse
+          : await fetch(`${API_BASE}/draft`, { method: "POST" });
+
+        if (!response.ok) throw new Error("Failed to load or create a company draft");
+
+        const data = await response.json();
         setActiveCompanyId(data.id);
         setCompany((prev) => ({ ...prev, ...data }));
-      })
-      .catch((err) => showToast((err as Error).message, 'error'))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        showToast((err as Error).message, "error");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadOrCreateDraft();
   }, []);
 
   const handleFieldChange = <K extends keyof CompanyData>(field: K, value: CompanyData[K]) =>
@@ -85,7 +94,7 @@ function CompanyOnboarding() {
       });
       if (!res.ok) throw new Error('Failed to save company');
       showToast('Profile completed successfully!');
-      window.setTimeout(() => navigate('/settings'), 1200);
+      window.setTimeout(() => navigate('/company/setting'), 1200);
     } catch (err) {
       showToast(`Failed to save: ${(err as Error).message}`, 'error');
     } finally {
