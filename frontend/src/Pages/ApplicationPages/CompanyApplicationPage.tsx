@@ -53,11 +53,10 @@ function CompanyApplicationPage() {
 
   return (
         <div className="p-8 h-screen flex flex-col overflow-hidden">
-    {/* Fixed Header Toolbar */}
     <div className="flex items-center justify-between gap-4 mb-6 shrink-0">
         <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Total Applications: <span className='text-global'>{page?.totalItems}</span> </h1>
         <div className="flex items-center gap-2">
-            {/* Search Input */}
+
             <div className="relative">
                 <Search className="w-5 h-5 absolute text-gray-400 left-3 top-1/2 -translate-y-1/2" />
                 <input

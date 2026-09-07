@@ -99,7 +99,7 @@ function UserApplicationPage() {
 
   return (
     <div className="mt-6">
-      <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, Bn</h1>
+      <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, {state.firstname}</h1>
       <p className=" tracking-widest mt-2 px-8">Here is job applications status</p>
       <div className="">
         <nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">

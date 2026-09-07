@@ -65,7 +65,7 @@ function OfferPage() {
 		<div className='relative'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} />  
 			<DetailsOfferSection offer={offer}/>
-            <CompanySection/>
+            <CompanySection offer={offer}/>
             <SimilarJobsSection similarJobs={offers}/>
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
 		</div>
