@@ -62,7 +62,7 @@ services:
     networks:
       - tranceNet
     environment:
-      DB_HOST: db-company-jobs
+      COMPANY_DB_HOST: db-company-jobs
       DB_PORT: 5432
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}

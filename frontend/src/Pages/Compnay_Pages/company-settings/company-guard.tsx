@@ -7,7 +7,16 @@ export function CompanyGuard() {
 
   useEffect(() => {
     fetch(`${API_BASE}/current`)
-      .then((res) => setStatus(res.ok ? 'existing' : 'new'))
+      .then(async (res) => {
+        if (!res.ok) {
+          setStatus('new');
+          return;
+        }
+        const company = await res.json();
+        const completed = Boolean(company.name?.trim())
+          && (company.photoUrls ?? []).filter((url: string) => url?.trim()).length === 3;
+        setStatus(completed ? 'existing' : 'new');
+      })
       .catch(() => setStatus('new'));
   }, []);
 
@@ -19,5 +28,5 @@ export function CompanyGuard() {
     );
   }
 
-  return status === 'existing' ? <Navigate to="/settings" replace /> : <Outlet />;
+  return status === 'existing' ? <Navigate to="/company/setting" replace /> : <Outlet />;
 }

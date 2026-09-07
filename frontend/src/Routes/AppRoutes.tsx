@@ -1,10 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
+import LandingPage from '../Pages/LandingPage.tsx';
 import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/CompanySetting.tsx';
 import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/CompanyOnboarding.tsx';
+import { CompanyGuard } from '../Pages/Compnay_Pages/company-settings/company-guard.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';
 import Gettoken from '../Pages/AuthPages/Gettoken.tsx';
@@ -55,13 +57,17 @@ function AppRoutes() {
                     </Route>
 
                     {/* and the once here for company  */}
+
+                    <Route path='/company/profile' element={<CompanyGuard/>}>
+                        <Route index element={<CompanyOnboarding/>}/>
+                    </Route>
+
                     <Route element={<CompanyLayout/>}>
                         <Route path='/applications' element={<CompanyApplicationPage/>}/>
                         <Route path='/company/offers' element={<ListCompanyPage/>}/>
                         <Route path='/company/dashboard'/>
                         <Route path='/company/chats'/>
-                        <Route path='/company/profile'/>
-                        <Route path='/company/setting' />
+                        <Route path='/company/setting' element={<CompanySettings/>} />
                         <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
                         <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
                     </Route>
