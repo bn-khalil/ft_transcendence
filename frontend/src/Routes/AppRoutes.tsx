@@ -54,8 +54,12 @@ function ProtectedSignin() {
 
     const role = useDataStore((state) => state.role)
 
-    if (role) {
-        return <Navigate to="/" replace />;
+    if (role === "USER") {
+        return <Navigate to="/jobs" replace />;
+    }
+
+    if (role === "COMPANY") {
+        return <Navigate to="/company/offers" replace />;
     }
 
     return <Outlet />;
@@ -70,17 +74,19 @@ function AppRoutes() {
                     <Route element={<ProtectedSignin />}>
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
+
+                        <Route element={<MainLayoutNavbar />}>
+                            <Route index element={<LandingPage />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true}  />} />
+                            <Route path='/offer/:id' element={<OfferPage />} />
+
+                            {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                        </Route>
                     </Route>
 
                     <Route path="/gettoken" element={<Gettoken />} />
 
-                    <Route element={<MainLayoutNavbar />}>
-                        <Route index element={<LandingPage />} />
-                        <Route path="/find-jobs" element={<SearchOfferPage />} />
-                        <Route path='/offer/:id' element={<OfferPage />} />
 
-                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
-                    </Route>
 
                     {/* this routes here should be visible to user only */}
 
@@ -88,14 +94,14 @@ function AppRoutes() {
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30'  />} />
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
                             <Route path='/@me/profile' />
-                            <Route path='/dashboard' />
+                            <Route path='/dashboard'/>
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' />
-                            <Route path='/offer/:id' element={<OfferPage />} />
+                            <Route path='/job/:id' element={<OfferPage />} />
                             <Route path="/LoginSettings" element={<LoginSettings />} />
                         </Route>
                     </Route>
@@ -108,7 +114,8 @@ function AppRoutes() {
                             <Route path='/company/dashboard' />
                             <Route path='/company/chats' />
                             <Route path='/company/profile' />
-                            <Route path='/company/setting' />
+                            <Route path='/company/settings' />
+                            <Route path='/company/help-center' />
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
                         </Route>

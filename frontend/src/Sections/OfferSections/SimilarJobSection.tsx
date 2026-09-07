@@ -18,7 +18,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
       navigate(`/job/${jobId}`)
   };
   return (
-    <section className="relative overflow-hidden w-full bg-orange-50/50 py-16 max-md:p-4">
+    <section className="relative overflow-hidden w-full bg-global/5 py-16 max-md:p-4">
 
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 right-0 -top-90 -translate-y-90 -skew-y-40"></div>
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>

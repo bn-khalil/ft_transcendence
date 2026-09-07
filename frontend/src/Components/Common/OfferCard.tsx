@@ -2,16 +2,17 @@
 import { useNavigate } from 'react-router-dom'
 import type { Offer } from '../../Services/Types'
 import Button from './Button'
+import useDataStore from '../../Pages/AuthPages/store'
 
 export interface OfferCardProps{
   onClick: any,
   offer:Offer
 }
 
-const user = 0; // must check user sined to show page in an other way
+
 
 function OfferCard({offer, onClick}:OfferCardProps) {
-
+  const user = useDataStore(state=>state)
   const navigate = useNavigate();
 
   return (
