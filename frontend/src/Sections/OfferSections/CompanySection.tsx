@@ -1,4 +1,37 @@
-const  CompanySection = () => {
+import { useEffect, useState } from "react";
+import { getCompanyById } from "../../Services/CompanyService";
+import { HttpStatusCode } from "axios";
+import type { Offer } from "../../Services/Types";
+
+export interface CompanyDto {
+  id:string;
+  name: string;
+  description?: string;
+  logoUrl?: string;
+  bio?: string;
+  url?: string;
+  socialLinks: string[];
+  photoUrls: string[];
+  industry?: string;
+}
+
+const  CompanySection = ({offer}: {offer :Offer}) => {
+  const [company, setCompany] = useState<CompanyDto>();
+
+  const handleCompanyDetail = async () => {
+    try {
+      const response = await getCompanyById(offer.companyId);
+      if (response && response.status == HttpStatusCode.Ok)
+          setCompany(response.data.content);
+    } catch (error) {
+      
+    }
+  }
+
+  useEffect(()=> {
+    handleCompanyDetail();
+  }, [])
+
   return (
     <section className="md:w-[75%] xl:w-[65%] 2xl:w-[50%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 border-t border-slate-200">
       <div className="mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
@@ -10,18 +43,16 @@ const  CompanySection = () => {
             </div>
             
             <div>
-              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">Stripe</h2>
+              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">{company?.name.charAt(0).toUpperCase()}</h2>
               <a href="#" className=" items-center gap-2 text-orange-500 hover:text-orange-600 text-sm transition-colors pt-2" >
-                Read more about Stripe 
+                Read more about {company?.name.charAt(0).toUpperCase()} 
                 <span className="text-lg">→</span>
               </a>
             </div>
           </div>
 
           <p className=" text-sm md:text-base leading-relaxed">
-            Stripe is a technology company that builds economic infrastructure for the internet. 
-            Businesses of every size—from new startups to public companies—use our software to accept 
-            payments and manage their businesses online.
+            {company?.description?.charAt(0).toUpperCase()}
           </p>
         </div>
 

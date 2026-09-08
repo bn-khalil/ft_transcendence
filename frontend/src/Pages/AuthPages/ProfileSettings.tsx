@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 
 export default function ProfileSettings() {
 	const role = useDataStore((state) => state.role)
-	const id = useDataStore((state) => state.id)
 	const [userRole, setUserRole] = useState(role)
 	const firstname = useDataStore((state) => state.firstname)
 	const lastname = useDataStore((state) => state.lastname)
@@ -15,11 +14,7 @@ export default function ProfileSettings() {
 	const date = useDataStore((state) => state.date)
 	const number = useDataStore((state) => state.number)
 	const image = useDataStore((state) => state.image)
-	const updateId = useDataStore((state) => state.updateId)
-	const updateUsername = useDataStore((state) => state.updateUsername)
-	const updateEmail = useDataStore((state) => state.updateEmail)
 	const updateRole = useDataStore((state) => state.updateRole)
-	const updateGauth = useDataStore((state) => state.updateGauth)
 	const updateFirstname = useDataStore((state) => state.updateFirstname)
 	const updateLastname = useDataStore((state) => state.updateLastname)
 	const updateGender = useDataStore((state) => state.updateGender)
@@ -47,12 +42,8 @@ export default function ProfileSettings() {
 
 		getAuthProfile()
 			.then((response) => {
-				updateId(response.data.id)
-				updateUsername(response.data.username)
-				updateEmail(response.data.email)
 				updateRole(response.data.role)
 				setUserRole(response.data.role)
-				updateGauth(response.data.gauth)
 			})
 			.catch((error) => {
 				console.error(error);
@@ -112,11 +103,8 @@ export default function ProfileSettings() {
 
 		getAuthProfile()
 			.then((response) => {
-				updateUsername(response.data.username)
-				updateEmail(response.data.email)
 				updateRole(response.data.role)
 				setUserRole(response.data.role)
-				updateGauth(response.data.gauth)
 			})
 			.catch((error) => {
 				console.error(error);
@@ -127,341 +115,150 @@ export default function ProfileSettings() {
 	}
 
 	return (
-		<div className="min-h-screen w-full flex text-black bg-gray-50">
+		<div className="min-h-screen w-full flex bg-gray-50 bg-white">
 
-			{/* Main content */}
-			<div className="w-full lg:w-5/6 min-h-screen">
+			<div className="w-full min-h-screen bg-white">
 
-				<div className="w-full h-px bg-gray-500"></div>
+				<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50 bg-white">
 
-				{/* Settings content */}
-				<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50">
+					<nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
+						<span className="text-orange-400" >My Profile</span>
+						<Link to="/LoginSettings"> Login Details </Link>
+					</nav>
 
-					{/* Tabs */}
-					<div className="flex items-center gap-6 sm:gap-8 font-bold mb-4">
-
-						<p className="text-orange-400">
-							My Profile
-						</p>
-
-						<Link
-							className="text-gray-500"
-							to="/LoginSettings"
-						>
-							Login Details
-						</Link>
-
+					<div className="py-6 border-b border-slate-200 font-medium w-full">
+						<p className="text-xl text-slate-900 font-bold tracking-tight px-8"> Basic Information </p>
+						<p className="tracking-widest mt-2 px-8"> This is your personal information that you can update anytime. </p>
 					</div>
 
-					<div className="w-full h-px bg-gray-500"></div>
 
-
-					{/* Basic Information */}
-					<div className="py-6">
-
-						<p className="font-bold text-lg">
-							Basic Information
-						</p>
-
-						<p className="text-gray-500 mt-1">
-							This is your personal information that you can update anytime.
-						</p>
-
-					</div>
-
-					<div className="w-full h-px bg-gray-500"></div>
-
-
-					{/* Profile Photo */}
-					<div className="py-6">
+					<div className="py-6 border-b border-slate-200 font-medium w-full">
 
 						<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
 
-							{/* Description */}
 							<div className="w-full lg:w-1/3">
-
-								<p className="font-bold pb-3">
-									Profile Photo
-								</p>
-
-								<p className="text-gray-500">
-									This image will be shown publicly
-								</p>
-
-								<p className="text-gray-500">
-									as your profile picture,
-								</p>
-
-								<p className="text-gray-500">
-									it will help recruiters recognize you!
-								</p>
-
+								<p className="text-xl text-slate-900 font-bold tracking-tight px-8"> Profile Photo </p>
+								<p className="tracking-widest mt-2 px-8"> This image will be shown publicly </p>
+								<p className="tracking-widest mt-2 px-8"> as your profile picture, </p>
+								<p className="tracking-widest mt-2 px-8"> it will help recruiters recognize you! </p>
 							</div>
 
 
-							{/* Image + Upload */}
 							<div className="w-full lg:w-2/3 flex flex-col sm:flex-row items-center gap-6 lg:gap-10">
-
-								{/* Avatar */}
 								<div className="avatar shrink-0">
-
 									<div className="ring-orange-400 ring-offset-base-100 w-28 sm:w-30 rounded-full ring-2 ring-offset-2">
-
-										<img
-											className="ring-orange-400 ring-offset-base-100 w-28 sm:w-30 rounded-full ring-2 ring-offset-2"
-											src={
-												image.includes("http")
-													? image
-													: `http://127.0.0.1:3000/public/${image}`
-											}
-											alt="Profile"
-										/>
-
+										<img className="ring-orange-400 ring-offset-base-100 w-28 sm:w-30 rounded-full ring-2 ring-offset-2"
+											src={image.includes("http") ? image : `http://127.0.0.1:3000/public/${image}`} />
 									</div>
-
 								</div>
-
-
-								{/* Upload box */}
 								<div className="w-full md:max-w-120 min-h-40 border-2 border-orange-400 rounded-2xl flex flex-col items-center justify-center p-5">
-
-									<label
-										htmlFor="file-upload"
-										className="w-full flex flex-col items-center justify-center text-center cursor-pointer"
-									>
-
-										<p>
-											<span className="text-orange-400">
-												Click to replace
-											</span>{" "}
-											or drag and drop
-										</p>
-
-										<p className="text-sm text-gray-500 mt-2">
-											SVG, PNG, JPG or GIF (max. 400 x 400px)
-										</p>
-
+									<label htmlFor="file-upload" className="w-full flex flex-col items-center justify-center text-center cursor-pointer">
+										<p><span className="text-orange-400">Click to replace</span>{" "}or drag and drop</p>
+										<p className="text-sm text-gray-500 mt-2"> SVG, PNG, JPG or GIF (max. 400 x 400px) </p>
 									</label>
-
 									<input
 										{...register("file", { required: "image is required" })}
 										type="file"
-										id="file-upload"
 										className="hidden"
 									/>
-
-									{errors.file && (
-										<p role="alert" className="text-red-400 mt-2">
-											{/* {{ errors.file.message }} */}
-											image is required
-										</p>
-									)}
-
+									{errors.file && (<p role="alert" className="text-red-400 mt-2">image is required</p>)}
 								</div>
-
 							</div>
 
 						</div>
 
 					</div>
 
-
-					<div className="w-full h-px bg-gray-500"></div>
-
-
-					{/* Personal Details */}
-					<div className="py-6">
+					<div className="py-6 border-b border-slate-200 font-medium w-full">
 
 						<div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
 
-							{/* Section title */}
 							<div className="w-full lg:w-1/3">
-
-								<p className="font-bold text-lg">
-									Personal Details
-								</p>
-
+								<p className="text-xl text-slate-900 font-bold tracking-tight px-8"> Personal Details</p>
 							</div>
 
-
-							{/* Form */}
 							<div className="w-full lg:w-2/3 flex flex-col gap-6">
 
-								{/* First name */}
 								<div className="flex flex-col items-start gap-2 w-full">
-
-									<label htmlFor="firstname">
-										First Name
-									</label>
-
+									<label className="text-lg font-bold tracking-tight"> First Name </label>
 									<input
 										id="firstname"
 										defaultValue={firstname}
 										{...register("firstname", {
 											required: "firstname is required",
-											minLength: {
-												value: 4,
-												message: "firstname must be at least 4 characters",
-											},
-
-											maxLength: {
-												value: 20,
-												message: "firstname must not exceed 20 characters",
-											}
+											minLength: { value: 4, message: "firstname must be at least 4 characters", },
+											maxLength: { value: 20, message: "firstname must not exceed 20 characters", }
 										})}
 										type="text"
-										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
-										placeholder={
-											firstname
-												? firstname
-												: "Enter Your First Name"
-										}
+										className="w-full md:max-w-160 h-14 border border-gray-500 px-4 placeholder:text-gray-400 text-lg tracking-tight"
+										placeholder={firstname ? firstname : "Enter Your First Name"}
 									/>
-
-									{errors.firstname && (
-										<p role="alert" className="text-red-400 text-sm">
-											{errors.firstname.message}
-										</p>
-									)}
-
+									{errors.firstname && (<p role="alert" className="text-red-400 text-sm"> {errors.firstname.message} </p>)}
 								</div>
 
 
-								{/* Last name */}
 								<div className="flex flex-col items-start gap-2 w-full">
-
-									<label htmlFor="lastname">
-										Last Name
-									</label>
-
+									<label className="text-lg font-bold tracking-tight">Last Name</label>
 									<input
 										id="lastname"
 										defaultValue={lastname}
 										{...register("lastname", {
 											required: "lastname is required",
-											minLength: {
-												value: 4,
-												message: "lastname must be at least 4 characters",
-											},
-
-											maxLength: {
-												value: 20,
-												message: "lastname must not exceed 20 characters",
-											}
+											minLength: { value: 4, message: "lastname must be at least 4 characters", },
+											maxLength: { value: 20, message: "lastname must not exceed 20 characters", }
 										})}
 										type="text"
-										className="w-full md:max-w-160 h-14 border border-gray-500 rounded-md px-4 placeholder:text-gray-400"
-										placeholder={
-											lastname
-												? lastname
-												: "Enter Your Last Name"
-										}
+										className="w-full md:max-w-160 h-14 border border-gray-500 px-4 placeholder:text-gray-400 text-lg tracking-tight"
+										placeholder={lastname ? lastname : "Enter Your Last Name"}
 									/>
-
-									{errors.lastname && (
-										<p role="alert" className="text-red-400 text-sm">
-											{errors.lastname.message}
-										</p>
-									)}
-
+									{errors.lastname && (<p role="alert" className="text-red-400 text-sm">{errors.lastname.message}</p>)}
 								</div>
 
 
-								{/* Phone */}
 								<div className="flex flex-col items-start gap-2 w-full">
-
-									<label htmlFor="number">
-										Phone Number
-									</label>
-
+									<label className="text-lg font-bold tracking-tight">Phone Number</label>
 									<input
 										id="number"
 										defaultValue={number}
 										{...register("number", {
 											required: "number is required",
-											pattern: {
-												value: /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/,
-												message: "Phone number must contain only numbers",
-											},
+											pattern: { value: /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/, message: "Phone number must contain only numbers", },
 										})}
 										type="text"
-										className="w-full h-14 border md:max-w-160 border-gray-500 rounded-md px-4 placeholder:text-gray-400"
-										placeholder={
-											number
-												? number
-												: "Enter Your Phone Number"
-										}
+										className="w-full h-14 border md:max-w-160 border-gray-500 px-4 placeholder:text-gray-400 text-lg tracking-tight"
+										placeholder={number ? number : "Enter Your Phone Number"}
 									/>
-
-									{errors.number && (
-										<p role="alert" className="text-red-400 text-sm">
-											{errors.number.message}
-										</p>
-									)}
-
+									{errors.number && (<p role="alert" className="text-red-400 text-sm">{errors.number.message}</p>)}
 								</div>
 
 
-								{/* Date + Gender */}
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:max-w-160">
-
-									{/* Date */}
 									<div className="flex flex-col items-start gap-2">
 
-										<label htmlFor="date">
-											Date of Birth
-										</label>
-
+										<label className="text-lg font-bold tracking-tight">Date of Birth</label>
 										<input
 											id="date"
 											defaultValue={date?.split("T")[0]}
-											{...register("date", {
-												required: "date is required",
-											})}
+											{...register("date", { required: "date is required", })}
 											type="date"
-											className="w-full h-14 border border-gray-500 rounded-md px-4"
+											className="w-full h-14 border border-gray-500 px-4 text-lg tracking-tight"
 										/>
-										{errors.date && (
-											<p role="alert" className="text-red-400 text-sm">
-												{errors.date.message}
-											</p>
-										)}
+										{errors.date && (<p role="alert" className="text-red-400 text-sm">{errors.date.message}</p>)}
 
 									</div>
 
-
-									{/* Gender */}
 									<div className="flex flex-col items-start gap-2">
-
-										<label htmlFor="gender">
-											Gender
-										</label>
-
+										<label className="text-lg font-bold tracking-tight">Gender</label>
 										<select
 											id="gender"
 											defaultValue={gender}
-											{...register("gender", {
-												required: "gender is required",
-											})}
-											className="w-full h-14 border border-gray-500 rounded-md px-4"
+											{...register("gender", { required: "gender is required", })}
+											className="w-full h-14 border border-gray-500 px-4 text-lg tracking-tight"
 										>
-
-											<option value="male">
-												Male
-											</option>
-
-											<option value="female">
-												Female
-											</option>
-
+											<option value="male">Male</option>
+											<option value="female">Female</option>
 										</select>
-
-										{errors.gender && (
-											<p role="alert" className="text-red-400 text-sm">
-												{errors.gender.message}
-											</p>
-										)}
-
+										{errors.gender && (<p role="alert" className="text-red-400 text-sm">{errors.gender.message}</p>)}
 									</div>
 
 								</div>
@@ -472,89 +269,44 @@ export default function ProfileSettings() {
 
 					</div>
 
-
-					<div className="w-full h-px bg-gray-500"></div>
-
-
-					{/* Account Type */}
-					<div className="py-6">
+					<div className="py-6 border-b border-slate-200 font-medium w-full">
 
 						<div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
 
-							{/* Description */}
 							<div className="w-full lg:w-1/3">
-
-								<p className="font-bold text-lg">
-									Account Type
-								</p>
-
-								<p className="text-gray-500">
-									You can update your account type
-								</p>
-
+								<p className="text-xl text-slate-900 font-bold tracking-tight px-8"> Account Type </p>
+								<p className="tracking-widest mt-2 px-8"> You can update your account type </p>
 							</div>
 
 
-							{/* Radio buttons */}
 							<div className="w-full lg:w-2/3 flex flex-col gap-6">
-
-								{/* Job Seeker */}
-								<div className="flex items-start gap-4">
-
+								<div className="flex items-center gap-4">
 									<input
+										className="mb-7 appearance-none w-5 h-5 rounded-full border-2 border-gray-400 checked:border-orange-400 checked:bg-orange-400 checked:shadow-[inset_0_0_0_2px_white] cursor-pointer"
 										type="radio"
-										name="radio-8"
-										className="radio radio-warning mt-1"
 										value="USER"
 										checked={userRole === "USER"}
-										onChange={(e) =>
-											// updateRole(e.target.value)
-											setUserRole(e.target.value)
-										}
+										onChange={(e) => setUserRole(e.target.value)}
 									/>
-
 									<div>
-
-										<p className="font-medium">
-											Job Seeker
-										</p>
-
-										<p className="text-gray-500">
-											Looking for a job
-										</p>
-
+										<p className="text-lg font-bold tracking-tight">Job Seeker</p>
+										<p className="text-lg tracking-tight">Looking for a job</p>
 									</div>
-
 								</div>
 
 
-								{/* Company */}
-								<div className="flex items-start gap-4">
-
+								<div className="flex items-center gap-4">
 									<input
+										className="mb-7 appearance-none w-5 h-5 rounded-full border-2 border-gray-400 checked:border-orange-400 checked:bg-orange-400 checked:shadow-[inset_0_0_0_2px_white] cursor-pointer"
 										type="radio"
-										name="radio-8"
-										className="radio radio-warning mt-1"
 										value="COMPANY"
 										checked={userRole === "COMPANY"}
-										onChange={(e) =>
-											// updateRole(e.target.value)
-											setUserRole(e.target.value)
-										}
+										onChange={(e) => setUserRole(e.target.value)}
 									/>
-
 									<div>
-
-										<p className="font-medium">
-											Company
-										</p>
-
-										<p className="text-gray-500">
-											Hiring, sourcing candidates, or posting jobs
-										</p>
-
+										<p className="text-lg font-bold tracking-tight">Company</p>
+										<p className="text-lg tracking-tight">Hiring, sourcing candidates, or posting jobs</p>
 									</div>
-
 								</div>
 
 							</div>
@@ -563,17 +315,9 @@ export default function ProfileSettings() {
 
 					</div>
 
-
-					<div className="w-full h-px bg-gray-500"></div>
-
-
-					{/* Save */}
 					<div className="flex items-center justify-end w-full py-6">
 
-						<button
-							onClick={handleSubmit(onSubmit)}
-							className="bg-orange-400 text-white font-bold w-full sm:w-50 h-14 rounded-md"
-						>
+						<button onClick={handleSubmit(onSubmit)} className="bg-orange-400 text-white w-full sm:w-50 h-14 text-lg font-bold tracking-tight">
 							Save Profile
 						</button>
 

@@ -1,3 +1,5 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import LandingPage from "../Pages/LandingPage.tsx";
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/LandingPage.tsx';
@@ -21,6 +23,52 @@ import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx
 import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 import Message from '../Components/Common/Message.tsx';
 import { MessageProvider } from '../context/MessageContext.tsx';
+import { getAuthProfile } from '../network/lib/auth.ts';
+import { useEffect, useState } from 'react';
+import useDataStore from '../Pages/AuthPages/store.ts';
+
+
+function ProtectedRoute() {
+
+    const role = useDataStore((state) => state.role)
+
+    if (!role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    return <Outlet />;
+}
+
+function RoleRoute({ allowedRoles }) {
+
+    const role = useDataStore((state) => state.role)
+
+    if (!role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (!allowedRoles.includes(role)) {
+        return <Navigate to="/unauthorized" replace />;
+    }
+
+    return <Outlet />;
+}
+
+
+function ProtectedSignin() {
+
+    const role = useDataStore((state) => state.role)
+
+    if (role === "USER") {
+        return <Navigate to="/jobs" replace />;
+    }
+
+    if (role === "COMPANY") {
+        return <Navigate to="/company/offers" replace />;
+    }
+
+    return <Outlet />;
+}
 
 function AppRoutes() {
 
@@ -28,51 +76,57 @@ function AppRoutes() {
         <MessageProvider>
             <BrowserRouter>
                 <Routes>
-                        <Route path="/accounts/login" element={<Signin/>} />
-                        <Route path="/accounts/register" element={<Signup/>} />
-                        <Route path="/gettoken" element={<Gettoken/>} />
-                        <Route path="/settings" element={<ProfileSettings/>} />
-                        <Route path="/LoginSettings" element={<LoginSettings/>} />
+                    <Route element={<ProtectedSignin />}>
+                        <Route path="/accounts/login" element={<Signin />} />
+                        <Route path="/accounts/register" element={<Signup />} />
 
-                    <Route element={<MainLayoutNavbar/>}>
-                        <Route index element={<LandingPage />} />
-                        <Route path="/find-jobs" element={<SearchOfferPage/>} />
-                        <Route path="/job/:id" element={<OfferPage/>} />
+                        <Route element={<MainLayoutNavbar />}>
+                            <Route index element={<LandingPage />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true}  />} />
+                            <Route path='/offer/:id' element={<OfferPage />} />
 
-                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                            {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                        </Route>
                     </Route>
 
+                    <Route path="/gettoken" element={<Gettoken />} />
+
+
+
                     {/* this routes here should be visible to user only */}
-                    
-                    <Route element={<UserLayout/>}>
-                        <Route path='/@me/applications' element={<UserApplicationPage/>}/>
-                        <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
-                        <Route path='/companies'/>
-                        <Route path='/@me/chats' />
-                        <Route path='/@me/profile' />
-                        <Route path='/dashboard'/>
-                        <Route path='/settings'/>
-                        <Route path='/help-center'/>
-                        <Route path='/offer/:id' element={<OfferPage/>}/>
+
+
+                    <Route element={<RoleRoute allowedRoles={["USER"]} />}>
+                        <Route element={<UserLayout />}>
+                            <Route path='/@me/applications' element={<UserApplicationPage />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30'  />} />
+                            <Route path='/companies' />
+                            <Route path='/@me/chats' />
+                            <Route path='/@me/profile' />
+                            <Route path='/dashboard'/>
+                            <Route path='/settings' element={<ProfileSettings />} />
+                            <Route path='/help-center' />
+                            <Route path='/job/:id' element={<OfferPage />} />
+                            <Route path="/LoginSettings" element={<LoginSettings />} />
+                        </Route>
                     </Route>
 
                     {/* and the once here for company  */}
-
-                    <Route path='/company/profile' element={<CompanyGuard/>}>
-                        <Route index element={<CompanyOnboarding/>}/>
+                    <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                        <Route element={<CompanyLayout />}>
+                            <Route path='/applications' element={<CompanyApplicationPage />} />
+                            <Route path='/company/offers' element={<ListCompanyPage />} />
+                            <Route path='/company/dashboard' />
+                            <Route path='/company/chats' />
+                            <Route path='/company/profile' />
+                            <Route path='/company/settings' />
+                            <Route path='/company/help-center' />
+                            <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
+                            <Route path='/company/offer/create' element={<CreateOfferPage />} />
+                        </Route>
                     </Route>
 
-                    <Route element={<CompanyLayout/>}>
-                        <Route path='/applications' element={<CompanyApplicationPage/>}/>
-                        <Route path='/company/offers' element={<ListCompanyPage/>}/>
-                        <Route path='/company/dashboard'/>
-                        <Route path='/company/chats'/>
-                        <Route path='/company/setting' element={<CompanySettings/>} />
-                        <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
-                        <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
-                    </Route>
-
-                    <Route path="*" element={<PageNotFound/>} />
+                    <Route path="*" element={<PageNotFound />} />
                 </Routes>
             </BrowserRouter>
         </MessageProvider>

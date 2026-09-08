@@ -5,31 +5,34 @@ function Message({ type, message, title, isOpen }: MessageProps) {
   const isSuccess = type === 'success';
 
   return (
+  <div
+    className={`fixed flex items-start gap-3.5 min-w-[320px] max-w-md right-6 top-6 z-50 p-4 bg-white border rounded-xl shadow-xl transition-all duration-500 ease-out select-none ${
+      isOpen
+        ? 'translate-x-0 opacity-100'
+        : 'translate-x-12 opacity-0 pointer-events-none'
+    } ${isSuccess ? 'border-emerald-100' : 'border-rose-100'}`}
+  >
     <div
-      className={`fixed flex flex-col min-w-70 right-6 top-6 z-50 px-5 py-3 border rounded-md shadow-sm transition-all duration-700 ease-in-out select-none ${
-        isOpen
-          ? 'translate-x-0 opacity-100'
-          : 'translate-x-[130%] opacity-0 pointer-events-none'
-      } ${
-        isSuccess
-          ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-          : 'bg-rose-50 border-rose-200 text-rose-500'
+      className={`p-2 rounded-lg shrink-0 ${
+        isSuccess ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
       }`}
     >
       {isSuccess ? (
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <h1 className="text-emerald-600 font-semibold tracking-wider text-base">{title}</h1>
-        </div>
+        <CheckCircle2 className="w-5 h-5" />
       ) : (
-        <div className="flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />
-          <h1 className="text-rose-500 font-semibold tracking-wider text-base">{title}</h1>
-        </div>
+        <AlertCircle className="w-5 h-5" />
       )}
-
-      <p className="text-xs ml-7 tracking-wide mt-1">{message}</p>
     </div>
+
+    <div className="flex-1 pt-0.5">
+      <h3 className="text-sm font-semibold text-slate-800 leading-none">
+        {title}
+      </h3>
+      <p className="text-xs text-slate-500 mt-1.5 leading-relaxed font-normal">
+        {message}
+      </p>
+    </div>
+  </div>
   );
 }
 

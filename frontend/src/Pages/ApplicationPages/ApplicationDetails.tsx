@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { Application } from "../../Services/Types";
+import type { Application, InterviewDto } from "../../Services/Types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
@@ -10,6 +10,9 @@ import ApplicationResumeSection from "../../Sections/ApplicationSections/Applica
 import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
 import useDataStore from "../AuthPages/store";
+import { getUserProfileWithID } from "../../network/lib/user";
+import { statues } from "../../constants/Filters";
+import { getInterviewWithApplicationId } from "../../Services/InterviewService";
 
 // import {  
 //   ChevronDown, 
@@ -32,20 +35,58 @@ function ApplicationDetails() {
     const {id} = useParams();
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
+    const [stage, setStage] = useState<number>(0);
+    const [user, setUser] = useState();
+    const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
+    const [interview, setInterview] = useState<InterviewDto>();
+
 
     const applicationDetails = async () => {
+
         try {
             if (!id)
                 return; 
             const response = await getApplication(id);
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
+                getInterview(response?.data?.id);
                 setLoading(false)
+                getUser(response?.data?.userId)
+                handleStage(response?.data?.reviewProcess);
             }
-            console.log(response);
         } catch (error: any) {}
     }
 
+    const getInterview = async(applicationId: string)=> {
+        try {
+            const response = await getInterviewWithApplicationId(applicationId);
+            if (response && response.status == HttpStatusCode.Ok){
+                setInterview(response.data)
+            }
+        } catch (error: any) {}
+    }
+
+    const getUser = async (id: number) => {
+
+        try {
+            if (!id)
+                return;
+            const response = await getUserProfileWithID({id: id});
+            if (response && response.status == HttpStatusCode.Ok){
+                setUser(response?.data);
+                console.log(response)
+            }
+            
+        } catch (error: any) {}
+    }
+
+    const handleStage = (reviewProcess: string) =>{
+        statues.map((status, idx)=>{
+        if (status === reviewProcess)
+            setCurrentStageIndex(idx);
+            setStage(idx)
+        })
+    }
 
     useEffect(()=>{
         applicationDetails();
@@ -58,31 +99,31 @@ function ApplicationDetails() {
             case 'resume':
                 return <ApplicationResumeSection pdf={subject}/>
             case 'progress':
-                return <ApplicationProcess/>
+                return <ApplicationProcess interview={interview} setInterview={setInterview} setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default :
                 return <ApplicationInfoSection/>
         }
     }
 
   return (
-    <div className='p-8 h-screen w-full flex flex-col overflow-hidden'>
-        <div className="flex items-center justify-between gap-4 mb-6">
+    <div className='p-8 h-[93vh] w-full grid grid-rows-15'>
+        <div className=" row-span-1 flex items-center justify-between gap-4 mb-6">
             <div className=" inline-flex text-slate-900 items-center gap-4">
                 <ArrowLeft onClick={()=>navigate(-1)} className=" cursor-pointer"/>
                 <h1 className="text-lg font-bold tracking-wider">Applicant Details</h1>
             </div>
         </div>
 
-        <div className="grid grid-cols-1 h-[89%] w-full lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-4 xl:col-span-3.5 bg-white border h-full border-gray-200 p-4 space-y-6">
+        <div className="grid row-span-14 grid-cols-1  w-full h-full lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 xl:col-span-3.5 border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
-                    <img
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
-                    alt="Jerome Bell"
-                    className="w-16 h-16 rounded-full object-cover shrink-0"
-                    />
+                        <img
+                        src={user && user?.image}
+                        alt="Jerome Bell"
+                        className="w-16 h-16 rounded-full object-cover shrink-0"
+                        />
                     <div>
-                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">Jerome Bell</h2>
+                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">{user && user?.username}</h2>
                     <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5">Product Designer</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
@@ -109,10 +150,10 @@ function ApplicationDetails() {
                         </span>
                     </div>
                     <div className="grid grid-cols-4 gap-0.5 h-2">
-                        <div className="bg-global"></div>
-                        <div className="bg-global"></div>
-                        <div className="bg-global"></div>
-                        <div className="bg-gray-200"></div>
+                        <div className={`${currentStageIndex >= 0?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 1?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 2?"bg-global":"bg-gray-200"}`}></div>
+                        <div className={`${currentStageIndex >= 3?"bg-global":"bg-gray-200"}`}></div>
                     </div>
                 </div>
 
