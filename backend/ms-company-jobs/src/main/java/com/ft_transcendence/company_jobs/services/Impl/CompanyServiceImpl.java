@@ -3,116 +3,144 @@ package com.ft_transcendence.company_jobs.services.Impl;
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
-import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.MemberRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
+import io.minio.Http;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.ArrayList;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 import java.util.UUID;
 
-
 @Service
 public class CompanyServiceImpl implements CompanyService {
+
     private final CompanyRepository companyRepository;
     private final MemberRepository memberRepository;
+    private final MinioClient minioClient;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository, MemberRepository memberRepository) {
-        this.companyRepository = companyRepository;
-        this.memberRepository = memberRepository;
+    @Value("${minio.bucket-name}") private String bucketName;
+    @Value("${minio.public-url}") private String publicUrl;
+    @Value("${minio.access-key}") private String minioAccessKey;
+    @Value("${minio.secret-key}") private String minioSecretKey;
+
+    public CompanyServiceImpl(CompanyRepository cRepo, MemberRepository mRepo, MinioClient minio) {
+        this.companyRepository = cRepo;
+        this.memberRepository = mRepo;
+        this.minioClient = minio;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Company getCompanyById(UUID id) {
-        return companyRepository.findById(id).orElseThrow(
-                () -> new NotFoundException("Company not found with ID: " + id));
+        return companyRepository.findById(id).get(); 
     }
 
     @Override
-    @Transactional
-    public Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto) {
-        return companyRepository.save(applyProfileChanges(getCompanyById(id), updateDto));
+    public Company getCurrentCompany() {
+        return companyRepository.findAll().get(0); 
     }
 
     @Override
-    @Transactional
-    public Company createCompany(CompanyUpdateDto companyDto) {
-        if (companyDto.name() == null || companyDto.name().isBlank()) {
-            throw new IllegalArgumentException("company name is required");
-        }
-        return companyRepository.save(applyProfileChanges(new Company(), companyDto));
-    }
-    private Company applyProfileChanges(Company existingCompany, CompanyUpdateDto updateDto) {
-        if (updateDto.name() != null)
-            existingCompany.setName(updateDto.name());
-        if (updateDto.description() != null)
-            existingCompany.setDescription(updateDto.description());
-        if (updateDto.logoUrl() != null)
-            existingCompany.setLogoUrl(updateDto.logoUrl());
-        if (updateDto.bio() != null)
-            existingCompany.setBio(updateDto.bio());
-        if (updateDto.url() != null)
-            existingCompany.setUrl(updateDto.url());
-        if (updateDto.companyTeam() != null)
-            existingCompany.setCompanyTeam(updateDto.companyTeam());
-        if (updateDto.industry() != null)
-            existingCompany.setIndustry(updateDto.industry());
-        if (updateDto.employees() != null)
-            existingCompany.setEmployees(updateDto.employees());
-        if (updateDto.foundedDate() != null)
-            existingCompany.setFoundedDate(updateDto.foundedDate());
-        existingCompany.setSocialLinks(replaceList(existingCompany.getSocialLinks(), updateDto.socialLinks()));
-        return existingCompany;
-    }
-
-    private List<String> replaceList(List<String> currentValues, List<String> newValues) {
-        if (newValues == null) {
-            return currentValues;
-        }
-        if (currentValues == null) {
-            return new ArrayList<>(newValues);
-        }
-        currentValues.clear();
-        currentValues.addAll(newValues);
-        return currentValues;
+    public Company createDraftCompany() {
+        return companyRepository.save(new Company());
     }
 
     @Override
-    @Transactional
+    public Company createCompany(CompanyUpdateDto dto) {
+        Company c = new Company();
+        c.setName(dto.name());
+        c.setDescription(dto.description());
+        c.setLogoUrl(dto.logoUrl());
+        c.setPhotoUrls(dto.photoUrls());
+        c.setSocialLinks(dto.socialLinks());
+        return companyRepository.save(c);
+    }
+
+    @Override
     public Company createCompany(Company company) {
         return companyRepository.save(company);
     }
 
     @Override
-    @Transactional
-    public void hireEmployee(UUID companyId, Long userId) {
-        Company company = getCompanyById(companyId);
-
-        if (memberRepository.findByCompanyIdAndUserId(companyId, userId).isPresent()) {
-            throw new IllegalArgumentException("User is already a member of this company");
-        }
-
-        Member newMember = new Member();
-        newMember.setCompany(company);
-        newMember.setUserId(userId);
-        memberRepository.save(newMember);
+    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
+        Company c = companyRepository.findById(id).get();
+        c.setName(dto.name());
+        c.setDescription(dto.description());
+        c.setLogoUrl(dto.logoUrl());
+        c.setPhotoUrls(dto.photoUrls());
+        c.setSocialLinks(dto.socialLinks());
+        return companyRepository.save(c);
     }
 
     @Override
-    @Transactional
-    public void fireEmployee(UUID companyId, Long userId) {
-        Member member = memberRepository.findByCompanyIdAndUserId(companyId, userId).orElseThrow(() -> new NotFoundException("Employee not found in this company"));
-        memberRepository.delete(member);
+    public void hireEmployee(UUID companyId, UUID userId) {
+        Member m = new Member();
+        m.setCompany(companyRepository.findById(companyId).get());
+        m.setUserId(userId);
+        memberRepository.save(m);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    public void fireEmployee(UUID companyId, UUID userId) {
+        Member m = memberRepository.findByCompanyIdAndUserId(companyId, userId).get();
+        memberRepository.delete(m);
+    }
+
+    @Override
     public List<Member> getCompanyMembers(UUID companyId) {
-        getCompanyById(companyId);
         return memberRepository.findByCompanyId(companyId);
     }
 
+    @Override
+    public String uploadCompanyLogo(UUID companyId, MultipartFile file) {
+        try {
+            String objectKey = "company-logos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+            
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(bucketName).object(objectKey)
+                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .contentType(file.getContentType()).build());
+
+            String url = publicMinioClient().getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
+                    .bucket(bucketName).object(objectKey).build());
+
+            Company c = companyRepository.findById(companyId).get();
+            c.setLogoUrl(url);
+            
+            companyRepository.save(c);
+            
+            return url;
+        } catch (Exception e) {
+            throw new RuntimeException("Upload failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public String uploadCompanyPhoto(UUID companyId, MultipartFile file) {
+        try {
+            String objectKey = "company-photos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+            
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(bucketName).object(objectKey)
+                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .contentType(file.getContentType()).build());
+
+            return publicMinioClient().getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
+                    .bucket(bucketName).object(objectKey).build());
+        } catch (Exception e) {
+            throw new RuntimeException("Upload failed: " + e.getMessage());
+        }
+    }
+
+    private MinioClient publicMinioClient() {
+        return MinioClient.builder().endpoint(publicUrl)
+                .credentials(minioAccessKey, minioSecretKey).build();
+    }
 }
