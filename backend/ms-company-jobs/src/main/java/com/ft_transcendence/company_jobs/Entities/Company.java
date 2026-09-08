@@ -6,7 +6,6 @@ import lombok.Setter;
 import java.util.List;
 
 @Entity
-@Table(name = "companies")
 @Getter
 @Setter
 public class Company extends BaseEntity {
