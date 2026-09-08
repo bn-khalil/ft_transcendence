@@ -1,6 +1,4 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import LandingPage from "../Pages/LandingPage.tsx";
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/LandingPage.tsx';
 import PageNotFound from '../Pages/PageNotFound.tsx';
@@ -119,7 +117,7 @@ function AppRoutes() {
                             <Route path='/company/dashboard' />
                             <Route path='/company/chats' />
                             <Route path='/company/profile' />
-                            <Route path='/company/settings' />
+                            <Route path='/company/settings' element={<CompanySettings/>} />
                             <Route path='/company/help-center' />
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
