@@ -21,17 +21,17 @@ public class MessageController {
     private final SimpMessagingTemplate messagingTemplate;
 
     @MessageMapping("/chat")
-    public void processMessage(
-            @Payload Message chatMessage
-    ){
+    public void processMessage(@Payload Message chatMessage) {
         Message savedMessage = messageService.save(chatMessage);
-        messagingTemplate.convertAndSendToUser(
-                chatMessage.getReciverId(), "/queue/messages"
-                , new ChatNotification(
+        messagingTemplate.convertAndSend(
+                "/topic/messages." + chatMessage.getReciverId(),
+                new ChatNotification(
                         savedMessage.getId(),
                         savedMessage.getSenderId(),
                         savedMessage.getReciverId(),
-                        savedMessage.getContent()
+                        savedMessage.getContent(),
+                        savedMessage.getFileUrl(),
+                        savedMessage.getFileType()
                 )
         );
     }

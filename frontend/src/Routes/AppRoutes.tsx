@@ -18,7 +18,7 @@ import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx
 import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 import Message from '../Components/Common/Message.tsx';
 import { MessageProvider } from '../context/MessageContext.tsx';
-
+import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 function AppRoutes() {
 
     return (
@@ -45,7 +45,7 @@ function AppRoutes() {
                         <Route path='/@me/applications' element={<UserApplicationPage/>}/>
                         <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
                         <Route path='/companies'/>
-                        <Route path='/@me/chats' />
+                        <Route path='/@me/chats' element={<MessagesPage/>}/>
                         <Route path='/@me/profile' />
                         <Route path='/dashboard'/>
                         <Route path='/settings'/>
@@ -64,7 +64,6 @@ function AppRoutes() {
                         <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
                         <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
                     </Route>
-
                     <Route path="*" element={<PageNotFound/>} />
                 </Routes>
             </BrowserRouter>
