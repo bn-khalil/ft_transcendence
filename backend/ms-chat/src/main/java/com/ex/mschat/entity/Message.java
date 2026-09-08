@@ -28,4 +28,8 @@ public class Message {
     private String content;
     @Column(name = "created_at")
     private Instant createdAt;
+    @Column(name = "file_url")
+    private String fileUrl;
+    @Column(name = "file_type")
+    private String fileType;
 }

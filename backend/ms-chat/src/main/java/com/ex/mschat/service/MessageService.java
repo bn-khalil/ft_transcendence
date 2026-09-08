@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -19,7 +20,7 @@ public class MessageService {
         var chatId = chatRoomService.getChatRoomId(message.getSenderId(), message.getReciverId(), true)
                 .orElseThrow();
         message.setChatId(chatId);
-        message.setCreatedAt(message.getCreatedAt());
+        message.setCreatedAt(Instant.now());
         repository.save(message);
         return message;
     }

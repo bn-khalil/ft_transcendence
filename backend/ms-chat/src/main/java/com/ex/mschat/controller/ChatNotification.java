@@ -12,4 +12,6 @@ public class ChatNotification {
     private String senderId;
     private String reciverId;
     private String content;
+    private String fileUrl;
+    private String fileType;
 }
