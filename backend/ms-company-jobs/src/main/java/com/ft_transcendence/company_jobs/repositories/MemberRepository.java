@@ -10,5 +10,5 @@ import java.util.UUID;
 public interface MemberRepository extends JpaRepository<Member, UUID> {
     List<Member> findByCompanyId(UUID companyId);
 
-    Optional<Member> findByCompanyIdAndUserId(UUID companyId, Long userId);
+    Optional<Member> findByCompanyIdAndUserId(UUID companyId, UUID userId);
 }

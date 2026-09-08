@@ -1,5 +1,7 @@
 package com.ft_transcendence.company_jobs;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;

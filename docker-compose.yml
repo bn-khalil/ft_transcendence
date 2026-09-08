@@ -49,22 +49,31 @@ volumes:
         device: frontend/
 
 services:
-  # ms-company-jobs:
-  #   container_name: company-jobs-service
-  #   image: trance-company-jobs
-  #   depends_on:
-  #     - db-company-jobs
-  #   build:
-  #     context: ./backend/ms-company-jobs
-  #   networks:
-  #     - tranceNet
-  #   environment:
-  #     DB_HOST: db-company-jobs
-  #     DB_PORT: 5432
-  #     DB_NAME: ${DB_NAME}
-  #     DB_USER: ${DB_USER}
-  #     DB_PASSWORD: ${DB_PASSWORD}
-  #   restart: unless-stopped
+  ms-company-jobs:
+    container_name: company-jobs-service
+    image: trance-company-jobs
+    depends_on:
+      db-company-jobs:
+        condition: service_healthy
+    build:
+      context: ./backend/ms-company-jobs
+    ports:
+      - "9001:9001"
+    networks:
+      - tranceNet
+    environment:
+      COMPANY_DB_HOST: db-company-jobs
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SERVER_PORT: 9001
+      MINIO_URL: http://minio:9000
+      MINIO_PUBLIC_URL: http://localhost:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET_NAME: resumes
+    restart: unless-stopped
 
   db-company-jobs:
     image: postgis/postgis:15-3.3-alpine
@@ -79,6 +88,12 @@ services:
       - tranceNet
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
   # db-chat:
   #   image: postgres:15-alpine
@@ -108,21 +123,6 @@ services:
   #   depends_on:
   #     - db-company-jobs
   #     - db-chat
-
-  minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
-    container_name: minio_storage
-    ports:
-      - "9998:9000"
-      - "9999:9001"
-    environment:
-      MINIO_ROOT_USER: "bnbn"
-      MINIO_ROOT_PASSWORD: "1234567890"
-    networks:
-      - tranceNet
-    volumes:
-      - minioVol:/data
-    command: server /data --console-address ":9001"
 
   # frontend:
   #   container_name: front-end
@@ -291,23 +291,13 @@ services:
   #     - db-company-jobs
   #     - db-chat
 
-  # minio:
-  #   image: minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
-  #   container_name: minio_storage
-  #   depends_on:
-  #     - pgadmin
-  #   ports:
-  #     - "9998:9000"
-  #     - "9999:9001"
-  #   environment:
-  #     MINIO_ROOT_USER: "bnbn"
-  #     MINIO_ROOT_PASSWORD: "1234567890"
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - minioVol:/data
-  #   command: server /data --console-address ":9001"
-  #   driver_opts:
-  #     type: none
-  #     o: bind
-  #     device: frontend/app
+  minio:
+      image: minio/minio:latest
+      container_name: minio_storage
+      ports:
+      - "9000:9000"
+      networks:
+      - tranceNet
+      volumes:
+      - minioVol:/data
+      command: server /data
