@@ -11,7 +11,6 @@ import java.util.UUID;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/companies")
 public class CompanyController {
 
     private final CompanyService companyService;
@@ -20,17 +19,17 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
-    @GetMapping("/current")
+    @GetMapping("/companies/current")
     public Company getCurrentCompany() {
         return companyService.getCurrentCompany();
     }
 
-    @PostMapping("/draft")
+    @PostMapping("/companies/draft")
     public Company createDraftCompany() {
         return companyService.createDraftCompany();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/companies/{id}")
     public Company getCompany(@PathVariable UUID id) {
         return companyService.getCompanyById(id);
     }
@@ -40,32 +39,32 @@ public class CompanyController {
         return companyService.createCompany(companyDto);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/companies/{id}")
     public Company updateCompany(@PathVariable UUID id, @RequestBody CompanyUpdateDto updateDto) {
         return companyService.updateCompanyProfile(id, updateDto);
     }
 
-    @PostMapping("/{id}/upload-logo")
+    @PostMapping("/companies/{id}/upload-logo")
     public String uploadLogo(@PathVariable UUID id, @RequestParam MultipartFile file) throws Exception {
         return companyService.uploadCompanyLogo(id, file);
     }
 
-    @GetMapping("/{companyId}/members")
+    @GetMapping("/companies/{companyId}/members")
     public List<Member> getCompanyMembers(@PathVariable UUID companyId) {
         return companyService.getCompanyMembers(companyId);
     }
 
-    @PostMapping("/{companyId}/members/{userId}")
+    @PostMapping("/companies/{companyId}/members/{userId}")
     public void hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
         companyService.hireEmployee(companyId, userId);
     }
 
-    @DeleteMapping("/{companyId}/members/{userId}")
+    @DeleteMapping("/companies/{companyId}/members/{userId}")
     public void fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
         companyService.fireEmployee(companyId, userId);
     }
 
-    @PostMapping("/{id}/upload-photo")
+    @PostMapping("/companies/{id}/upload-photo")
     public String uploadPhoto(@PathVariable UUID id, @RequestParam MultipartFile file) throws Exception {
         return companyService.uploadCompanyPhoto(id, file);
     }
