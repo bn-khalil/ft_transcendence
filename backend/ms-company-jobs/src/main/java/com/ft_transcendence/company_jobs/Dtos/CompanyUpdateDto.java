@@ -1,7 +1,4 @@
 package com.ft_transcendence.company_jobs.Dtos;
-
-import jakarta.validation.constraints.Size;
-import org.hibernate.validator.constraints.URL;
 import java.util.List;
 
 public record CompanyUpdateDto(
