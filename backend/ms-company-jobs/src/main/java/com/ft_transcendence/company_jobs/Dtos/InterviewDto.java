@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ft_transcendence.company_jobs.enums.InterviewStatus;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +19,7 @@ public record InterviewDto(
 
         @NotNull(message = "Interview date is required")
         @Future(message = "Interview date must be in the future")
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         LocalDateTime interviewDate,
 
         @NotBlank(message = "Location is required")
