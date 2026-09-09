@@ -33,8 +33,8 @@ public class FileUploadController {
     @PostMapping("/upload")
     public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
         try {
-            if (file.getSize() > 10 * 1024 * 1024) {
-                return ResponseEntity.badRequest().body("File size exceeds the maximum limit of 10MB");
+            if (file.getSize() > 5 * 1024 * 1024) {
+                return ResponseEntity.badRequest().body("File size exceeds the maximum limit of 5MB");
             }
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
