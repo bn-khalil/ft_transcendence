@@ -155,6 +155,8 @@ export default function Messages() {
         } else {
             setMessages([]);
         }
+        setInputValue("");
+        handleCancelFile();
     }, [activeConversation?.userId]);
 
     // WebSocket: connect once and listen for incoming messages
