@@ -128,7 +128,7 @@ const CompanySettings: FC<CompanySettingsProps> = ({ companyId }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden">
+    <div className="bg-white h-420 max-lg:h-450 max-md:h-630 relative overflow-hidden">
       <div className="min-h-screen flex flex-col transition-all duration-300">
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full max-w-5xl mx-auto relative overflow-x-hidden">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e] mb-6">Settings</h1>
