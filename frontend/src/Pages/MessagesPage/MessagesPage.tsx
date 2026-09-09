@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import useDataStore from "../AuthPages/store.ts"; // adjust path/name to match your actual store file
+import useDataStore from "../AuthPages/store.ts";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 
 import { ENDPOINTS, STOMP_DESTINATIONS, DEFAULT_AVATAR } from "../../constants/chatConstants.ts";
@@ -10,7 +10,7 @@ import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 
 export default function Messages() {
-    const currentUserId = useDataStore((state) => state.id); // adjust field name if your store uses something else (e.g. state.user.id)
+    const currentUserId = useDataStore((state) => state.id);
 
     const stompClientRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -31,7 +31,7 @@ export default function Messages() {
     const [error, setError] = useState("");
     const [socketConnected, setSocketConnected] = useState(false);
 
-    // ---- Load the connection list, with a name/avatar/last-message preview for each ----
+    // ---- Load the connection list ----
     async function loadConnections() {
         if (!currentUserId) return;
 
@@ -109,7 +109,7 @@ export default function Messages() {
         }
     }
 
-    // ---- Load the message history for whichever conversation is open ----
+    // Load the message history for whichever conversation is open
     async function loadMessages(receiverId) {
         if (!currentUserId || !receiverId) return;
 
@@ -143,7 +143,7 @@ export default function Messages() {
         }
     }
 
-    // Load the connection list once we know who's logged in
+    // Load the connection list once i know who's logged in
     useEffect(() => {
         if (currentUserId) loadConnections();
     }, [currentUserId]);
@@ -157,7 +157,7 @@ export default function Messages() {
         }
     }, [activeConversation?.userId]);
 
-    // ---- WebSocket: connect once and listen for incoming messages ----
+    // WebSocket: connect once and listen for incoming messages
     useEffect(() => {
         if (!currentUserId) return;
 
@@ -202,18 +202,22 @@ export default function Messages() {
         };
     }, [currentUserId, activeConversation?.userId]);
 
-    // ---- Auto-scroll to the newest message ----
+    // Auto-scroll to the newest message
     useEffect(() => {
         if (messagesContainerRef.current) {
             messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
         }
     }, [messages]);
 
-    // ---- File attach handlers ----
+    // File attach handlers
     function handleFileSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
-
+        if (file.size > 5 * 1024 * 1024)
+        {
+            setError("File size exceeds 5MB limit.");
+            return;
+        }
         setSelectedFile(file);
         setFilePreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     }
@@ -224,7 +228,7 @@ export default function Messages() {
         if (fileInputRef.current) fileInputRef.current.value = "";
     }
 
-    // ---- Send a message (text and/or a file) ----
+    // Send a message (text and/or a file)
     async function handleSend() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !currentUserId || !activeConversation?.userId) return;
@@ -300,7 +304,7 @@ export default function Messages() {
         setConversations((prev) => prev.map((c) => (c.userId === conv.userId ? { ...c, unread: false } : c)));
     }
 
-    // Simple search filter — plain calculation on every render, no memo needed
+    // Simple search filter
     const query = searchQuery.trim().toLowerCase();
     const filteredConversations = query
         ? conversations.filter((c) => c.name.toLowerCase().includes(query))
@@ -308,14 +312,6 @@ export default function Messages() {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 100px)", width: "100%", backgroundColor: "#fff", fontFamily: "system-ui, sans-serif" }}>
-            <div style={{ flexShrink: 0, height: "64px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 24px", borderBottom: "1px solid #E5E7EB" }}>
-                <h1 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: "#1F2937" }}>Messages</h1>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px" }}>
-                    <span style={{ height: "8px", width: "8px", borderRadius: "50%", backgroundColor: socketConnected ? "#10B981" : "#EF4444" }} />
-                    <span style={{ color: socketConnected ? "#059669" : "#DC2626" }}>{socketConnected ? "Connected" : "Disconnected"}</span>
-                </div>
-            </div>
-
             {error && (
                 <div style={{ flexShrink: 0, padding: "8px 24px", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: "13px", borderBottom: "1px solid #FECACA" }}>
                     {error}
