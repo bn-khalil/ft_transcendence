@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form"
 import { getAuthProfile, signin } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
 import useDataStore from "./store";
+import { getUserProfile } from "../../network/lib/user";
 
 export default function Signin() {
 
@@ -12,6 +13,7 @@ export default function Signin() {
 	const updateEmail = useDataStore((state) => state.updateEmail)
 	const updateRole = useDataStore((state) => state.updateRole)
 	const updateGauth = useDataStore((state) => state.updateGauth)
+	const updateIsComplete = useDataStore((state) => state.updateIsComplete)
 
 	const onSubmit = (data: any) => {
 		signin({ email: data.email, password: data.password })
@@ -25,6 +27,23 @@ export default function Signin() {
 						updateEmail(response.data.email)
 						updateRole(response.data.role)
 						updateGauth(response.data.gauth)
+					})
+					.catch((error) => {
+						console.error(error);
+					})
+					.finally(() => {
+						console.log("Request completed");
+					});
+				getUserProfile()
+					.then((response) => {
+						console.log("++++++++++++++++++++++++++++++" + response.data.isComplete)
+						updateIsComplete(response.data.isComplete)
+						// updateFirstname(response.data.firstname)
+						// updateLastname(response.data.lastname)
+						// updateGender(response.data.gender)
+						// updateDate(response.data.date)
+						// updateNumber(response.data.number)
+						// updateImage(response.data.image)
 					})
 					.catch((error) => {
 						console.error(error);
