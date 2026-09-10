@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
-import LandingPage from '../Pages/LandingPage.tsx';
-import PageNotFound from '../Pages/PageNotFound.tsx';
+import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
+import PageNotFound from '../Pages/PublicPages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/CompanySetting.tsx';
