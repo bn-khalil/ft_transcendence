@@ -3,24 +3,31 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { API_BASE } from './constants';
 
 export function CompanyGuard() {
-  const [status, setStatus] = useState<'loading' | 'new' | 'existing'>('loading');
+  const [loading, setLoading] = useState(true);
+  const [hasCompany, setHasCompany] = useState(false);
 
   useEffect(() => {
-    fetch(`${API_BASE}/current`)
-      .then(async (res) => {
-        if (!res.ok) {
-          setStatus('new');
-          return;
+    async function checkCompany() {
+      try {
+        const response = await fetch(`${API_BASE}/current`);
+
+        if (response.ok) {
+          const data = await response.json(); // ichange the check to the websites because  i have always name and company so he always find the company
+          if (data && data.website) {
+            setHasCompany(true);
+          }
         }
-        const company = await res.json();
-        const completed = Boolean(company.name?.trim())
-          && (company.photoUrls ?? []).filter((url: string) => url?.trim()).length === 3;
-        setStatus(completed ? 'existing' : 'new');
-      })
-      .catch(() => setStatus('new'));
+      } catch {
+        setHasCompany(false);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    checkCompany();
   }, []);
 
-  if (status === 'loading') {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#FF8C42] border-t-transparent rounded-full animate-spin" />
@@ -28,5 +35,9 @@ export function CompanyGuard() {
     );
   }
 
-  return status === 'existing' ? <Navigate to="/company/setting" replace /> : <Outlet />;
+  if (hasCompany) {
+    return <Navigate to="/company/setting" replace />; // ineed to rederect the use to the profile not settings  idont have right now the company profile page
+  }
+
+  return <Outlet />;
 }
