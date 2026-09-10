@@ -21,6 +21,7 @@ export default function ProfileSettings() {
 	const updateDate = useDataStore((state) => state.updateDate)
 	const updateNumber = useDataStore((state) => state.updateNumber)
 	const updateImage = useDataStore((state) => state.updateImage)
+	const updateIsComplete = useDataStore((state) => state.updateIsComplete)
 	const { register, formState: { errors }, handleSubmit } = useForm()
 
 	useEffect(() => {
@@ -32,6 +33,7 @@ export default function ProfileSettings() {
 				updateDate(response.data.date)
 				updateNumber(response.data.number)
 				updateImage(response.data.image)
+				updateIsComplete(response.data.isComplete)
 			})
 			.catch((error) => {
 				console.error(error);
@@ -93,6 +95,7 @@ export default function ProfileSettings() {
 				updateDate(response.data.date)
 				updateNumber(response.data.number)
 				updateImage(response.data.image)
+				updateIsComplete(response.data.isComplete)
 			})
 			.catch((error) => {
 				console.error(error);
@@ -159,7 +162,7 @@ export default function ProfileSettings() {
 									<input
 										{...register("file", { required: "image is required" })}
 										type="file"
-										className="hidden"
+										// className="hidden"
 									/>
 									{errors.file && (<p role="alert" className="text-red-400 mt-2">image is required</p>)}
 								</div>

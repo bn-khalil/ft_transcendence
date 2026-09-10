@@ -15,7 +15,7 @@ import { JwtModule } from '@nestjs/jwt';
         transport: Transport.TCP,
         options: {
           host: 'ms-auth',
-          port: 3001,
+          port: 3000,
         },
       },
     ]),
