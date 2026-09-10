@@ -12,7 +12,7 @@ export default function LandingPageEffect({
   };
 
   return (
-    <div className="relative h-[70vh] w-full bg-black overflow-hidden">
+    <div className="relative h-[60vh] w-full bg-black overflow-hidden">
       <Particles
         id="tsparticles"
         init={particlesInit}
@@ -28,18 +28,18 @@ export default function LandingPageEffect({
             modes: {
               grab: {
                 distance: 180,
-                links: { opacity: 1, color: "#f97416" },
+                links: { opacity: 1, color: "#f97316" },
               },
               push: { quantity: 4 },
             },
           },
           particles: {
-            color: {  value: "#f97316/20" },
+            color: {  value: "#000" },
             links: {
-              color: "#f97416",
+              color: "#f97316",
               distance: 400,
               enable: true,
-              opacity: 0.20,
+              opacity: 0.23,
               width: 2,
             },
             move: {
@@ -57,7 +57,7 @@ export default function LandingPageEffect({
           detectRetina: true,
         }}
       />
-      <div className="relative z-10 w-full min-h-screen pointer-events-none [&_*]:pointer-events-auto">
+      <div className="relative z-10 w-full h-full">
         {children}
       </div>
     </div>
