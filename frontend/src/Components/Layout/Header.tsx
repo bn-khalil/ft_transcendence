@@ -4,22 +4,24 @@ import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
 import { navItems } from '../../constants/NavItems';
 import { useNavigate } from 'react-router-dom';
+import useDataStore from '../../Pages/AuthPages/store';
 
 
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const user = useDataStore(state=>state)
 
     return (
-        <header className="w-full bg-white border-gray-100">
+        <header className={`w-full border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>
             <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
                 <div className="flex items-center">
-                    <Logo className="text-black" />
+                    <Logo className={`${user.id ? "":"text-gray-100"}`} />
                     
                     <ul className="hidden md:flex items-center pl-8">
                         {navItems.map((ele, idx) => (
                             <li key={idx} className="px-3">
-                                <a href={ele.path} className="hover:text-global transition-colors">
+                                <a href={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
                                     {ele.name}
                                 </a>
                             </li>
@@ -43,7 +45,7 @@ function Header() {
             </nav>
 
             {isOpen ? (
-                <div className="md:hidden bg-white border-t border-gray-100 px-4 pt-3 pb-5 space-y-3 text-xs shadow-md">
+                <div className="md:hidden border-t border-gray-100 px-4 pt-3 pb-5 space-y-3 text-xs shadow-md">
                     <ul>
                         {navItems.map((ele, idx) => (
                             <li key={idx}>
