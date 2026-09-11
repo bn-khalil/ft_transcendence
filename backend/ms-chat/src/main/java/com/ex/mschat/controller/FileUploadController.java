@@ -1,5 +1,6 @@
 package com.ex.mschat.controller;
 
+import com.ex.mschat.dto.FileUploadResponseDto;
 import io.minio.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -14,8 +15,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.NoSuchElementException;
 import java.util.UUID;
-
 @RestController
 @RequestMapping("/api/messages")
 public class FileUploadController {
@@ -25,17 +26,20 @@ public class FileUploadController {
     @Value("${minio.bucket-name}")
     private String bucketName;
 
-    // Inject the MinioClient via constructor
     public FileUploadController(MinioClient minioClient) {
         this.minioClient = minioClient;
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<FileUploadResponseDto> uploadFile(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("Cannot upload an empty file.");
+        }
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("File size exceeds the maximum limit of 5MB.");
+        }
+
         try {
-            if (file.getSize() > 5 * 1024 * 1024) {
-                return ResponseEntity.badRequest().body("File size exceeds the maximum limit of 5MB");
-            }
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
             boolean found = minioClient.bucketExists(
@@ -57,11 +61,10 @@ public class FileUploadController {
             );
             String fileUrl = "http://localhost:8080/api/messages/files/" + fileName;
 
-            return ResponseEntity.ok(fileUrl);
+            return ResponseEntity.ok(new FileUploadResponseDto(fileUrl));
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body("File upload failed: " + e.getMessage());
+            throw new IllegalStateException("File upload failed: " + e.getMessage());
         }
     }
 
@@ -90,8 +93,7 @@ public class FileUploadController {
                     .body(resource);
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.notFound().build();
+            throw new NoSuchElementException("File not found: " + fileName);
         }
     }
 }
