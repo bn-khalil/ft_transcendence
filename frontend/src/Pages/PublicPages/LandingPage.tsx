@@ -9,6 +9,9 @@ import type { City } from "../../Services/Types";
 import Button from "../../Components/Common/Button";
 import user1 from "../../assets/user1.png"
 import { CategorySection } from "../../Sections/PublicSections/CategorySection";
+import { IntroSection } from "../../Sections/PublicSections/IntroSection";
+import { PublicOfferSection } from "../../Sections/PublicSections/PublicOfferSection";
+import { Sponsors } from "../../Sections/PublicSections/Sponsors";
 
 const LandingPage = () => {
 
@@ -100,9 +103,15 @@ const LandingPage = () => {
 
         </div>
       </LandingPageEffect>
-        <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto text-sans my-10">
+
+        <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto text-sans my-20">
+          <Sponsors/>
           <CategorySection/>
         </div>
+
+        <IntroSection/>
+
+        <PublicOfferSection/>
     </div>
   );
 };

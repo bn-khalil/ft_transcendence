@@ -4,7 +4,8 @@ import Button from '../Common/Button';
 
 const Footer = () => {
     return (
-        <footer className="bg-black w-full pt-16 pb-12 max-md:pt-8 max-md:pb-6">
+        <footer className="bg-black w-full pt-16 pb-12 max-md:pt-8 max-md:pb-6 relative overflow-hidden">
+
             <div className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[50%] mx-auto max-md:px-4">
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-16 max-md:pb-8">
@@ -58,7 +59,7 @@ const Footer = () => {
 
                 {/* --- Bottom Bar --- */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-sm max-md:text-xs text-gray-500">
-                    <p>2021 @ JobHuntly. All rights reserved.</p>
+                    <p>2026 @ HirePath. All rights reserved.</p>
 
                     {/* Social Icons */}
                     <div className="flex items-center gap-3">
