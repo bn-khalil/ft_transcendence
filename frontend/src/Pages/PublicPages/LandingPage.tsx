@@ -20,7 +20,7 @@ const LandingPage = () => {
   return (
     <div className="h-full">
       <LandingPageEffect>
-        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
+        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center ">
           <div className="mb-5">
             <h1 className="text-5xl md:text-6xl xl:text-7xl 2xl:text-8xl font-bold mb-4 tracking-wider">Discover <br/> more that <br/> </h1>
              <span className="inline-block text-global text-5xl md:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold tracking-wider">
@@ -32,7 +32,7 @@ const LandingPage = () => {
                 />
               </svg>
              </span>
-             <p className="text-base md:text-xl xl:text-2xl mt-6 max-md:mt-11 xl:mt-15 text-gray-400">Grate platform for the job seeker that searching for new career <br/> heights and passionate about startups.</p>
+             <p className="text-base md:text-xl xl:text-2xl mt-6 max-md:mt-11 2xl:mt-15 text-gray-300 tracking-wider">Grate platform for the job seeker that searching for new career <br/> heights and passionate about startups.</p>
 
           </div>
 
@@ -95,13 +95,14 @@ const LandingPage = () => {
           <span>UI Designer, UX Researcher, Web Developer, Admin</span>
         </div>
 
-        <div className="max-xl:hidden absolute w-1/2 right-0 -z-50 overflow-hidden">
-          <img src={user1} className="w-full" alt=""/>
-          <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
+        <div className="max-xl:hidden absolute w-1/2 h-full right-0 -z-50 overflow-hidden ">
+          <img src={user1} className="w-full h-full object-cover" alt=""/>
+          <div className="w-full h-90 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
         </div>
 
 
         </div>
+
       </LandingPageEffect>
 
         <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto text-sans my-10 xl:my-20">

@@ -12,7 +12,7 @@ export default function LandingPageEffect({
   };
 
   return (
-    <div className="relative h-[60vh] w-full bg-black overflow-hidden">
+    <div className="relative h-[100vh] 2xl:h-[70vh] w-full bg-black overflow-hidden">
       <Particles
         id="tsparticles"
         init={particlesInit}
