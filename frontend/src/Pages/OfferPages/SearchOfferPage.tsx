@@ -29,7 +29,7 @@ function SearchOfferPage({className, exetantions = false}:searchOfferPageProps) 
     return (
         <div className="relative">
 
-            <div className={`relative w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] ${className} mx-auto`}>
+            <div className={`relative w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] ${className} mx-auto`}>
 
                 {
                     exetantions && (

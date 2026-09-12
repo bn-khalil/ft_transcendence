@@ -13,8 +13,8 @@ function Header() {
     const user = useDataStore(state=>state)
 
     return (
-        <header className={`w-full fixed z-50 border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>
-            <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
+        <header className={`w-full fixed z-100 border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>
+            <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
                 <div className="flex items-center">
                     <Logo className={`${user.id ? "":"text-gray-100"}`} />
                     

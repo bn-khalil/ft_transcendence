@@ -11,7 +11,7 @@ function HeroApply({offer, onClose}:hereApplayProps) {
 
     return (
         <section className="bg-black w-full pt-35 pb-15 px-4 md:px-0 mb-2">
-            <div className="w-full md:w-[75%] xl:w-[65%] 2xl:w-[55%] p-4 md:p-6 mx-auto bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="w-full md:w-[75%] xl:w-[73%] 2xl:w-[55%] p-4 md:p-6 mx-auto bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex items-start gap-4 w-full md:w-auto">
                 <div className="w-12 h-12 bg-global text-white font-bold flex items-center justify-center text-sm rounded">
                     {offer?.offerTitle?.charAt(0) || 'C'}
