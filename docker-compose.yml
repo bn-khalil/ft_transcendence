@@ -2,9 +2,9 @@ networks:
   tranceNet:
 
 volumes:
-    # tranceDbVol:
-    # tranceChatDbVol:
-    # minioVol:
+    tranceDbVol:
+    tranceChatDbVol:
+    minioVol:
 
     auth_database:
       driver: local
