@@ -72,7 +72,7 @@ export function CompanyOnboarding() {
           <button
             onClick={handleSave}
             disabled={isSaveLocked}
-            className="bg-[#FF8C42] hover:bg-[#e67d3a] text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 min-w-[160px]"
+            className="bg-[#FF8C42] hover:bg-[#e67d3a] text-white px-8 py-3  text-sm font-semibold transition-colors disabled:opacity-60 min-w-[160px]"
           >
             {saving ? 'Saving...' : 'Complete Profile'}
           </button>
