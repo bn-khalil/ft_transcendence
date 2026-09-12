@@ -3,104 +3,48 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE } from './constants';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
-import { Toast } from './toast';
-import type { CompanyData, ToastState } from './types';
-
-const createEmptyCompany = (): CompanyData => ({
-  name: '', description: '', logoUrl: '', url: '', bio: '', companyOffers: '',
-  companyTeam: '', socialLinks: [], photoUrls: [], industry: 'Technology',
-  employees: '1 - 50', foundedDate: new Date().toISOString().split('T')[0],
-  locations: [], techStack: [],
-});
 
 // This page only renders for first-time companies (see CompanyGuard).
-function CompanyOnboarding() {
+export function CompanyOnboarding() {
   const navigate = useNavigate();
-
-  const [company, setCompany] = useState<CompanyData>(createEmptyCompany());
-  const [activeCompanyId, setActiveCompanyId] = useState<string>();
-  const [loading, setLoading] = useState(true);
+  const [company, setCompany] = useState<any>({});
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<ToastState>({ show: false, message: '', type: 'success' });
-
-  const showToast = (message: string, type: ToastState['type'] = 'success') => {
-    setToast({ show: true, message, type });
-    window.setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
-  };
 
   // Reuse an unfinished draft when one exists; otherwise create the first draft.
   useEffect(() => {
-    const loadOrCreateDraft = async () => {
-      try {
-        const currentResponse = await fetch(`${API_BASE}/current`);
-        const response = currentResponse.ok
-          ? currentResponse
-          : await fetch(`${API_BASE}/draft`, { method: "POST" });
-
-        if (!response.ok) throw new Error("Failed to load or create a company draft");
-
-        const data = await response.json();
-        setActiveCompanyId(data.id);
-        setCompany((prev) => ({ ...prev, ...data }));
-      } catch (err) {
-        showToast((err as Error).message, "error");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadOrCreateDraft();
+    fetch(`${API_BASE}/current`)
+      .then((res) => {
+        if (res.ok) return res.json();
+        // Fallback to creating a draft if 'current' fails
+        return fetch(`${API_BASE}/draft`, { method: "POST" }).then((r) => r.json());
+      })
+      .then(setCompany)
+      .catch(console.error);
   }, []);
 
-  const handleFieldChange = <K extends keyof CompanyData>(field: K, value: CompanyData[K]) =>
-    setCompany((prev) => ({ ...prev, [field]: value }));
+  const handleChange = (field: string, value: any) => {
+    setCompany((prev: any) => ({ ...prev, [field]: value }));
+  };
 
+  // Safely check name and photos since initial state is empty
   const isSaveLocked =
-    saving || !company.name.trim() || company.photoUrls.filter((p) => p?.trim?.()).length !== 3;
+    saving || !company.name?.trim() || (company.photoUrls || []).filter((p: string) => p?.trim?.()).length !== 3;
 
-  const handleSave = async () => {
-    if (!activeCompanyId) return;
-    if (isSaveLocked) {
-      showToast('Add a company name and exactly 3 photos before saving.', 'error');
-      return;
-    }
+  const handleSave = () => {
+    if (!company.id || isSaveLocked) return;
     setSaving(true);
 
-    const cleanArray = (arr: string[]) => arr.filter((item) => item?.trim?.());
-
-    const updateDto = {
-      name: company.name,
-      description: company.description,
-      logoUrl: company.logoUrl,
-      bio: company.bio,
-      url: company.url?.trim() || null,
-      companyOffers: company.companyOffers,
-      companyTeam: company.companyTeam,
-      companyContact: company.companyContact || '',
-      photoUrls: company.photoUrls,
-      industry: company.industry,
-      employees: company.employees,
-      foundedDate: company.foundedDate,
-      socialLinks: cleanArray(company.socialLinks),
-      locations: cleanArray(company.locations),
-      techStack: cleanArray(company.techStack),
-    };
-
-    try {
-      const res = await fetch(`${API_BASE}/${activeCompanyId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updateDto),
-      });
-      if (!res.ok) throw new Error('Failed to save company');
-      showToast('Profile completed successfully!');
-      window.setTimeout(() => navigate('/company/setting'), 1200);
-    } catch (err) {
-      showToast(`Failed to save: ${(err as Error).message}`, 'error');
-    } finally {
-      setSaving(false);
-    }
+    fetch(`${API_BASE}/${company.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(company),
+    })
+      .then(() => navigate('/company/setting'))
+      .catch(console.error)
+      .finally(() => setSaving(false));
   };
+
+  if (!company.id) return <div className="p-10 text-center">Loading...</div>;
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
@@ -110,45 +54,35 @@ function CompanyOnboarding() {
           You need a company name and exactly 3 photos to finish onboarding.
         </p>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-4 border-[#FF8C42] border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : (
-          <>
-            <OverviewTab
-              data={company}
-              onChange={handleFieldChange}
-              onSave={handleSave}
-              saving={saving}
-              showToast={showToast}
-              hideSaveButton
-            />
-            <div className="mt-10">
-              <SocialLinksTab
-                data={company}
-                onChange={handleFieldChange}
-                onSave={handleSave}
-                saving={saving}
-                hideSaveButton
-              />
-            </div>
+        <OverviewTab
+          data={company}
+          onChange={handleChange}
+          onSave={handleSave}
+          saving={saving}
+          showToast={() => {}} 
+          hideSaveButton
+        />
+        <div className="mt-10">
+          <SocialLinksTab
+            data={company}
+            onChange={handleChange}
+            onSave={handleSave}
+            saving={saving}
+            hideSaveButton
+          />
+        </div>
 
-            {/* One shared save button for the whole onboarding page */}
-            <div className="flex justify-end mt-10 pt-8 border-t border-gray-200">
-              <button
-                onClick={handleSave}
-                disabled={isSaveLocked}
-                className="bg-[#FF8C42] hover:bg-[#e67d3a] text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 min-w-[160px]"
-              >
-                {saving ? 'Saving...' : 'Complete Profile'}
-              </button>
-            </div>
-          </>
-        )}
+        {/* One shared save button for the whole onboarding page */}
+        <div className="flex justify-end mt-10 pt-8 border-t border-gray-200">
+          <button
+            onClick={handleSave}
+            disabled={isSaveLocked}
+            className="bg-[#FF8C42] hover:bg-[#e67d3a] text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 min-w-[160px]"
+          >
+            {saving ? 'Saving...' : 'Complete Profile'}
+          </button>
+        </div>
       </main>
-
-      <Toast toast={toast} />
     </div>
   );
 }
