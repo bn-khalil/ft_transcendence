@@ -292,7 +292,7 @@ services:
   #     - db-chat
 
   minio:
-      image: minio/minio:latest
+      image: pgsty/silo:latest
       container_name: minio_storage
       ports:
       - "9000:9000"
