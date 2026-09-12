@@ -15,6 +15,12 @@ export default function Signin() {
 	const updateEmail = useDataStore((state) => state.updateEmail)
 	const updateRole = useDataStore((state) => state.updateRole)
 	const updateGauth = useDataStore((state) => state.updateGauth)
+	const updateFirstname = useDataStore((state) => state.updateFirstname)
+	const updateLastname = useDataStore((state) => state.updateLastname)
+	const updateGender = useDataStore((state) => state.updateGender)
+	const updateDate = useDataStore((state) => state.updateDate)
+	const updateNumber = useDataStore((state) => state.updateNumber)
+	const updateImage = useDataStore((state) => state.updateImage)
 	const updateIsComplete = useDataStore((state) => state.updateIsComplete)
 
 	const onSubmit = (data: any) => {
@@ -40,12 +46,12 @@ export default function Signin() {
 					.then((response) => {
 						console.log("++++++++++++++++++++++++++++++" + response.data.isComplete)
 						updateIsComplete(response.data.isComplete)
-						// updateFirstname(response.data.firstname)
-						// updateLastname(response.data.lastname)
-						// updateGender(response.data.gender)
-						// updateDate(response.data.date)
-						// updateNumber(response.data.number)
-						// updateImage(response.data.image)
+						updateFirstname(response.data.firstname)
+						updateLastname(response.data.lastname)
+						updateGender(response.data.gender)
+						updateDate(response.data.date)
+						updateNumber(response.data.number)
+						updateImage(response.data.image)
 					})
 					.catch((error) => {
 						console.error(error);

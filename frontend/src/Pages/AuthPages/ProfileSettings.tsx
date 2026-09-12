@@ -196,7 +196,7 @@ export default function ProfileSettings() {
 								<input
 									id="file-upload"
 									{...register("file", {
-										required: "image is required",
+										// required: "image is required",
 									})}
 									type="file"
 									className="hidden"
