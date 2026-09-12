@@ -301,3 +301,13 @@ services:
   #     volumes:
   #     - minioVol:/data
   #     command: server /data
+  minio:
+      image: pgsty/silo:latest
+      container_name: minio_storage
+      ports:
+      - "9000:9000"
+      networks:
+      - tranceNet
+      volumes:
+      - minioVol:/data
+      command: server /data
