@@ -28,7 +28,7 @@ export class CreateUserDto
 export class UpdateDto 
 {
 	@IsNotEmpty()
-	id : number;
+	id : string;
 
 	@IsNotEmpty()
 	@Length(4, 20)

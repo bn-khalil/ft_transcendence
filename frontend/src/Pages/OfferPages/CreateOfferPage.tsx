@@ -14,6 +14,7 @@ import { HttpStatusCode } from 'axios';
 import { createOffer } from '../../Services/OfferServices';
 import Message from '../../Components/Common/Message';
 import { useMessage } from '../../context/MessageContext';
+import useDataStore from '../AuthPages/store';
 
 
 
@@ -26,6 +27,7 @@ function CreateOfferPage() {
 	const [lon, setLon] = useState<number>(0);
 	const [lat, setLat] = useState<number>(0);
 	const {showMessage} = useMessage();
+    const company = useDataStore(state=>state)
 
 
     const validateBasicInfo = (): boolean => {
@@ -118,13 +120,15 @@ function CreateOfferPage() {
                 longitude: 0,
                 offerResponsibilities: offer?.offerResponsibilities ?? [],
                 offerRequirements: offer?.offerRequirements ?? [],
-                companyId: "f24f5a93-41cc-4e17-ace5-493142f89db5",
+                companyId: company.id, // you should change in backend the from id == uuid
             };
             if (!validateOfferDetails())
               return;
 			data.latitude = lat;
 			data.longitude = lon;
+            console.log(data);
             const response = await createOffer(data);
+            console.log(response);
             if (response && response.status == HttpStatusCode.Created){
               navigate("/company/offers");
             	showMessage('success', "New offer created seccussful", "Create Offer")
@@ -133,7 +137,6 @@ function CreateOfferPage() {
 			console.log(error)
 			const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
             showMessage('error', errorMsg, "Failed Create Process")
-		
         }
     }
   return (
