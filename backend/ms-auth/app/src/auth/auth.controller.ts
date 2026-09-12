@@ -23,14 +23,14 @@ export class AuthController {
 
   // @Get('profile')
   @MessagePattern({ cmd: 'profile' })
-  getProfile(id : number)
+  getProfile(id : string)
   {
     return this.authService.profile(id);
   }
 
   // @Delete('delete')
   @MessagePattern({ cmd: 'delete' })
-  remove(id : number)
+  remove(id : string)
   {
     return this.authService.remove(id);
   }
