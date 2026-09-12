@@ -19,7 +19,7 @@ export default function LandingPageEffect({
         className="absolute inset-0 z-0"
         options={{
           fullScreen: { enable: false },
-          fpsLimit: 120,
+          fpsLimit: 10,
           interactivity: {
             events: {
               onClick: { enable: true, mode: "push" },
