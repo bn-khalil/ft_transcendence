@@ -37,7 +37,7 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
           />
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="flex-1 border-2 border-dashed border-[#FF8C42] rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer"
+            className="flex-1 border-2 border-dashed border-[#FF8C42]  p-6 flex flex-col items-center justify-center cursor-pointer"
           >
             <Icon.Image />
             <p className="text-sm text-[#FF8C42] font-medium mt-2">Click to replace logo</p>
@@ -86,7 +86,7 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
             rows={5}
             maxLength={500}
             placeholder="Tell us about your company..."
-            className="w-full border border-gray-300 rounded-lg p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none"
+            className="w-full border border-gray-300  p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none"
           />
         </div>
       </div>
@@ -98,7 +98,7 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
           {[0, 1, 2].map((i) => {
             const photo = data.photoUrls?.[i] || '';
             return (
-              <label key={i} className="relative flex h-40 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-[#FF8C42] overflow-hidden">
+              <label key={i} className="relative flex h-40 cursor-pointer items-center justify-center  border-2 border-dashed border-[#FF8C42] overflow-hidden">
                 {photo ? (
                   <img src={photo} alt={`Photo ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
@@ -126,7 +126,7 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
           <button
             onClick={onSave}
             disabled={saving}
-            className="bg-[#FF8C42] text-white px-8 py-3 rounded-lg text-sm font-semibold hover:bg-[#e67d3a] disabled:opacity-50"
+            className="bg-[#FF8C42] text-white px-8 py-3  text-sm font-semibold hover:bg-[#e67d3a] disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

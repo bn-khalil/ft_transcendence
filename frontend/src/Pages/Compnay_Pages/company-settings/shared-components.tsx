@@ -15,7 +15,7 @@ export const TextField = ({ label, value = '', onChange, placeholder, type = 'te
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-700 outline-none focus:outline-none focus:ring-0 placeholder-gray-400"
+      className="w-full border border-gray-300  px-4 py-3 text-sm text-gray-700 outline-none focus:outline-none focus:ring-0 placeholder-gray-400"
     />
   </div>
 );
@@ -27,7 +27,7 @@ export const SelectField = ({ label, value = '', onChange, options = [] }: any) 
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-700 appearance-none bg-white outline-none focus:outline-none focus:ring-0"
+        className="w-full border border-gray-300  px-4 py-3 text-sm text-gray-700 appearance-none bg-white outline-none focus:outline-none focus:ring-0"
       >
         {options.map((opt: any) => {
           const val = typeof opt === 'object' ? opt.value : opt;
