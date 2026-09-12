@@ -4,7 +4,7 @@ all:
 	docker compose up --build -d
 
 clean:
-	docker compose down
+	docker compose down -v
 
 fclean: clean
 	docker stop $(docker ps -qa)

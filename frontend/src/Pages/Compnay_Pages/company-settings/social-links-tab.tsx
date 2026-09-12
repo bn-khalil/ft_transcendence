@@ -36,7 +36,7 @@ export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave
           <button
             onClick={onSave}
             disabled={saving}
-            className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors min-w-[160px]"
+            className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3  text-sm font-semibold transition-colors min-w-[160px]"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
