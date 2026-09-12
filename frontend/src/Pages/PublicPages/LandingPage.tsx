@@ -98,6 +98,7 @@ const LandingPage = () => {
         <div className="max-xl:hidden absolute w-1/2 h-full right-0 -z-50 overflow-hidden ">
           <img src={user1} className="w-full h-full object-cover" alt=""/>
           <div className="w-full h-90 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
+          <div className="w-full h-full opacity-70 bg-gradient-to-l from-black absolute top-0 right-0"></div>
         </div>
 
 
