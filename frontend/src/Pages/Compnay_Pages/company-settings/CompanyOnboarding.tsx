@@ -12,44 +12,27 @@ export function CompanyOnboarding() {
   useEffect(() => {
     fetch(`${API_BASE}/current`)
       .then((res) => {
-        if (res.ok) {
-          return res.json();
-        }
-
-        return fetch(`${API_BASE}/draft`, {
-          method: 'POST',
-        }).then((response) => response.json());
+        if (res.ok) return res.json();
+        return fetch(`${API_BASE}/draft`, { method: "POST" }).then((r) => r.json());
       })
       .then(setCompany)
       .catch(console.error);
   }, []);
 
   const handleChange = (field: string, value: any) => {
-    setCompany((prev: any) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setCompany((prev: any) => ({ ...prev, [field]: value }));
   };
 
   const isSaveLocked =
-    saving ||
-    !company.name?.trim() ||
-    (company.photoUrls || []).filter(
-      (photo: string) => photo?.trim?.()
-    ).length !== 3;
+    saving || !company.name?.trim() || (company.photoUrls || []).filter((p: string) => p?.trim?.()).length !== 3;
 
   const handleSave = () => {
-    if (!company.id || isSaveLocked) {
-      return;
-    }
-
+    if (!company.id || isSaveLocked) return;
     setSaving(true);
 
     fetch(`${API_BASE}/${company.id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(company),
     })
       .then(() => navigate('/company/setting'))
@@ -57,18 +40,13 @@ export function CompanyOnboarding() {
       .finally(() => setSaving(false));
   };
 
-  if (!company.id) {
-    return <div className="p-10 text-center">Loading...</div>;
-  }
+  if (!company.id) return;
 
   return (
-    <div className="min-h-screen bg-white">
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <h1 className="mb-6 text-2xl font-bold text-[#1a1a2e] sm:text-3xl">
-          Complete your company profile
-        </h1>
-
-        <p className="mb-6 text-sm text-gray-500">
+    <div className="min-h-screen bg-white relative overflow-hidden">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full max-w-5xl mx-auto relative overflow-x-hidden">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e] mb-6">Complete your company profile</h1>
+        <p className="mb-6 text-gray-500 text-sm">
           You need a company name and exactly 3 photos to finish onboarding.
         </p>
 
@@ -77,23 +55,24 @@ export function CompanyOnboarding() {
           onChange={handleChange}
           onSave={handleSave}
           saving={saving}
-          showToast={() => {}}
+          showToast={() => {}} hideSaveButton
         />
-
         <div className="mt-10">
           <SocialLinksTab
             data={company}
             onChange={handleChange}
             onSave={handleSave}
             saving={saving}
+            hideSaveButton
           />
         </div>
 
-        <div className="mt-10 flex justify-end border-t border-gray-200 pt-8">
+        {}
+        <div className="flex justify-end mt-10 pt-8 border-t border-gray-200">
           <button
             onClick={handleSave}
             disabled={isSaveLocked}
-            className="min-w-[160px] rounded-lg bg-[#FF8C42] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#e67d3a] disabled:opacity-60"
+            className="bg-[#FF8C42] hover:bg-[#e67d3a] text-white px-8 py-3 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 min-w-[160px]"
           >
             {saving ? 'Saving...' : 'Complete Profile'}
           </button>

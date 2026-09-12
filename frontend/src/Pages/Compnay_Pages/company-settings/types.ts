@@ -23,8 +23,6 @@ export interface CompanyData {
   industry: string;
   employees: string;
   foundedDate: string;
-  locations: string[];
-  techStack: string[];
 }
 
 export interface User {
@@ -79,18 +77,20 @@ export interface TextFieldProps {
 }
 
 export interface OverviewTabProps {
-  data: CompanyData;
-  onChange: <K extends keyof CompanyData>(field: K, value: CompanyData[K]) => void;
+  data: any;
+  onChange: (field: string, value: any) => void;
   onSave: () => void;
   saving: boolean;
-  showToast: (message: string, type?: ToastType) => void;
+  showToast?: (message: string, type?: ToastType) => void;
+  hideSaveButton?: boolean;
 }
 
 export interface SocialLinksTabProps {
-  data: CompanyData;
-  onChange: <K extends keyof CompanyData>(field: K, value: CompanyData[K]) => void;
+  data: any;
+  onChange: (field: string, value: any) => void;
   onSave: () => void;
   saving: boolean;
+  hideSaveButton?: boolean;
 }
 
 export interface CompanySettingsProps {

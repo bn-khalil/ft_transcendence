@@ -35,7 +35,6 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
     setCompany((prev: any) => ({ ...prev, [field]: value }));
   };
 
-  // if (!company.id) return <div className="p-10 text-center">Loading...</div>;
 
   return (
     <div className="min-h-screen bg-white max-w-5xl mx-auto px-6 py-8">
