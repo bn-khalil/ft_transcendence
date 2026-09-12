@@ -13,6 +13,7 @@ type State = {
 	date: string
 	number: string
 	image: string
+	isComplete: boolean
 }
 
 type Action = {
@@ -27,6 +28,7 @@ type Action = {
 	updateDate: (date: State['date']) => void
 	updateNumber: (number: State['number']) => void
 	updateImage: (image: State['image']) => void
+	updateIsComplete: (isComplete: State['isComplete']) => void
 }
 
 const useDataStore = create<State & Action>()(persist((set) => ({
@@ -41,6 +43,7 @@ const useDataStore = create<State & Action>()(persist((set) => ({
 	date: '',
 	number: '',
 	image: '',
+	isComplete: false,
 	updateId: (id) => set(() => ({ id: id })),
 	updateUsername: (username) => set(() => ({ username: username })),
 	updateEmail: (email) => set(() => ({ email: email })),
@@ -52,6 +55,7 @@ const useDataStore = create<State & Action>()(persist((set) => ({
 	updateDate: (date) => set(() => ({ date: date })),
 	updateNumber: (number) => set(() => ({ number: number })),
 	updateImage: (image) => set(() => ({ image: image })),
+	updateIsComplete: (isComplete) => set(() => ({ isComplete: isComplete })),
 }),
 	{
 		name: 'data-storage',

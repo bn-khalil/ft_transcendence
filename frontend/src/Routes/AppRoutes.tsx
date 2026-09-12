@@ -42,6 +42,11 @@ function RoleRoute({ allowedRoles }) {
 
     const role = useDataStore((state) => state.role)
 
+    const isComplete = useDataStore((state) => state.isComplete)
+
+    if (isComplete === false)
+        return <Navigate to="/settings" replace />;
+
     if (!role) {
         return <Navigate to="/accounts/login" replace />;
     }
@@ -57,7 +62,6 @@ function RoleRoute({ allowedRoles }) {
 function ProtectedSignin() {
 
     const role = useDataStore((state) => state.role)
-
     if (role === "USER") {
         return <Navigate to="/jobs" replace />;
     }
@@ -81,7 +85,7 @@ function AppRoutes() {
 
                         <Route element={<MainLayoutNavbar />}>
                             <Route index element={<LandingPage />} />
-                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true}  />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
                             <Route path='/offer/:id' element={<OfferPage />} />
 
                             {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
@@ -89,6 +93,12 @@ function AppRoutes() {
                     </Route>
 
                     <Route path="/gettoken" element={<Gettoken />} />
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route element={<UserLayout />}>
+                            <Route path='/settings' element={<ProfileSettings />} />
+                        </Route>
+                    </Route>
 
 
 
@@ -98,7 +108,7 @@ function AppRoutes() {
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30'  />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
                             <Route path='/@me/profile' />
