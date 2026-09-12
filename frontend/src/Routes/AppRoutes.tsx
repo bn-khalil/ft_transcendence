@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
-import LandingPage from '../Pages/LandingPage.tsx';
-import PageNotFound from '../Pages/PageNotFound.tsx';
+import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
+import PageNotFound from '../Pages/PublicPages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/CompanySetting.tsx';
@@ -24,6 +24,7 @@ import { MessageProvider } from '../context/MessageContext.tsx';
 import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
+import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 
 
 function ProtectedRoute() {
@@ -41,6 +42,11 @@ function RoleRoute({ allowedRoles }) {
 
     const role = useDataStore((state) => state.role)
 
+    const isComplete = useDataStore((state) => state.isComplete)
+
+    if (isComplete === false)
+        return <Navigate to="/settings" replace />;
+
     if (!role) {
         return <Navigate to="/accounts/login" replace />;
     }
@@ -56,7 +62,6 @@ function RoleRoute({ allowedRoles }) {
 function ProtectedSignin() {
 
     const role = useDataStore((state) => state.role)
-
     if (role === "USER") {
         return <Navigate to="/jobs" replace />;
     }
@@ -80,7 +85,7 @@ function AppRoutes() {
 
                         <Route element={<MainLayoutNavbar />}>
                             <Route index element={<LandingPage />} />
-                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true}  />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
                             <Route path='/offer/:id' element={<OfferPage />} />
 
                             {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
@@ -88,6 +93,12 @@ function AppRoutes() {
                     </Route>
 
                     <Route path="/gettoken" element={<Gettoken />} />
+
+                    <Route element={<ProtectedRoute />}>
+                        <Route element={<UserLayout />}>
+                            <Route path='/settings' element={<ProfileSettings />} />
+                        </Route>
+                    </Route>
 
 
 
@@ -97,13 +108,13 @@ function AppRoutes() {
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30'  />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
                             <Route path='/@me/profile' />
                             <Route path='/dashboard'/>
                             <Route path='/settings' element={<ProfileSettings />} />
-                            <Route path='/help-center' />
+                            <Route path='/help-center' element={<HelpCenter/>}/>
                             <Route path='/job/:id' element={<OfferPage />} />
                             <Route path="/LoginSettings" element={<LoginSettings />} />
                         </Route>
@@ -118,7 +129,7 @@ function AppRoutes() {
                             <Route path='/company/chats' />
                             <Route path='/company/profile' />
                             <Route path='/company/settings' element={<CompanySettings/>} />
-                            <Route path='/company/help-center' />
+                            <Route path='/company/help-center' element={<HelpCenter/>}/>
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
                         </Route>

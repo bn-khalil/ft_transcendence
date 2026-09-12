@@ -15,7 +15,7 @@ export class UsersService
 
   }
 
-  async link(id : number) 
+  async link(id : string) 
   {
     return await this.usersRepository.save({userId: id});
   }
@@ -25,7 +25,7 @@ export class UsersService
   //   return await this.usersRepository.find();
   // }
 
-  async profile(id: number) {
+  async profile(id: string) {
     return await this.usersRepository.findOneBy({ userId: id });
   }
 
@@ -34,7 +34,7 @@ export class UsersService
   //   return await this.usersRepository.findOneBy({userId: id});
   // }
 
-  async remove (id : number)
+  async remove (id : string)
   {
     return await this.usersRepository.delete({userId: id});
   }
@@ -48,10 +48,11 @@ export class UsersService
   {
     const {id, ...data } = Data;
 
-    return await this.usersRepository.update({userId: id}, data);
+    await this.usersRepository.update({userId: id}, data);
+    return await this.usersRepository.update({userId: id}, {isComplete: true});
   }
 
-  async upload(id: number, file: Express.Multer.File) {
+  async upload(id: string, file: Express.Multer.File) {
     const user = await this.usersRepository.findOneBy({id});
 
     await this.usersRepository.update({userId: id}, {image: file.filename})
