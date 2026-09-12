@@ -1,22 +1,204 @@
-import React from 'react'
+import { useEffect, useState } from 'react';
+import { ShortlistedStage } from './ShortlistedStage';
+import { InterviewStage } from './InterviewStage';
+import { HiredStage } from './HiredStage';
+import { InReviewStage } from './InReviewStage';
+import type { Application, InterviewDto } from '../../Services/Types';
+import { HttpStatusCode } from 'axios';
+import { editApplicationStatus } from '../../Services/ApplicationServices';
+import { statues } from '../../constants/Filters';
+import { useMessage } from '../../context/MessageContext';
+import { createOrEditInterview } from '../../Services/InterviewService';
+import { format } from 'date-fns';
 
-function ApplicationProcess() {
-  return (
-    <div className='px-6 md:px-8 mt-4'>
-            <h2 className="text-base font-bold text-gray-700 tracking-wider  mb-5">Current Stage</h2>
-            <div className="w-full grid grid-cols-4 gap-2 text-center">
-                <div className="bg-global text-white font-bold text-md flex justify-center tracking-wider items-center py-2 ">In-Review</div>
-                <div className="bg-global/5 tracking-wider flex justify-center  font-bold items-center py-2 text-global text-md ">Shortlisted</div>
-                <div className="bg-global/5 tracking-wider flex justify-center font-bold items-center py-2 text-global text-md ">Interview</div>
-                <div className="bg-global/5 tracking-wider flex justify-center font-bold items-center py-2 text-global text-md ">Hired / Rejected</div>
-            </div>
+const STAGES = [
+  { label: 'In-Review' },
+  { label: 'Shortlisted' },
+  { label: 'Interview' },
+  { label: 'Hired / Rejected' },
+];
 
-            <div className="h-full w-full mt-7">
-                <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md ">Stage</h1>
-            </div>
-
-    </div>
-  )
+export interface ApplicationProcessProps {
+  setStage: any,
+  application?: Application,
+  currentStageIndex: number,
+  setCurrentStageIndex: any,
+  interview?: InterviewDto, 
+  setInterview: any;
 }
 
-export default ApplicationProcess
+function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
+
+  const [interviewDate, setIntervivewDate] = useState<Date>()
+  const [location, setLocation] = useState('')
+  const {showMessage} = useMessage();
+  const [note, setNote] = useState("");
+
+  
+  if (!application)
+      return;
+  const handlEditStatus = async(stage: number) => {
+    try {
+        if (interview && interview.id && stage >= 2) {
+          const newStatus = stage === 3 ? "COMPLETED" : stage === 2 ? "SCHEDULED" : "CANCELLED";
+
+          const updateData: InterviewDto = {
+            ...interview,
+            location: location,
+            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            status: newStatus,
+            applicationId: application.id,
+            notes: note
+          };
+
+          const response = await createOrEditInterview(interview.id, updateData);
+
+          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)) {
+            setInterview(response.data);
+            showMessage(
+              "success",
+              `Interview marked as ${newStatus.toLowerCase()}.`,
+              "Interview Status"
+            );
+          }
+        }
+        const response = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
+        if (response && response.status == HttpStatusCode.Ok){
+            showMessage(
+              "success",
+              `Candidate moved to ${statues[stage].replace(/_/g, " ").toLowerCase()} stage.`,
+              "Status Updated"
+            );
+        }
+    } catch (error: any) {
+        const backendMessage =
+              error?.response ||
+              "Could not update the application stage. Please try again.";
+
+            showMessage("error", backendMessage, "Update Failed");
+    }
+  }
+
+  const handleInterview = async (): Promise<boolean> => {
+    try {
+          if (!interview)
+              return false;
+          const interviewData : InterviewDto = {
+            location: location,
+            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            applicationId: application.id,
+            status: "SCHEDULED",
+            notes: note
+          }
+          console.log(interviewData)
+          const response =  await createOrEditInterview(interview.id || '00000000-0000-0000-0000-000000000000', interviewData);
+          console.log(response)
+          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)){
+              setInterview(response.data)
+              showMessage(
+                "success",
+                "Interview has been successfully scheduled.",
+                "Interview Scheduled"
+              );
+              return true;
+          }
+          return false;
+      } catch (error: any) {
+          const backendMessage = error?.message || `Try again there was problem to select an interview`
+          showMessage("error", backendMessage, "Interview Booked");
+          return false;
+      }
+  }
+
+  const handleNextStep = async () => {
+    if (currentStageIndex < STAGES.length - 1) {
+      if (currentStageIndex + 1 == 3) {
+        const isSuccess = await handleInterview();
+        if (!isSuccess) return;
+      }
+      setCurrentStageIndex(currentStageIndex + 1);
+      handlEditStatus(currentStageIndex + 1);
+      setStage(currentStageIndex + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStageIndex > 0) {
+      setCurrentStageIndex(currentStageIndex - 1);
+      handlEditStatus(currentStageIndex - 1);
+      setStage(currentStageIndex - 1);
+    }
+  }
+
+  useEffect(() => {
+    if (interview) {
+      if (interview.interviewDate) {
+        setIntervivewDate(new Date(interview.interviewDate));
+      }
+      if (interview.location) {
+        setLocation(interview.location);
+      }
+    }
+  }, [interview]);
+
+  return (
+    <div className="px-6 md:px-8 mt-4 h-full">
+      <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
+
+      <div className="w-full grid grid-cols-4 gap-2 text-center">
+        {STAGES.map((stage, index) => {
+          const isPassedOrActive = index <= currentStageIndex;
+
+          return (
+            <button
+              key={stage.label}
+              type="button"
+              // onClick={() =>( setCurrentStageIndex(index), setStage(index))}
+              className={`cursor-pointer transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
+                isPassedOrActive
+                  ? 'bg-global text-white'
+                  : 'bg-global/5 text-global hover:bg-global/10'
+              }`}
+            >
+              {stage.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className=" h-full w-full   mt-7">
+        <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md">Stage Info</h1>
+
+        {currentStageIndex === 0 && <InReviewStage  />}
+        {currentStageIndex === 1 && <ShortlistedStage  />}
+        {currentStageIndex === 2 && <InterviewStage note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
+        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus}/>}
+
+        <div className="pt-2  flex justify-between items-center mt-5">
+          {
+            currentStageIndex > 0 &&
+                        <button
+            type="button"
+            onClick={()=>handleBack()}
+            className="px-5 py-2.5 border border-global text-global font-bold text-xs  transition-colors cursor-pointer"
+            >
+            Back
+          </button>
+          }
+            {
+              currentStageIndex < 3 && 
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="px-5 py-2.5 bg-global/10 text-global font-bold text-xs hover:bg-global hover:text-white transition-colors cursor-pointer"
+              >
+                Move To Next Step
+              </button>
+            }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ApplicationProcess;

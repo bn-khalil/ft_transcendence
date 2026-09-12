@@ -39,7 +39,7 @@ export class SignUpDto
 export class EmailDto 
 {
 	@IsNotEmpty()
-	id: number;
+	id: string;
 
 	@IsNotEmpty()
 	@IsEmail()
@@ -50,7 +50,7 @@ export class EmailDto
 export class RoleDto 
 {
 	@IsNotEmpty()
-	id: number;
+	id: string;
 
 	@IsNotEmpty()
 	@IsEnum(UserRole, {message: 'role must be USER or COMPANY',})
@@ -60,7 +60,7 @@ export class RoleDto
 export class PasswordDto 
 {
 	@IsNotEmpty()
-	id: number;
+	id: string;
 
 	@IsNotEmpty()
 	@Length(8, 20)
