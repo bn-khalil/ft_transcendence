@@ -35,7 +35,6 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
     setCompany((prev: any) => ({ ...prev, [field]: value }));
   };
 
-
   return (
     <div className="min-h-screen bg-white max-w-5xl mx-auto px-6 py-8">
       <h1 className="text-3xl font-bold text-[#1a1a2e] mb-6">Settings</h1>
@@ -60,7 +59,6 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
           onChange={handleChange}
           onSave={handleSave}
           saving={saving}
-          showToast={() => {}} 
         />
       ) : (
         <SocialLinksTab

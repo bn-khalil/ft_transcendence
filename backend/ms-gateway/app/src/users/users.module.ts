@@ -13,7 +13,7 @@ import { diskStorage } from 'multer';
         transport: Transport.TCP,
         options: {
           host: 'ms-user',
-          port: 3002,
+          port: 3000,
         },
       },
     ]),

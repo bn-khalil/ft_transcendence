@@ -1,6 +1,6 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import type { Offer, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
@@ -16,16 +16,19 @@ function OfferPage() {
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<Offer[]>();
     const [open, setOpen] = useState(false);
+    const navigate = useNavigate();
 
     const fetchOfferData = async () =>{
         try {
-            if (!id)
-                return; // should display a message here for inform
+            if (!id) {
+                navigate("/find-jobs");
+                return;
+            }
             const response = await getOffer(id);
             if (response && response.status == HttpStatusCode.Ok)
                 setOffer(response.data);
         } catch (error) {
-            // display here
+                navigate("/find-jobs");
         }
     }
 
@@ -62,7 +65,7 @@ function OfferPage() {
 		<div className='relative'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} />  
 			<DetailsOfferSection offer={offer}/>
-            <CompanySection/>
+            <CompanySection offer={offer}/>
             <SimilarJobsSection similarJobs={offers}/>
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
 		</div>

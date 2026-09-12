@@ -10,7 +10,7 @@ export class UsersController
 
   @MessagePattern({ cmd: 'link' })
   // @Post()
-  link(id : number) 
+  link(id : string) 
   {
     return this.usersService.link(id);
   }
@@ -31,7 +31,7 @@ export class UsersController
 
   // @Get('profile')
   @MessagePattern({ cmd: 'profile' })
-  getProfile(id : number) 
+  getProfile(id : string) 
   {
     return this.usersService.profile(id);
   }
@@ -40,7 +40,7 @@ export class UsersController
   // @Delete()
   remove(id : string)
   {
-    return this.usersService.remove(+id);
+    return this.usersService.remove(id);
   }
 
   // @MessagePattern({ cmd: 'create' })

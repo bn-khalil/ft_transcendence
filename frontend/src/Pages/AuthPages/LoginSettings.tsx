@@ -2,6 +2,8 @@ import { Link, useNavigate } from "react-router-dom";
 import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
+import { CgDanger } from "react-icons/cg";
+
 
 export default function LoginSettings() {
 
@@ -23,90 +25,86 @@ export default function LoginSettings() {
 	}
 
 	return (
-		<div className="min-h-screen w-full flex text-black bg-gray-50">
+		// <div className="min-h-screen w-full flex bg-gray-50 bg-white">
 
-			{/* Main content */}
-			<div className="w-full lg:w-5/6 min-h-screen">
+		// 	<div className="w-full min-h-screen bg-white">
 
-				{/* Header separator */}
-				<div className="w-full h-px bg-black"></div>
+		// 		<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50 bg-white">
 
+		// 			<nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
+		// 				<Link to="/settings"> My Profile </Link>
+		// 				<span className="text-orange-400" >Login Details</span>
+		// 			</nav>
 
-				{/* Settings content */}
-				<div className="w-full p-4 sm:p-6 lg:p-8 bg-gray-50">
+		// 			<div className="py-6 border-b border-slate-200 font-medium w-full">
+		// 				<p className="text-xl text-slate-900 font-bold tracking-tight px-8">Basic Information </p>
+		// 				<p className="tracking-widest mt-2 px-8"> This is login information that you can update anytime.</p>
+		// 			</div>
 
-					{/* Tabs */}
-					<div className="flex items-center gap-6 sm:gap-8 font-bold mb-4">
+		// 			<UpdateEmail />
 
-						<Link
-							className="text-gray-500"
-							to="/settings"
-						>
-							My Profile
-						</Link>
+		// 			<UpdatePassword />
 
-						<p className="text-orange-400">
-							Login Details
-						</p>
+		// 			<div className="flex items-center justify-start sm:justify-end w-full py-6 ">
+		// 				<button type="button" className="text-red-500 font-bold hover:text-red-600 transition text-lg tracking-tight" onClick={() => removeUser()}>Close Account</button>
+		// 			</div>
 
-					</div>
+		// 		</div>
 
+		// 	</div>
 
-					<div className="w-full h-px bg-black"></div>
+		// </div>
 
+		<div className="min-h-screen bg-white text-[#4f5b75]">
 
-					{/* Basic Information */}
-					<div className="py-6">
+	<div className="px-4 sm:px-6 lg:px-8">
 
-						<p className="font-bold text-lg">
-							Basic Information
-						</p>
+		{/* Tabs */}
+		<nav className="flex gap-8 border-b border-gray-200 pt-6">
+			<Link
+				to="/settings"
+				className="pb-3 text-sm text-gray-400"
+			>
+				My Profile
+			</Link>
 
-						<p className="text-gray-500 mt-1">
-							This is login information that you can update anytime.
-						</p>
+			<span className="relative pb-3 text-sm font-semibold text-[#27324a]">
+				Login Details
+				<span className="absolute bottom-0 left-0 h-0.5 w-full bg-orange-400" />
+			</span>
+		</nav>
 
-					</div>
+		{/* Basic Information */}
+		<section className="border-b border-gray-200 py-5">
+			<h2 className="text-sm font-semibold text-[#27324a]">
+				Basic Information
+			</h2>
 
+			<p className="mt-1 text-xs text-[#68748b]">
+				This is login information that you can update anytime.
+			</p>
+		</section>
 
-					<div className="w-full h-px bg-black"></div>
+		{/* Email */}
+		<UpdateEmail />
 
+		{/* Password */}
+		<UpdatePassword />
 
-					{/* Update Email */}
-					<div className="py-6">
-						<UpdateEmail />
-					</div>
+		{/* Close Account */}
+		<div className="flex justify-end border-t border-gray-200 py-4">
+			<button
+				type="button"
+				onClick={() => removeUser()}
+				className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2"
+			>
+				Close Account
+				<CgDanger />
 
-
-					<div className="w-full h-px bg-black"></div>
-
-
-					{/* Update Password */}
-					<div className="py-6">
-						<UpdatePassword />
-					</div>
-
-
-					<div className="w-full h-px bg-black"></div>
-
-
-					{/* Close Account */}
-					<div className="flex items-center justify-start sm:justify-end w-full py-6">
-
-						<button
-							type="button"
-							className="text-red-500 font-bold hover:text-red-600 transition"
-							onClick={() => removeUser()}
-						>
-							Close Account
-						</button>
-
-					</div>
-
-				</div>
-
-			</div>
-
+			</button>
 		</div>
+
+	</div>
+</div>
 	)
 }

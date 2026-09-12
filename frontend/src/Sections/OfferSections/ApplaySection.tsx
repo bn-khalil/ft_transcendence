@@ -23,7 +23,6 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
       return null;
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
-    const urlPattern = /^(https?:\/\/)?([\w\d-]+\.)+[\w-]+(\/.*)?$/i;
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!fullName.trim())
@@ -41,16 +40,16 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
       newErrors.phone = 'Please enter a valid phone number';
   
 
-    if (linkedInUrl.trim() && !urlPattern.test(linkedInUrl))
-      newErrors.linkedInUrl = 'Please enter a valid URL';
+    // if (linkedInUrl.trim() && !urlPattern.test(linkedInUrl))
+    //   newErrors.linkedInUrl = 'Please enter a valid URL';
   
 
-    if (portfolioUrl.trim() && !urlPattern.test(portfolioUrl))
-      newErrors.portfolioUrl = 'Please enter a valid URL';
+    // if (portfolioUrl.trim() && !urlPattern.test(portfolioUrl))
+    //   newErrors.portfolioUrl = 'Please enter a valid URL';
   
 
-    if (githubUrl.trim() && !urlPattern.test(githubUrl))
-      newErrors.githubUrl = 'Please enter a valid URL';
+    // if (githubUrl.trim() && !urlPattern.test(githubUrl))
+    //   newErrors.githubUrl = 'Please enter a valid URL';
 
 
     if (!resumeFile)

@@ -50,7 +50,7 @@ async function bootstrap() {
       transport: Transport.TCP,
       options: {
         host: 'ms-auth',
-        port: 3001,
+        port: 3000,
       },
     },
   );

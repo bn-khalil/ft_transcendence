@@ -1,44 +1,42 @@
-import { Bell } from "lucide-react"
-import { Link, useLocation } from "react-router-dom"
+import { Bell, Menu } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
-
-function TopBarUser() {
+function TopBarUser({ onToggle }: { onToggle: () => void }) {
   const location = useLocation();
-  const generateTitle = (path: string) => {
-    switch(path){
-      case "/dashboard":
-        return "Dashboard"
-      case "/@me/chats":
-        return "Messages"
-      case "/@me/applications":
-        return "My Applications"
-      case "/jobs":
-        return "Find Jobs"
-      case "/companies":
-        return "Browse Companies"
-      case "/@me/profile":
-        return "Profile"
-  
-    }
-  }
+
+  const titles: Record<string, string> = {
+    "/dashboard": "Dashboard",
+    "/@me/chats": "Messages",
+    "/@me/applications": "My Applications",
+    "/jobs": "Find Jobs",
+    "/companies": "Browse Companies",
+    "/@me/profile": "Profile",
+  };
+
   return (
-    <header className="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between">
-      <h1 className="text-2xl font-black text-slate-900">
-        {
-          generateTitle(location.pathname)
-        }
-      </h1>
+    <header className="h-20 bg-white border-b border-slate-200 px-4 md:px-8 flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={onToggle} className="lg:hidden p-1">
+          <Menu className="w-6 h-6" />
+        </button>
+        <h1 className="text-xl md:text-2xl font-black text-slate-900">
+          {titles[location.pathname] || "Dashboard"}
+        </h1>
+      </div>
 
       <div className="flex items-center gap-4">
-        <Link to="/" className="px-3 py-2 cursor-pointer border border-global text-global hover:bg-global hover:text-white font-semibold text-sm transition-colors">
+        <Link
+          to="/"
+          className="hidden md:inline-block px-3 py-2 border border-global text-global hover:bg-global hover:text-white font-semibold text-sm transition-colors"
+        >
           Back to homepage
         </Link>
-        <button className="p-2 cursor-pointer transition-colors relative">
+        <button type="button" className="p-2">
           <Bell className="w-5 h-5" />
         </button>
       </div>
     </header>
-  )
+  );
 }
 
-export default TopBarUser
+export default TopBarUser;
