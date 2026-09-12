@@ -4,9 +4,9 @@ import { Code } from "lucide-react"
 export function CategoryCard() {
     return (
         <div className="p-5 border border-gray-200 hover:bg-global/5 stansition-color duration-2">
-            <Code className="w-10 h-10 text-global"/>
-            <h1 className="text-lg text-black font-bold tracking-wider mt-5">Web Developer</h1>
-            <p className="text-sm text-gray-400 text-semibold tracking-wider mt-2">Many jobs available</p>
+            <Code className="w-10 h-10 max-md:w-8 max-md:h-8 text-global"/>
+            <h1 className="text-lg max-md:text-sm text-black font-bold tracking-wider mt-5">Web Developer</h1>
+            <p className="text-sm max-md:text-xs text-gray-400 text-semibold tracking-wider mt-2">Many jobs available</p>
         </div>
     )
 }
