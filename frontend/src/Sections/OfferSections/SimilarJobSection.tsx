@@ -16,7 +16,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>
         <div className="absolute border-3 -z-50 border-global/50 w-150 h-150 right-0 bottom-0 translate-y-130  -translate-x-60  bottom -skew-y-30"></div>
 
-        <div className="md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto space-y-8">
+        <div className="md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto space-y-8">
             <div className="flex items-center justify-between">
                 <h2 className="max-md:text-md md:text-2xl font-extrabold text-slate-900 tracking-widest">
                     Similar <span className="text-global">Jobs</span>

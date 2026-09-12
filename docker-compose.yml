@@ -49,66 +49,67 @@ volumes:
         device: frontend/
 
 services:
-  # ms-company-jobs:
-  #   container_name: company-jobs-service
-  #   image: trance-company-jobs
-  #   depends_on:
-  #     db-company-jobs:
-  #       condition: service_healthy
-  #   build:
-  #     context: ./backend/ms-company-jobs
-  #   ports:
-  #     - "9001:9001"
-  #   networks:
-  #     - tranceNet
-  #   environment:
-  #     COMPANY_DB_HOST: db-company-jobs
-  #     DB_PORT: 5432
-  #     DB_NAME: ${DB_NAME}
-  #     DB_USER: ${DB_USER}
-  #     DB_PASSWORD: ${DB_PASSWORD}
-  #     SERVER_PORT: 9001
-  #     MINIO_URL: http://minio:9000
-  #     MINIO_PUBLIC_URL: http://localhost:9000
-  #     MINIO_ACCESS_KEY: minioadmin
-  #     MINIO_SECRET_KEY: minioadmin
-  #     MINIO_BUCKET_NAME: resumes
-  #   restart: unless-stopped
+  ms-company-jobs:
+    container_name: company-jobs-service
+    image: trance-company-jobs
+    depends_on:
+      db-company-jobs:
+        condition: service_healthy
+    build:
+      context: ./backend/ms-company-jobs
+    ports:
+      - "9001:9001"
+    networks:
+      - tranceNet
+    environment:
+      COMPANY_DB_HOST: db-company-jobs
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SERVER_PORT: 9001
+      MINIO_URL: http://minio:9000
+      MINIO_PUBLIC_URL: http://localhost:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET_NAME: resumes
+    restart: unless-stopped
 
-  # db-company-jobs:
-  #   image: postgis/postgis:15-3.3-alpine
-  #   container_name: db-company-jobs
-  #   environment:
-  #     POSTGRES_DB: ${DB_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - tranceDbVol:/var/lib/postgresql/data
-  #   networks:
-  #     - tranceNet
-  #   ports:
-  #     - "5432:5432"
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 10
-  #     start_period: 10s
-  #   restart: unless-stopped
-  # db-chat:
-  #   image: postgres:15-alpine
-  #   container_name: db-chat
-  #   environment:
-  #     POSTGRES_DB: ${DB_CHAT_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - tranceChatDbVol:/var/lib/postgresql/data
-  #   networks:
-  #     - tranceNet
-  #   ports:
-  #     - "5433:5432"
-  #   restart: unless-stopped
+  db-company-jobs:
+    image: postgis/postgis:15-3.3-alpine
+    platform: linux/amd64
+    container_name: db-company-jobs
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - tranceDbVol:/var/lib/postgresql/data
+    networks:
+      - tranceNet
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+  db-chat:
+    image: postgres:15-alpine
+    container_name: db-chat
+    environment:
+      POSTGRES_DB: ${DB_CHAT_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - tranceChatDbVol:/var/lib/postgresql/data
+    networks:
+      - tranceNet
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
 
   # pgadmin:
   #   image: dpage/pgadmin4
