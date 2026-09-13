@@ -40,20 +40,20 @@ function ProtectedRoute() {
 
 function RoleRoute({ allowedRoles }) {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
 
-    const isComplete = useDataStore((state) => state.isComplete)
+    // const isComplete = useDataStore((state) => state.isComplete)
 
-    if (isComplete === false)
-        return <Navigate to="/settings" replace />;
+    // if (isComplete === false)
+    //     return <Navigate to="/settings" replace />;
 
-    if (!role) {
-        return <Navigate to="/accounts/login" replace />;
-    }
+    // if (!role) {
+    //     return <Navigate to="/accounts/login" replace />;
+    // }
 
-    if (!allowedRoles.includes(role)) {
-        return <Navigate to="/unauthorized" replace />;
-    }
+    // if (!allowedRoles.includes(role)) {
+    //     return <Navigate to="/unauthorized" replace />;
+    // }
 
     return <Outlet />;
 }
