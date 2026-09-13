@@ -2,11 +2,11 @@ import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ default: null })
-  userId: number;
+  userId: string;
 
   @Column({ default: null })
   firstname: string;
@@ -25,4 +25,7 @@ export class User {
 
   @Column({ default: null })
   gender: string
+
+  @Column({ default: false })
+  isComplete: boolean
 }

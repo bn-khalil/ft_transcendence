@@ -9,6 +9,8 @@ import java.util.UUID;
 
 @Builder
 public record ApplicationDto(
+        UUID id,
+
         @NotNull(message = "Offer id cannot be empty or blank")
         UUID offerId,
 

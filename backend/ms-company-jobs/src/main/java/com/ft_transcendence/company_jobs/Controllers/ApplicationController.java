@@ -9,7 +9,7 @@ import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
+// import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.web.PageableDefault;
@@ -51,6 +51,14 @@ public class ApplicationController {
             @PathVariable UUID applicationId){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getApplicationById(applicationId));
+    }
+
+        @PatchMapping("/application/{applicationId}")
+    public ResponseEntity<ApplicationDto> editApplication(
+            @PathVariable UUID applicationId,
+            @RequestBody ApplicationDto applicationDto ){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.editOffer(applicationId, applicationDto));
     }
 
     @GetMapping("/offers/{offerId}/applications")

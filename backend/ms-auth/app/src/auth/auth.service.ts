@@ -38,11 +38,11 @@ export class AuthService {
     return user;
   }
 
-  async profile(id: number) {
+  async profile(id: string) {
     return await this.authRepository.findOneBy({ id });
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     return await this.authRepository.delete({ id });
   }
 

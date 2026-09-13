@@ -90,6 +90,7 @@ export interface AppaySectionProps {
 }
 
 export interface Application {
+  id: string,
   offerId: string,
   userId: number,
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
@@ -192,4 +193,13 @@ export interface MessageProps {
   message: string;
   isOpen: boolean;
   title: string;
+}
+
+export interface InterviewDto {
+  id?: string,
+  applicationId?: string,
+  interviewDate?: string,
+  location?: string,
+  notes?: string,
+  status: "SCHEDULED" | "COMPLETED" | "CANCELLED"
 }
