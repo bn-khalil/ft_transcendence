@@ -25,6 +25,7 @@ import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
+import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 
 
 function ProtectedRoute() {
@@ -73,7 +74,8 @@ function ProtectedSignin() {
     return <Outlet />;
 }
 
-import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
+
+
 function AppRoutes() {
 
     return (
@@ -104,17 +106,6 @@ function AppRoutes() {
 
 
                     {/* this routes here should be visible to user only */}
-                    
-                    <Route element={<UserLayout/>}>
-                        <Route path='/@me/applications' element={<UserApplicationPage/>}/>
-                        <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]'/>}/>
-                        <Route path='/companies'/>
-                        <Route path='/@me/chats' element={<MessagesPage/>}/>
-                        <Route path='/@me/profile' />
-                        <Route path='/dashboard'/>
-                        <Route path='/settings'/>
-                        <Route path='/help-center'/>
-                        <Route path='/offer/:id' element={<OfferPage/>}/>
 
 
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
@@ -122,7 +113,7 @@ function AppRoutes() {
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
-                            <Route path='/@me/chats' />
+                            <Route path='/@me/chats' element={<MessagesPage />} />
                             <Route path='/@me/profile' />
                             <Route path='/dashboard'/>
                             <Route path='/settings' element={<ProfileSettings />} />
