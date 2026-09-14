@@ -25,7 +25,7 @@ export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave
               key={platform.key}
               label={platform.label}
               value={links[platform.index] || ''}
-              onChange={(v) => updateLink(platform.index, v)}
+              onChange={(v: string) => updateLink(platform.index, v)}
               placeholder={platform.placeholder}
             />
           ))}

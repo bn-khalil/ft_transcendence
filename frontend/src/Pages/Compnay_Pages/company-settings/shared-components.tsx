@@ -29,6 +29,7 @@ export const SelectField = ({ label, value = '', onChange, options = [] }: any) 
         onChange={(e) => onChange(e.target.value)}
         className="w-full border border-gray-300  px-4 py-3 text-sm text-gray-700 appearance-none bg-white outline-none focus:outline-none focus:ring-0"
       >
+        {label && <option value="">Select {label}</option>}
         {options.map((opt: any) => {
           const val = typeof opt === 'object' ? opt.value : opt;
           const text = typeof opt === 'object' ? opt.label : opt;
