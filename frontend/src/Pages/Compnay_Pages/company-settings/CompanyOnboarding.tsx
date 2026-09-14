@@ -8,15 +8,21 @@ export function CompanyOnboarding() {
   const navigate = useNavigate();
   const [company, setCompany] = useState<any>({});
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE}/current`)
       .then((res) => {
         if (res.ok) return res.json();
-        return fetch(`${API_BASE}/draft`, { method: "POST" }).then((r) => r.json());
+        return fetch(`${API_BASE}/draft`, { method: "POST" }).then((r) => {
+          if (!r.ok) throw new Error("Failed to initialize draft company");
+          return r.json();
+        });
       })
       .then(setCompany)
-      .catch(console.error);
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleChange = (field: string, value: any) => {
@@ -40,7 +46,10 @@ export function CompanyOnboarding() {
       .finally(() => setSaving(false));
   };
 
-  if (!company.id) return;
+  if (loading) return <div className="p-8 text-center text-gray-500">Loading...</div>;
+  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
+  if (!company.id) return null;
+      
 
   return (
     <div className="min-h-screen bg-white relative overflow-hidden">
