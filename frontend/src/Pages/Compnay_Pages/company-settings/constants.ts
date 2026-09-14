@@ -54,26 +54,30 @@ export interface CompanyValidationResult {
 
 export function validateCompanyProfile(company: any): CompanyValidationResult {
   const missing: string[] = [];
+  
+  // 1. Check all text fields
   if (!company?.name?.trim()) missing.push('Company Name');
   if (!company?.logoUrl?.trim()) missing.push('Company Logo');
   if (!company?.url?.trim()) missing.push('Website URL');
   if (!company?.industry?.trim()) missing.push('Industry');
-  if (!company?.employees?.trim()) missing.push('Company Size (Employees)');
+  if (!company?.employees?.trim()) missing.push('Company Size');
   if (!company?.foundedDate?.trim()) missing.push('Date Founded');
-  if (!company?.description?.trim()) missing.push('About / Description');
+  if (!company?.description?.trim()) missing.push('Description');
 
+  // 2. STRICT: Must have exactly 3 photos
   const photos = (company?.photoUrls || []).filter(
     (p: string) => p && typeof p === 'string' && p.trim() !== ''
   );
   if (photos.length !== 3) {
-    missing.push(`3 Office Photos (${photos.length}/3 uploaded)`);
+    missing.push(`Office Photos (${photos.length}/3 uploaded)`);
   }
 
+  // 3. STRICT: Must have exactly 5 social links (Instagram, Twitter, Facebook, LinkedIn, YouTube)
   const socials = (company?.socialLinks || []).filter(
     (s: string) => s && typeof s === 'string' && s.trim() !== ''
   );
-  if (socials.length === 0) {
-    missing.push('At least one Contact / Social Link');
+  if (socials.length !== 5) {
+    missing.push(`Social Links (${socials.length}/5 provided)`);
   }
 
   return {
