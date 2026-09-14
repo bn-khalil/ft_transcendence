@@ -41,8 +41,14 @@ export function CompanyOnboarding() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(company),
     })
-      .then(() => navigate('/company/setting'))
-      .catch(console.error)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to save company profile");
+        navigate('/company/setting');
+      })
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+      })
       .finally(() => setSaving(false));
   };
 
