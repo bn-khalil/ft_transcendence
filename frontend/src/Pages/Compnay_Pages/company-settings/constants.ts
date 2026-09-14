@@ -46,3 +46,43 @@ export const SOCIAL_PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'Enter your LinkedIn address', index: 3 },
   { key: 'youtube', label: 'Youtube', placeholder: 'Enter your youtube address', index: 4 },
 ];
+
+export interface CompanyValidationResult {
+  isComplete: boolean;
+  missingFields: string[];
+}
+
+export function validateCompanyProfile(company: any): CompanyValidationResult {
+  const missing: string[] = [];
+  if (!company?.name?.trim()) missing.push('Company Name');
+  if (!company?.logoUrl?.trim()) missing.push('Company Logo');
+  if (!company?.url?.trim()) missing.push('Website URL');
+  if (!company?.industry?.trim()) missing.push('Industry');
+  if (!company?.employees?.trim()) missing.push('Company Size (Employees)');
+  if (!company?.foundedDate?.trim()) missing.push('Date Founded');
+  if (!company?.description?.trim()) missing.push('About / Description');
+
+  const photos = (company?.photoUrls || []).filter(
+    (p: string) => p && typeof p === 'string' && p.trim() !== ''
+  );
+  if (photos.length !== 3) {
+    missing.push(`3 Office Photos (${photos.length}/3 uploaded)`);
+  }
+
+  const socials = (company?.socialLinks || []).filter(
+    (s: string) => s && typeof s === 'string' && s.trim() !== ''
+  );
+  if (socials.length === 0) {
+    missing.push('At least one Contact / Social Link');
+  }
+
+  return {
+    isComplete: missing.length === 0,
+    missingFields: missing,
+  };
+}
+
+export function isCompanyProfileComplete(company: any): boolean {
+  if (!company || !company.id) return false;
+  return validateCompanyProfile(company).isComplete;
+}
