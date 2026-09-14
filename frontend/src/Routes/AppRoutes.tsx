@@ -55,6 +55,23 @@ function FormRoute() {
     return <Outlet />;
 }
 
+function GAuthRoute() {
+
+    const role = useDataStore((state) => state.role)
+
+    const GAuth = useDataStore((state) => state.gauth)
+
+    if (!role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (GAuth)
+        return <Navigate to="/settings" replace />;
+
+    return <Outlet />;
+}
+
+
 
 function RoleRoute({ allowedRoles }) {
 
@@ -62,11 +79,11 @@ function RoleRoute({ allowedRoles }) {
 
     const isComplete = useDataStore((state) => state.isComplete)
 
-    
+
     if (!role) {
         return <Navigate to="/accounts/login" replace />;
     }
-    
+
     if (!isComplete)
         return <Navigate to="/form" replace />;
 
@@ -116,8 +133,8 @@ function AppRoutes() {
 
                     <Route element={<FormRoute />}>
                         {/* <Route element={<UserLayout />}> */}
-                             <Route path="/form" element={<Form />} />
-                            {/* <Route path='/settings' element={<ProfileSettings />} /> */}
+                        <Route path="/form" element={<Form />} />
+                        {/* <Route path='/settings' element={<ProfileSettings />} /> */}
                         {/* </Route> */}
                     </Route>
 
@@ -137,7 +154,14 @@ function AppRoutes() {
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter />} />
                             <Route path='/job/:id' element={<OfferPage />} />
+                            {/* <Route path="/LoginSettings" element={<LoginSettings />} /> */}
+                        </Route>
+                    </Route>
+                    <Route element={<RoleRoute allowedRoles={["USER"]} />}>
+                        <Route element={<GAuthRoute/>}>
+                        <Route element={<UserLayout />}>
                             <Route path="/LoginSettings" element={<LoginSettings />} />
+                        </Route>
                         </Route>
                     </Route>
 

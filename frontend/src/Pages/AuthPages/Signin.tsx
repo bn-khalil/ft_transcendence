@@ -34,7 +34,7 @@ export default function Signin() {
 						updateUsername(response.data.username)
 						updateEmail(response.data.email)
 						updateRole(response.data.role)
-						updateGauth(response.data.gauth)
+						updateGauth(response.data.gAuth)
 					})
 					.catch((error) => {
 						console.error(error);
