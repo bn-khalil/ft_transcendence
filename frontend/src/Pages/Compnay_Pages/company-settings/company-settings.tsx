@@ -44,7 +44,7 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
     //max-w-5xl controler the size of the content when i zoom out in the browser
     <div className="max-w-4xl  px-7 py-7">
       <div className="flex gap-8 border-b border-gray-200 mb-6 pb-6">
-        {['Overview', 'Social Links', 'khasni nzid lmembers'].map((tab) => (
+        {['Overview', 'Social Links'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
