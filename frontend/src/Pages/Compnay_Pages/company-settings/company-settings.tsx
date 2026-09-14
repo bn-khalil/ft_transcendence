@@ -8,7 +8,6 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('Overview');
   const [company, setCompany] = useState<any>({});
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetch(companyId ? `${API_BASE}/${companyId}` : `${API_BASE}/current`)
@@ -18,35 +17,39 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
   }, [companyId]);
 
   const handleSave = () => {
-    if (!company.id) return;
-    setSaving(true);
-    
+
     fetch(`${API_BASE}/${company.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(company),
     })
-      .then(() => navigate('/'))
-      .catch(console.error)
-      .finally(() => setSaving(false));
+      .then((res) => {
+        return res.json();
+      })
+      .then((data) => {
+        if (data) setCompany(data);
+        navigate('/company/profile');
+      })
   };
 
   const handleChange = (field: string, value: any) => {
     setCompany((prev: any) => ({ ...prev, [field]: value }));
   };
-
+  //bg-white
   return (
-    <div className="min-h-screen bg-white max-w-5xl mx-auto px-6 py-8">
-      <h1 className="text-3xl font-bold text-[#1a1a2e] mb-6">Settings</h1>
-      
-      <div className="flex gap-8 border-b border-gray-200 mb-8 pb-3">
+    
+    //mx-auto  
+    //px-number how far the content  from left
+    //py-number how far the content from top
+    //max-w-5xl controler the size of the content when i zoom out in the browser
+    <div className="max-w-4xl  px-7 py-7">
+      <div className="flex gap-8 border-b border-gray-200 mb-6 pb-6">
         {['Overview', 'Social Links'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`text-sm font-semibold transition-colors ${
-              activeTab === tab ? 'text-[#1a1a2e] border-b-2 border-[#FF8C42]' : 'text-gray-500'
-            }`}
+            className={`text-sm font-semibold transition-colors ${activeTab === tab ? 'text-[#1a1a2e] border-b-2 border-[#FF8C42]' : 'text-gray-500'
+              }`}
           >
             {tab}
           </button>
@@ -58,14 +61,12 @@ export function CompanySettings({ companyId }: { companyId?: string }) {
           data={company}
           onChange={handleChange}
           onSave={handleSave}
-          saving={saving}
         />
       ) : (
         <SocialLinksTab
           data={company}
           onChange={handleChange}
           onSave={handleSave}
-          saving={saving}
         />
       )}
     </div>

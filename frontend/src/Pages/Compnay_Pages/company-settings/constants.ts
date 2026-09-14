@@ -46,3 +46,47 @@ export const SOCIAL_PLATFORMS = [
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'Enter your LinkedIn address', index: 3 },
   { key: 'youtube', label: 'Youtube', placeholder: 'Enter your youtube address', index: 4 },
 ];
+
+export interface CompanyValidationResult {
+  isComplete: boolean;
+  missingFields: string[];
+}
+
+export function validateCompanyProfile(company: any): CompanyValidationResult {
+  const missing: string[] = [];
+  
+  // 1. Check all text fields
+  if (!company?.name?.trim()) missing.push('Company Name');
+  if (!company?.logoUrl?.trim()) missing.push('Company Logo');
+  if (!company?.url?.trim()) missing.push('Website URL');
+  if (!company?.industry?.trim()) missing.push('Industry');
+  if (!company?.employees?.trim()) missing.push('Company Size');
+  if (!company?.foundedDate?.trim()) missing.push('Date Founded');
+  if (!company?.description?.trim()) missing.push('Description');
+
+  // 2. STRICT: Must have exactly 3 photos
+  const photos = (company?.photoUrls || []).filter(
+    (p: string) => p && typeof p === 'string' && p.trim() !== ''
+  );
+  if (photos.length !== 3) {
+    missing.push(`Office Photos (${photos.length}/3 uploaded)`);
+  }
+
+  // 3. STRICT: Must have exactly 5 social links (Instagram, Twitter, Facebook, LinkedIn, YouTube)
+  const socials = (company?.socialLinks || []).filter(
+    (s: string) => s && typeof s === 'string' && s.trim() !== ''
+  );
+  if (socials.length !== 5) {
+    missing.push(`Social Links (${socials.length}/5 provided)`);
+  }
+
+  return {
+    isComplete: missing.length === 0,
+    missingFields: missing,
+  };
+}
+
+export function isCompanyProfileComplete(company: any): boolean {
+  if (!company || !company.id) return false;
+  return validateCompanyProfile(company).isComplete;
+}
