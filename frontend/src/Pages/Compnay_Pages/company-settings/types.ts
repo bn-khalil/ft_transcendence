@@ -89,7 +89,7 @@ export interface SocialLinksTabProps {
   data: any;
   onChange: (field: string, value: any) => void;
   onSave: () => void;
-  saving: boolean;
+  // saving: boolean;
   hideSaveButton?: boolean;
 }
 

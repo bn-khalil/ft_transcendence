@@ -22,7 +22,7 @@ const  CompanySection = ({offer}: {offer :Offer}) => {
     try {
       const response = await getCompanyById(offer.companyId);
       if (response && response.status == HttpStatusCode.Ok)
-          setCompany(response.data.content);
+          setCompany(response.data);
     } catch (error) {
       
     }
@@ -38,16 +38,22 @@ const  CompanySection = ({offer}: {offer :Offer}) => {
         
         <div className="flex-1 space-y-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 max-md:w-12 max-md:h-12 bg-linear-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-md">
-              <span className="text-white text-3xl font-black">S</span>
+            <div className="w-16 h-16 max-md:w-12 max-md:h-12 rounded-xl bg-linear-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-md overflow-hidden shrink-0">
+              {company?.logoUrl ? (
+                <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-white text-3xl font-black">{company?.name ? company.name.charAt(0).toUpperCase() : 'C'}</span>
+              )}
             </div>
             
             <div>
-              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">{company?.name.charAt(0).toUpperCase()}</h2>
-              <a href="#" className=" items-center gap-2 text-orange-500 hover:text-orange-600 text-sm transition-colors pt-2" >
-                Read more about {company?.name.charAt(0).toUpperCase()} 
-                <span className="text-lg">→</span>
-              </a>
+              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">{company?.name || 'Company'}</h2>
+              {company?.id && (
+                <a href={`/company/profile/${company.id}`} className="inline-flex items-center gap-1.5 text-orange-500 hover:text-orange-600 text-sm transition-colors pt-1">
+                  <span>Read more about {company?.name}</span>
+                  <span className="text-lg leading-none">→</span>
+                </a>
+              )}
             </div>
           </div>
 
