@@ -4,7 +4,7 @@ import { SectionHeader, TextField } from './shared-components';
 import type { SocialLinksTabProps } from './types';
 
 export const SocialLinksTab: FC<SocialLinksTabProps> = ({ data, onChange, onSave, saving, hideSaveButton = false }) => {
-  const links = data.socialLinks.length ? data.socialLinks : Array(5).fill('');
+  const links = (data?.socialLinks && data.socialLinks.length) ? data.socialLinks : Array(5).fill('');
 
   const updateLink = (index: number, value: string) => {
     const newLinks = [...links];
