@@ -59,7 +59,7 @@ export default function Signin() {
 					.finally(() => {
 						console.log("Request completed");
 					});
-				navigate("/settings");
+				navigate("/dashboard");
 			})
 			.catch((error) => {
 				console.error(error);
