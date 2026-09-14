@@ -25,6 +25,7 @@ import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
+import Form from '../Pages/AuthPages/Form.tsx';
 
 
 function ProtectedRoute() {
@@ -38,18 +39,36 @@ function ProtectedRoute() {
     return <Outlet />;
 }
 
+function FormRoute() {
+
+    const role = useDataStore((state) => state.role)
+
+    const isComplete = useDataStore((state) => state.isComplete)
+
+    if (!role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (isComplete)
+        return <Navigate to="/dashboard" replace />;
+
+    return <Outlet />;
+}
+
+
 function RoleRoute({ allowedRoles }) {
 
     const role = useDataStore((state) => state.role)
 
     const isComplete = useDataStore((state) => state.isComplete)
 
-    if (isComplete === false)
-        return <Navigate to="/settings" replace />;
-
+    
     if (!role) {
         return <Navigate to="/accounts/login" replace />;
     }
+    
+    if (!isComplete)
+        return <Navigate to="/form" replace />;
 
     if (!allowedRoles.includes(role)) {
         return <Navigate to="/unauthorized" replace />;
@@ -94,10 +113,12 @@ function AppRoutes() {
 
                     <Route path="/gettoken" element={<Gettoken />} />
 
-                    <Route element={<ProtectedRoute />}>
-                        <Route element={<UserLayout />}>
-                            <Route path='/settings' element={<ProfileSettings />} />
-                        </Route>
+
+                    <Route element={<FormRoute />}>
+                        {/* <Route element={<UserLayout />}> */}
+                             <Route path="/form" element={<Form />} />
+                            {/* <Route path='/settings' element={<ProfileSettings />} /> */}
+                        {/* </Route> */}
                     </Route>
 
 
@@ -112,9 +133,9 @@ function AppRoutes() {
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
                             <Route path='/@me/profile' />
-                            <Route path='/dashboard'/>
+                            <Route path='/dashboard' />
                             <Route path='/settings' element={<ProfileSettings />} />
-                            <Route path='/help-center' element={<HelpCenter/>}/>
+                            <Route path='/help-center' element={<HelpCenter />} />
                             <Route path='/job/:id' element={<OfferPage />} />
                             <Route path="/LoginSettings" element={<LoginSettings />} />
                         </Route>
@@ -128,8 +149,8 @@ function AppRoutes() {
                             <Route path='/company/dashboard' />
                             <Route path='/company/chats' />
                             <Route path='/company/profile' />
-                            <Route path='/company/settings' element={<CompanySettings/>} />
-                            <Route path='/company/help-center' element={<HelpCenter/>}/>
+                            <Route path='/company/settings' element={<CompanySettings />} />
+                            <Route path='/company/help-center' element={<HelpCenter />} />
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
                         </Route>
