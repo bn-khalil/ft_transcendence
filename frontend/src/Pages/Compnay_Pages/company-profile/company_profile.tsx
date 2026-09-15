@@ -48,8 +48,8 @@ export default function CompanyProfile() {
   ];
 
   return (
-    <div className="min-h-screen bg-white pb-16">
-      <div className="max-w-5xl mx-auto px-6 pt-12">
+    <div className="">
+      <div className=" mx-auto px-7 pt-7">
         
         {/* Header */}
         <div className="flex justify-between items-start">
