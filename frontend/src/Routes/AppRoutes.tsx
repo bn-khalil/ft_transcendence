@@ -25,7 +25,7 @@ import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
-
+import UserProfilePage from '../Pages/UserProfilePage/UserProfilePage.tsx';
 
 function ProtectedRoute() {
 
@@ -44,8 +44,8 @@ function RoleRoute({ allowedRoles }) {
 
     const isComplete = useDataStore((state) => state.isComplete)
 
-    if (isComplete === false)
-        return <Navigate to="/settings" replace />;
+    // if (isComplete === false)
+    //     return <Navigate to="/settings" replace />;
 
     if (!role) {
         return <Navigate to="/accounts/login" replace />;
@@ -79,7 +79,7 @@ function AppRoutes() {
         <MessageProvider>
             <BrowserRouter>
                 <Routes>
-                    <Route element={<ProtectedSignin />}>
+                        <Route element={<ProtectedSignin />}>
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
 
@@ -111,8 +111,9 @@ function AppRoutes() {
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
-                            <Route path='/@me/profile' />
+                            <Route path='/@me/profile' element={<UserProfilePage />} />
                             <Route path='/dashboard'/>
+                            <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter/>}/>
                             <Route path='/job/:id' element={<OfferPage />} />
