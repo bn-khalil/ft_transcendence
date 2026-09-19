@@ -54,7 +54,7 @@ export default function ProfileSettings() {
 	const onSubmit = (data: any) => {
 		const formData = new FormData();
 		formData.append('file', data.file[0]);
-		uploadUserPhoto(formData)
+		data.file[0] && uploadUserPhoto(formData)
 			.then((response) => {
 			})
 			.catch((error) => {
