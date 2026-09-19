@@ -7,7 +7,7 @@ import { FcGoogle } from "react-icons/fc";
 
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm()
 	let navigate = useNavigate();
 	const updateId = useDataStore((state) => state.updateId)
 	const updateUsername = useDataStore((state) => state.updateUsername)
@@ -55,6 +55,7 @@ export default function Signin() {
 				navigate("/dashboard");
 			})
 			.catch((error) => {
+				setError("password", {message: error.response.data.message});
 			})
 			.finally(() => {
 			});
