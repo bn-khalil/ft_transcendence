@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { API_BASE } from './constants';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
 
 export function CompanySettings({ companyId }: { companyId?: string }) {
   const navigate = useNavigate();
+  const { company: layoutCompany } = useOutletContext<{ company?: any }>() || {};
   const [activeTab, setActiveTab] = useState('Overview');
-  const [company, setCompany] = useState<any>({});
+  const [company, setCompany] = useState<any>(layoutCompany || {});
 
   useEffect(() => {
-    fetch(companyId ? `${API_BASE}/${companyId}` : `${API_BASE}/current`)
-      .then((res) => (res.ok ? res.json() : {}))
-      .then(setCompany)
-      .catch(console.error);
+    if (companyId) {
+      fetch(`${API_BASE}/${companyId}`)
+        .then((res) => (res.ok ? res.json() : {}))
+        .then(setCompany);
+    }
   }, [companyId]);
 
   const handleSave = () => {

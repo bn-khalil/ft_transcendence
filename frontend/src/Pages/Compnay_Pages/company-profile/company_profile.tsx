@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Navigate, useOutletContext } from 'react-router-dom';
 import { Settings, Flame, Users, Mail } from 'lucide-react';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { API_BASE } from '../company-settings/constants';
@@ -9,33 +9,44 @@ interface CompanyData {
   industry?: string; employees?: string; foundedDate?: string; email?: string; contactEmail?: string;
   instagramUrl?: string; twitterUrl?: string; facebookUrl?: string; linkedinUrl?: string; youtubeUrl?: string;
   socialLinks?: string[]; photoUrls?: string[];
+  isComplete?: boolean;
 }
 
 export default function CompanyProfile() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
-  const [company, setCompany] = useState<CompanyData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { company: layoutCompany } = useOutletContext<{ company?: CompanyData }>() || {};
+  const [company, setCompany] = useState<CompanyData | null>(!id ? layoutCompany || null : null);
+  const [loading, setLoading] = useState(Boolean(id));
 
   useEffect(() => {
-    fetch(`${API_BASE}/${id || 'current'}`)
-      .then((res) => (res.ok ? res.json() : {}))
+    if (!id) return;
+    fetch(`${API_BASE}/${id}`)
+      .then((res) => (res.ok ? res.json() : null))
       .then(setCompany)
-      .catch(console.error)
       .finally(() => setLoading(false));
   }, [id]);
 
   const formatUrl = (u?: string) => u ? (u.startsWith('http') ? u : `https://${u}`) : '';
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center font-bold text-slate-400">Loading...</div>;
-  if (!company || !Object.keys(company).length) return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="border border-slate-200 p-8 text-center">
-        <h2 className="text-xl font-bold mb-2">Company Not Found</h2>
-        <button onClick={() => navigate('/company/settings')} className="px-5 py-2.5 bg-[#FF8C42] text-white font-bold">Go to Settings</button>
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF8C42]" />
       </div>
-    </div>
-  );
+    );
+  }
+
+  if (!company) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="border border-slate-200 p-8 text-center">
+          <h2 className="text-xl font-bold mb-2">Company Not Found</h2>
+          <button onClick={() => navigate(-1)} className="px-5 py-2.5 bg-[#FF8C42] text-white font-bold">Go Back</button>
+        </div>
+      </div>
+    );
+  }
 
   const photos = company.photoUrls || [];
   const email = company.email || company.contactEmail;
@@ -49,7 +60,7 @@ export default function CompanyProfile() {
 
   return (
     <div className="min-h-screen bg-white pb-16">
-      <div className="max-w-5xl mx-auto px-6 pt-12">
+      <div className="max-w-5xl px-6 pt-12">
         
         {/* Header */}
         <div className="flex justify-between items-start">
