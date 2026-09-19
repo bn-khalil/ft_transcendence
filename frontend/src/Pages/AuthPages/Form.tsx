@@ -278,9 +278,9 @@ export default function Form() {
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
 								/>
 
-								{errors.firstname && (
+								{errors.number && (
 									<p className="mt-1 text-xs text-red-400">
-										{errors.firstname.message}
+										{errors.number.message}
 									</p>
 								)}
 							</div>
