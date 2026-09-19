@@ -22,7 +22,7 @@ export default function Form() {
 	const updateNumber = useDataStore((state) => state.updateNumber)
 	const updateImage = useDataStore((state) => state.updateImage)
 	const updateIsComplete = useDataStore((state) => state.updateIsComplete)
-	const { register, formState: { errors }, handleSubmit } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm()
 	let navigate = useNavigate();
 
 	useEffect(() => {
@@ -59,6 +59,7 @@ export default function Form() {
 			.then((response) => {
 			})
 			.catch((error) => {
+				setError("file", {message: error.response.data.message});
 			})
 			.finally(() => {
 			});
@@ -76,6 +77,7 @@ export default function Form() {
 				localStorage.setItem("token", response.data.token);
 			})
 			.catch((error) => {
+				setError("role", {message: error.response.data.message});
 			})
 			.finally(() => {
 			});

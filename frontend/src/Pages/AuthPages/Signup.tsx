@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 
 export default function Signup() {
-	const { register, formState: { errors }, handleSubmit } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm()
 	const [role, setRole] = useState('USER')
 	let navigate = useNavigate();
 
@@ -20,6 +20,7 @@ export default function Signup() {
 				navigate("/accounts/login");
 			})
 			.catch((error) => {
+				setError("password", {message: error.response.data.message});
 			})
 			.finally(() => {
 			});
