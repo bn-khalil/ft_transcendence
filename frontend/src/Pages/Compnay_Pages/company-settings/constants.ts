@@ -85,8 +85,3 @@ export function validateCompanyProfile(company: any): CompanyValidationResult {
     missingFields: missing,
   };
 }
-
-export function isCompanyProfileComplete(company: any): boolean {
-  if (!company || !company.id) return false;
-  return validateCompanyProfile(company).isComplete;
-}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE, validateCompanyProfile, isCompanyProfileComplete } from './constants';
+import { API_BASE, validateCompanyProfile } from './constants';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
 
@@ -20,7 +20,7 @@ export function CompanyOnboarding() {
         });
       })
       .then((data) => {
-        if (isCompanyProfileComplete(data)) {
+        if (data?.isComplete) {
           navigate('/company/profile', { replace: true });
           return;
         }
