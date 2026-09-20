@@ -38,8 +38,6 @@ export default function Form() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 
 		getAuthProfile()
 			.then((response) => {
@@ -48,8 +46,6 @@ export default function Form() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -61,8 +57,6 @@ export default function Form() {
 			.catch((error) => {
 				setError("file", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 
 		updateUser({
 			firstname: data.firstname,
@@ -79,8 +73,6 @@ export default function Form() {
 			.catch((error) => {
 				setError("role", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 
 		getUserProfile()
 			.then((response) => {
@@ -94,8 +86,6 @@ export default function Form() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 
 		getAuthProfile()
 			.then((response) => {
@@ -104,8 +94,7 @@ export default function Form() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
+
 		navigate("/dashboard");
 	}
 

@@ -23,7 +23,6 @@ export default function Gettoken() {
 		const urlParams = new URLSearchParams(queryString);
 		const token = urlParams.get('token');
 		if (!token) {
-			console.log("No token found");
 			return;
 		}
 		localStorage.setItem('token', token);
@@ -37,14 +36,9 @@ export default function Gettoken() {
 				updateGauth(response.data.gAuth)
 			})
 			.catch((error) => {
-				console.error(error);
 			})
-			.finally(() => {
-				console.log("Request completed");
-			});
 		getUserProfile()
 			.then((response) => {
-				console.log("++++++++++++++++++++++++++++++" + response.data.isComplete)
 				updateIsComplete(response.data.isComplete)
 				updateFirstname(response.data.firstname)
 				updateLastname(response.data.lastname)
@@ -54,11 +48,7 @@ export default function Gettoken() {
 				updateImage(response.data.image)
 			})
 			.catch((error) => {
-				console.error(error);
 			})
-			.finally(() => {
-				console.log("Request completed");
-			});
 		navigate("/settings");
 	}, []);
 	return (

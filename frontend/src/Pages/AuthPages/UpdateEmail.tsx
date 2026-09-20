@@ -15,8 +15,6 @@ export default function UpdateEmail() {
       })
       .catch((error) => {
       })
-      .finally(() => {
-      });
   }, []);
 
   const onSubmit = (data: any) => {
@@ -25,8 +23,6 @@ export default function UpdateEmail() {
       })
       .catch((error) => {
       })
-      .finally(() => {
-      });
 
     getAuthProfile()
       .then((response) => {
@@ -34,8 +30,6 @@ export default function UpdateEmail() {
       })
       .catch((error) => {
       })
-      .finally(() => {
-      });
   }
 
   return (

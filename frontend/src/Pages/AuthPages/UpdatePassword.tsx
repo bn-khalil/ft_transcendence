@@ -1,6 +1,5 @@
 import { useForm } from "react-hook-form";
 import { updateUserPassword } from "../../network/lib/auth";
-import { useState } from "react";
 
 export default function UpdatePassword() {
 	const { register, formState: { errors }, handleSubmit, setError } = useForm()
@@ -12,8 +11,6 @@ export default function UpdatePassword() {
 			.catch((error) => {
 				setError("newPassword", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 	}
 
 	return (

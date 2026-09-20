@@ -36,8 +36,6 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
-					.finally(() => {
-					});
 				getUserProfile()
 					.then((response) => {
 						updateIsComplete(response.data.isComplete)
@@ -50,15 +48,11 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
-					.finally(() => {
-					});
 				navigate("/dashboard");
 			})
 			.catch((error) => {
 				setError("password", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 	}
 
 	const handleClick = async () => {
