@@ -37,8 +37,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 
 		getAuthProfile()
 			.then((response) => {
@@ -47,8 +45,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -60,8 +56,6 @@ export default function ProfileSettings() {
 			.catch((error) => {
 				setError("file", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 
 		updateUser({
 			firstname: data.firstname,
@@ -78,8 +72,6 @@ export default function ProfileSettings() {
 			.catch((error) => {
 				setError("role", {message: error.response.data.message});
 			})
-			.finally(() => {
-			});
 
 		getUserProfile()
 			.then((response) => {
@@ -93,8 +85,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 
 		getAuthProfile()
 			.then((response) => {
@@ -103,8 +93,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 	}
 
 	return (

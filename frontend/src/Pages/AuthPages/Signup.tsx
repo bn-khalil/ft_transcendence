@@ -20,10 +20,8 @@ export default function Signup() {
 				navigate("/accounts/login");
 			})
 			.catch((error) => {
-				setError("password", {message: error.response.data.message});
+				setError("password", { message: error.response.data.message });
 			})
-			.finally(() => {
-			});
 	}
 
 	const handleClick = async () => {
@@ -100,7 +98,7 @@ export default function Signup() {
 						{/* Username */}
 						<div>
 							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								Full name
+								{role == 'USER' ? 'Username' : 'Company Name'}
 							</label>
 
 							<input

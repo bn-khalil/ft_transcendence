@@ -18,8 +18,6 @@ export default function LoginSettings() {
 			})
 			.catch((error) => {
 			})
-			.finally(() => {
-			});
 	}
 
 	return (
