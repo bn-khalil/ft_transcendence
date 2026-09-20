@@ -6,7 +6,6 @@ import { SocialLinksTab } from "./social-links-tab";
 import { API_BASE } from './constants';
 
 function CompanySettings({ companyId }) {
-
     let navigate = useNavigate();
     let getDataFromParent = useOutletContext() || {};
     let saveDataiget = getDataFromParent.company;
@@ -18,10 +17,12 @@ function CompanySettings({ companyId }) {
 
     function UpdateCompany() {
         setCompany(saveDataiget);
+    }
     
     useEffect(UpdateCompany, [saveDataiget]);
 
     function Savehandle() {
+        if (!company || !company.id) return;
 
         setbolean_save(true);
         fetch(`${API_BASE}/${company.id}`, { 
@@ -33,10 +34,16 @@ function CompanySettings({ companyId }) {
             return res.ok ? res.json() : null;
         })
         .then(function(savedData) {
-            let updatedCompany = savedData;
-            if (setnewData)
+            let updatedCompany = savedData || company;
+            
+            if (setnewData) {
                 setnewData(updatedCompany); 
+            }
+            
             navigate('/company/profile'); 
+        })
+        .catch(function(error) {
+            console.error("Save failed:", error);
         })
         .finally(function () {
             setbolean_save(false);
@@ -102,6 +109,5 @@ function CompanySettings({ companyId }) {
         </div>
     );
 }   
-}
 
 export default CompanySettings;
