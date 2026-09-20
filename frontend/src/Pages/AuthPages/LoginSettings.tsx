@@ -3,11 +3,14 @@ import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
 import { CgDanger } from "react-icons/cg";
+import { useState } from "react";
 
 
 export default function LoginSettings() {
 
 	let navigate = useNavigate();
+
+	const [show, setShow] = useState(false);
 
 	function removeUser() {
 		deleteUser()
@@ -21,7 +24,7 @@ export default function LoginSettings() {
 	}
 
 	return (
-		<div className="min-h-screen bg-white text-[#4f5b75]">
+		<div className="min-h-screen bg-white text-[#4f5b75] relative">
 
 			<div className="px-4 sm:px-6 lg:px-8">
 
@@ -58,17 +61,24 @@ export default function LoginSettings() {
 				<UpdatePassword />
 
 				{/* Close Account */}
-				<div className="flex justify-end border-t border-gray-200 py-4">
-					<button
-						type="button"
-						onClick={() => removeUser()}
-						className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2"
-					>
-						Close Account
-						<CgDanger />
-
-					</button>
-				</div>
+				{
+					show
+						? <div className="flex justify-end border-t border-gray-200 py-4 gap-2">
+							<button type="button" onClick={() => removeUser()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+								Confirme To Close Account
+							</button>
+							or
+							<button type="button" onClick={() => setShow(false)} className="text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
+								Cancel
+							</button>
+						</div>
+						: <div className="flex justify-end border-t border-gray-200 py-4">
+							<button type="button" onClick={() => setShow(true)} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+								Close Account
+								<CgDanger />
+							</button>
+						</div>
+				}
 
 			</div>
 		</div>
