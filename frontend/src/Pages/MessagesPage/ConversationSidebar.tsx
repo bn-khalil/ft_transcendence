@@ -10,60 +10,44 @@ export default function ConversationSidebar({
                                                 loading,
                                             }) {
     return (
-        <div style={{ width: "320px", flexShrink: 0, borderRight: "1px solid #E5E7EB", display: "flex", flexDirection: "column", height: "100%" }}>
-            <div style={{ padding: "12px", flexShrink: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", border: "1px solid #E5E7EB", borderRadius: "6px" }}>
-                    <SearchIcon />
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        style={{ border: "none", outline: "none", width: "100%", fontSize: "14px" }}
-                    />
-                </div>
+        <div className="w-80 shrink-0 border-r border-gray-200 flex flex-col h-full">
+            <div className="flex items-center gap-2 m-3 p-2 border border-gray-200 rounded-md shrink-0">
+                <SearchIcon />
+                <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search..."
+                    className="w-full text-sm outline-none bg-transparent"
+                />
             </div>
 
-            <div style={{ flex: 1, overflowY: "auto" }}>
-                {loading ? (
-                    <div style={{ padding: "20px", textAlign: "center", color: "#9CA3AF" }}>Loading...</div>
-                ) : conversations.length === 0 ? (
-                    <div style={{ padding: "20px", textAlign: "center", color: "#9CA3AF" }}>No connections found.</div>
+            <div className="flex-1 overflow-y-auto">
+                {loading || !conversations.length ? (
+                    <div className="p-5 text-center text-gray-400">
+                        {loading ? "Loading..." : "No connections found."}
+                    </div>
                 ) : (
-                    conversations.map((conv) => {
-                        const isActive = activeConversation?.userId === conv.userId;
-                        return (
-                            <div
-                                key={conv.userId}
-                                onClick={() => onSelectConversation(conv)}
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "12px",
-                                    padding: "12px 16px",
-                                    cursor: "pointer",
-                                    backgroundColor: isActive ? "#FFF7ED" : "#fff",
-                                    borderLeft: isActive ? "3px solid #F97316" : "3px solid transparent",
-                                }}
-                            >
-                                <img src={conv.avatar} alt="" style={{ width: "40px", height: "40px", borderRadius: "50%", objectFit: "cover" }} />
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                        <span style={{ fontSize: "14px", fontWeight: 600, color: "#1F2937", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                            {conv.name}
-                                        </span>
-                                        <span style={{ fontSize: "11px", color: "#9CA3AF" }}>{conv.time}</span>
-                                    </div>
-                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                        <p style={{ margin: 0, fontSize: "13px", color: "#6B7280", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                            {conv.preview}
-                                        </p>
-                                        {conv.unread && <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#F97316" }} />}
-                                    </div>
+                    conversations.map((conv) => (
+                        <div
+                            key={conv.userId}
+                            onClick={() => onSelectConversation(conv)}
+                            className={`flex items-center gap-3 p-3 cursor-pointer border-l-[3px] ${
+                                activeConversation?.userId === conv.userId ? "bg-orange-50 border-orange-500" : "border-transparent"
+                            }`}
+                        >
+                            <img src={conv.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
+                            <div className="flex-1 min-w-0">
+                                <div className="flex justify-between">
+                                    <span className="text-sm font-semibold text-gray-800 truncate">{conv.name}</span>
+                                    <span className="text-[11px] text-gray-400 shrink-0">{conv.time}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <p className="text-[13px] text-gray-500 truncate">{conv.preview}</p>
+                                    {conv.unread && <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />}
                                 </div>
                             </div>
-                        );
-                    })
+                        </div>
+                    ))
                 )}
             </div>
         </div>
