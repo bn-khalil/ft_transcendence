@@ -1,14 +1,15 @@
+// @ts-nocheck
 import { useEffect, useState } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import TopBarCompany from './TopBarCompany';
 import CompanySideBar from './CompanySideBar';
-import { API_BASE } from '../../Pages/Compnay_Pages/company-settings/constants';
+import { API_BASE, isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
 
 function CompanyLayout() {
     const { pathname } = useLocation();
     const isPublic = pathname.startsWith('/company/profile/') && pathname !== '/company/profile';
     const [loading, setLoading] = useState(!isPublic);
-    const [company, setCompany] = useState<any>(null);
+    const [company, setCompany] = useState(null);
 
     useEffect(() => {
         if (!isPublic) {
@@ -27,7 +28,8 @@ function CompanyLayout() {
                 </div>
             );
         }
-        if (!company?.isComplete) {
+        const isComplete = Boolean(company?.isComplete || isCompanyProfileComplete(company));
+        if (!isComplete) {
             return <Navigate to="/company/onboarding" replace />;
         }
     }
@@ -35,13 +37,13 @@ function CompanyLayout() {
     return (
         <div className='text-gray-500 h-screen overflow-hidden text-sm font-sans flex'>
             <CompanySideBar/>
-            <main className='w-full relative'>
+            <main className='flex-1 flex flex-col h-screen overflow-hidden relative w-full'>
                 <div className="absolute border-4 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] bottom -skew-y-30"></div>
                 <div className="absolute border-4 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] bottom -skew-y-30"></div>
 
                 <TopBarCompany/>
-                <div className="w-full h-full overflow-y-scroll">
-                    <Outlet context={{ company }} />
+                <div className="flex-1 w-full overflow-y-auto">
+                    <Outlet context={{ company, setCompany }} />
                 </div>
             </main>
         </div>

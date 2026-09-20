@@ -59,13 +59,8 @@ export default function CompanyProfile() {
   ];
 
   return (
-<<<<<<< HEAD
-    <div className="">
-      <div className=" mx-auto px-7 pt-7">
-=======
     <div className="min-h-screen bg-white pb-16">
       <div className="max-w-5xl px-6 pt-12">
->>>>>>> c952cb13f49ebc0e1e8a1aa93d908919761dc0cf
         
         {/* Header */}
         <div className="flex justify-between items-start">
@@ -89,7 +84,7 @@ export default function CompanyProfile() {
               </div>
             </div>
           </div>
-          <button onClick={() => navigate('/company/settings')} className="border border-[#FF8C42] text-[#FF8C42] px-4 py-2 flex items-center gap-2 text-sm font-bold hover:bg-orange-50"><Settings size={16} /> Profile Settings</button>
+          <button onClick={() => navigate('/company/settings')} className="border border-[#FF8C42] text-[#FF8C42] px-4 py-2  flex items-center gap-2 text-sm font-bold hover:bg-orange-50"><Settings size={16} /> Profile Settings</button>
         </div>
 
         <hr className="border-gray-200 my-10" />
