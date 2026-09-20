@@ -3,7 +3,6 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import useDataStore from "../AuthPages/store.ts";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
-
 import { ENDPOINTS, STOMP_DESTINATIONS, DEFAULT_AVATAR } from "../../constants/chatConstants.ts";
 import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../../utils/chatUtils.ts";
 import ConversationSidebar from "./ConversationSidebar.tsx";
@@ -43,9 +42,8 @@ export default function Messages() {
             if (!response.ok) throw new Error(`Failed to load connections (${response.status})`);
             const connectionIds = await response.json();
 
-            const formattedConnections = [];
-
-            for (const id of connectionIds) {
+            // 1. Map over the IDs to create concurrent tasks
+            const connectionPromises = connectionIds.map(async (id) => {
                 const targetId = String(id);
                 let conversation = {
                     id: targetId,
@@ -60,23 +58,23 @@ export default function Messages() {
                 };
 
                 try {
-                    const profileRes = await getUserProfileWithID({ id: targetId });
-                    const profile = profileRes?.data || {};
-
-                    const fName = profile.firstname || profile.firstName || profile.first_name || "";
-                    const lName = profile.lastname || profile.lastName || profile.last_name || "";
+                    // Fetch profile and messages simultaneously for maximum speed
+                    const [profileRes, msgRes] = await Promise.all([
+                        getUserProfileWithID({ id: targetId }),
+                        fetch(ENDPOINTS.messages(currentUserId, targetId))
+                    ]);
+                    const profile = profileRes?.data;
+                    const fName = profile.firstname;
+                    const lName = profile.lastname;
                     const fullName = `${fName} ${lName}`.trim();
 
-                    conversation = {
-                        ...conversation,
-                        name: fullName || profile.username || `User ${targetId}`,
-                        avatar: resolveImageUrl(profile.image) || DEFAULT_AVATAR,
-                        title: profile.role || profile.title || "Connection",
-                    };
+                    conversation.name = fullName;
+                    conversation.avatar = resolveImageUrl(profile.image);
+                    conversation.title = profile.gender;
 
-                    const msgRes = await fetch(ENDPOINTS.messages(currentUserId, targetId));
                     if (msgRes.ok) {
                         const msgs = await msgRes.json();
+                        console.log(msgs)
                         if (msgs && msgs.length > 0) {
                             msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
                             const latest = msgs[msgs.length - 1];
@@ -95,10 +93,12 @@ export default function Messages() {
                     console.warn(`Failed to load details for user ${targetId}`, err);
                 }
 
-                formattedConnections.push(conversation);
-            }
+                return conversation;
+            });
 
-            // Most recent conversation first
+            // Wait for all users to finish loading at once
+            const formattedConnections = await Promise.all(connectionPromises);
+
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
             setConversations(formattedConnections);
         } catch (err) {
@@ -313,14 +313,14 @@ export default function Messages() {
         : conversations;
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 100px)", width: "100%", backgroundColor: "#fff", fontFamily: "system-ui, sans-serif" }}>
+        <div className="flex h-[calc(100vh-100px)] w-full flex-col bg-white font-sans">
             {error && (
-                <div style={{ flexShrink: 0, padding: "8px 24px", backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: "13px", borderBottom: "1px solid #FECACA" }}>
+                <div className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-2 text-[13px] text-red-700">
                     {error}
                 </div>
             )}
 
-            <div style={{ flex: 1, minHeight: 0, display: "flex", width: "100%" }}>
+            <div className="flex min-h-0 w-full flex-1">
                 <ConversationSidebar
                     conversations={filteredConversations}
                     activeConversation={activeConversation}
@@ -330,7 +330,7 @@ export default function Messages() {
                     loading={loadingConnections}
                 />
 
-                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", height: "100%", backgroundColor: "#F9FAFB" }}>
+                <div className="flex h-full min-w-0 flex-1 flex-col bg-gray-50">
                     <ChatPanel
                         activeConversation={activeConversation}
                         messages={messages}
