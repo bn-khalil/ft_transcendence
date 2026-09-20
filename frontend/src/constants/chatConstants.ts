@@ -11,5 +11,3 @@ export const STOMP_DESTINATIONS = {
     sendMessage: "/app/chat",
     receiveMessages: (userId) => `/topic/messages.${userId}`,
 };
-
-export const DEFAULT_AVATAR = "https://i.pravatar.cc/150?img=60";
