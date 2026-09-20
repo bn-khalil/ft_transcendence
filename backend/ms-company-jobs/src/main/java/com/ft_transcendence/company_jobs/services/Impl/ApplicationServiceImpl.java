@@ -55,7 +55,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional
-    public ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(Long userId, ApplicationStatus status, Pageable pageable) {
+    public ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, ApplicationStatus status, Pageable pageable) {
         // note check for user id from other service
         Page<ApplicationCompanyDto> dtoPage = this.applicationRepository.findAllByUserId(userId, status, pageable);
         return new ResponsePage<>(

@@ -31,7 +31,7 @@ function ProtectedRoute() {
 
     const role = useDataStore((state) => state.role)
 
-    if (!role) {
+    if (!role ) {
         return <Navigate to="/accounts/login" replace />;
     }
 
@@ -95,9 +95,9 @@ function AppRoutes() {
                     <Route path="/gettoken" element={<Gettoken />} />
 
                     <Route element={<ProtectedRoute />}>
-                        <Route element={<UserLayout />}>
-                            <Route path='/settings' element={<ProfileSettings />} />
-                        </Route>
+                        {/* <Route element={<UserLayout />}> */}
+                            <Route path='/complete-profile' element={<ProfileSettings />} />
+                        {/* </Route> */}
                     </Route>
 
 
@@ -117,6 +117,8 @@ function AppRoutes() {
                             <Route path='/help-center' element={<HelpCenter/>}/>
                             <Route path='/job/:id' element={<OfferPage />} />
                             <Route path="/LoginSettings" element={<LoginSettings />} />
+                            <Route path='/settings' element={<ProfileSettings />} />
+
                         </Route>
                     </Route>
 

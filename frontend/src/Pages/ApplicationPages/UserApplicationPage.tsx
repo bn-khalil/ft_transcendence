@@ -34,6 +34,8 @@ function UserApplicationPage() {
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {
+      console.log("sdfsd")
+      console.log(state.id)
       const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
           size: 7
