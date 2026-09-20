@@ -3,7 +3,7 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import useDataStore from "../AuthPages/store.ts";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
-import { ENDPOINTS, STOMP_DESTINATIONS, DEFAULT_AVATAR } from "../../constants/chatConstants.ts";
+import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
 import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../../utils/chatUtils.ts";
 import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
@@ -12,6 +12,8 @@ export default function Messages() {
     const currentUserId = useDataStore((state) => state.id);
 
     const stompClientRef = useRef(null);
+    const activeConversationRef = useRef(null);
+    const messagesRequestRef = useRef(0);
     const messagesContainerRef = useRef(null);
     const fileInputRef = useRef(null);
 
@@ -49,7 +51,7 @@ export default function Messages() {
                     id: targetId,
                     userId: targetId,
                     name: `User ${targetId}`,
-                    avatar: DEFAULT_AVATAR,
+                    avatar: "",
                     title: "Connection",
                     time: "",
                     preview: "No messages yet",
@@ -64,17 +66,16 @@ export default function Messages() {
                         fetch(ENDPOINTS.messages(currentUserId, targetId))
                     ]);
                     const profile = profileRes?.data;
-                    const fName = profile.firstname;
-                    const lName = profile.lastname;
+                    const fName = profile?.firstname || "";
+                    const lName = profile?.lastname || "";
                     const fullName = `${fName} ${lName}`.trim();
 
-                    conversation.name = fullName;
-                    conversation.avatar = resolveImageUrl(profile.image);
-                    conversation.title = profile.gender;
+                    conversation.name = fullName || conversation.name;
+                    conversation.avatar = resolveImageUrl(profile?.image);
+                    conversation.title = profile?.gender;
 
                     if (msgRes.ok) {
                         const msgs = await msgRes.json();
-                        console.log(msgs)
                         if (msgs && msgs.length > 0) {
                             msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
                             const latest = msgs[msgs.length - 1];
@@ -113,13 +114,16 @@ export default function Messages() {
     async function loadMessages(receiverId) {
         if (!currentUserId || !receiverId) return;
 
+        const requestId = ++messagesRequestRef.current;
         setLoadingMessages(true);
+        setMessages([]);
         try {
             const response = await fetch(ENDPOINTS.messages(currentUserId, receiverId));
             if (!response.ok) throw new Error(`Failed to load messages (${response.status})`);
 
             const data = await response.json();
             const normalized = data.map(normalizeMessage).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            if (requestId !== messagesRequestRef.current) return;
             setMessages(normalized);
 
             if (normalized.length > 0) {
@@ -137,9 +141,9 @@ export default function Messages() {
                 );
             }
         } catch (err) {
-            setMessages([]);
+            if (requestId === messagesRequestRef.current) setMessages([]);
         } finally {
-            setLoadingMessages(false);
+            if (requestId === messagesRequestRef.current) setLoadingMessages(false);
         }
     }
 
@@ -150,9 +154,11 @@ export default function Messages() {
 
     // Load messages whenever a different conversation is opened
     useEffect(() => {
+        activeConversationRef.current = activeConversation;
         if (activeConversation?.userId) {
             loadMessages(activeConversation.userId);
         } else {
+            ++messagesRequestRef.current;
             setMessages([]);
         }
         setInputValue("");
@@ -172,10 +178,6 @@ export default function Messages() {
                 client.subscribe(STOMP_DESTINATIONS.receiveMessages(currentUserId), (frame) => {
                     try {
                         const incoming = normalizeMessage(JSON.parse(frame.body));
-                        if (incoming.senderId === String(currentUserId)) return;
-
-                        setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
-
                         let displayContent = incoming.content;
                         if (!displayContent && incoming.fileUrl) {
                             displayContent = incoming.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
@@ -184,10 +186,13 @@ export default function Messages() {
                         setConversations((prev) =>
                             prev.map((conv) => {
                                 if (conv.userId !== incoming.senderId) return conv;
-                                const isCurrent = activeConversation?.userId === incoming.senderId;
+                                const isCurrent = activeConversationRef.current?.userId === incoming.senderId;
                                 return { ...conv, preview: displayContent, time: formatConversationTime(incoming.createdAt), unread: !isCurrent };
                             })
                         );
+                        if (activeConversationRef.current?.userId === incoming.senderId) {
+                            setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+                        }
                     } catch (err) {}
                 });
             },
@@ -202,7 +207,11 @@ export default function Messages() {
             setSocketConnected(false);
             if (stompClientRef.current) stompClientRef.current.deactivate();
         };
-    }, [currentUserId, activeConversation?.userId]);
+    }, [currentUserId]);
+
+    useEffect(() => () => {
+        if (filePreview) URL.revokeObjectURL(filePreview);
+    }, [filePreview]);
 
     // Auto-scroll to the newest message
     useEffect(() => {
@@ -213,11 +222,15 @@ export default function Messages() {
 
     // File attach handlers
     function handleFileSelect(event) {
-        const file = event.target.files[0];
+        const file = event.target.files?.[0];
         if (!file) return;
         if (file.size > 5 * 1024 * 1024)
         {
             setError("File size exceeds 5MB limit.");
+            return;
+        }
+        if (!file.type.startsWith("image/") && !["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type)) {
+            setError("Only images, PDF, DOC, and DOCX files are supported.");
             return;
         }
         setSelectedFile(file);
@@ -254,7 +267,9 @@ export default function Messages() {
                 const response = await fetch(ENDPOINTS.upload, { method: "POST", body: formData });
                 if (!response.ok) throw new Error("Upload failed");
 
-                uploadedFileUrl = (await response.text()).replace(/(^"|"$)/g, "");
+                const upload = await response.json();
+                if (!upload.fileUrl) throw new Error("Upload response did not include a file URL");
+                uploadedFileUrl = upload.fileUrl;
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
             } catch (err) {
                 console.error("Upload error:", err);
@@ -315,7 +330,7 @@ export default function Messages() {
     return (
         <div className="flex h-[calc(100vh-100px)] w-full flex-col bg-white font-sans">
             {error && (
-                <div className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-2 text-[13px] text-red-700">
+                <div className="shrink-0 border-b border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700 sm:px-6">
                     {error}
                 </div>
             )}

@@ -31,15 +31,15 @@ export default function ChatPanel({
 
     return (
         <>
-            <div className="shrink-0 h-[60px] flex items-center gap-3 px-6 border-b border-gray-200 bg-white">
+            <div className="shrink-0 h-[60px] flex items-center gap-3 px-3 sm:px-6 border-b border-gray-200 bg-white">
                 <img src={activeConversation.avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
-                <div>
-                    <div className="text-sm font-semibold text-gray-800">{activeConversation.name}</div>
+                <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-gray-800">{activeConversation.name}</div>
                     <div className="text-xs text-gray-500">{activeConversation.title}</div>
                 </div>
             </div>
 
-            <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col gap-2.5">
+            <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5 flex flex-col gap-2.5">
                 {loadingMessages && <div className="text-center text-gray-400 text-[13px]">Loading messages...</div>}
                 {!loadingMessages && !messages.length && (
                     <div className="text-center text-gray-400 m-auto text-[13px]">No messages yet.</div>
@@ -52,12 +52,12 @@ export default function ChatPanel({
                     return (
                         <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             <div
-                                className={`max-w-[65%] px-3.5 py-2.5 rounded-xl shadow-sm text-sm break-words ${
+                                className={`max-w-[85%] sm:max-w-[65%] px-3 py-2 rounded-xl shadow-sm text-sm break-words ${
                                     isMe ? "bg-orange-500 text-white" : "bg-white text-gray-800"
                                 }`}
                             >
                                 {msg.fileUrl && msg.fileType === "IMAGE" && (
-                                    <img src={fullFileUrl} alt="attachment" className={`max-w-full rounded-lg ${msg.content ? "mb-2" : ""}`} />
+                                    <img src={fullFileUrl} alt="attachment" className={`max-h-64 max-w-full rounded-lg object-contain sm:max-h-80 ${msg.content ? "mb-2" : ""}`} />
                                 )}
 
                                 {msg.fileUrl && msg.fileType === "DOCUMENT" && (
@@ -67,7 +67,7 @@ export default function ChatPanel({
                                         rel="noreferrer"
                                         className={`block underline font-semibold ${isMe ? "text-white" : "text-blue-500"} ${msg.content ? "mb-2" : ""}`}
                                     >
-                                        📄 View Document
+                                        {msg.fileUrl.split("/").pop()}
                                     </a>
                                 )}
 
@@ -79,39 +79,40 @@ export default function ChatPanel({
                 })}
             </div>
 
-            <div className="shrink-0 px-6 py-4 bg-white border-t border-gray-200 z-10">
+            <div className="shrink-0 px-3 py-3 sm:px-6 sm:py-4 bg-white border-t border-gray-200 z-10">
                 {selectedFile && (
-                    <div className="px-3 py-2 bg-gray-100 rounded-lg mb-2 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
+                    <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 py-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
                             {filePreview ? (
                                 <img src={filePreview} alt="Preview" className="h-10 w-10 object-cover rounded-md" />
                             ) : (
                                 <span className="text-2xl">📄</span>
                             )}
-                            <div className="flex flex-col">
-                                <span className="text-[13px] font-semibold text-gray-700">{selectedFile.name}</span>
+                            <div className="flex min-w-0 flex-col">
+                                <span className="truncate text-[13px] font-semibold text-gray-700">{selectedFile.name}</span>
                                 <span className="text-[11px] text-gray-500">{(selectedFile.size / 1024).toFixed(1)} KB</span>
                             </div>
                         </div>
-                        <button type="button" onClick={onCancelFile} disabled={isUploading} className="text-red-500 text-base font-bold px-2 py-1">
+                        <button type="button" aria-label="Remove attachment" onClick={onCancelFile} disabled={isUploading} className="shrink-0 px-2 py-1 text-base font-bold text-red-500">
                             ✕
                         </button>
                     </div>
                 )}
 
-                <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-3 py-1.5">
+                <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
                     <input type="file" ref={fileInputRef} onChange={onFileSelect} className="hidden" accept="image/*,.pdf,.doc,.docx" />
-                    <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center">
+                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center">
                         <AttachmentIcon />
                     </button>
                     <input
                         type="text"
                         placeholder={isUploading ? "Uploading file..." : "Type your message..."}
                         value={inputValue}
+                        maxLength={4000}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), onSend())}
                         disabled={isUploading}
-                        className="flex-1 outline-none text-sm py-1.5 bg-transparent"
+                        className="min-w-0 flex-1 outline-none text-sm py-1.5 bg-transparent"
                     />
                     <button
                         type="button"

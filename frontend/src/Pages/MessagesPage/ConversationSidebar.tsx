@@ -10,14 +10,14 @@ export default function ConversationSidebar({
                                                 loading,
                                             }) {
     return (
-        <div className="w-80 shrink-0 border-r border-gray-200 flex flex-col h-full">
-            <div className="flex items-center gap-2 m-3 p-2 border border-gray-200 rounded-md shrink-0">
+        <div className="flex h-full w-20 shrink-0 flex-col border-r border-gray-200 sm:w-64 lg:w-80">
+            <div className="m-2 flex shrink-0 items-center justify-center gap-2 rounded-md border border-gray-200 p-2 sm:m-3 sm:justify-start">
                 <SearchIcon />
                 <input
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="w-full text-sm outline-none bg-transparent"
+                    className="hidden w-full bg-transparent text-sm outline-none sm:block"
                 />
             </div>
 
@@ -28,15 +28,16 @@ export default function ConversationSidebar({
                     </div>
                 ) : (
                     conversations.map((conv) => (
-                        <div
+                        <button
+                            type="button"
                             key={conv.userId}
                             onClick={() => onSelectConversation(conv)}
-                            className={`flex items-center gap-3 p-3 cursor-pointer border-l-[3px] ${
+                            className={`flex w-full items-center justify-center gap-3 border-l-[3px] p-2 text-left cursor-pointer sm:justify-start sm:p-3 ${
                                 activeConversation?.userId === conv.userId ? "bg-orange-50 border-orange-500" : "border-transparent"
                             }`}
                         >
                             <img src={conv.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-                            <div className="flex-1 min-w-0">
+                            <div className="hidden min-w-0 flex-1 sm:block">
                                 <div className="flex justify-between">
                                     <span className="text-sm font-semibold text-gray-800 truncate">{conv.name}</span>
                                     <span className="text-[11px] text-gray-400 shrink-0">{conv.time}</span>
@@ -46,7 +47,7 @@ export default function ConversationSidebar({
                                     {conv.unread && <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />}
                                 </div>
                             </div>
-                        </div>
+                        </button>
                     ))
                 )}
             </div>
