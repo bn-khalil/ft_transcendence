@@ -4,7 +4,7 @@ import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 // import PageNotFound from '../Pages/PageNotFound.tsx';
 import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
-import CompanySettings from '../Pages/Compnay_Pages/CompanySetting.tsx';
+import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
 import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
 import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/CompanyOnboarding.tsx';
 import { CompanyGuard } from '../Pages/Compnay_Pages/company-settings/company-guard.tsx';
@@ -70,7 +70,6 @@ function AppRoutes() {
                         <Route path='/company/offers' element={<ListCompanyPage/>}/>
                         <Route path='/company/dashboard'/>
                         <Route path='/company/chats'/>
-                        <Route path='/company/setting' element={<CompanySettings/>} />
                         <Route path='/company/settings' element={<CompanySettings/>} />
                         <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
                         <Route path='/company/offer/create' element={<CreateOfferPage/>}/>

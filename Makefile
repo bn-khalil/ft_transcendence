@@ -6,6 +6,8 @@ all:
 clean:
 	docker compose down -v
 
+re : clean all
+
 fclean: clean
 # 	docker stop $(docker ps -qa)
 	docker rm $(docker ps -qa)
