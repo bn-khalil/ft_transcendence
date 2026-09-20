@@ -6,7 +6,7 @@ import { useState } from "react";
 import useDataStore from "../../Pages/AuthPages/store";
 import { useMessage } from "../../context/MessageContext";
 
-function ApplaySection({onClose, close, offer}:AppaySectionProps) {
+function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [linkedInUrl, setLinkedInUrl] = useState('');
@@ -87,8 +87,9 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           console.log('File is empty')
           return ;
         }
+  
+
         const response = await createApplication(applicationPayload, resumeFile);
-        console.log(response);
         if (response && (response.status === 200 || response.status === 201)) {
           setEmail('');
           setPhone('');
@@ -100,6 +101,7 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
           onClose && onClose();
         }
     } catch (error: any) {
+          console.log(error)
 			    const errorMsg: string = error?.message || 'Failed to apply. Please try again.'
           showMessage('error', errorMsg, "Failed send application")
     }
@@ -115,12 +117,12 @@ function ApplaySection({onClose, close, offer}:AppaySectionProps) {
 
             <div className="flex items-center gap-6 pb-8 border-b border-gray-100">
               <div className="w-10 h-10 bg-emerald-500 text-white font-bold flex items-center justify-center shrink-0">
-                N
+                {company?.logoUrl ? <img src={company.logoUrl} alt="" className="w-full h-full object-cover" /> : company?.name ? company?.name.charAt(0).toUpperCase() : "C"}
               </div>
               <div>
                 <h3 className="font-bold text-gray-900 text-base">{offer?.offerTitle}</h3>
                 <p className="text-xs text-gray-500">
-                  company name <span className="mx-1">•</span> {offer?.offerCityName} <span className="mx-1">•</span> {offer?.jobType}
+                  {company ? company.name : "Company"} <span className="mx-1">•</span> {offer?.offerCityName} <span className="mx-1">•</span> {offer?.jobType}
                 </p>
               </div>
             </div>

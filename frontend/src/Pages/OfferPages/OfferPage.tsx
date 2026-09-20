@@ -8,6 +8,8 @@ import { HttpStatusCode } from 'axios';
 import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
+import { getCompanyById } from '../../Services/CompanyService';
+import type { CompanyData } from '../Compnay_Pages/company-settings/types';
 
 function OfferPage() {
 
@@ -15,6 +17,7 @@ function OfferPage() {
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<Offer[]>();
+    const [company, setCompany] = useState<CompanyData>()
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -51,23 +54,39 @@ function OfferPage() {
         }
     }
 
+    const fetchCompany = async () => {
+        try {
+            if (!offer)
+                return ;
+            const response = await getCompanyById(offer.companyId);
+            console.log(response)
+
+            if (response && response.status == HttpStatusCode.Ok){
+                setCompany(response.data);
+                console.log(response.data)
+            }
+        } catch (error: any) {}
+    }
+
     useEffect(()=>{
         fetchOfferData();
     },[id])
 
     useEffect(()=>{
         fetchSimilarOffers();
+        fetchCompany();
+
     },[offer])
 
 
 
 	return (
 		<div className='relative'>
-			<HeroApply onClose={()=>setOpen(true)} offer={offer} />  
+			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company}/>  
 			<DetailsOfferSection offer={offer}/>
-            <CompanySection offer={offer}/>
+            <CompanySection offer={offer} company={company}/>
             <SimilarJobsSection similarJobs={offers}/>
-            <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
+            <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} company={company} />
 		</div>
 	)
 }
