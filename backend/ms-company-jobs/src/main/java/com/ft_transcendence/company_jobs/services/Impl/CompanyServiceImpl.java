@@ -64,6 +64,7 @@ public class CompanyServiceImpl implements CompanyService {
         c.setFoundedDate(dto.foundedDate());
         c.setPhotoUrls(dto.photoUrls());
         c.setSocialLinks(dto.socialLinks());
+        c.setComplete(true);
         return companyRepository.save(c);
     }
 
@@ -85,6 +86,7 @@ public class CompanyServiceImpl implements CompanyService {
         c.setFoundedDate(dto.foundedDate());
         c.setPhotoUrls(dto.photoUrls());
         c.setSocialLinks(dto.socialLinks());
+        c.setComplete(true);
         return companyRepository.save(c);
     }
 

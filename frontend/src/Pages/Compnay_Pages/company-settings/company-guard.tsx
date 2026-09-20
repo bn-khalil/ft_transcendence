@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { API_BASE, isCompanyProfileComplete } from './constants';
+import { API_BASE } from './constants';
 
 export function CompanyGuard() {
   const [loading, setLoading] = useState(true);
@@ -9,12 +9,7 @@ export function CompanyGuard() {
   useEffect(() => {
     fetch(`${API_BASE}/current`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && isCompanyProfileComplete(data)) {
-          setIsComplete(true);
-        }
-      })
-      .catch(() => {})
+      .then((data) => setIsComplete(Boolean(data?.isComplete)))
       .finally(() => setLoading(false));
   }, []);
 
@@ -26,9 +21,5 @@ export function CompanyGuard() {
     );
   }
 
-  if (isComplete) {
-    return <Navigate to="/company/profile" replace />;
-  }
-
-  return <Outlet />;
+  return isComplete ? <Navigate to="/company/profile" replace /> : <Outlet />;
 }
