@@ -6,7 +6,7 @@ import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
 import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
-import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/CompanyOnboarding.tsx';
+import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/companyOnboarding.tsx';
 import { CompanyGuard } from '../Pages/Compnay_Pages/company-settings/company-guard.tsx';
 import Signin from '../Pages/AuthPages/Signin.tsx';
 import Signup from '../Pages/AuthPages/Signup.tsx';

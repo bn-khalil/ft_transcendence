@@ -6,17 +6,21 @@ import CompanySideBar from './CompanySideBar';
 import { API_BASE, isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
 
 function CompanyLayout() {
-    const { pathname } = useLocation();
-    const isPublic = pathname.startsWith('/company/profile/') && pathname !== '/company/profile';
-    const [loading, setLoading] = useState(!isPublic);
-    const [company, setCompany] = useState(null);
+    let { pathname } = useLocation();
+    let isPublic = pathname.startsWith('/company/profile/') && pathname !== '/company/profile';
+    let [loading, setLoading] = useState(!isPublic);
+    let [company, setCompany] = useState(null);
 
-    useEffect(() => {
+    useEffect(function() {
         if (!isPublic) {
             fetch(`${API_BASE}/current`)
-                .then((res) => (res.ok ? res.json() : null))
+                .then(function(res) {
+                    return res.ok ? res.json() : null;
+                })
                 .then(setCompany)
-                .finally(() => setLoading(false));
+                .finally(function() {
+                    setLoading(false);
+                });
         }
     }, [isPublic]);
 
@@ -28,7 +32,7 @@ function CompanyLayout() {
                 </div>
             );
         }
-        const isComplete = Boolean(company?.isComplete || isCompanyProfileComplete(company));
+        let isComplete = Boolean(company?.isComplete || isCompanyProfileComplete(company));
         if (!isComplete) {
             return <Navigate to="/company/onboarding" replace />;
         }

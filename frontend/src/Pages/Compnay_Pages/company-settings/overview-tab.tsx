@@ -51,7 +51,6 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
         </div>
       </div>
 
-      {/* 2. Company Details Section */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="Company Details" subtitle="Introduce your company core info quickly to users." />
         <div className="flex-1 space-y-2">
@@ -74,7 +73,6 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
         </div>
       </div>
 
-      {/* 3. About Company Section */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="About Company" subtitle="Brief description for your company." />
         <div className="flex-1">
@@ -90,7 +88,6 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
         </div>
       </div>
 
-      {/* 4. Company Photos Section */}
       <div className="flex flex-col gap-4">
         <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company board." />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
