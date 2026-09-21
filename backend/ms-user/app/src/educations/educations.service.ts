@@ -1,26 +1,50 @@
 import { Injectable } from '@nestjs/common';
-import { CreateEducationDto } from './dto/create-education.dto';
+import { CreateEducationDto, UpdateDto } from './dto/create-education.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Education } from './entities/education.entity';
 
 @Injectable()
 export class EducationsService {
+
+  constructor(@InjectRepository(Education) private educationsRepository: Repository<Education>) {
+
+  }
+
   create(createEducationDto: CreateEducationDto) {
-    return 'This action adds a new education';
+    const Data = this.educationsRepository.create({ ...createEducationDto, user: { id: createEducationDto.user } });
+    return this.educationsRepository.save(Data);
   }
 
   findAll() {
-    return `This action returns all educations`;
+    return this.educationsRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} education`;
+  findOne(id: string) {
+    return this.educationsRepository.findOneBy({ id });
   }
 
-  update(id: number, updateEducationDto: UpdateEducationDto) {
-    return `This action updates a #${id} education`;
+  async findByUser(userId: string) {
+  return this.educationsRepository.find({
+    where: {
+      user: {
+        id: userId,
+      },
+    },
+    order: {
+      from: 'DESC',
+    },
+  });
+}
+
+  update(Data : UpdateDto) {
+    const {id, ...data } = Data;
+    const Data1 = this.educationsRepository.update(id, { ...data, user: { id: data.user } });
+    return this.findOne(id);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} education`;
+  remove(id: string) {
+    return this.educationsRepository.delete({ id });
   }
 }
