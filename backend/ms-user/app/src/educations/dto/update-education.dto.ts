@@ -2,5 +2,5 @@ import { PartialType } from '@nestjs/mapped-types';
 import { CreateEducationDto } from './create-education.dto';
 
 export class UpdateEducationDto extends PartialType(CreateEducationDto) {
-  id: number;
+  id: string;
 }

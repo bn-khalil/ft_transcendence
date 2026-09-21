@@ -1,26 +1,46 @@
 import { Injectable } from '@nestjs/common';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Skill } from './entities/skill.entity';
 
 @Injectable()
 export class SkillsService {
+  constructor(@InjectRepository(Skill) private skillsRepository: Repository<Skill>) {
+
+  }
+
   create(createSkillDto: CreateSkillDto) {
-    return 'This action adds a new skill';
+    const Data = this.skillsRepository.create({ ...createSkillDto, user: { id: createSkillDto.user } });
+    return this.skillsRepository.save(Data);
   }
 
   findAll() {
-    return `This action returns all skills`;
+    return this.skillsRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} skill`;
+  findOne(id: string) {
+    return this.skillsRepository.findOneBy({ id });
   }
 
-  update(id: number, updateSkillDto: UpdateSkillDto) {
-    return `This action updates a #${id} skill`;
+  async findByUser(userId: string) {
+    return this.skillsRepository.find({
+      where: {
+        user: {
+          id: userId,
+        },
+      },
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} skill`;
+  update(updateSkillDto: UpdateSkillDto) {
+    const { id, ...data } = updateSkillDto;
+    const Data1 = this.skillsRepository.update(id, { ...data, user: { id: data.user } });
+    return this.findOne(id);
+  }
+
+  remove(id: string) {
+    return this.skillsRepository.delete({ id });
   }
 }

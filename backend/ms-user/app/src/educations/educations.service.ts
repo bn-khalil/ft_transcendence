@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateEducationDto, UpdateDto } from './dto/create-education.dto';
+import { CreateEducationDto } from './dto/create-education.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -38,8 +38,8 @@ export class EducationsService {
   });
 }
 
-  update(Data : UpdateDto) {
-    const {id, ...data } = Data;
+  update(updateEducationDto : UpdateEducationDto) {
+    const {id, ...data } = updateEducationDto;
     const Data1 = this.educationsRepository.update(id, { ...data, user: { id: data.user } });
     return this.findOne(id);
   }
