@@ -1,4 +1,4 @@
-import { Share2 } from 'lucide-react'
+import { CheckCircle2, Share2 } from 'lucide-react'
 import Button from '../../Components/Common/Button'
 import type { Offer } from '../../Services/Types'
 import type { CompanyData } from '../../Pages/Compnay_Pages/company-settings/types'
@@ -7,10 +7,11 @@ import cover1 from "../../assets/cover2.svg"
 export interface hereApplayProps{
     offer?: Offer,
     onClose?: ()=>void,
-    company?: CompanyData
+    company?: CompanyData,
+    isApplyed: boolean
 }
 
-function HeroApply({offer, onClose, company}:hereApplayProps) {
+function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
 
     return (
         <section className="bg-black w-full h-80 flex flex-col justify-center px-4 md:px-0 mb-2 relative">
@@ -40,7 +41,15 @@ function HeroApply({offer, onClose, company}:hereApplayProps) {
                 <div className="w-full md:w-auto flex justify-between items-center">
                     <Share2 className='text-gray-500 cursor-pointer mr-5'/>
                     <div className="pl-3 border-l border-l-slate-200">
+                    {!isApplyed ? (
                         <Button onClick={onClose} value="Apply" className="w-full md:w-auto" />
+                        ) : (
+                        <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-semibold select-none">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span>Applied</span>
+                        </div>
+                        )}
+                        
                     </div>
                 </div>
 

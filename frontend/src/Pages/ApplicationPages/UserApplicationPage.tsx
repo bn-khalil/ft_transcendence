@@ -33,15 +33,15 @@ function UserApplicationPage() {
   const state = useDataStore(state=>state);
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
+    console.log(state.id)
     try {
-      console.log("sdfsd")
-      console.log(state.id)
       const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
           size: 7
       }, category);
       if (response && response.status == HttpStatusCode.Ok){
         setApplications(response.data.content)
+        console.log(response.data.content)
         setPage(response.data)
       }
     } catch (error: any) {}

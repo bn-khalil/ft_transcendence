@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
+import com.ft_transcendence.company_jobs.Dtos.AppledDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
@@ -87,6 +88,15 @@ public class ApplicationController {
     ){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByCompany(companyId, pageable));
+    }
+
+        @GetMapping("/offer/{offerId}/user/{userId}/application")
+    public ResponseEntity<AppledDto> getApplicationForUserAndOffer(
+            @PathVariable UUID offerId,
+            @PathVariable UUID userId
+    ){
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(applicationService.getApplicationForUserAndOffer(offerId, userId));
     }
 
 

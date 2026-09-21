@@ -1,7 +1,7 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Offer, searchQueries } from '../../Services/Types';
+import type { Application, Offer, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
@@ -10,15 +10,19 @@ import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
 import type { CompanyData } from '../Compnay_Pages/company-settings/types';
+import useDataStore from '../AuthPages/store';
+import { getApply } from '../../Services/ApplicationServices';
 
 function OfferPage() {
 
 	const {id} = useParams();
+    const state = useDataStore(state=> state);
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<Offer[]>();
     const [company, setCompany] = useState<CompanyData>()
     const [open, setOpen] = useState(false);
+    const [isApplyed, setIsApplyed] = useState<boolean>(false);
     const navigate = useNavigate();
 
     const fetchOfferData = async () =>{
@@ -59,11 +63,22 @@ function OfferPage() {
             if (!offer)
                 return ;
             const response = await getCompanyById(offer.companyId);
-            console.log(response)
 
             if (response && response.status == HttpStatusCode.Ok){
                 setCompany(response.data);
-                console.log(response.data)
+            }
+        } catch (error: any) {}
+    }
+
+    const fetchApplication = async () => {
+        try {
+            if (!offer)
+                return ;
+            const response = await getApply(offer.id, state.id);
+
+            if (response && response.status == HttpStatusCode.Ok){
+                console.log(response)
+                setIsApplyed(response.data.isApplyed);
             }
         } catch (error: any) {}
     }
@@ -75,14 +90,14 @@ function OfferPage() {
     useEffect(()=>{
         fetchSimilarOffers();
         fetchCompany();
-
+        fetchApplication();
     },[offer])
 
 
-
+    console.log(offer)
 	return (
 		<div className='relative'>
-			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company}/>  
+			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection offer={offer} company={company}/>
             <SimilarJobsSection similarJobs={offers}/>
