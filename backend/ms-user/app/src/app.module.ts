@@ -6,6 +6,9 @@ import { UsersModule } from './users/users.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './users/entities/user.entity';
 import { ConfigModule } from '@nestjs/config';
+import { ExperiencesModule } from './experiences/experiences.module';
+import { EducationsModule } from './educations/educations.module';
+import { SkillsModule } from './skills/skills.module';
 
 @Module({
   imports: [
@@ -24,6 +27,9 @@ import { ConfigModule } from '@nestjs/config';
       synchronize: true,
     }),
     UsersModule,
+    ExperiencesModule,
+    EducationsModule,
+    SkillsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
