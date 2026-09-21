@@ -1,12 +1,12 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { EducationsService } from './educations.service';
-import { CreateEducationDto } from './dto/create-education.dto';
+import { CreateEducationDto, UpdateDto } from './dto/create-education.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
 
 @Controller()
 export class EducationsController {
-  constructor(private readonly educationsService: EducationsService) {}
+  constructor(private readonly educationsService: EducationsService) { }
 
   @MessagePattern('createEducation')
   create(@Payload() createEducationDto: CreateEducationDto) {
@@ -19,17 +19,22 @@ export class EducationsController {
   }
 
   @MessagePattern('findOneEducation')
-  findOne(@Payload() id: number) {
+  findOne(@Payload() id: string) {
     return this.educationsService.findOne(id);
   }
 
+  @MessagePattern('findByUserEducation')
+  findByUser(@Payload() id: string) {
+    return this.educationsService.findByUser(id);
+  }
+
   @MessagePattern('updateEducation')
-  update(@Payload() updateEducationDto: UpdateEducationDto) {
-    return this.educationsService.update(updateEducationDto.id, updateEducationDto);
+  update(@Payload() Data: UpdateDto) {
+    return this.educationsService.update(Data);
   }
 
   @MessagePattern('removeEducation')
-  remove(@Payload() id: number) {
+  remove(@Payload() id: string) {
     return this.educationsService.remove(id);
   }
 }
