@@ -44,8 +44,8 @@ function RoleRoute({ allowedRoles }) {
 
     const isComplete = useDataStore((state) => state.isComplete)
 
-    if (isComplete === false)
-        return <Navigate to="/settings" replace />;
+    // if (isComplete === false)
+    //     return <Navigate to="/complete-profile" replace />;
 
     if (!role) {
         return <Navigate to="/accounts/login" replace />;

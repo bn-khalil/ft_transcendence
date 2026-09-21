@@ -21,12 +21,12 @@ function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
 
                 <section className="space-y-4">
                     <h2 className="text-2xl font-bold text-gray-900 max-md:text-sm">Responsibilities</h2>
-                    {/* {offer?.offerResponsibilities.map((item, index) => (
+                    {offer?.offerResponsibilities?.map((item, index) => (
                         <li key={index} className="flex items-start gap-3 max-md:text-xs">
                             <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5" />
                             <span className="text-gray-500">{item}</span>
                         </li>
-                    ))} */}
+                    ))}
                             <p className="text-gray-500">{offer?.offerResponsibilities}</p>
                     
                 </section>

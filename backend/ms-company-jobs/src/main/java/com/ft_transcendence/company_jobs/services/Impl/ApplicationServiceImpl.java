@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
+import com.ft_transcendence.company_jobs.Dtos.AppledDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
@@ -164,5 +165,17 @@ public class ApplicationServiceImpl implements ApplicationService {
                 () -> new NotFoundException("Application Not Found!")
         );
         return application.getResumeStoragePath();
+    }
+
+    @Override
+    public AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId) {
+        Offer offer = this.offerRepository.findById(offerId).orElseThrow(
+                ()-> new NotFoundException("Offer Not Found!")
+        );
+        boolean isApplyed = this.applicationRepository.existsByUserIdAndOffer(userId, offer);
+        AppledDto dto =  AppledDto.builder()
+            .isApplyed(isApplyed)
+            .build();
+        return dto;
     }
 }
