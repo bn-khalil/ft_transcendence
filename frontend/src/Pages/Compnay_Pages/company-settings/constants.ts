@@ -28,12 +28,12 @@ export const MONTH_OPTIONS = [
   { value: '11', label: 'November' }, { value: '12', label: 'December' },
 ];
 
-export const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => ({
-  value: String(i + 1), label: String(i + 1),
-}));
+export const DAY_OPTIONS = Array.from({ length: 31 }, function(_, i) {
+  return { value: String(i + 1), label: String(i + 1) };
+});
 
-export const YEAR_OPTIONS = Array.from({ length: 50 }, (_, i) => {
-  const year = new Date().getFullYear() - i;
+export const YEAR_OPTIONS = Array.from({ length: 50 }, function(_, i) {
+  let year = new Date().getFullYear() - i;
   return { value: String(year), label: String(year) };
 });
 
@@ -46,9 +46,8 @@ export const SOCIAL_PLATFORMS = [
 ];
 
 export function validateCompanyProfile(company) {
-  const missing = [];
+  let missing = [];
   
-  // 1. Check all text fields
   if (!company?.name?.trim()) missing.push('Company Name');
   if (!company?.logoUrl?.trim()) missing.push('Company Logo');
   if (!company?.url?.trim()) missing.push('Website URL');
@@ -57,18 +56,18 @@ export function validateCompanyProfile(company) {
   if (!company?.foundedDate?.trim()) missing.push('Date Founded');
   if (!company?.description?.trim()) missing.push('Description');
 
-  // 2. STRICT: Must have exactly 3 photos
-  const photos = (company?.photoUrls || []).filter(
-    (p) => p && typeof p === 'string' && p.trim() !== ''
-  );
+  let photos = (company?.photoUrls || []).filter(function(p) {
+    return p && typeof p === 'string' && p.trim() !== '';
+  });
+
   if (photos.length !== 3) {
     missing.push(`Office Photos (${photos.length}/3 uploaded)`);
   }
 
-  // 3. STRICT: Must have exactly 5 social links (Instagram, Twitter, Facebook, LinkedIn, YouTube)
-  const socials = (company?.socialLinks || []).filter(
-    (s) => s && typeof s === 'string' && s.trim() !== ''
-  );
+  let socials = (company?.socialLinks || []).filter(function(s) {
+    return s && typeof s === 'string' && s.trim() !== '';
+  });
+
   if (socials.length !== 5) {
     missing.push(`Social Links (${socials.length}/5 provided)`);
   }
