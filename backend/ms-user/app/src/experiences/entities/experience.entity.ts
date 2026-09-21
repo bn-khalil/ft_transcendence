@@ -1,6 +1,7 @@
 // export class Experience {}
 
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { User } from 'src/users/entities/user.entity';
+import { Entity, Column, PrimaryGeneratedColumn, JoinColumn, ManyToOne, type Relation } from 'typeorm';
 
 @Entity()
 export class Experience {
@@ -27,4 +28,8 @@ export class Experience {
 
 	@Column({ default: null })
 	about: string;
+
+	@ManyToOne(() => User, (user) => user.Experiences, { onDelete: 'CASCADE', nullable: false, })
+	@JoinColumn({ name: 'user' })
+	user: Relation<User>;
 }
