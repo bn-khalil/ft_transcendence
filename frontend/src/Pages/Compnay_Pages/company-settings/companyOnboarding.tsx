@@ -71,6 +71,8 @@ function CompanyOnboarding() {
       <h1 className="text-2xl font-bold mb-6">Complete Profile</h1>
       
       <OverviewTab data={company} onChange={handleChange} hideSaveButton />
+     <h1 className={'border-b-1 border-[#FF8C48] py-3 mb-5'}></h1>
+        
       <SocialLinksTab data={company} onChange={handleChange} hideSaveButton />
 
       <button
