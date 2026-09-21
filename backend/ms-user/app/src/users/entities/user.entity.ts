@@ -26,6 +26,15 @@ export class User {
   @Column({ default: null })
   gender: string
 
+  @Column({ default: null })
+  headline: string
+
+  @Column({ default: null })
+  location: string
+
+  @Column({ default: null })
+  about: string
+
   @Column({ default: false })
   isComplete: boolean
 }
