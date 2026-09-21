@@ -6,7 +6,7 @@ import { UpdateSkillDto } from './dto/update-skill.dto';
 
 @Controller()
 export class SkillsController {
-  constructor(private readonly skillsService: SkillsService) {}
+  constructor(private readonly skillsService: SkillsService) { }
 
   @MessagePattern('createSkill')
   create(@Payload() createSkillDto: CreateSkillDto) {
@@ -19,17 +19,27 @@ export class SkillsController {
   }
 
   @MessagePattern('findOneSkill')
-  findOne(@Payload() id: number) {
+  findOne(@Payload() id: string) {
     return this.skillsService.findOne(id);
   }
 
-  @MessagePattern('updateSkill')
-  update(@Payload() updateSkillDto: UpdateSkillDto) {
-    return this.skillsService.update(updateSkillDto.id, updateSkillDto);
+  @MessagePattern('findByUserSkill')
+  findByUser(@Payload() id: string) {
+    return this.skillsService.findByUser(id);
   }
 
+  @MessagePattern('updateSkill')
+  update(@Payload() Data: UpdateSkillDto) {
+    return this.skillsService.update(Data);
+  }
+
+  // @MessagePattern('updateSkill')
+  // update(@Payload() updateSkillDto: UpdateSkillDto) {
+  //   return this.skillsService.update(updateSkillDto.id, updateSkillDto);
+  // }
+
   @MessagePattern('removeSkill')
-  remove(@Payload() id: number) {
+  remove(@Payload() id: string) {
     return this.skillsService.remove(id);
   }
 }

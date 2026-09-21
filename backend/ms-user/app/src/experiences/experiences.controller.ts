@@ -6,7 +6,7 @@ import { UpdateExperienceDto } from './dto/update-experience.dto';
 
 @Controller()
 export class ExperiencesController {
-  constructor(private readonly experiencesService: ExperiencesService) {}
+  constructor(private readonly experiencesService: ExperiencesService) { }
 
   @MessagePattern('createExperience')
   create(@Payload() createExperienceDto: CreateExperienceDto) {
@@ -19,17 +19,22 @@ export class ExperiencesController {
   }
 
   @MessagePattern('findOneExperience')
-  findOne(@Payload() id: number) {
+  findOne(@Payload() id: string) {
     return this.experiencesService.findOne(id);
   }
 
+  @MessagePattern('findByUserExperience')
+  findByUser(@Payload() id: string) {
+    return this.experiencesService.findByUser(id);
+  }
+
   @MessagePattern('updateExperience')
-  update(@Payload() updateExperienceDto: UpdateExperienceDto) {
-    return this.experiencesService.update(updateExperienceDto.id, updateExperienceDto);
+  update(@Payload() Data: UpdateExperienceDto) {
+    return this.experiencesService.update(Data);
   }
 
   @MessagePattern('removeExperience')
-  remove(@Payload() id: number) {
+  remove(@Payload() id: string) {
     return this.experiencesService.remove(id);
   }
 }
