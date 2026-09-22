@@ -8,11 +8,23 @@ export function CompanyGuard() {
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    fetch(`${API_BASE}/current`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setIsComplete(isCompanyProfileComplete(data)))
-      .finally(() => setLoading(false));
+    async function fetchCurrentData() {
+      try {
+        const res = await fetch(`${API_BASE}/current`);
+        const data = res.ok ? await res.json() : null;
+
+        setIsComplete(isCompanyProfileComplete(data));
+      } catch (error) {
+        console.error("Failed to fetch current data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCurrentData();
   }, []);
+
+
 
   if (loading) {
     return (
