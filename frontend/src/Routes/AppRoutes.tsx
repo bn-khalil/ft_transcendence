@@ -26,8 +26,8 @@ import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
+import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
 
-//@ts-nocheck
 
 function ProtectedRoute() {
 
@@ -88,7 +88,7 @@ function AppRoutes() {
                         <Route path="/LoginSettings" element={<LoginSettings/>} />
 
                     <Route element={<MainLayoutNavbar/>}>
-                        {/* <Route index element={<LandingPage />} /> */}
+                        <Route index element={<LandingPage />} />
                         <Route path="/find-jobs" element={<SearchOfferPage/>} />
                         <Route path="/job/:id" element={<OfferPage/>} />
 
