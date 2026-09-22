@@ -42,7 +42,6 @@ function ApplicationDetails() {
 
 
     const applicationDetails = async () => {
-
         try {
             if (!id)
                 return; 

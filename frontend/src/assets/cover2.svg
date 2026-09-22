@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%">
+  <rect width="1600" height="900" fill="#09090b"/>
+
+  <!-- LEFT LOWER FAINT WEB -->
+  <g stroke="#ea580c" stroke-width="0.75" stroke-opacity="0.22">
+    <!-- Lines -->
+    <line x1="-50" y1="580" x2="60" y2="640" />
+    <line x1="60" y1="640" x2="180" y2="610" />
+    <line x1="180" y1="610" x2="260" y2="720" />
+    <line x1="60" y1="640" x2="110" y2="760" />
+    <line x1="110" y1="760" x2="260" y2="720" />
+    <line x1="180" y1="610" x2="310" y2="630" />
+    <line x1="260" y1="720" x2="380" y2="690" />
+    <line x1="310" y1="630" x2="380" y2="690" />
+    <line x1="-20" y1="700" x2="60" y2="640" />
+    <line x1="-20" y1="700" x2="110" y2="760" />
+    <line x1="180" y1="610" x2="110" y2="760" />
+    <line x1="310" y1="630" x2="260" y2="720" />
+    <line x1="60" y1="640" x2="260" y2="720" />
+    <line x1="-50" y1="580" x2="180" y2="610" />
+  </g>
+  <g fill="#ea580c" fill-opacity="0.4">
+    <circle cx="60" cy="640" r="1.5" />
+    <circle cx="180" cy="610" r="2" />
+    <circle cx="260" cy="720" r="1.8" />
+    <circle cx="110" cy="760" r="1.5" />
+    <circle cx="310" cy="630" r="1.8" />
+    <circle cx="380" cy="690" r="1.5" />
+  </g>
+
+  <!-- CENTER-RIGHT DENSE PLEXUS / WIREFRAME -->
+  <g stroke="#f97316" stroke-width="0.9" stroke-opacity="0.42">
+    <!-- Focal node 1 (Upper right nexus) -->
+    <line x1="1180" y1="-30" x2="1140" y2="130" />
+    <line x1="1350" y1="40" x2="1140" y2="130" />
+    <line x1="1020" y1="90" x2="1140" y2="130" />
+    <line x1="1260" y1="210" x2="1140" y2="130" />
+    <line x1="1180" y1="-30" x2="1260" y2="210" />
+    <line x1="1350" y1="40" x2="1260" y2="210" />
+    <line x1="1020" y1="90" x2="1260" y2="210" />
+
+    <!-- Focal node 2 (Center dominant cluster) -->
+    <line x1="1140" y1="130" x2="1210" y2="280" />
+    <line x1="1260" y1="210" x2="1210" y2="280" />
+    <line x1="1020" y1="90" x2="1080" y2="290" />
+    <line x1="1140" y1="130" x2="1080" y2="290" />
+    <line x1="1080" y1="290" x2="1210" y2="280" />
+
+    <!-- Rays spreading downward and toward text area -->
+    <line x1="1080" y1="290" x2="980" y2="430" />
+    <line x1="1210" y1="280" x2="1170" y2="460" />
+    <line x1="1080" y1="290" x2="1170" y2="460" />
+    <line x1="1210" y1="280" x2="1340" y2="390" />
+    <line x1="1260" y1="210" x2="1340" y2="390" />
+    <line x1="1170" y1="460" x2="1340" y2="390" />
+
+    <!-- Lower cluster -->
+    <line x1="980" y1="430" x2="1050" y2="580" />
+    <line x1="1170" y1="460" x2="1050" y2="580" />
+    <line x1="1170" y1="460" x2="1230" y2="590" />
+    <line x1="1340" y1="390" x2="1230" y2="590" />
+    <line x1="1050" y1="580" x2="1230" y2="590" />
+    <line x1="1050" y1="580" x2="1120" y2="740" />
+    <line x1="1230" y1="590" x2="1120" y2="740" />
+
+    <!-- Secondary fine cross-connections for dense 3D wireframe look -->
+    <line x1="1020" y1="90" x2="1170" y2="460" stroke-opacity="0.18" />
+    <line x1="1140" y1="130" x2="980" y2="430" stroke-opacity="0.18" />
+    <line x1="1260" y1="210" x2="1080" y2="290" stroke-opacity="0.25" />
+    <line x1="1210" y1="280" x2="1050" y2="580" stroke-opacity="0.18" />
+    <line x1="980" y1="430" x2="1230" y2="590" stroke-opacity="0.16" />
+    <line x1="1340" y1="390" x2="1480" y2="490" />
+    <line x1="1230" y1="590" x2="1480" y2="490" />
+    <line x1="1260" y1="210" x2="1420" y2="180" />
+    <line x1="1350" y1="40" x2="1420" y2="180" />
+    <line x1="1340" y1="390" x2="1420" y2="180" />
+
+    <!-- Filaments reaching towards left border behind text -->
+    <line x1="1080" y1="290" x2="850" y2="220" stroke-opacity="0.22" />
+    <line x1="980" y1="430" x2="850" y2="220" stroke-opacity="0.18" />
+    <line x1="980" y1="430" x2="780" y2="410" stroke-opacity="0.2" />
+    <line x1="1050" y1="580" x2="780" y2="410" stroke-opacity="0.16" />
+    <line x1="1050" y1="580" x2="840" y2="630" stroke-opacity="0.18" />
+  </g>
+
+  <!-- VERTICES / NODES -->
+  <g fill="#ffedd5">
+    <circle cx="1140" cy="130" r="2.8" />
+    <circle cx="1260" cy="210" r="3" />
+    <circle cx="1080" cy="290" r="2.5" />
+    <circle cx="1210" cy="280" r="3.2" />
+    <circle cx="980" cy="430" r="2.5" />
+    <circle cx="1170" cy="460" r="3" />
+    <circle cx="1340" cy="390" r="2.5" />
+    <circle cx="1050" cy="580" r="2.8" />
+    <circle cx="1230" cy="590" r="2.5" />
+  </g>
+
+  <g fill="#ea580c" fill-opacity="0.7">
+    <circle cx="1020" cy="90" r="2" />
+    <circle cx="1350" cy="40" r="2" />
+    <circle cx="1180" cy="-30" r="2" />
+    <circle cx="1420" cy="180" r="2" />
+    <circle cx="1480" cy="490" r="2" />
+    <circle cx="1120" cy="740" r="2" />
+    <circle cx="850" cy="220" r="1.8" />
+    <circle cx="780" cy="410" r="1.6" />
+    <circle cx="840" cy="630" r="1.8" />
+  </g>
+</svg>

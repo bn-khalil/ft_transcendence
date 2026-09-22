@@ -14,7 +14,7 @@
 FROM node:26-alpine3.22
 # RUN npm create vite@latest frontend -- --template react-ts --no-interactive
 WORKDIR frontend
-COPY src .
+COPY . .
 COPY *.json .
 COPY *.ts .
 COPY *.js .
