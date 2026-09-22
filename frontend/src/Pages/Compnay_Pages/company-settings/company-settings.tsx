@@ -57,7 +57,7 @@ function CompanySettings() {
     return (
         <div className="max-w-5xl py-7 px-7">
             
-            <div className="flex gap-4 sm:gap-8 mb-6 pb-3 border-b">
+            <div className="flex gap-4 sm:gap-8 mb-2 pb-3">
                 {['Overview', 'Social Links'].map(function(tabName) { 
                     let isSelected = activeTab === tabName;
                     return (
