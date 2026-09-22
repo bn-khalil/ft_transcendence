@@ -10,7 +10,7 @@ export function CompanyGuard() {
   useEffect(() => {
     fetch(`${API_BASE}/current`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setIsComplete(Boolean(data?.isComplete || isCompanyProfileComplete(data))))
+      .then((data) => setIsComplete(isCompanyProfileComplete(data)))
       .finally(() => setLoading(false));
   }, []);
 
