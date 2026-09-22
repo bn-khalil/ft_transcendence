@@ -1,18 +1,22 @@
-import { Bell, Menu, Plus } from 'lucide-react'
+import { Bell, Briefcase, Menu, Plus } from 'lucide-react'
 import React from 'react'
 import { Link } from 'react-router-dom'
+import useDataStore from '../../Pages/AuthPages/store'
 
 function TopBarCompany({ onToggle }: { onToggle: any }) {
+  const company = useDataStore((state)=>state)
   return (
 <header className="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between">
     <div className="flex items-center space-x-2.5 sm:space-x-4 md:space-x-5">
         <button type="button" onClick={onToggle} className="lg:hidden p-1 text-slate-700 hover:text-slate-900">
           <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
-        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-global rounded-md shadow-md text-center shrink-0"></div>
-        <h1 className="text-sm sm:text-base md:text-lg font-semibold text-slate-900 leading-tight">
-            <span className='text-[10px] sm:text-xs md:text-sm font-extralight block'>Company</span>
-            Nomad
+        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-global/5 rounded-md shadow-md text-center flex items-center justify-center">
+          <Briefcase className='text-global'/>
+        </div>
+        <h1 className="text-sm sm:text-base md:text-md font-semibold text-slate-900 leading-tight">
+            <span className='text-[8px] sm:text-xs md:text-sm font-extralight block'>Company</span>
+            {company.username}
         </h1>
     </div>
 
