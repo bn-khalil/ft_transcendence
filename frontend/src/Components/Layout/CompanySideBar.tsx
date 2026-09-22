@@ -1,29 +1,49 @@
-import { HelpCircle, Settings } from 'lucide-react'
+import { HelpCircle, Settings, X } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useDataStore from '../../Pages/AuthPages/store';
+import { useState } from 'react';
 
-function CompanySideBar() {
+function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const user = useDataStore((state) => state);
+    const [focus, setFocus] = useState<number>(0);
 
+    
     return (
-    <div className="w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden">
-        <div className="absolute max-md:hidden border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4]  bottom -skew-y-30"></div>
-        <div className="absolute max-md:hidden border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] bottom -skew-y-30"></div>
+    <div
+      className={`
+        w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
+            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
+    >
+      <div className="absolute max-md:hidden border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] -skew-y-30"></div>
+      <div className="absolute max-md:hidden border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] -skew-y-30"></div>
         <div className='z-50'>
             <div className="px-3 py-6">
-                <div className="px-3">
-                    <Logo className='text-black'/>
-                </div>
+            <div className="px-3 flex items-center justify-between">
+                <Logo className="text-black" />
+
+                <button type="button" onClick={setIsOpen} className="lg:hidden p-1">
+                    <X className='w-6 h-6'/>
+                </button>
+            </div>
                 <nav className="space-y-1 mt-8">
                     {
-                        sidebarItemsCompany.map((ele)=>(
-                            <Link to={`${ele.url}`} className="flex px-3 text-[13px] hover:bg-global/10 hover:text-global items-center gap-4 py-2.5 transition-colors">
-                                {ele.icon}
-                                <span>{ele.name}</span>
-                            </Link>
-                        ))
+                        sidebarItemsCompany.map((ele, i)=>
+                                <NavLink
+                                    key={ele.url}
+                                    to={ele.url}
+                                    className={({ isActive }) =>
+                                    `flex px-3 text-[13px] items-center gap-4 py-2.5 transition-colors hover:bg-global/10 hover:text-global ${
+                                        isActive ? "bg-global/10 text-global font-semibold" : "text-slate-600"
+                                    }`
+                                    }
+                                >
+                                    {ele.icon}
+                                    <span>{ele.name}</span>
+                                </NavLink>
+                            )
+                        
                     }
                 </nav>
             </div>

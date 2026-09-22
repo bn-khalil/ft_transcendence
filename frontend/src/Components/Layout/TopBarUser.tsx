@@ -1,7 +1,7 @@
 import { Bell, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
-function TopBarUser({ onToggle }: { onToggle: () => void }) {
+function TopBarUser({ onToggle }: { onToggle: any }) {
   const location = useLocation();
 
   const titles: Record<string, string> = {
