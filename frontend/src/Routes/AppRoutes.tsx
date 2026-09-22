@@ -22,6 +22,57 @@ import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx
 import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 // import Message from '../Components/Common/Message.tsx';
 import { MessageProvider } from '../context/MessageContext.tsx';
+import { getAuthProfile } from '../network/lib/auth.ts';
+import { useEffect, useState } from 'react';
+import useDataStore from '../Pages/AuthPages/store.ts';
+import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
+
+
+function ProtectedRoute() {
+
+    const role = useDataStore((state) => state.role)
+
+    if (!role ) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    return <Outlet />;
+}
+
+function RoleRoute({ allowedRoles }) {
+
+    const role = useDataStore((state) => state.role)
+
+    const isComplete = useDataStore((state) => state.isComplete)
+
+    // if (isComplete === false)
+    //     return <Navigate to="/complete-profile" replace />;
+
+    if (!role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (!allowedRoles.includes(role)) {
+        return <Navigate to="/unauthorized" replace />;
+    }
+
+    return <Outlet />;
+}
+
+
+function ProtectedSignin() {
+
+    const role = useDataStore((state) => state.role)
+    if (role === "USER") {
+        return <Navigate to="/jobs" replace />;
+    }
+
+    if (role === "COMPANY") {
+        return <Navigate to="/company/offers" replace />;
+    }
+
+    return <Outlet />;
+}
 
 function AppRoutes() {
 
@@ -42,6 +93,16 @@ function AppRoutes() {
 
                         {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                     </Route>
+
+                    <Route path="/gettoken" element={<Gettoken />} />
+
+                    <Route element={<ProtectedRoute />}>
+                        {/* <Route element={<UserLayout />}> */}
+                            <Route path='/complete-profile' element={<ProfileSettings />} />
+                        {/* </Route> */}
+                    </Route>
+
+
 
                     {/* this routes here should be visible to user only */}
                     

@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.repositories;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
 import com.ft_transcendence.company_jobs.Entities.Application;
+import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import org.springframework.data.domain.Page;
@@ -37,7 +38,7 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
         AND (:status IS NULL OR :status = ap.reviewProcess )
         ORDER BY ap.createdAt DESC 
     """)
-    Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") Long userId, @Param("status") ApplicationStatus status, Pageable pageable);
+    Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") UUID userId, @Param("status") ApplicationStatus status, Pageable pageable);
 
     @Query("""
         SELECT new com.ft_transcendence.company_jobs.Dtos.ApplicationResDto(
@@ -58,4 +59,5 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
     """)
     Page<ApplicationResDto> findAllByCompanyId(@Param("companyId") UUID companyId, Pageable pageable);
 
+    boolean existsByUserIdAndOffer(UUID userId, Offer offer);
 }

@@ -9,7 +9,7 @@ export interface DetailsOfferSectionProps {
 
 function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
   return (
-    <section className='w-[75%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 bg-white font-sans text-gray-400'>
+    <section className='w-[75%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 bg-white font-sans text-gray-400'>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-10">
                 <section className="space-y-3">
@@ -21,12 +21,12 @@ function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
 
                 <section className="space-y-4">
                     <h2 className="text-2xl font-bold text-gray-900 max-md:text-sm">Responsibilities</h2>
-                    {/* {offer?.offerResponsibilities.map((item, index) => (
+                    {offer?.offerResponsibilities?.map((item, index) => (
                         <li key={index} className="flex items-start gap-3 max-md:text-xs">
                             <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5" />
                             <span className="text-gray-500">{item}</span>
                         </li>
-                    ))} */}
+                    ))}
                             <p className="text-gray-500">{offer?.offerResponsibilities}</p>
                     
                 </section>

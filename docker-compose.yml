@@ -68,15 +68,16 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       SERVER_PORT: 9001
-      MINIO_URL: http://minio:9000
-      MINIO_PUBLIC_URL: http://localhost:9000
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
-      MINIO_BUCKET_NAME: resumes
+      MINIO_URL: ${MINIO_URL}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASS: ${MINIO_PASS}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
     restart: unless-stopped
 
   db-company-jobs:
     image: postgis/postgis:15-3.3-alpine
+    platform: linux/amd64
     container_name: db-company-jobs
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -302,12 +303,20 @@ services:
   #     - minioVol:/data
   #     command: server /data
   minio:
-      image: pgsty/silo:latest
+      image: minio/minio:latest
       container_name: minio_storage
+      environment:
+        MINIO_ROOT_USER: ${MINIO_USER}
+        MINIO_ROOT_PASSWORD: ${MINIO_PASS}
       ports:
       - "9000:9000"
+      - "9999:9999"
       networks:
       - tranceNet
       volumes:
       - minioVol:/data
-      command: server /data
+      entrypoint: >
+        /bin/sh -c "
+        mkdir -p /data/resumes && 
+        minio server /data --console-address :9001
+        "

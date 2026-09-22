@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%">
+  <!-- Solid Black Base -->
+  <rect width="1600" height="900" fill="#000000"/>
+
+  <!-- ================= LEFT CLUSTER ================= -->
+  <g stroke="#f97316" stroke-width="0.85" stroke-opacity="0.38">
+    <!-- Outer boundary rays -->
+    <line x1="-80" y1="120" x2="60" y2="240" />
+    <line x1="60" y1="240" x2="190" y2="180" />
+    <line x1="190" y1="180" x2="310" y2="290" />
+    <line x1="60" y1="240" x2="140" y2="380" />
+    <line x1="140" y1="380" x2="310" y2="290" />
+    
+    <!-- Core interconnects -->
+    <line x1="140" y1="380" x2="220" y2="520" />
+    <line x1="310" y1="290" x2="360" y2="440" />
+    <line x1="360" y1="440" x2="220" y2="520" />
+    <line x1="190" y1="180" x2="360" y2="440" stroke-opacity="0.18" />
+    <line x1="60" y1="240" x2="220" y2="520" stroke-opacity="0.18" />
+    
+    <!-- Reaching slightly inward (caps at x=420 to keep center clear) -->
+    <line x1="310" y1="290" x2="420" y2="350" />
+    <line x1="360" y1="440" x2="420" y2="350" />
+    <line x1="360" y1="440" x2="400" y2="540" />
+    <line x1="220" y1="520" x2="400" y2="540" />
+    <line x1="420" y1="350" x2="400" y2="540" />
+
+    <!-- Lower left filaments -->
+    <line x1="220" y1="520" x2="130" y2="680" />
+    <line x1="400" y1="540" x2="280" y2="720" />
+    <line x1="130" y1="680" x2="280" y2="720" />
+    <line x1="280" y1="720" x2="360" y2="820" />
+    <line x1="130" y1="680" x2="360" y2="820" />
+    <line x1="-30" y1="560" x2="140" y2="380" />
+    <line x1="-30" y1="560" x2="130" y2="680" />
+  </g>
+
+  <!-- Left orange junction dots -->
+  <g fill="#ea580c" fill-opacity="0.6">
+    <circle cx="60" cy="240" r="1.8" />
+    <circle cx="190" cy="180" r="1.8" />
+    <circle cx="310" cy="290" r="2.2" />
+    <circle cx="140" cy="380" r="2" />
+    <circle cx="360" cy="440" r="2.2" />
+    <circle cx="220" cy="520" r="2" />
+    <circle cx="420" cy="350" r="1.6" />
+    <circle cx="400" cy="540" r="1.6" />
+    <circle cx="130" cy="680" r="1.8" />
+    <circle cx="280" cy="720" r="1.8" />
+  </g>
+
+
+  <!-- ================= RIGHT CLUSTER ================= -->
+  <g stroke="#f97316" stroke-width="0.85" stroke-opacity="0.38">
+    <!-- Outer boundary rays -->
+    <line x1="1680" y1="120" x2="1540" y2="240" />
+    <line x1="1540" y1="240" x2="1410" y2="180" />
+    <line x1="1410" y1="180" x2="1290" y2="290" />
+    <line x1="1540" y1="240" x2="1460" y2="380" />
+    <line x1="1460" y1="380" x2="1290" y2="290" />
+
+    <!-- Core interconnects -->
+    <line x1="1460" y1="380" x2="1380" y2="520" />
+    <line x1="1290" y1="290" x2="1240" y2="440" />
+    <line x1="1240" y1="440" x2="1380" y2="520" />
+    <line x1="1410" y1="180" x2="1240" y2="440" stroke-opacity="0.18" />
+    <line x1="1540" y1="240" x2="1380" y2="520" stroke-opacity="0.18" />
+
+    <!-- Reaching slightly inward (stops at x=1180 to keep center clear) -->
+    <line x1="1290" y1="290" x2="1180" y2="350" />
+    <line x1="1240" y1="440" x2="1180" y2="350" />
+    <line x1="1240" y1="440" x2="1200" y2="540" />
+    <line x1="1380" y1="520" x2="1200" y2="540" />
+    <line x1="1180" y1="350" x2="1200" y2="540" />
+
+    <!-- Lower right filaments -->
+    <line x1="1380" y1="520" x2="1470" y2="680" />
+    <line x1="1200" y1="540" x2="1320" y2="720" />
+    <line x1="1470" y1="680" x2="1320" y2="720" />
+    <line x1="1320" y1="720" x2="1240" y2="820" />
+    <line x1="1470" y1="680" x2="1240" y2="820" />
+    <line x1="1630" y1="560" x2="1460" y2="380" />
+    <line x1="1630" y1="560" x2="1470" y2="680" />
+  </g>
+
+  <!-- Right orange junction dots -->
+  <g fill="#ea580c" fill-opacity="0.6">
+    <circle cx="1540" cy="240" r="1.8" />
+    <circle cx="1410" cy="180" r="1.8" />
+    <circle cx="1290" cy="290" r="2.2" />
+    <circle cx="1460" cy="380" r="2" />
+    <circle cx="1240" cy="440" r="2.2" />
+    <circle cx="1380" cy="520" r="2" />
+    <circle cx="1180" cy="350" r="1.6" />
+    <circle cx="1200" cy="540" r="1.6" />
+    <circle cx="1470" cy="680" r="1.8" />
+    <circle cx="1320" cy="720" r="1.8" />
+  </g>
+</svg>

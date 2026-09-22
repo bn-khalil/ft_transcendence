@@ -67,3 +67,13 @@ export const editApplicationStatus = async(applicationId: string, object: any) =
 }
 
 
+export const getApply = async(offerId: string, userId: string) => {
+    try {
+        const response = await apiClient.get(`/offer/${offerId}/user/${userId}/application`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
