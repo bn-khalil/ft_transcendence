@@ -41,7 +41,6 @@ function CompanySettings() {
             
             let savedData = res.ok ? await res.json() : null;
             
-            // Update the master parent state, then redirect
             if (setParentCompany) {
                 setParentCompany(savedData || company); 
             }
