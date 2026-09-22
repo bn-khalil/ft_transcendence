@@ -15,8 +15,23 @@ import { createOffer } from '../../Services/OfferServices';
 import Message from '../../Components/Common/Message';
 import { useMessage } from '../../context/MessageContext';
 import useDataStore from '../AuthPages/store';
+import * as z from 'zod';
 
+const basicInfoSchema = z.object({
+  offerTitle: z.string().trim().min(1, 'Job title is required'),
+  offerCityName: z.string().trim().min(1, 'Job city is required'),
+  jobType: z.string().trim().min(1, 'Please select a job type'),
+  offerCategories: z.array(z.string()).min(1, 'Please select at least one category'),
+});
 
+const offerDetailSchema = z.object({
+  offerBio: z.string().trim().min(1, 'Job description is required'),
+  offerResponsibilities: z.string().trim().min(1, 'Job responsibility is required'),
+  offerRequirements: z.array(z.string()).refine(
+    (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
+    'Please provide at least one requirement'
+  ),
+});
 
 function CreateOfferPage() {
     const navigate = useNavigate();
@@ -31,69 +46,81 @@ function CreateOfferPage() {
 
 
     const validateBasicInfo = (): boolean => {
-        const errs: BasicInfoErrors = {};
+        const result = basicInfoSchema.safeParse(offer);
 
-        if (!offer?.offerTitle?.trim()) {
-            errs.offerTitle = 'Job title is required';
-        }
-        if (!offer?.offerCityName?.trim()) {
-            errs.offerCityName = 'Job city is required';
-        } else {
-			checkLocation(offer.offerCityName)
-		}
-        if (!offer?.jobType) {
-            errs.jobType = 'Please select a job type';
-        }
-        if (!offer?.offerCategories || offer.offerCategories.length === 0) {
-            errs.offerCategories = 'Please select at least one category';
-        }
-		
+        if (!result.success) {
+            // 1. Zod turns its errors into a simple key-value object:
+            // { offerTitle: ["Job title is required"], offerCityName: ["Job city is required"] }
+            const formatted = result.error.flatten().fieldErrors;
 
+            // 2. Pick the first message for each field
+            setErrors({
+                offerTitle: formatted.offerTitle?.[0],
+                offerCityName: formatted.offerCityName?.[0],
+                jobType: formatted.jobType?.[0],
+                offerCategories: formatted.offerCategories?.[0],
+            });
+            return false;
+        }
 
-        setErrors(errs);
-        return !errs.offerTitle && !errs.offerCityName && !errs.jobType && !errs.offerCategories;
+        setErrors({});
+        if (offer?.offerCityName) {
+            checkLocation(offer.offerCityName);
+        }
+        return true;
     };
 
     const validateOfferDetails = (): boolean => {
-      const errs: OfferDtailErrors = {};
+        const result = offerDetailSchema.safeParse(offer);
 
-      if (!offer?.offerBio?.trim()) {
-          errs.offerBio = 'Job description is required';
-      }
-      if (!offer?.offerRequirements || offer.offerRequirements.length === 0 || !offer.offerRequirements[0]?.trim()) {
-          errs.offerRequirements = 'Please provide at least one requirement';
-      }
-      if (!offer?.offerResponsibilities?.trim()) {
-          errs.offerResponsibilities = 'Job responsibility is required';
-      }
+        if (!result.success) {
+            const formatted = result.error.flatten().fieldErrors;
 
-      setErrorsDetails(errs);
-      return !errs.offerBio && !errs.offerRequirements && !errs.offerResponsibilities;
+            setErrorsDetails({
+            offerBio: formatted.offerBio?.[0],
+            offerResponsibilities: formatted.offerResponsibilities?.[0],
+            offerRequirements: formatted.offerRequirements?.[0],
+            });
+            return false;
+        }
+
+        setErrorsDetails({});
+            return true;
     };
 
-	const checkLocation = async(offerCityName: string) => {
-		    const res = await fetch(
-              `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(
-                  offerCityName
-              )}`
-            );
-            const results = await res.json();
+    const checkLocation = async (cityName: string): Promise<boolean> => {
+    try {
+        const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
+        );
+        const results = await res.json();
 
-            if (!results || results.length === 0) {
-                setErrors((prev)=> ({...prev, offerCityName: "The city name is not exists"}))
-                return;
-            }
-			setLat(parseFloat(results[0].lat));
-			setLon(parseFloat(results[0].lon))
-	}
+        if (!results || results.length === 0) {
+            setErrors((prev) => ({ ...prev, offerCityName: "The city name does not exist" }));
+            return false;
+        }
 
-    const handleNext = () => {
+        setLat(parseFloat(results[0].lat));
+        setLon(parseFloat(results[0].lon));
+        return true;
+    } catch (error) {
+        setErrors((prev) => ({ ...prev, offerCityName: "Could not verify city location" }));
+        return false;
+    }
+    };
+
+    const handleNext = async () => {
         if (currentStep === 1) {
-            if (validateBasicInfo()) {
-                setCurrentStep((prev) => prev + 1);
-            }
-        } else {
-            setCurrentStep((prev) => prev + 1);
+            const isFormValid = validateBasicInfo();
+            if (!isFormValid) 
+                return;
+
+            const isCityValid = await checkLocation(offer?.offerCityName || "");
+            if (!isCityValid) 
+                return;
+            else
+                setCurrentStep(2);
+
         }
     };
 
