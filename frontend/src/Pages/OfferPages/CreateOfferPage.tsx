@@ -147,7 +147,7 @@ function CreateOfferPage() {
                 longitude: 0,
                 offerResponsibilities: offer?.offerResponsibilities ?? [],
                 offerRequirements: offer?.offerRequirements ?? [],
-                companyId: company.id, // you should change in backend the from id == uuid
+                companyId: "a30d01d7-b0d7-4ff9-9804-ca410ef7905d", // you should change in backend the from id == uuid
             };
             if (!validateOfferDetails())
               return;

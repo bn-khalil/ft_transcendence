@@ -7,7 +7,6 @@ import { useState } from 'react';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const user = useDataStore((state) => state);
-    const [focus, setFocus] = useState<number>(0);
 
     
     return (
