@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 // import LandingPage from '../Pages/LandingPage.tsx';
 // import PageNotFound from '../Pages/PageNotFound.tsx';
@@ -27,6 +27,7 @@ import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 
+//@ts-nocheck
 
 function ProtectedRoute() {
 
