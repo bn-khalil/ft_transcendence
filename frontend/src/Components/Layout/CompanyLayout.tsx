@@ -11,18 +11,23 @@ function CompanyLayout() {
     let [loading, setLoading] = useState(!isPublic);
     let [company, setCompany] = useState(null);
 
-    useEffect(function() {
-        if (!isPublic) {
-            fetch(`${API_BASE}/current`)
-                .then(function(res) {
-                    return res.ok ? res.json() : null;
-                })
-                .then(setCompany)
-                .finally(function() {
-                    setLoading(false);
-                });
+useEffect(function() {
+    if (!isPublic) {
+        async function fetchCompany() {
+            try {
+                let res = await fetch(`${API_BASE}/current`);
+                let data = res.ok ? await res.json() : null;
+                setCompany(data);
+            } catch (error) {
+                console.error("Failed to fetch company:", error);
+            } finally {
+                setLoading(false);
+            }
         }
-    }, [isPublic]);
+
+        fetchCompany();
+    }
+}, [isPublic]);
 
     if (!isPublic) {
         if (loading) {
