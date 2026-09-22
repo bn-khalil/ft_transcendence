@@ -1,4 +1,5 @@
 import type React from "react"
+import type { CompanyData } from "../Pages/Compnay_Pages/company-settings/types"
 
 export interface ButtonProps{
     value: string,
@@ -86,13 +87,14 @@ export interface City {
 export interface AppaySectionProps {
   close: boolean,
   onClose?: ()=>void,
-  offer?: Offer
+  offer?: Offer,
+  company?: CompanyData
 }
 
 export interface Application {
-  id: string,
+  id?: string,
   offerId: string,
-  userId: number,
+  userId: string,
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,

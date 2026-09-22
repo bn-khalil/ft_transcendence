@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@CrossOrigin(origins = "*")
+// @CrossOrigin(origins = "*") // remove this in webconfig checks the cross 
 public class CompanyController {
 
     private final CompanyService companyService;
