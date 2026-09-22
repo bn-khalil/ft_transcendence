@@ -16,6 +16,18 @@ export interface CompanyDto {
   industry?: string;
 }
 
+const  CompanySection = ({offer}: {offer :Offer}) => {
+  const [company, setCompany] = useState<CompanyDto>();
+
+  const handleCompanyDetail = async () => {
+    try {
+      const response = await getCompanyById(offer.companyId);
+      if (response && response.status == HttpStatusCode.Ok)
+          setCompany(response.data);
+    } catch (error) {
+      
+    }
+  }
 export interface CompanySection {
   offer?: Offer,
   company?: CompanyData
@@ -24,23 +36,36 @@ export interface CompanySection {
 const  CompanySection = ({offer, company}: CompanySection) => {
 
   return (
-    <div className="bg-black">
-      <section className="md:w-[75%]  xl:w-[73%] 2xl:w-[55%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 ">
-        <div className="mx-auto flex flex-col lg:flex-row justify-between gap-8 lg:gap-12">
-          
-          <div className="flex-1 space-y-6">
-            <div className="flex gap-4">
-              <div className="w-12 h-12 bg-global/50 text-white font-bold flex items-center justify-center text-lg">
-                      {
-                          company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name.charAt(0).toUpperCase() || 'C'
-                      }
-                </div>
-                
-                <a href="#" className="flex items-center gap-2 text-global hover:text-orange-600 text-sm transition-colors" >
-                  Read more about {company?.name.charAt(0).toUpperCase()} 
-                  <span className="text-lg">→</span>
-                </a>
+    <section className="md:w-[75%] xl:w-[65%] 2xl:w-[55%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 border-t border-slate-200">
+      <div className="mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+        
+        <div className="flex-1 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 max-md:w-12 max-md:h-12 rounded-xl bg-linear-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-md overflow-hidden shrink-0">
+              {company?.logoUrl ? (
+                <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-white text-3xl font-black">{company?.name ? company.name.charAt(0).toUpperCase() : 'C'}</span>
+              )}
             </div>
+            
+            <div>
+              <h2 className="text-2xl max-md:text-md font-bold text-slate-900 tracking-tight">{company?.name || 'Company'}</h2>
+              {company?.id && (
+                <a href={`/company/profile/${company.id}`} className="inline-flex items-center gap-1.5 text-orange-500 hover:text-orange-600 text-sm transition-colors pt-1">
+                  <span>Read more about {company?.name}</span>
+                  <span className="text-lg leading-none">→</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          <p className=" text-sm md:text-base leading-relaxed">
+            {company?.description?.charAt(0).toUpperCase()}
+          </p>
+        </div>
+
+        <div className="w-full lg:w-auto flex flex-col sm:flex-row gap-4 items-center">
 
           </div>
 

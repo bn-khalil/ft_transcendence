@@ -52,18 +52,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Flyway: required as of Spring Boot 4.x for schema migrations.
-		     flyway-core alone is no longer auto-configured; the starter is required. -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-flyway</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.flywaydb</groupId>
-			<artifactId>flyway-database-postgresql</artifactId>
-		</dependency>
-
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
