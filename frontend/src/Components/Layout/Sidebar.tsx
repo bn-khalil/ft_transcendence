@@ -1,8 +1,9 @@
 import { ClosedCaption, HelpCircle, Menu, Settings, X } from 'lucide-react';
 import { sidebarItems } from '../../constants/NavItems';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useDataStore from '../../Pages/AuthPages/store';
+import { useState } from 'react';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
   const user = useDataStore((state) => state);
@@ -26,16 +27,22 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
             </button>
           </div>
           <nav className="space-y-1 mt-8">
-            {sidebarItems.map((ele) => (
-              <Link
-                key={ele.name}
-                to={ele.url}
-                className="flex px-3 text-[13px] hover:bg-global/10 hover:text-global items-center gap-4 py-2.5 transition-colors"
-              >
-                {ele.icon}
-                <span>{ele.name}</span>
-              </Link>
-            ))}
+            {
+            sidebarItems.map((ele) => 
+            <NavLink
+              key={ele.name}
+              to={ele.url}
+              className={({ isActive }) =>
+                `flex px-3 text-[13px] items-center gap-4 py-2.5 transition-colors hover:bg-global/10 hover:text-global ${
+                  isActive ? "bg-global/10 text-global font-semibold" : "text-slate-600"
+                }`
+              }
+            >
+              {ele.icon}
+              <span>{ele.name}</span>
+            </NavLink>
+              )
+            }
           </nav>
         </div>
         <hr className="border-gray-300" />

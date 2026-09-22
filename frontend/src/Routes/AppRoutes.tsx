@@ -123,7 +123,7 @@ function AppRoutes() {
                     </Route>
 
                     {/* and the once here for company  */}
-                    <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                    {/* <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}> */}
                         <Route element={<CompanyLayout />}>
                             <Route path='/applications' element={<CompanyApplicationPage />} />
                             <Route path='/company/offers' element={<ListCompanyPage />} />
@@ -135,7 +135,7 @@ function AppRoutes() {
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
                         </Route>
-                    </Route>
+                    {/* </Route> */}
 
                     <Route path="*" element={<PageNotFound />} />
                 </Routes>
