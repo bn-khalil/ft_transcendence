@@ -5,12 +5,14 @@ import { HttpStatusCode } from 'axios';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
 import { getOffersByCompany } from '../../Services/OfferServices';
 import { format } from 'date-fns';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 function ListCompanyPage() {
     const [offers, setOffers] = useState<OfferList[]>([]);
     const [page, setPage] = useState<Page>();
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+  
 
     const listAllOffers= async (pageNumber = 0) => {
         console.log("hello this")
@@ -39,15 +41,15 @@ function ListCompanyPage() {
   return (
 <div className="w-full h-full bg-global/1 p-4 sm:p-6 md:p-8 xl:p-10 2xl:p-12 flex justify-center">
       {/* Max Container for Ultra-Wide / iMac Screens */}
-      <div className="w-full 2xl:w-[80%] 3xl:w-[50%] red-400 flex flex-col flex-1 justify-between gap-10">
+      <div className="w-full 2xl:max-w-[70%] 3xl:max-w-[80%] h-full flex flex-col gap-10">
         
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl 2xl:text-3xl font-bold tracking-tight text-slate-900">
-              Job Listings
+            <h1 className="text-xl sm:text-2xl 2xl:text-3xl font-bold tracking-wider text-slate-900">
+              Offer Listings
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 tracking-wider">
               Manage your published positions and view live candidate applications.
             </p>
           </div>
@@ -60,10 +62,8 @@ function ListCompanyPage() {
           </Link>
         </div>
 
-        {/* Content List Area */}
-        <div className="flex-1 flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {loading ? (
-            /* Skeleton Loading State */
             Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={`skeleton-${idx}`}
@@ -84,8 +84,7 @@ function ListCompanyPage() {
               </div>
             ))
           ) : offers.length === 0 ? (
-            /* Empty State */
-            <div className="flex-1 min-h-[380px] bg-white border border-dashed border-slate-300 rounded-2xl flex flex-col items-center justify-center p-8 text-center shadow-xs">
+            <div className="flex-1 min-h-[380px] bg-white border border-dashed border-slate-300  flex flex-col items-center justify-center p-8 text-center shadow-xs">
               <div className="w-16 h-16 2xl:w-20 2xl:h-20 bg-orange-50 text-global rounded-full flex items-center justify-center mb-4">
                 <SearchX className="w-8 h-8 2xl:w-10 2xl:h-10" />
               </div>
@@ -97,7 +96,7 @@ function ListCompanyPage() {
               </p>
               <Link
                 to="/company/offer/create"
-                className="px-5 py-2.5 bg-global text-white text-xs sm:text-sm font-semibold rounded-md hover:bg-[#ea6a0f] transition-all inline-flex items-center gap-2"
+                className="px-5 py-2.5 bg-global text-white text-xs sm:text-sm font-semibold  transition-all inline-flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create New Job</span>
@@ -107,8 +106,9 @@ function ListCompanyPage() {
             /* Card List */
             offers.map((offer, idx) => (
               <div
-                key={offer.offerId || idx}
-                className="group w-full bg-white hover:border-global/40 border border-slate-200/80 rounded-xl p-4 sm:p-5 2xl:p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                key={idx}
+                onClick={()=>navigate("")}
+                className="group w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 {/* Left Section: Role & Details */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1">
@@ -165,9 +165,8 @@ function ListCompanyPage() {
           )}
         </div>
 
-        {/* Pagination Container */}
         {page && offers && offers.length > 0 && (
-          <div className="w-full flex justify-center py-4 shrink-0">
+          <div className="w-full flex justify-center py-4">
             <PaginationComponent page={page} onSearch={handleNavigatePages} />
           </div>
         )}
