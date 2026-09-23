@@ -16,7 +16,6 @@ export class UsersController {
   @Get('profile')
   async getProfile(@Req() req) {
     try {
-      const profile = await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
       return await firstValueFrom(this.client.send({ cmd: 'profile' }, req.user.id));
     } catch (error) {
       throw new BadRequestException(error.message);

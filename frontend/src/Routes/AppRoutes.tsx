@@ -84,7 +84,10 @@ function RoleRoute({ allowedRoles }) {
         return <Navigate to="/accounts/login" replace />;
     }
 
-    if (!isComplete)
+    if (!isComplete && role == "COMPANY")
+        return <Navigate to="/cform" replace />;
+
+    if (!isComplete && role == "USER")
         return <Navigate to="/form" replace />;
 
     if (!allowedRoles.includes(role)) {

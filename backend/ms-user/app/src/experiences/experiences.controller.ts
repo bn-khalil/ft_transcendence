@@ -8,32 +8,32 @@ import { UpdateExperienceDto } from './dto/update-experience.dto';
 export class ExperiencesController {
   constructor(private readonly experiencesService: ExperiencesService) { }
 
-  @MessagePattern('createExperience')
+  @MessagePattern({ cmd: 'createExperience' })
   create(@Payload() createExperienceDto: CreateExperienceDto) {
     return this.experiencesService.create(createExperienceDto);
   }
 
-  @MessagePattern('findAllExperiences')
+  @MessagePattern({ cmd: 'findAllExperiences' })
   findAll() {
     return this.experiencesService.findAll();
   }
 
-  @MessagePattern('findOneExperience')
+  @MessagePattern({ cmd: 'findOneExperience' })
   findOne(@Payload() id: string) {
     return this.experiencesService.findOne(id);
   }
 
-  @MessagePattern('findByUserExperience')
+  @MessagePattern({ cmd: 'findByUserExperience' })
   findByUser(@Payload() id: string) {
     return this.experiencesService.findByUser(id);
   }
 
-  @MessagePattern('updateExperience')
+  @MessagePattern({ cmd: 'updateExperience' })
   update(@Payload() Data: UpdateExperienceDto) {
     return this.experiencesService.update(Data);
   }
 
-  @MessagePattern('removeExperience')
+  @MessagePattern({ cmd: 'removeExperience' })
   remove(@Payload() id: string) {
     return this.experiencesService.remove(id);
   }

@@ -10,9 +10,9 @@ export class EducationsController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
   @Post()
-  create(@Body() Data: any) {
+  async create(@Body() Data: any) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'createEducation' }, Data));
+      return await firstValueFrom(this.client.send({ cmd: 'createEducation' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -47,10 +47,10 @@ export class EducationsController {
 
 
   @Patch(':id')
-  update(@Body() Data: any, @Req() req) {
+  async update(@Body() Data: any, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'updateEducation' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

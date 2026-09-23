@@ -21,7 +21,7 @@ export class SkillsController {
   @Get()
   async findAll() {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'findAllSkills' }, ""));
+      return await firstValueFrom(this.client.send({ cmd: 'findAllSkills' }, {}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
