@@ -24,4 +24,5 @@ public class Company extends BaseEntity {
     @ElementCollection
     @Column(columnDefinition = "TEXT")
     private List<String> photoUrls;
+    private boolean isComplete;
 }

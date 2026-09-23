@@ -18,7 +18,7 @@ export function CompanyOnboarding() {
       .then(setCompany)
       .catch(console.error);
   }, []);
-
+  
   const handleChange = (field: string, value: any) => {
     setCompany((prev: any) => ({ ...prev, [field]: value }));
   };

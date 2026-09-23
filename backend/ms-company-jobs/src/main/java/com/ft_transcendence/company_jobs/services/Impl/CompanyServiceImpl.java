@@ -1,6 +1,6 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
-import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
+import com.ft_transcendence.company_jobs.Dtos.CompanyDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
@@ -21,7 +21,7 @@ import java.util.UUID;
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
-    private final MemberRepository memberRepository;
+    // private final MemberRepository memberRepository;
     private final MinioClient minioClient;
 
     @Value("${minio.bucket-name}") private String bucketName;
@@ -29,40 +29,58 @@ public class CompanyServiceImpl implements CompanyService {
     @Value("${minio.access-key}") private String minioAccessKey;
     @Value("${minio.secret-key}") private String minioSecretKey;
 
-    public CompanyServiceImpl(CompanyRepository cRepo, MemberRepository mRepo, MinioClient minio) {
+    public CompanyServiceImpl(CompanyRepository cRepo, MinioClient minio) {
         this.companyRepository = cRepo;
-        this.memberRepository = mRepo;
+        // this.memberRepository = mRepo;
         this.minioClient = minio;
     }
 
-    @Override
-    public Company getCompanyById(UUID id) {
-        return companyRepository.findById(id).get(); 
-    }
+@Override
+public CompanyDto getCompanyById(UUID id) {
+    Company c = companyRepository.findById(id).orElseThrow(() -> new RuntimeException("Company not found"));
+    return new CompanyDto(
+        c.getId(),
+        c.getName(),
+        c.getDescription(),
+        c.getLogoUrl(),
+        c.getBio(),
+        c.getUrl(),
+        // c.getCompanyOffers(),
+        // c.getCompanyTeam(),
+        // c.getCompanyContact(),
+        c.getIndustry(),
+        c.getEmployees(),
+        c.getFoundedDate(),
+        c.getSocialLinks(),
+        c.getPhotoUrls(),
+        c.isComplete()
+    );
+}
 
-    @Override
-    public Company getCurrentCompany() {
-        return companyRepository.findAll().get(0); 
-    }
+@Override
+public CompanyDto createCompany(CompanyDto dto) {
+    Company c = new Company();
+    c.setName(dto.name());
+    c.setDescription(dto.description());
+    c.setLogoUrl(dto.logoUrl());
+    c.setBio(dto.bio());
+    c.setUrl(dto.url());
+    // c.setCompanyOffers(dto.companyOffers());
+    // c.setCompanyTeam(dto.companyTeam());
+    // c.setCompanyContact(dto.companyContact());
+    c.setIndustry(dto.industry());
+    c.setEmployees(dto.employees());
+    c.setFoundedDate(dto.foundedDate());
+    c.setSocialLinks(dto.socialLinks());
+    c.setPhotoUrls(dto.photoUrls());
+    c.setComplete(dto.isComplete());
 
-    @Override
-    public Company createDraftCompany() {
-        return companyRepository.save(new Company());
-    }
+    companyRepository.save(c);
 
+    return dto; 
+}
     @Override
-    public Company createCompany(CompanyUpdateDto dto) {
-        Company c = new Company();
-        c.setName(dto.name());
-        c.setDescription(dto.description());
-        c.setLogoUrl(dto.logoUrl());
-        c.setPhotoUrls(dto.photoUrls());
-        c.setSocialLinks(dto.socialLinks());
-        return companyRepository.save(c);
-    }
-
-    @Override
-    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
+    public Company updateCompanyProfile(UUID id, CompanyDto dto) {
         Company c = companyRepository.findById(id).get();
         c.setName(dto.name());
         c.setDescription(dto.description());
@@ -72,24 +90,24 @@ public class CompanyServiceImpl implements CompanyService {
         return companyRepository.save(c);
     }
 
-    @Override
-    public void hireEmployee(UUID companyId, UUID userId) {
-        Member m = new Member();
-        m.setCompany(companyRepository.findById(companyId).get());
-        m.setUserId(userId);
-        memberRepository.save(m);
-    }
+    // @Override
+    // public void hireEmployee(UUID companyId, UUID userId) {
+    //     Member m = new Member();
+    //     m.setCompany(companyRepository.findById(companyId).get());
+    //     m.setUserId(userId);
+    //     memberRepository.save(m);
+    // }
 
-    @Override
-    public void fireEmployee(UUID companyId, UUID userId) {
-        Member m = memberRepository.findByCompanyIdAndUserId(companyId, userId).get();
-        memberRepository.delete(m);
-    }
+    // @Override
+    // public void fireEmployee(UUID companyId, UUID userId) {
+    //     Member m = memberRepository.findByCompanyIdAndUserId(companyId, userId).get();
+    //     memberRepository.delete(m);
+    // }
 
-    @Override
-    public List<Member> getCompanyMembers(UUID companyId) {
-        return memberRepository.findByCompanyId(companyId);
-    }
+    // @Override
+    // public List<Member> getCompanyMembers(UUID companyId) {
+    //     return memberRepository.findByCompanyId(companyId);
+    // }
 
     @Override
     public String uploadCompanyLogo(UUID companyId, MultipartFile file) {

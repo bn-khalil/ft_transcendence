@@ -1,9 +1,11 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
-import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
+import com.ft_transcendence.company_jobs.Dtos.CompanyDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.services.CompanyService;
+
+import org.springframework.jdbc.object.UpdatableSqlQuery;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -19,28 +21,28 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
-    @GetMapping("/companies/current")
-    public Company getCurrentCompany() {
-        return companyService.getCurrentCompany();
-    }
+    // @GetMapping("/companies/current")
+    // public Company getCurrentCompany() {
+    //     return companyService.getCurrentCompany();
+    // }
 
-    @PostMapping("/companies/draft")
-    public Company createDraftCompany() {
-        return companyService.createDraftCompany();
-    }
+    // @PostMapping("/companies/draft")
+    // public Company createDraftCompany() {
+    //     return companyService.createDraftCompany();
+    // }
 
     @GetMapping("/companies/{id}")
-    public Company getCompany(@PathVariable UUID id) {
+    public CompanyDto getCompany(@PathVariable UUID id) {
         return companyService.getCompanyById(id);
     }
 
     @PostMapping
-    public Company createNewCompany(@RequestBody CompanyUpdateDto companyDto) {
+    public CompanyDto createNewCompany(@RequestBody CompanyDto companyDto) {
         return companyService.createCompany(companyDto);
     }
 
     @PutMapping("/companies/{id}")
-    public Company updateCompany(@PathVariable UUID id, @RequestBody CompanyUpdateDto updateDto) {
+    public Company updateCompany(@PathVariable UUID id, @RequestBody CompanyDto updateDto) {
         return companyService.updateCompanyProfile(id, updateDto);
     }
 
