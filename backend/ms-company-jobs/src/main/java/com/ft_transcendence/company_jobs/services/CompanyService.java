@@ -14,7 +14,6 @@ public interface CompanyService {
     Company createDraftCompany();
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
     Company createCompany(CompanyUpdateDto companyDto);
-    Company createCompany(Company company);
 
     String uploadCompanyLogo(UUID companyId, MultipartFile file);
 
