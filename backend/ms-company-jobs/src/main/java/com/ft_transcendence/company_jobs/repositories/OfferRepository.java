@@ -16,8 +16,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-                .longitude(offer.getOfferLocation().getX())
-                .latitude(offer.getOfferLocation().getY())
+
 @Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecificationExecutor<Offer> {
     @Query("""
@@ -28,15 +27,11 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         o.offerJobType,
         o.offerCityName,
         o.offerEndsAt,
-        o.offerCategories,
-        o.offerLocation.getY(),
-        o.offerLocation.getX(),
-        o.offerResponsibilities,
-        o.offerAdditions,
-        o.offerRequirements,
+        (SELECT CAST(function('string_agg', cat, ',') AS string) FROM o.offerCategories cat),
         c.name,
-        c.logoUrl
-        )
+        c.logoUrl,
+        (SELECT COUNT(a) FROM Application a WHERE a.offer.id = o.id)
+    )
     FROM Offer o
     LEFT JOIN Company c ON o.company.id = c.id
     WHERE (:hasSearch = false OR (
