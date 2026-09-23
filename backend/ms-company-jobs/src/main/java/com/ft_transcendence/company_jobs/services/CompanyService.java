@@ -1,5 +1,6 @@
 package com.ft_transcendence.company_jobs.services;
 
+import com.ft_transcendence.company_jobs.Controllers.CompanyResponseDto;
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Member;
@@ -13,7 +14,7 @@ public interface CompanyService {
     Company getCurrentCompany();
     Company createDraftCompany();
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
-    Company createCompany(CompanyUpdateDto companyDto);
+    CompanyResponseDto createCompany(CompanyUpdateDto dto);
 
     String uploadCompanyLogo(UUID companyId, MultipartFile file);
 

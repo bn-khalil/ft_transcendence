@@ -62,11 +62,6 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company createCompany(Company company) {
-        return companyRepository.save(company);
-    }
-
-    @Override
     public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
         Company c = companyRepository.findById(id).get();
         c.setName(dto.name());
