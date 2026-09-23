@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
@@ -32,13 +33,13 @@ public class OfferServiceImpl implements OfferService {
 
     @Transactional(readOnly = true)
     @Override
-    public ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobTypes, Double userLon, Double userLat, Pageable pageable) {
+    public ResponsePage<OfferSummaryDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobTypes, Double userLon, Double userLat, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
         String pattern = null;
         if (hasSearch)
             pattern = "%" + searchKey.trim() + "%";
-        Page<OfferDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobTypes, categories, userLon, userLat, pageable).map(OfferMapper::toDto);
-
+        Page<OfferSummaryDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobTypes, categories, userLon, userLat, pageable);
+    
         return new ResponsePage<>(
                 dtoPage.getContent(),
                 dtoPage.getNumber(),
