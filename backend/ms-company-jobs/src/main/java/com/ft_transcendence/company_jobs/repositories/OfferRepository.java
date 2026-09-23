@@ -16,17 +16,29 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-
-// @Repository
+                .longitude(offer.getOfferLocation().getX())
+                .latitude(offer.getOfferLocation().getY())
+@Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecificationExecutor<Offer> {
     @Query("""
     SELECT new com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto(
-            o,
-            c.name,
-            c.logo
+        o.id,
+        o.offerTitle,
+        o.offerBio,
+        o.offerJobType,
+        o.offerCityName,
+        o.offerEndsAt,
+        o.offerCategories,
+        o.offerLocation.getY(),
+        o.offerLocation.getX(),
+        o.offerResponsibilities,
+        o.offerAdditions,
+        o.offerRequirements,
+        c.name,
+        c.logoUrl
         )
     FROM Offer o
-    LEFT JOIN Company c ON o.companyId = c.id
+    LEFT JOIN Company c ON o.company.id = c.id
     WHERE (:hasSearch = false OR (
         LOWER(o.offerTitle) LIKE LOWER(:pattern)
         OR LOWER(o.offerBio) LIKE LOWER(:pattern)
