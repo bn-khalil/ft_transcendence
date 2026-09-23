@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.repositories;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -19,7 +20,13 @@ import java.util.UUID;
 // @Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecificationExecutor<Offer> {
     @Query("""
-    SELECT o FROM Offer o
+    SELECT new com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto(
+            o,
+            c.name,
+            c.logo
+        )
+    FROM Offer o
+    LEFT JOIN Company c ON o.companyId = c.id
     WHERE (:hasSearch = false OR (
         LOWER(o.offerTitle) LIKE LOWER(:pattern)
         OR LOWER(o.offerBio) LIKE LOWER(:pattern)
@@ -46,7 +53,7 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         END ASC,
         o.createdAt DESC
     """)
-    Page<Offer> searchOffers(
+    Page<OfferSummaryDto> searchOffers(
             @Param("hasSearch") boolean hasSearch,
             @Param("pattern") String pattern,
             @Param("jobTypes") List<JobTypes> jobTypes,
