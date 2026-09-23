@@ -85,8 +85,14 @@ public CompanyDto createCompany(CompanyDto dto) {
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
+        c.setUrl(dto.url());
+        c.setBio(dto.bio());
+        c.setIndustry(dto.industry());
+        c.setEmployees(dto.employees());
+        c.setFoundedDate(dto.foundedDate());
         c.setPhotoUrls(dto.photoUrls());
         c.setSocialLinks(dto.socialLinks());
+        c.setComplete(true);
         return companyRepository.save(c);
     }
 

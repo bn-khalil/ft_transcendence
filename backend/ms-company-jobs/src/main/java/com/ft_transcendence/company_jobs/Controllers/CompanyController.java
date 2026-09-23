@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@CrossOrigin(origins = "*")
 public class CompanyController {
 
     private final CompanyService companyService;
@@ -51,23 +50,23 @@ public class CompanyController {
         return companyService.uploadCompanyLogo(id, file);
     }
 
-    @GetMapping("/companies/{companyId}/members")
-    public List<Member> getCompanyMembers(@PathVariable UUID companyId) {
-        return companyService.getCompanyMembers(companyId);
-    }
+    // @GetMapping("/companies/{companyId}/members")
+    // public List<Member> getCompanyMembers(@PathVariable UUID companyId) {
+    //     return companyService.getCompanyMembers(companyId);
+    // }
 
-    @PostMapping("/companies/{companyId}/members/{userId}")
-    public void hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
-        companyService.hireEmployee(companyId, userId);
-    }
+    // @PostMapping("/companies/{companyId}/members/{userId}")
+    // public void hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+    //     companyService.hireEmployee(companyId, userId);
+    // }
 
-    @DeleteMapping("/companies/{companyId}/members/{userId}")
-    public void fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
-        companyService.fireEmployee(companyId, userId);
-    }
+    // @DeleteMapping("/companies/{companyId}/members/{userId}")
+    // public void fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
+    //     companyService.fireEmployee(companyId, userId);
+    // }
 
     @PostMapping("/companies/{id}/upload-photo")
     public String uploadPhoto(@PathVariable UUID id, @RequestParam MultipartFile file) throws Exception {
         return companyService.uploadCompanyPhoto(id, file);
-    }
+   }
 }

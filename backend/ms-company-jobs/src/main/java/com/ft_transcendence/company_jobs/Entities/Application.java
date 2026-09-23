@@ -21,7 +21,7 @@ public class Application extends BaseEntity {
     private Offer offer;
 
     @Column(nullable = false)
-    private Long userId;
+    private UUID userId;
 
     @ManyToOne
 //    @JoinColumn(nullable = false, name = "company_id")
