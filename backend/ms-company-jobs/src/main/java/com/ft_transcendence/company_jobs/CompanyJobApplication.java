@@ -51,27 +51,30 @@ public class CompanyJobApplication {
       return args -> {
 
 
+List<Company> existingCompanies = companyRepository.findAll();
+Company activeCompany;
 
+if (existingCompanies.isEmpty()) {
+    System.out.println("Seeding default company data...");
+    
+    Company defaultCompany = new Company();
+    defaultCompany.setName("Test Company");
+    defaultCompany.setDescription("This is a test description for the default company.");
+    defaultCompany.setIndustry("tech");
+    defaultCompany.setEmployees("1 - 50");
+    defaultCompany.setFoundedDate("2021-07-31");
+    defaultCompany.setComplete(true);
+    defaultCompany.setLogoUrl("https://placehold.co/400x400/FF8C42/white?text=Logo");
+    defaultCompany.setPhotoUrls(java.util.List.of(
+        "https://placehold.co/800x600/eeeeee/999999?text=Office+1",
+        "https://placehold.co/800x600/eeeeee/999999?text=Office+2",
+        "https://placehold.co/800x600/eeeeee/999999?text=Office+3"
+    ));
 
-           List<Company> existingCompanies = companyRepository.findAll();
-           Company activeCompany;
-
-           if (existingCompanies.isEmpty()) {
-               System.out.println("default company data...");
-               Company defaultCompany = new Company();
-               defaultCompany.setName("test");
-               defaultCompany.setDescription("description test");
-               defaultCompany.setIndustry("tech");
-               defaultCompany.setEmployees("1 - 50");
-               defaultCompany.setFoundedDate("2021-07-31");
-               activeCompany = companyService.createCompany(defaultCompany);
-           } else {
-               System.out.println("deja kayna");
-               activeCompany = existingCompanies.get(0);
-           }
-
-           System.out.println(activeCompany.getId());
-
+    activeCompany = companyRepository.save(defaultCompany);
+} else {
+    activeCompany = existingCompanies.get(0);
+}
 
           Faker fake = new Faker();
 
