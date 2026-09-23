@@ -12,13 +12,13 @@ export class EducationsService {
 
   }
 
-  create(createEducationDto: CreateEducationDto) {
-    const Data = this.educationsRepository.create({ ...createEducationDto, user: { id: createEducationDto.user } });
-    return this.educationsRepository.save(Data);
+  async create(createEducationDto: CreateEducationDto) {
+    const Data = await this.educationsRepository.create({ ...createEducationDto, user: { id: createEducationDto.user } });
+    return await this.educationsRepository.save(Data);
   }
 
-  findAll() {
-    return this.educationsRepository.find({ relations: { user: true }, });
+  async findAll() {
+    return await this.educationsRepository.find({ relations: { user: true }, });
   }
 
   findOne(id: string) {
