@@ -4,15 +4,17 @@ import { UpdateExperienceDto } from './dto/update-experience.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Experience } from './entities/experience.entity';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class ExperiencesService {
-  constructor(@InjectRepository(Experience) private experiencesRepository: Repository<Experience>) {
+  constructor(@InjectRepository(Experience) private experiencesRepository: Repository<Experience>, private readonly usersService: UsersService,) {
 
   }
 
-  create(createExperienceDto: CreateExperienceDto) {
-    const Data = this.experiencesRepository.create({ ...createExperienceDto, user: { id: createExperienceDto.user } });
+  async create(createExperienceDto: CreateExperienceDto) {
+    const user = await this.usersService.profile(createExperienceDto.user);
+    const Data = this.experiencesRepository.create({ ...createExperienceDto, user: { id: user?.id } });
     return this.experiencesRepository.save(Data);
   }
 
@@ -25,10 +27,11 @@ export class ExperiencesService {
   }
 
   async findByUser(userId: string) {
+    const user = await this.usersService.profile(userId);
     return this.experiencesRepository.find({
       where: {
         user: {
-          id: userId,
+          id: user?.id,
         },
       },
       order: {
@@ -37,9 +40,10 @@ export class ExperiencesService {
     });
   }
 
-  update(updateExperienceDto: UpdateExperienceDto) {
+  async update(updateExperienceDto: UpdateExperienceDto) {
     const { id, ...data } = updateExperienceDto;
-    const Data1 = this.experiencesRepository.update(id, { ...data, user: { id: data.user } });
+    const user = await this.usersService.profile(id);
+    const Data1 = this.experiencesRepository.update(id, { ...data, user: { id: user?.id } });
     return this.findOne(id);
   }
 

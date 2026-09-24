@@ -4,15 +4,17 @@ import { UpdateSkillDto } from './dto/update-skill.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Skill } from './entities/skill.entity';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class SkillsService {
-  constructor(@InjectRepository(Skill) private skillsRepository: Repository<Skill>) {
+  constructor(@InjectRepository(Skill) private skillsRepository: Repository<Skill>, private readonly usersService: UsersService,) {
 
   }
 
-  create(createSkillDto: CreateSkillDto) {
-    const Data = this.skillsRepository.create({ ...createSkillDto, user: { id: createSkillDto.user } });
+  async create(createSkillDto: CreateSkillDto) {
+    const user = await this.usersService.profile(createSkillDto.user);
+    const Data = this.skillsRepository.create({ ...createSkillDto, user: { id: user?.id } });
     return this.skillsRepository.save(Data);
   }
 
@@ -25,18 +27,20 @@ export class SkillsService {
   }
 
   async findByUser(userId: string) {
+    const user = await this.usersService.profile(userId);
     return this.skillsRepository.find({
       where: {
         user: {
-          id: userId,
+          id: user?.id,
         },
       },
     });
   }
 
-  update(updateSkillDto: UpdateSkillDto) {
+  async update(updateSkillDto: UpdateSkillDto) {
     const { id, ...data } = updateSkillDto;
-    const Data1 = this.skillsRepository.update(id, { ...data, user: { id: data.user } });
+    const user = await this.usersService.profile(id);
+    const Data1 = this.skillsRepository.update(id, { ...data, user: { id: user?.id } });
     return this.findOne(id);
   }
 

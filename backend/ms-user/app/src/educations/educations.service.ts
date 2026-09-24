@@ -4,16 +4,18 @@ import { UpdateEducationDto } from './dto/update-education.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Education } from './entities/education.entity';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class EducationsService {
 
-  constructor(@InjectRepository(Education) private educationsRepository: Repository<Education>) {
+  constructor(@InjectRepository(Education) private educationsRepository: Repository<Education>, private readonly usersService: UsersService,) {
 
   }
 
   async create(createEducationDto: CreateEducationDto) {
-    const Data = await this.educationsRepository.create({ ...createEducationDto, user: { id: createEducationDto.user } });
+    const user = await this.usersService.profile(createEducationDto.user);
+    const Data = await this.educationsRepository.create({ ...createEducationDto, user: { id: user?.id } });
     return await this.educationsRepository.save(Data);
   }
 
@@ -26,21 +28,23 @@ export class EducationsService {
   }
 
   async findByUser(userId: string) {
-  return this.educationsRepository.find({
-    where: {
-      user: {
-        id: userId,
+    const user = await this.usersService.profile(userId);
+    return this.educationsRepository.find({
+      where: {
+        user: {
+          id: user?.id,
+        },
       },
-    },
-    order: {
-      from: 'DESC',
-    },
-  });
-}
+      order: {
+        from: 'DESC',
+      },
+    });
+  }
 
-  update(updateEducationDto : UpdateEducationDto) {
-    const {id, ...data } = updateEducationDto;
-    const Data1 = this.educationsRepository.update(id, { ...data, user: { id: data.user } });
+  async update(updateEducationDto: UpdateEducationDto) {
+    const { id, ...data } = updateEducationDto;
+    const user = await this.usersService.profile(id);
+    const Data1 = this.educationsRepository.update(id, { ...data, user: { id: user?.id } });
     return this.findOne(id);
   }
 
