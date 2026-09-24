@@ -55,4 +55,18 @@ export class UsersController {
       throw new BadRequestException(error.message);
     }
   }
+
+  @UseGuards(AuthNestGuard)
+  @Post('updateAbout')
+  async updateAbout(@Req() req, @Body() body: any) {
+
+    try {
+      const id = req.user.id;
+      const about = body.about;
+      return await firstValueFrom(this.client.send({ cmd: 'updateAbout' }, { id, about }));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
 }

@@ -76,7 +76,7 @@ const useUserStore = create(
 				username: '',
 				email: '',
 				role: '',
-				gauth: '',
+				gauth: false,
 				firstname: '',
 				lastname: '',
 				gender: '',

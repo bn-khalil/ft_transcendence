@@ -1,6 +1,6 @@
 import { Controller} from '@nestjs/common';
 import { UsersService } from './users.service';
-import {UpdateDto } from './dto/create-user.dto';
+import {AboutDto, UpdateDto } from './dto/create-user.dto';
 import { MessagePattern } from '@nestjs/microservices';
 
 @Controller('users')
@@ -36,5 +36,11 @@ export class UsersController
   uploadFile(Data : any) 
   {
     return this.usersService.upload(Data.id, Data.file);
+  }
+
+  @MessagePattern({ cmd: 'updateAbout' })
+  updateAbout(aboutDto : AboutDto)
+  {
+    return this.usersService.updateAbout(aboutDto);
   }
 }
