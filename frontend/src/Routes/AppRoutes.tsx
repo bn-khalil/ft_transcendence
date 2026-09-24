@@ -26,13 +26,15 @@ import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 import Form from '../Pages/AuthPages/Form.tsx';
+import useUserStore from '../Pages/AuthPages/store.ts';
 
 
 function ProtectedRoute() {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
+    const user = useUserStore((state) => state.user)
 
-    if (!role) {
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
@@ -41,15 +43,17 @@ function ProtectedRoute() {
 
 function FormRoute() {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
 
-    const isComplete = useDataStore((state) => state.isComplete)
+    // const isComplete = useDataStore((state) => state.isComplete)
 
-    if (!role) {
+ const user = useUserStore((state) => state.user)
+
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
-    if (isComplete)
+    if (user.isComplete)
         return <Navigate to="/dashboard" replace />;
 
     return <Outlet />;
@@ -57,15 +61,17 @@ function FormRoute() {
 
 function GAuthRoute() {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
 
-    const GAuth = useDataStore((state) => state.gauth)
+    // const GAuth = useDataStore((state) => state.gauth)
 
-    if (!role) {
+     const user = useUserStore((state) => state.user)
+
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
-    if (GAuth)
+    if (user.GAuth)
         return <Navigate to="/settings" replace />;
 
     return <Outlet />;
@@ -75,22 +81,24 @@ function GAuthRoute() {
 
 function RoleRoute({ allowedRoles }) {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
 
-    const isComplete = useDataStore((state) => state.isComplete)
+    // const isComplete = useDataStore((state) => state.isComplete)
+
+     const user = useUserStore((state) => state.user)
 
 
-    if (!role) {
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
-    if (!isComplete && role == "COMPANY")
+    if (!user.isComplete && user.role == "COMPANY")
         return <Navigate to="/cform" replace />;
 
-    if (!isComplete && role == "USER")
+    if (!user.isComplete && user.role == "USER")
         return <Navigate to="/form" replace />;
 
-    if (!allowedRoles.includes(role)) {
+    if (!allowedRoles.includes(user.role)) {
         return <Navigate to="/unauthorized" replace />;
     }
 
@@ -100,12 +108,13 @@ function RoleRoute({ allowedRoles }) {
 
 function ProtectedSignin() {
 
-    const role = useDataStore((state) => state.role)
-    if (role === "USER") {
+    // const role = useDataStore((state) => state.role)
+     const user = useUserStore((state) => state.user)
+    if (user.role === "USER") {
         return <Navigate to="/jobs" replace />;
     }
 
-    if (role === "COMPANY") {
+    if (user.role === "COMPANY") {
         return <Navigate to="/company/offers" replace />;
     }
 
