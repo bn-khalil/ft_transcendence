@@ -4,44 +4,55 @@ import useDataStore from "./store";
 import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { useNavigate } from "react-router-dom";
+import useUserStore from "./store";
 
 export default function Form() {
-	const role = useDataStore((state) => state.role)
-	const [userRole, setUserRole] = useState(role)
-	const firstname = useDataStore((state) => state.firstname)
-	const lastname = useDataStore((state) => state.lastname)
-	const gender = useDataStore((state) => state.gender)
-	const date = useDataStore((state) => state.date)
-	const number = useDataStore((state) => state.number)
-	const image = useDataStore((state) => state.image)
-	const updateRole = useDataStore((state) => state.updateRole)
-	const updateFirstname = useDataStore((state) => state.updateFirstname)
-	const updateLastname = useDataStore((state) => state.updateLastname)
-	const updateGender = useDataStore((state) => state.updateGender)
-	const updateDate = useDataStore((state) => state.updateDate)
-	const updateNumber = useDataStore((state) => state.updateNumber)
-	const updateImage = useDataStore((state) => state.updateImage)
-	const updateIsComplete = useDataStore((state) => state.updateIsComplete)
+	// const role = useDataStore((state) => state.role)
+	const user = useUserStore((state) => state.user)
+	const [userRole, setUserRole] = useState(user.role)
+	// const firstname = useDataStore((state) => state.firstname)
+	// const lastname = useDataStore((state) => state.lastname)
+	// const gender = useDataStore((state) => state.gender)
+	// const date = useDataStore((state) => state.date)
+	// const number = useDataStore((state) => state.number)
+	// const image = useDataStore((state) => state.image)
+	// const updateRole = useDataStore((state) => state.updateRole)
+	// const updateFirstname = useDataStore((state) => state.updateFirstname)
+	// const updateLastname = useDataStore((state) => state.updateLastname)
+	// const updateGender = useDataStore((state) => state.updateGender)
+	// const updateDate = useDataStore((state) => state.updateDate)
+	// const updateNumber = useDataStore((state) => state.updateNumber)
+	// const updateImage = useDataStore((state) => state.updateImage)
+	// const updateIsComplete = useDataStore((state) => state.updateIsComplete)
+	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm()
 	let navigate = useNavigate();
 
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
-				updateFirstname(response.data.firstname)
-				updateLastname(response.data.lastname)
-				updateGender(response.data.gender)
-				updateDate(response.data.date)
-				updateNumber(response.data.number)
-				updateImage(response.data.image)
-				updateIsComplete(response.data.isComplete)
+				// updateFirstname(response.data.firstname)
+				// updateLastname(response.data.lastname)
+				// updateGender(response.data.gender)
+				// updateDate(response.data.date)
+				// updateNumber(response.data.number)
+				// updateImage(response.data.image)
+				// updateIsComplete(response.data.isComplete)
+								setUserValue('firstname', response.data.firstname)
+				setUserValue('lastname', response.data.lastname)
+				setUserValue('gender', response.data.gender)
+				setUserValue('date', response.data.date)
+				setUserValue('number', response.data.number)
+				setUserValue('image', response.data.image)
+				setUserValue('isComplete', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				updateRole(response.data.role)
+				// updateRole(response.data.role)
+				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
 			.catch((error) => {
@@ -76,20 +87,28 @@ export default function Form() {
 
 		getUserProfile()
 			.then((response) => {
-				updateFirstname(response.data.firstname)
-				updateLastname(response.data.lastname)
-				updateGender(response.data.gender)
-				updateDate(response.data.date)
-				updateNumber(response.data.number)
-				updateImage(response.data.image)
-				updateIsComplete(response.data.isComplete)
+				// updateFirstname(response.data.firstname)
+				// updateLastname(response.data.lastname)
+				// updateGender(response.data.gender)
+				// updateDate(response.data.date)
+				// updateNumber(response.data.number)
+				// updateImage(response.data.image)
+				// updateIsComplete(response.data.isComplete)
+								setUserValue('firstname', response.data.firstname)
+				setUserValue('lastname', response.data.lastname)
+				setUserValue('gender', response.data.gender)
+				setUserValue('date', response.data.date)
+				setUserValue('number', response.data.number)
+				setUserValue('image', response.data.image)
+				setUserValue('isComplete', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				updateRole(response.data.role)
+				// updateRole(response.data.role)
+				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
 			.catch((error) => {
@@ -132,9 +151,9 @@ export default function Form() {
 							<div className="shrink-0">
 								<img
 									src={
-										image.includes("http")
-											? image
-											: `http://127.0.0.1:3000/public/${image}`
+										user.image.includes("http")
+											? user.image
+											: `http://127.0.0.1:3000/public/${user.image}`
 									}
 									alt="Profile"
 									className="h-20 w-20 rounded-full object-cover"
@@ -205,7 +224,7 @@ export default function Form() {
 											message: "firstname must not exceed 20 characters",
 										},
 									})}
-									defaultValue={firstname}
+									defaultValue={user.firstname}
 									type="text"
 									placeholder="Enter your full name"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
@@ -235,7 +254,7 @@ export default function Form() {
 											message: "lastname must not exceed 20 characters",
 										},
 									})}
-									defaultValue={lastname}
+									defaultValue={user.lastname}
 									type="text"
 									placeholder="Enter your full name"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
@@ -261,7 +280,7 @@ export default function Form() {
 											message: "Phone number must contain only numbers",
 										},
 									})}
-									defaultValue={number}
+									defaultValue={user.number}
 									type="text"
 									placeholder="Enter phone number"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
@@ -284,7 +303,7 @@ export default function Form() {
 									{...register("date", {
 										required: "date is required",
 									})}
-									defaultValue={date?.split("T")[0]}
+									defaultValue={user.date?.split("T")[0]}
 									type="date"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
 								/>
@@ -306,7 +325,7 @@ export default function Form() {
 									{...register("gender", {
 										required: "gender is required",
 									})}
-									defaultValue={gender}
+									defaultValue={user.gender}
 									className="h-9 w-full border border-[#d8deea] bg-white px-3 text-xs outline-none focus:border-orange-400"
 								>
 									<option value="male">Male</option>

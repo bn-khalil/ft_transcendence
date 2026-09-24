@@ -2,16 +2,20 @@ import { useForm } from "react-hook-form";
 import useDataStore from "./store";
 import { getAuthProfile, updateUserEmail } from "../../network/lib/auth";
 import { useEffect } from "react";
+import useUserStore from "./store";
 
 export default function UpdateEmail() {
-  const email = useDataStore((state) => state.email)
-  const updateEmail = useDataStore((state) => state.updateEmail)
+  // const email = useDataStore((state) => state.email)
+  // const updateEmail = useDataStore((state) => state.updateEmail)
+  const setUserValue = useUserStore((state) => state.setUserValue)
+  const user = useUserStore((state) => state.user)
   const { register, formState: { errors }, handleSubmit } = useForm()
 
   useEffect(() => {
     getAuthProfile()
       .then((response) => {
-        updateEmail(response.data.email)
+        // updateEmail(response.data.email)
+        setUserValue('email', response.data.email)
       })
       .catch((error) => {
       })
@@ -26,7 +30,8 @@ export default function UpdateEmail() {
 
     getAuthProfile()
       .then((response) => {
-        updateEmail(response.data.email)
+        // updateEmail(response.data.email)
+        setUserValue('email', response.data.email)
       })
       .catch((error) => {
       })
@@ -59,7 +64,7 @@ export default function UpdateEmail() {
             </label>
 
             <input
-              defaultValue={email}
+              defaultValue={user.email}
               {...register("email", {
                 required: "email is required",
                 minLength: {
