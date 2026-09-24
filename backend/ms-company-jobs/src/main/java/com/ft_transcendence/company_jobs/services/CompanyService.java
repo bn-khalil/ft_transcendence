@@ -10,9 +10,11 @@ import java.util.UUID;
 
 public interface CompanyService {
     Company getCompanyById(UUID id);
-    Company getCurrentCompany();
-    Company createDraftCompany();
+    Company getCurrentCompany(UUID ownerId);
+    Company createDraftCompany(UUID ownerId);
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
+    Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto, UUID ownerId);
+    Company createCompany(CompanyUpdateDto companyDto, UUID ownerId);
     Company createCompany(CompanyUpdateDto companyDto);
     Company createCompany(Company company);
 

@@ -59,7 +59,7 @@ public class CompanyJobApplication {
            if (existingCompanies.isEmpty()) {
                System.out.println("default company data...");
                Company defaultCompany = new Company();
-               defaultCompany.setName("test");
+               defaultCompany.setName("tesfafdat");
                defaultCompany.setDescription("description test");
                defaultCompany.setIndustry("tech");
                defaultCompany.setEmployees("1 - 50");

@@ -14,7 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -37,23 +39,78 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company getCompanyById(UUID id) {
-        return companyRepository.findById(id).get(); 
+        return companyRepository.findById(id).orElse(null); 
+    }
+
+    private void initDefaultCompanyData(Company c) {
+        if (c.getName() == null) c.setName("tesfafdat");
+        if (c.getDescription() == null) c.setDescription("description test");
+        if (c.getIndustry() == null) c.setIndustry("tech");
+        if (c.getEmployees() == null) c.setEmployees("1 - 50");
+        if (c.getFoundedDate() == null) c.setFoundedDate("2021-07-31");
+        if (c.getSocialLinks() == null || c.getSocialLinks().isEmpty()) {
+            c.setSocialLinks(new ArrayList<>(List.of("", "", "", "", "")));
+        }
+        if (c.getPhotoUrls() == null || c.getPhotoUrls().isEmpty()) {
+            c.setPhotoUrls(new ArrayList<>(List.of("", "", "")));
+        }
     }
 
     @Override
-    public Company getCurrentCompany() {
-        return companyRepository.findTopByOrderByUpdatedAtDesc()
-                .orElseGet(() -> companyRepository.save(new Company()));
+    public Company getCurrentCompany(UUID ownerId) {
+        if (ownerId != null) {
+            Optional<Company> userCompany = companyRepository.findByOwnerId(ownerId);
+            if (userCompany.isPresent()) {
+                return userCompany.get();
+            }
+
+            Optional<Company> unassigned = companyRepository.findFirstByOwnerIdIsNull();
+            if (unassigned.isPresent()) {
+                Company c = unassigned.get();
+                c.setOwnerId(ownerId);
+                initDefaultCompanyData(c);
+                return companyRepository.save(c);
+            }
+
+            Company draft = new Company();
+            draft.setOwnerId(ownerId);
+            initDefaultCompanyData(draft);
+            return companyRepository.save(draft);
+        }
+
+        return companyRepository.findFirstByOwnerIdIsNull()
+                .or(() -> companyRepository.findTopByOrderByUpdatedAtDesc())
+                .orElseGet(() -> {
+                    Company def = new Company();
+                    initDefaultCompanyData(def);
+                    return companyRepository.save(def);
+                });
     }
 
     @Override
-    public Company createDraftCompany() {
-        return companyRepository.save(new Company());
+    public Company createDraftCompany(UUID ownerId) {
+        if (ownerId != null) {
+            return companyRepository.findByOwnerId(ownerId)
+                    .orElseGet(() -> {
+                        Company draft = new Company();
+                        draft.setOwnerId(ownerId);
+                        initDefaultCompanyData(draft);
+                        return companyRepository.save(draft);
+                    });
+        }
+        Company draft = new Company();
+        initDefaultCompanyData(draft);
+        return companyRepository.save(draft);
     }
 
     @Override
-    public Company createCompany(CompanyUpdateDto dto) {
-        Company c = new Company();
+    public Company createCompany(CompanyUpdateDto dto, UUID ownerId) {
+        Company c = (ownerId != null)
+                ? companyRepository.findByOwnerId(ownerId).orElseGet(Company::new)
+                : new Company();
+        if (ownerId != null) {
+            c.setOwnerId(ownerId);
+        }
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
@@ -62,10 +119,15 @@ public class CompanyServiceImpl implements CompanyService {
         c.setIndustry(dto.industry());
         c.setEmployees(dto.employees());
         c.setFoundedDate(dto.foundedDate());
-        c.setPhotoUrls(dto.photoUrls());
-        c.setSocialLinks(dto.socialLinks());
+        c.setPhotoUrls(dto.photoUrls() != null ? new ArrayList<>(dto.photoUrls()) : new ArrayList<>());
+        c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
         c.setComplete(true);
         return companyRepository.save(c);
+    }
+
+    @Override
+    public Company createCompany(CompanyUpdateDto dto) {
+        return createCompany(dto, null);
     }
 
     @Override
@@ -74,8 +136,16 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
-        Company c = companyRepository.findById(id).get();
+    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto, UUID ownerId) {
+        Company c = companyRepository.findById(id).orElseGet(() -> {
+            if (ownerId != null) {
+                return companyRepository.findByOwnerId(ownerId).orElseGet(Company::new);
+            }
+            return new Company();
+        });
+        if (ownerId != null && c.getOwnerId() == null) {
+            c.setOwnerId(ownerId);
+        }
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
@@ -84,10 +154,15 @@ public class CompanyServiceImpl implements CompanyService {
         c.setIndustry(dto.industry());
         c.setEmployees(dto.employees());
         c.setFoundedDate(dto.foundedDate());
-        c.setPhotoUrls(dto.photoUrls());
-        c.setSocialLinks(dto.socialLinks());
+        c.setPhotoUrls(dto.photoUrls() != null ? new ArrayList<>(dto.photoUrls()) : new ArrayList<>());
+        c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
         c.setComplete(true);
         return companyRepository.save(c);
+    }
+
+    @Override
+    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
+        return updateCompanyProfile(id, dto, null);
     }
 
     @Override

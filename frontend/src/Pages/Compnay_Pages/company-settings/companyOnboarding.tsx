@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE, validateCompanyProfile, isCompanyProfileComplete } from './constants';
+import { API_BASE, validateCompanyProfile, isCompanyProfileComplete, getAuthHeaders } from './constants';
 import { OverviewTab } from './overview-tab';
 import { SocialLinksTab } from './social-links-tab';
 
@@ -13,7 +13,9 @@ function CompanyOnboarding() {
 
   useEffect(function() {
     async function loadData() {
-      let res = await fetch(`${API_BASE}/current`);
+      let res = await fetch(`${API_BASE}/current`, {
+        headers: getAuthHeaders()
+      });
       let data = res.ok ? await res.json() : {};
 
       if (data.id && isCompanyProfileComplete(data)) {
@@ -43,18 +45,32 @@ function CompanyOnboarding() {
       let id = company.id;
       
       if (!id) {
-        let res = await fetch(`${API_BASE}/current`);
+        let res = await fetch(`${API_BASE}/current`, {
+          headers: getAuthHeaders()
+        });
         let data = res.ok ? await res.json() : {};
         id = data.id;
       }
 
+      let saveRes;
       if (id) {
-        await fetch(`${API_BASE}/${id}`, {
+        saveRes = await fetch(`${API_BASE}/${id}`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
           body: JSON.stringify({ ...company, id }),
         });
+      } else {
+        saveRes = await fetch(`${API_BASE}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+          body: JSON.stringify(company),
+        });
+      }
+
+      if (saveRes && saveRes.ok) {
         navigate('/company/profile', { replace: true });
+      } else {
+        console.error("Failed to save company:", saveRes);
       }
     } catch (err) {
       console.error(err);
