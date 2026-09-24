@@ -17,7 +17,7 @@ function OfferCard({offer, onClick}:OfferCardProps) {
   const navigate = useNavigate();
 
   return (
-    <div className="cursor-pointer w-full border bg-white border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
+    <div className="cursor-pointer w-full border bg-white border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md hover:border hover:bg-global/2 duration-400 hover:border-global/40 transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
       
       <div className="flex items-start gap-4">
         {/* <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
@@ -50,7 +50,7 @@ function OfferCard({offer, onClick}:OfferCardProps) {
         <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
         <p className="pt-2 tracking-wider max-md:text-[10px]">
           <span className='mr-1 text-black max-md:text-[10px]'>{offer.applicationsCount}</span>
-            application
+            Applayed
         </p>
       </div>
 
