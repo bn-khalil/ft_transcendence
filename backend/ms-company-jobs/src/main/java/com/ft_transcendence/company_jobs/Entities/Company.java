@@ -5,11 +5,15 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 public class Company extends BaseEntity {
+
+    @Column(name = "owner_id")
+    private UUID ownerId;
 
     private String name;
     @Column(columnDefinition = "TEXT")

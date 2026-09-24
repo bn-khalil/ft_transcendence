@@ -8,5 +8,8 @@ import java.util.UUID;
 
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
+    Optional<Company> findByOwnerId(UUID ownerId);
+    boolean existsByOwnerId(UUID ownerId);
+    Optional<Company> findFirstByOwnerIdIsNull();
     Optional<Company> findTopByOrderByUpdatedAtDesc();
 }

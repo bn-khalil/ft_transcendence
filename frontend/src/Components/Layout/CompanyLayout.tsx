@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import TopBarCompany from './TopBarCompany';
 import CompanySideBar from './CompanySideBar';
-import { API_BASE, isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
+import { API_BASE, isCompanyProfileComplete, getAuthHeaders } from '../../Pages/Compnay_Pages/company-settings/constants';
 
 function CompanyLayout() {
     let { pathname } = useLocation();
@@ -15,7 +15,9 @@ useEffect(function() {
     if (!isPublic) {
         async function fetchCompany() {
             try {
-                let res = await fetch(`${API_BASE}/current`);
+                let res = await fetch(`${API_BASE}/current`, {
+                    headers: getAuthHeaders()
+                });
                 let data = res.ok ? await res.json() : null;
                 setCompany(data);
             } catch (error) {
@@ -27,7 +29,7 @@ useEffect(function() {
 
         fetchCompany();
     }
-}, [isPublic]);
+}, [isPublic, pathname]);
 
     if (!isPublic) {
         if (loading) {
