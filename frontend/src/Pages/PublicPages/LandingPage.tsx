@@ -19,22 +19,66 @@ const LandingPage = () => {
     const [selectedCity, setSelectedCity] = useState<City>();
   return (
     <div className="h-full">
-      <LandingPageEffect>
-        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center ">
-          <div className="mb-5">
-            <h1 className="text-5xl md:text-6xl xl:text-7xl 2xl:text-8xl font-bold mb-4 tracking-wider">Discover <br/> more that <br/> </h1>
-             <span className="inline-block text-global text-5xl md:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold tracking-wider">
-              1000+ Jobs 
-              <svg viewBox="10 0 700 40" xmlns="http://www.w3.org/2000/svg" className="w-full h-4">
-                <path 
-                    d="M 5 25 C 100 10, 250 35, 590 12 C 598 11, 600 18, 592 21 C 480 38, 200 45, 8 32 C -1 30, -1 26, 5 25 Z" 
-                    fill="#f97316" 
+ <LandingPageEffect>
+        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
+        <div className="mb-8 font-jakarta">
+          {/* Status / Announcement Chip */}
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-semibold text-orange-400 mb-6 backdrop-blur-md transition-all hover:bg-orange-500/15">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+            </span>
+            <span>#1 Platform for Early-Stage & Tech Careers</span>
+          </div>
+
+          {/* Hero Heading — Increased Scale */}
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
+            Shape your future at {" "}
+            <span className="relative ">
+              <span className="bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+                top <br/> startups
+              </span>
+              {/* Hand-drawn underline accent */}
+              <svg
+                viewBox="0 0 280 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="absolute -bottom-2 left-0 w-full h-2.5 sm:h-3 text-orange-500/90"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M3 14C70 4 190 2 277 11"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
                 />
               </svg>
-             </span>
-             <p className="text-base md:text-xl xl:text-2xl mt-6 max-md:mt-11 2xl:mt-15 text-gray-300 tracking-wider">Grate platform for the job seeker that searching for new career <br/> heights and passionate about startups.</p>
+            </span>{" "}
+            & modern <br/> teams.
+          </h1>
 
+          {/* Description */}
+          <p className="mt-6 text-base sm:text-lg lg:text-xl text-neutral-400 font-normal leading-relaxed max-w-xl">
+            Skip the noise. Discover verified remote and on-site engineering, design, and product roles with transparent salary ranges.
+          </p>
+
+          {/* Micro Trust Proof */}
+          <div className="mt-8 flex items-center gap-6 text-xs sm:text-sm text-neutral-400 border-t border-white/5 pt-5">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-white text-base">1,200+</span>
+              <span>Live Offers</span>
+            </div>
+            <span className="h-3 w-px bg-neutral-800" />
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-white text-base">340+</span>
+              <span>Verified Startups</span>
+            </div>
+            <span className="h-3 w-px bg-neutral-800" />
+            <div className="flex items-center gap-2">
+              <span className="text-emerald-400 font-medium">● Instant Apply</span>
+            </div>
           </div>
+        </div>
 
 
 
@@ -95,14 +139,13 @@ const LandingPage = () => {
           <span>UI Designer, UX Researcher, Web Developer, Admin</span>
         </div>
 
-        <div className="max-xl:hidden absolute w-1/2 h-full  right-0 -z-50 overflow-hidden ">
-          <img src={user1} className="w-[90%] object-cover absolute right-0 bottom-0" alt=""/>
-          <div className="w-full h-full opacity-70 bg-gradient-to-l from-black/70 absolute top-0 right-0"></div>
+        <div className="max-xl:hidden absolute w-1/2 right-0 -z-50 overflow-hidden">
+          <img src={user1} className="w-full" alt=""/>
+          <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
         </div>
 
 
         </div>
-
       </LandingPageEffect>
 
         <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-sans my-10 xl:my-20">
