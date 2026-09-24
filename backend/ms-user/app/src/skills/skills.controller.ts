@@ -1,0 +1,40 @@
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { SkillsService } from './skills.service';
+import { CreateSkillDto } from './dto/create-skill.dto';
+import { UpdateSkillDto } from './dto/update-skill.dto';
+
+@Controller()
+export class SkillsController {
+  constructor(private readonly skillsService: SkillsService) { }
+
+  @MessagePattern({ cmd: 'createSkill' })
+  create(@Payload() createSkillDto: CreateSkillDto) {
+    return this.skillsService.create(createSkillDto);
+  }
+
+  @MessagePattern({ cmd: 'findAllSkills' })
+  findAll() {
+    return this.skillsService.findAll();
+  }
+
+  @MessagePattern({ cmd: 'findOneSkill' })
+  findOne(@Payload() id: string) {
+    return this.skillsService.findOne(id);
+  }
+
+  @MessagePattern({ cmd: 'findByUserSkill' })
+  findByUser(@Payload() id: string) {
+    return this.skillsService.findByUser(id);
+  }
+
+  @MessagePattern({ cmd: 'updateSkill' })
+  update(@Payload() Data: UpdateSkillDto) {
+    return this.skillsService.update(Data);
+  }
+
+  @MessagePattern({ cmd: 'removeSkill' })
+  remove(@Payload() id: string) {
+    return this.skillsService.remove(id);
+  }
+}

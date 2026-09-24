@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, UnauthorizedException, } from '@nestjs/common';
+import { Inject, Injectable, } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
