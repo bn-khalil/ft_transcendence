@@ -49,3 +49,12 @@ export class UpdateDto
 	@IsEnum(UserGender, {message: 'role must be MALE or FEMALE',})
 	gender: UserGender;
 }
+
+export class AboutDto 
+{
+	@IsNotEmpty()
+	id: string;
+
+	@IsNotEmpty()
+	about: string;
+}
