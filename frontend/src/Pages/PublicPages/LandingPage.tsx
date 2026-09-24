@@ -20,7 +20,7 @@ const LandingPage = () => {
   return (
     <div className="h-full">
  <LandingPageEffect>
-        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[65%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
+        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
         <div className="mb-8 font-jakarta">
           {/* Status / Announcement Chip */}
           <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-semibold text-orange-400 mb-6 backdrop-blur-md transition-all hover:bg-orange-500/15">
@@ -32,7 +32,7 @@ const LandingPage = () => {
           </div>
 
           {/* Hero Heading — Increased Scale */}
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
+          <h1 className="text-5xl xl:text-6xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
             Shape your future at {" "}
             <span className="relative ">
               <span className="bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">
@@ -140,7 +140,7 @@ const LandingPage = () => {
         </div>
 
         <div className="max-xl:hidden absolute w-1/2 right-0 -z-50 overflow-hidden">
-          <img src={user1} className="w-full" alt=""/>
+          <img src={user1} className="" alt=""/>
           <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
         </div>
 
