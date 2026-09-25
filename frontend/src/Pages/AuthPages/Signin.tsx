@@ -4,10 +4,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { getUserProfile } from "../../network/lib/user";
 import { FcGoogle } from "react-icons/fc";
 import useUserStore from "./store";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
+
+const schema = z.object({
+  email: z.string().email("Invalid email"),
+  password: z.string().min(8, "Minimum 8 characters"),
+});
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
 	let navigate = useNavigate();
 	const setUserValue = useUserStore((state) => state.setUserValue)
 
@@ -87,21 +94,7 @@ export default function Signin() {
 							</label>
 
 							<input
-								{...register("email", {
-									required: "email is required",
-									minLength: {
-										value: 8,
-										message: "email must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "email must not exceed 20 characters",
-									},
-									pattern: {
-										value: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i,
-										message: "Please enter a valid email address",
-									},
-								})}
+								{...register("email")}
 								type="text"
 								placeholder="Enter email address"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -120,17 +113,7 @@ export default function Signin() {
 							</label>
 
 							<input
-								{...register("password", {
-									required: "password is required",
-									minLength: {
-										value: 8,
-										message: "password must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "password must not exceed 20 characters",
-									},
-								})}
+								{...register("password")}
 								type="password"
 								placeholder="Enter password"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
