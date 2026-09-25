@@ -12,7 +12,7 @@ export class ExperiencesController {
   @Post()
   create(@Body() Data: any) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'createExperienc' }, Data));
+      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -21,7 +21,7 @@ export class ExperiencesController {
   @Get()
   async findAll() {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'findAllExperiencs' }, ""));
+      return await firstValueFrom(this.client.send({ cmd: 'findAllExperiences' }, ""));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -30,7 +30,7 @@ export class ExperiencesController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'findOneExperienc' }, id));
+      return await firstValueFrom(this.client.send({ cmd: 'findOneExperience' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -50,7 +50,7 @@ export class ExperiencesController {
   update(@Body() Data: any, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'updateExperienc' }, { id, ...Data }));
+      return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -59,7 +59,7 @@ export class ExperiencesController {
   @Delete(':id')
   async remove(@Param('id') id: string) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperienc' }, id));
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
