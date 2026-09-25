@@ -1,7 +1,4 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req } from '@nestjs/common';
-import { ExperiencesService } from './experiences.service';
-import { CreateExperienceDto } from './dto/create-experience.dto';
-import { UpdateExperienceDto } from './dto/update-experience.dto';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 

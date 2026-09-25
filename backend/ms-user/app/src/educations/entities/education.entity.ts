@@ -1,5 +1,3 @@
-// export class Education {}
-
 import { User } from 'src/users/entities/user.entity';
 import { Entity, Column, PrimaryGeneratedColumn, JoinColumn, ManyToOne, type Relation } from 'typeorm';
 

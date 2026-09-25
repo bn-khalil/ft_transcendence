@@ -1,29 +1,13 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import useDataStore from "./store";
 import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { useNavigate } from "react-router-dom";
 import useUserStore from "./store";
 
 export default function Form() {
-	// const role = useDataStore((state) => state.role)
 	const user = useUserStore((state) => state.user)
 	const [userRole, setUserRole] = useState(user.role)
-	// const firstname = useDataStore((state) => state.firstname)
-	// const lastname = useDataStore((state) => state.lastname)
-	// const gender = useDataStore((state) => state.gender)
-	// const date = useDataStore((state) => state.date)
-	// const number = useDataStore((state) => state.number)
-	// const image = useDataStore((state) => state.image)
-	// const updateRole = useDataStore((state) => state.updateRole)
-	// const updateFirstname = useDataStore((state) => state.updateFirstname)
-	// const updateLastname = useDataStore((state) => state.updateLastname)
-	// const updateGender = useDataStore((state) => state.updateGender)
-	// const updateDate = useDataStore((state) => state.updateDate)
-	// const updateNumber = useDataStore((state) => state.updateNumber)
-	// const updateImage = useDataStore((state) => state.updateImage)
-	// const updateIsComplete = useDataStore((state) => state.updateIsComplete)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm()
 	let navigate = useNavigate();
@@ -31,27 +15,21 @@ export default function Form() {
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
-				// updateFirstname(response.data.firstname)
-				// updateLastname(response.data.lastname)
-				// updateGender(response.data.gender)
-				// updateDate(response.data.date)
-				// updateNumber(response.data.number)
-				// updateImage(response.data.image)
-				// updateIsComplete(response.data.isComplete)
-								setUserValue('firstname', response.data.firstname)
+				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
 				setUserValue('gender', response.data.gender)
 				setUserValue('date', response.data.date)
 				setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
+				setUserValue('headline', response.data.headline)
+				setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				// updateRole(response.data.role)
 				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
@@ -66,7 +44,7 @@ export default function Form() {
 			.then((response) => {
 			})
 			.catch((error) => {
-				setError("file", {message: error.response.data.message});
+				setError("file", { message: error.response.data.message });
 			})
 
 		updateUser({
@@ -75,6 +53,8 @@ export default function Form() {
 			number: data.number,
 			date: data.date,
 			gender: data.gender,
+			headline: data.headline,
+			location: data.location,
 		})
 
 		updateUserRole({ role: userRole })
@@ -82,32 +62,26 @@ export default function Form() {
 				localStorage.setItem("token", response.data.token);
 			})
 			.catch((error) => {
-				setError("role", {message: error.response.data.message});
+				setError("role", { message: error.response.data.message });
 			})
 
 		getUserProfile()
 			.then((response) => {
-				// updateFirstname(response.data.firstname)
-				// updateLastname(response.data.lastname)
-				// updateGender(response.data.gender)
-				// updateDate(response.data.date)
-				// updateNumber(response.data.number)
-				// updateImage(response.data.image)
-				// updateIsComplete(response.data.isComplete)
-								setUserValue('firstname', response.data.firstname)
+				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
 				setUserValue('gender', response.data.gender)
 				setUserValue('date', response.data.date)
 				setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
+				setUserValue('headline', response.data.headline)
+				setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				// updateRole(response.data.role)
 				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
@@ -260,9 +234,53 @@ export default function Form() {
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
 								/>
 
-								{errors.firstname && (
+								{errors.lastname && (
 									<p className="mt-1 text-xs text-red-400">
-										{errors.firstname.message}
+										{errors.lastname.message}
+									</p>
+								)}
+							</div>
+
+							<div className="sm:col-span-2">
+								<label className="mb-2 block text-xs font-semibold">
+									Headline <span className="text-orange-400">*</span>
+								</label>
+
+								<input
+									{...register("headline", {
+										required: "headline is required",
+									})}
+									defaultValue={user.headline}
+									type="text"
+									placeholder="Enter your headline"
+									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
+								/>
+
+								{errors.headline && (
+									<p className="mt-1 text-xs text-red-400">
+										{errors.headline.message}
+									</p>
+								)}
+							</div>
+
+							<div className="sm:col-span-2">
+								<label className="mb-2 block text-xs font-semibold">
+									location <span className="text-orange-400">*</span>
+								</label>
+
+								<input
+									{...register("location", {
+										required: "location is required",
+									})}
+									defaultValue={user.location}
+									type="text"
+									placeholder="Enter your location"
+									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
+								/>
+
+								{errors.location && (
+									<p className="mt-1 text-xs text-red-400">
+										{errors.location.message}
 									</p>
 								)}
 							</div>
