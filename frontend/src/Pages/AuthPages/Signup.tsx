@@ -3,9 +3,19 @@ import { useForm } from "react-hook-form"
 import { signup } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+
+const schema = z.object({
+  username: z.string().min(4, "Minimum 4 characters"),
+  email: z.string().email("Invalid email"),
+  password: z.string().min(8, "Minimum 8 characters"),
+});
+
 
 export default function Signup() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
 	const [role, setRole] = useState('USER')
 	let navigate = useNavigate();
 
@@ -103,17 +113,7 @@ export default function Signup() {
 
 							<input
 								id="username"
-								{...register("username", {
-									required: "Username is required",
-									minLength: {
-										value: 4,
-										message: "username must be at least 4 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "username must not exceed 20 characters",
-									},
-								})}
+								{...register("username")}
 								type="text"
 								placeholder="Enter your full name"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -134,22 +134,7 @@ export default function Signup() {
 
 							<input
 								id="email"
-								{...register("email", {
-									required: "Email is required",
-									minLength: {
-										value: 8,
-										message: "email must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "email must not exceed 20 characters",
-									},
-									pattern: {
-										value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/i,
-										message: "Please enter a valid email address",
-									},
-								})}
-								type="email"
+								{...register("email")}
 								placeholder="Enter email address"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
 							/>
@@ -169,17 +154,7 @@ export default function Signup() {
 
 							<input
 								id="password"
-								{...register("password", {
-									required: "Password is required",
-									minLength: {
-										value: 8,
-										message: "password must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "password must not exceed 20 characters",
-									},
-								})}
+								{...register("password")}
 								type="password"
 								placeholder="Enter password"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
