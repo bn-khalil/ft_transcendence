@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsDate, IsUUID } from "class-validator";
+import { IsNotEmpty, IsDate, IsUUID, IsDateString } from "class-validator";
 
 export class CreateExperienceDto {
 	@IsNotEmpty()
@@ -11,11 +11,11 @@ export class CreateExperienceDto {
 	contract: string;
 
 	@IsNotEmpty()
-	// @IsDate()
+	@IsDateString()
 	from: string;
 
 	@IsNotEmpty()
-	// @IsDate()
+	@IsDateString()
 	to: string;
 
 	@IsNotEmpty()

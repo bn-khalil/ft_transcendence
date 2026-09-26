@@ -12,7 +12,7 @@ export class ExperiencesController {
   create(@Body() Data: any, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createExperienc' }, {id, ...Data}));
+      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, {id, ...Data}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -36,6 +36,7 @@ export class ExperiencesController {
   //   }
   // }
 
+  @UseGuards(AuthNestGuard)
   @Get('findByUser')
   async findByUser(@Req() req) {
     try {
@@ -50,7 +51,7 @@ export class ExperiencesController {
   @Patch()
   update(@Body() Data: any) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'updateExperienc' }, Data));
+      return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -59,7 +60,7 @@ export class ExperiencesController {
   @Delete()
   async remove(@Body() Data: any) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperienc' }, Data.id));
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, Data.id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
