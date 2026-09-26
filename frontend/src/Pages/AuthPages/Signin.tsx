@@ -1,27 +1,21 @@
 import { useForm } from "react-hook-form"
 import { getAuthProfile, signin } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
-import useDataStore from "./store";
 import { getUserProfile } from "../../network/lib/user";
 import { FcGoogle } from "react-icons/fc";
 import useUserStore from "./store";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
+
+const schema = z.object({
+  email: z.string().email("Invalid email"),
+  password: z.string().min(8, "Minimum 8 characters"),
+});
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
 	let navigate = useNavigate();
-	// const updateId = useDataStore((state) => state.updateId)
-	// const updateUsername = useDataStore((state) => state.updateUsername)
-	// const updateEmail = useDataStore((state) => state.updateEmail)
-	// const updateRole = useDataStore((state) => state.updateRole)
-	// const updateGauth = useDataStore((state) => state.updateGauth)
-	// const updateFirstname = useDataStore((state) => state.updateFirstname)
-	// const updateLastname = useDataStore((state) => state.updateLastname)
-	// const updateGender = useDataStore((state) => state.updateGender)
-	// const updateDate = useDataStore((state) => state.updateDate)
-	// const updateNumber = useDataStore((state) => state.updateNumber)
-	// const updateImage = useDataStore((state) => state.updateImage)
-	// const updateIsComplete = useDataStore((state) => state.updateIsComplete)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 
 	const onSubmit = (data: any) => {
@@ -30,11 +24,6 @@ export default function Signin() {
 				localStorage.setItem("token", response.data.token);
 				getAuthProfile()
 					.then((response) => {
-						// updateId(response.data.id)
-						// updateUsername(response.data.username)
-						// updateEmail(response.data.email)
-						// updateRole(response.data.role)
-						// updateGauth(response.data.gAuth)
 						setUserValue('id', response.data.id)
 						setUserValue('username', response.data.username)
 						setUserValue('email', response.data.email)
@@ -43,15 +32,9 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
+				response.data.role == "USER" ?
 				getUserProfile()
 					.then((response) => {
-						// updateIsComplete(response.data.isComplete)
-						// updateFirstname(response.data.firstname)
-						// updateLastname(response.data.lastname)
-						// updateGender(response.data.gender)
-						// updateDate(response.data.date)
-						// updateNumber(response.data.number)
-						// updateImage(response.data.image)
 						setUserValue('isComplete', response.data.isComplete)
 						setUserValue('firstname', response.data.firstname)
 						setUserValue('lastname', response.data.lastname)
@@ -62,6 +45,7 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
+				: "getCompanyProfile"
 				navigate("/dashboard");
 			})
 			.catch((error) => {
@@ -112,21 +96,7 @@ export default function Signin() {
 							</label>
 
 							<input
-								{...register("email", {
-									required: "email is required",
-									minLength: {
-										value: 8,
-										message: "email must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "email must not exceed 20 characters",
-									},
-									pattern: {
-										value: /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/i,
-										message: "Please enter a valid email address",
-									},
-								})}
+								{...register("email")}
 								type="text"
 								placeholder="Enter email address"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -145,17 +115,7 @@ export default function Signin() {
 							</label>
 
 							<input
-								{...register("password", {
-									required: "password is required",
-									minLength: {
-										value: 8,
-										message: "password must be at least 8 characters",
-									},
-									maxLength: {
-										value: 20,
-										message: "password must not exceed 20 characters",
-									},
-								})}
+								{...register("password")}
 								type="password"
 								placeholder="Enter password"
 								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"

@@ -1,20 +1,22 @@
 import { useForm } from "react-hook-form";
-import useDataStore from "./store";
 import { getAuthProfile, updateUserEmail } from "../../network/lib/auth";
 import { useEffect } from "react";
 import useUserStore from "./store";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const schema = z.object({
+  email: z.string().email("Invalid email"),
+});
 
 export default function UpdateEmail() {
-  // const email = useDataStore((state) => state.email)
-  // const updateEmail = useDataStore((state) => state.updateEmail)
   const setUserValue = useUserStore((state) => state.setUserValue)
   const user = useUserStore((state) => state.user)
-  const { register, formState: { errors }, handleSubmit } = useForm()
+  const { register, formState: { errors }, handleSubmit } = useForm({resolver: zodResolver(schema),})
 
   useEffect(() => {
     getAuthProfile()
       .then((response) => {
-        // updateEmail(response.data.email)
         setUserValue('email', response.data.email)
       })
       .catch((error) => {
@@ -30,7 +32,6 @@ export default function UpdateEmail() {
 
     getAuthProfile()
       .then((response) => {
-        // updateEmail(response.data.email)
         setUserValue('email', response.data.email)
       })
       .catch((error) => {
@@ -65,22 +66,7 @@ export default function UpdateEmail() {
 
             <input
               defaultValue={user.email}
-              {...register("email", {
-                required: "email is required",
-                minLength: {
-                  value: 8,
-                  message: "email must be at least 8 characters",
-                },
-                maxLength: {
-                  value: 20,
-                  message: "email must not exceed 20 characters",
-                },
-                pattern: {
-                  value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/i,
-                  message: "Please enter a valid email address",
-                },
-              })}
-              type="email"
+              {...register("email")}
               placeholder="Enter your new email"
               className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"
             />

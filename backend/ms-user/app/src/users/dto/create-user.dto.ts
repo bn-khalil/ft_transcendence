@@ -22,6 +22,12 @@ export class CreateUserDto
 	@IsNotEmpty()
 	@IsEnum(UserGender, {message: 'role must be MALE or FEMALE',})
 	gender: UserGender;
+
+	@IsNotEmpty()
+	headline: string
+
+	@IsNotEmpty()
+	location: string
 }
 
 export class UpdateDto 
@@ -48,6 +54,12 @@ export class UpdateDto
 	@IsNotEmpty()
 	@IsEnum(UserGender, {message: 'role must be MALE or FEMALE',})
 	gender: UserGender;
+
+	@IsNotEmpty()
+	headline: string
+
+	@IsNotEmpty()
+	location: string
 }
 
 export class AboutDto 
