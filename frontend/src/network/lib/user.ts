@@ -19,21 +19,48 @@ export async function updateUser(data) {
     return await axiosClient.patch(`${url}`, data);
 }
 
-export function updateAbout(data) {
-    return axiosClient.post(`${url}/updateAbout`, data);
+export async function updateAbout(data) {
+    return await axiosClient.post(`${url}/updateAbout`, data);
 }
 
-export const createExperience = (data) => axiosClient.post("/experiences", data);
-export const getExperiences = () => axiosClient.get("/experiences");
-export const updateExperience = (id, data) => axiosClient.patch(`/experiences/${id}`, data);
-export const removeExperience = (id) => axiosClient.delete(`/experiences/${id}`);
+export async function createExperience(data) {
+    return await axiosClient.post("/experiences", data);
+}
 
-export const createEducation = (data) => axiosClient.post("/educations", data);
-export const getEducations = () => axiosClient.get("/educations");
-export const updateEducation = (id, data) => axiosClient.patch(`/educations/${id}`, data);
-export const removeEducation = (id) => axiosClient.delete(`/educations/${id}`);
+export async function getExperiences()
+{
+    return await axiosClient.get("/experiences");
+}
+export async function updateExperience(id, data){
+    return await axiosClient.patch(`/experiences/${id}`, data);
+}
+export async function removeExperience(id){
+    return await axiosClient.delete(`/experiences/${id}`);
+}
 
-export const createSkill = (data) => axiosClient.post("/skills", data);
-export const getSkills = () => axiosClient.get("/skills");
-export const updateSkill = (id, data) => axiosClient.patch(`/skills/${id}`, data);
-export const removeSkill = (id) => axiosClient.delete(`/skills/${id}`);
+export async function createEducation(data){
+    return await axiosClient.post("/educations", data);
+}
+export async function getEducations(){
+    return await axiosClient.get("/educations");
+}
+export async function updateEducation(id, data){
+    return await axiosClient.patch(`/educations/${id}`, data);
+}
+export async function removeEducation(id){
+    return await axiosClient.delete(`/educations/${id}`);
+}
+
+export async function createSkill(data){
+    return await axiosClient.post("/skills", data);
+}
+export async function getSkills(){
+    return await axiosClient.get("/skills");
+}
+export async function updateSkill(id, data){
+    return await axiosClient.patch(`/skills/${id}`, data);
+}
+export async function removeSkill(id)
+{
+    return await axiosClient.delete(`/skills/${id}`)
+}

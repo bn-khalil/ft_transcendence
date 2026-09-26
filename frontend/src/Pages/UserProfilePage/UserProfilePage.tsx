@@ -6,23 +6,35 @@ import {
     Pencil, Phone, Plus, UserRound,
 } from "lucide-react";
 import {
-    getEducations, getExperiences,
+    createEducation,
+    createExperience,
+    createSkill,
+    getEducations,
+    getExperiences,
     getSkills,
     getUserProfile,
     getUserProfileWithID,
+    removeEducation,
+    removeExperience, removeSkill,
+    updateAbout,
+    updateEducation,
+    updateExperience,
+    updateSkill,
 } from "../../network/lib/user.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
 
-function Card({ title, add, onAction, children }) {
+function Card({ owner, title, add, onAction, children }) {
     return (
         <div className="border border-gray-200 bg-white p-5">
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
+                {owner &&
                 <button type="button" onClick={onAction} className={buttonStyle}>
                     {add ? <Plus size={14} /> : <Pencil size={13} />}
                 </button>
+                }
             </div>
             {children}
         </div>
@@ -36,8 +48,13 @@ export default function UserProfilePage() {
     const [educations, setEducations] = useState([]);
     const [skills, setSkills] = useState([]);
     const [dialog, setDialog] = useState(null);
+    const [dialogData, setDialogData] = useState({});
+    const [dialogError, setDialogError] = useState("");
+    const [saving, setSaving] = useState(false)
+    const [removing, setRemoving] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
     const owner = !id;
 
     async function loadPage() {
@@ -52,11 +69,16 @@ export default function UserProfilePage() {
             const user = userResponse.data;
             setProfile(user);
 
-            const experriencesResponse = await getExperiences()
-            const skillsResponse = await getSkills();
-            const educationsResponse = await getEducations();
+            const experiencesResponse = await getExperiences()
+                .catch(() => ({ data: [] }));
 
-            setExperiences(experriencesResponse.data.filter((item) => item.user?.id === user.id))
+            const skillsResponse = await getSkills()
+                .catch(() => ({ data: [] }));
+
+            const educationsResponse = await getEducations()
+                .catch(() => ({ data: [] }));
+
+            setExperiences(experiencesResponse.data.filter((item) => item.user?.id === user.id))
             setSkills(skillsResponse.data.filter((item) => item.user?.id === user.id));
             setEducations(educationsResponse.data.filter((item) => item.user?.id === user.id));
 
@@ -66,9 +88,20 @@ export default function UserProfilePage() {
             setLoading(false);
         }
     }
-    function openDialog(name)
+    function openDialog(name, item = {})
     {
+        const data = { ...item };
+
+        if (data.from) {
+            data.from = data.from.slice(0, 10);
+        }
+
+        if (data.to) {
+            data.to = data.to.slice(0, 10);
+        }
         setDialog(name);
+        setDialogData(data);
+        setDialogError("")
     }
     function closeDialog()
     {
@@ -92,6 +125,9 @@ export default function UserProfilePage() {
             : `http://127.0.0.1:3000/public/${profile.image}`;
 
     const fields = {
+        about:[
+            ["about", "Description", "textArea"]
+        ],
         skill: [
             ["name", "Skill"],
         ],
@@ -101,6 +137,7 @@ export default function UserProfilePage() {
             ["degree", "Degree"],
             ["from", "Start date", "date"],
             ["to", "End date", "date"],
+            ["about", "Description", "textArea"]
         ],
 
         experience: [
@@ -110,9 +147,189 @@ export default function UserProfilePage() {
             ["location", "Location"],
             ["from", "Start date", "date"],
             ["to", "End date", "date"],
+            ["about", "Description", "textArea"]
         ],
     };
 
+    function handleInput(event)
+    {
+        const {name, value} = event.target;
+        setDialogData((data) => ({...data, [name]: value}));
+    }
+    async function saveData(e)
+    {
+        e.preventDefault();
+        try {
+            setDialogError("")
+            setSaving(true)
+            if (dialog === "about") {
+                const response = await updateAbout({
+                    about: dialogData.about,
+                });
+
+                if (!response.data) {
+                    throw new Error(
+                        "The backend did not return the updated profile."
+                    );
+                }
+
+                setProfile((oldProfile) => ({
+                    ...oldProfile,
+                    about: response.data.about,
+                }));
+            }
+            if (dialog === "experience") {
+                const data = {
+                    title: dialogData.title,
+                    company: dialogData.company,
+                    contract: dialogData.contract,
+                    location: dialogData.location,
+                    from: dialogData.from,
+                    to: dialogData.to,
+                    about: dialogData.about,
+                    user: profile.userId,
+                };
+
+                if (dialogData.id) {
+                    const response = await updateExperience(
+                        dialogData.id,
+                        data
+                    );
+
+                    setExperiences((items) =>
+                        items.map((item) =>
+                            item.id === dialogData.id
+                                ? response.data
+                                : item
+                        )
+                    );
+                } else {
+                    const response = await createExperience(data);
+
+                    setExperiences((items) => [
+                        ...items,
+                        response.data,
+                    ]);
+                }
+            }
+            if (dialog === "education") {
+                const data = {
+                    school: dialogData.school,
+                    degree: dialogData.degree,
+                    from: dialogData.from,
+                    to: dialogData.to,
+                    about: dialogData.about,
+                    user: profile.userId,
+                };
+
+                if (dialogData.id) {
+                    const response = await updateEducation(
+                        dialogData.id,
+                        data
+                    );
+
+                    setEducations((items) =>
+                        items.map((item) =>
+                            item.id === dialogData.id
+                                ? response.data
+                                : item
+                        )
+                    );
+                } else {
+                    const response = await createEducation(data);
+                    setEducations((items) => [
+                        ...items,
+                        response.data,
+                    ]);
+                }
+            }
+            if (dialog === "skill") {
+                const data = {
+                    name: dialogData.name,
+                    user: profile.userId,
+                };
+
+                if (dialogData.id) {
+                    const response = await updateSkill(
+                        dialogData.id,
+                        data
+                    );
+
+                    setSkills((items) =>
+                        items.map((item) =>
+                            item.id === dialogData.id
+                                ? response.data
+                                : item
+                        )
+                    );
+                } else {
+                    const response = await createSkill(data);
+
+                    setSkills((items) => [
+                        ...items,
+                        response.data,
+                    ]);
+                }
+            }
+            // if (dialog === "skill")
+            // {
+            //     const data = {
+            //         name: dialogData.name,
+            //         user: profile.userId
+            //     }
+            //
+            //     dialogData.id ? await updateSkill(dialogData.id, {...data})
+            //         : await createSkill(data)
+            // }
+            // await loadPage();
+            closeDialog();
+        }catch (e) {
+            setDialogError(e.response?.data?.message ||
+                "The information could not be saved.")
+        }finally {
+            setSaving(false)
+        }
+    }
+    async function removeData(){
+        if (!dialogData.id)
+            return ;
+        const confim = window.confirm("Are you sure to remove this Item ?");
+        if (!confim) return;
+
+        try
+        {
+            setRemoving(true);
+            setDialogError("");
+
+            if (dialog === "experience")
+            {
+                await removeExperience(dialogData.id);
+                setExperiences((items)=>(
+                    items.filter((item) => item.id != dialogData.id)
+                ));
+            }
+
+            if (dialog === "education")
+            {
+                await removeEducation(dialogData.id);
+                setEducations((items)=>
+                    items.filter((item)=> item.id != dialogData.id));
+            }
+            if (dialog === "skill")
+            {
+                await removeSkill(dialogData.id);
+                setSkills((items)=>
+                    items.filter((item)=> item.id != dialogData.id))
+            }
+            // await loadPage()
+            closeDialog();
+        } catch (e) {
+            setDialogError(e?.response?.data?.message ||
+            "The item could not be removed");
+        }finally {
+            setRemoving(false);
+        }
+    }
     return (
         <div className="min-h-screen bg-white p-4 sm:p-8">
             <div className="mx-auto grid max-w-[1210px] gap-5 lg:grid-cols-[2.1fr_1fr]">
@@ -142,43 +359,69 @@ export default function UserProfilePage() {
                         </div>
                     </div>
 
-                    <Card title="About Me" onAction={() => openDialog("about")}>
+                    <Card owner={owner} title="About Me" onAction={() => openDialog("about", {about: profile.about})}>
                         <p className="text-sm leading-6 text-gray-600">{profile.about || "No information added yet."}</p>
                     </Card>
 
-                    <Card title="Experiences" add onAction={()=>openDialog("experience")}>
+                    <Card owner={owner} title="Experiences" add onAction={()=>openDialog("experience")}>
                         {!experiences.length && <p className="text-sm text-gray-400">No experience added yet.</p>}
                         {experiences.map((item) => (
-                            <div key={item.id} className="flex gap-4">
+                            <div key={item.id} className="flex gap-4 mt-4">
                                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-500 text-white"><Briefcase size={19} /></span>
                                 <div><h3 className="text-sm font-semibold">{item.title}</h3><p className="text-xs text-gray-500">{item.company}</p></div>
+                                {owner &&
+                                <button
+                                    type="button"
+                                    onClick={() => openDialog("experience", item)}
+                                    className={`ml-auto ${buttonStyle}`}
+                                >
+                                    <Pencil size={13} />
+                                </button>
+                                }
                             </div>
                         ))}
                     </Card>
 
-                    <Card title="Educations" add onAction={() => openDialog("education")}>
+                    <Card owner={owner} title="Educations" add onAction={() => openDialog("education")}>
                         {!educations.length && <p className="text-sm text-gray-400">No education added yet.</p>}
                         {educations.map((item) => (
-                            <div key={item.id} className="mb-5 flex gap-4 last:mb-0">
+                            <div key={item.id} className="mb-5 flex gap-4 mt-4 last:mb-0">
                                 <span className="flex h-12 w-12 items-center justify-center bg-[#8c2638] text-white"><GraduationCap size={20} /></span>
                                 <div><h3 className="text-sm font-semibold">{item.school}</h3><p className="text-xs text-gray-500">{item.degree}</p></div>
+                                {owner &&
+                                <button
+                                    type="button"
+                                    onClick={() => openDialog("education", item)}
+                                    className={`ml-auto ${buttonStyle}`}
+                                >
+                                    <Pencil size={13} />
+                                </button>
+                                }
                             </div>
                         ))}
                     </Card>
 
-                    <Card title="Skills" add onAction={() => openDialog("skill")}>
+                    <Card owner={owner} title="Skills" add onAction={() => openDialog("skill")}>
                         {!skills.length && <p className="text-sm text-gray-400">No skills added yet.</p>}
                         <div className="flex flex-wrap gap-2">
                             {skills.map((item) => <>
                                 <span key={item.id} className="bg-orange-50 px-2 py-1 text-xs text-orange-500">{item.name}</span>
-                                <button className={buttonStyle}><Pencil size={13}/></button>
+                                {owner &&
+                                <button
+                                    type="button"
+                                    onClick={() => openDialog("skill", item)}
+                                    className={buttonStyle}
+                                >
+                                    <Pencil size={13} />
+                                </button>
+                                }
                             </>)}
                         </div>
                     </Card>
                 </div>
 
                 <div className="space-y-5">
-                    <Card title="Additional Details">
+                    <Card owner={owner} title="Additional Details">
                         <div className="space-y-5 text-gray-500">
                             {profile.number && <div className="flex gap-3"><Phone size={15} /><div><p className="text-[10px]">Phone</p><p className="text-xs">{profile.number}</p></div></div>}
                             {!profile.email && <p className="text-sm text-gray-400">No email added yet.</p>}
@@ -197,9 +440,7 @@ export default function UserProfilePage() {
                     >
                         <div className="mb-5 flex justify-between">
                             <h2 className="font-semibold">
-                                {dialog === "about" ? (<p>Edit {dialog}</p>)
-                                    : (<p>ADD {dialog}</p>)
-                                }
+                                {dialog === "about" || dialogData.id ? "Edit" : "Add"} {dialog}
                             </h2>
 
                             <button type="button" onClick={closeDialog}>
@@ -207,29 +448,33 @@ export default function UserProfilePage() {
                             </button>
                         </div>
 
-                        <div className="space-y-3">
+                        <form onSubmit={saveData} className="space-y-3">
                             {fields[dialog]?.map(
                                 ([name, placeholder, type = "text"]) => (
-                                    <input
+                                    type === "textArea" ?
+                                        <textarea
+                                            key={name}
+                                            name={name}
+                                            value={dialogData[name]}
+                                            onChange={handleInput}
+                                            placeholder={placeholder}
+                                            className={inputStyle}
+                                            rows={4}
+                                            required
+                                        />
+                                    :
+                                        <input
                                         key={name}
                                         name={name}
                                         type={type}
+                                        value={dialogData[name]}
+                                        onChange={handleInput}
                                         placeholder={placeholder}
                                         className={inputStyle}
+                                        required
                                     />
                                 )
                             )}
-
-                            {dialog === "about" && (
-                                <textarea
-                                    name="about"
-                                    placeholder="Description"
-                                    className={inputStyle}
-                                    rows="4"
-                                />
-                            )}
-                        </div>
-
                         <div className="mt-5 flex justify-end gap-2">
                             <button
                                 type="button"
@@ -240,12 +485,29 @@ export default function UserProfilePage() {
                             </button>
 
                             <button
-                                type="button"
-                                className="bg-orange-500 px-4 py-2 text-sm text-white"
+                                type="submit"
+                                className={buttonStyle}
+                                // onClick={saveData}
+                                disabled={saving}
+
                             >
-                                Save
+                                {saving ? <p>Saving...</p> : <p>Save</p>}
                             </button>
+                            {dialogData.id && dialog !== "about" && (
+                                <button
+                                    type="button"
+                                    onClick={removeData}
+                                    disabled={removing}
+                                    className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
+                                >
+                                    {removing ? "Removing..." : "Remove"}
+                                </button>
+                            )}
                         </div>
+                        {dialogError && <p className="mt-4 text-sm text-red-500">
+                            {dialogError}
+                        </p>}
+                    </form>
                     </div>
                 </div>
             )}
