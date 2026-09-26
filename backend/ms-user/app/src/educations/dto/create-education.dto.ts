@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsDate, IsUUID } from "class-validator";
+import { IsNotEmpty, IsDate, IsUUID, IsDateString } from "class-validator";
 
 export class CreateEducationDto {
 
@@ -9,11 +9,11 @@ export class CreateEducationDto {
 	school: string;
 
 	@IsNotEmpty()
-	// @IsDate()
+	@IsDateString()
 	from: string;
 
 	@IsNotEmpty()
-	// @IsDate()
+	@IsDateString()
 	to: string;
 
 	@IsNotEmpty()
