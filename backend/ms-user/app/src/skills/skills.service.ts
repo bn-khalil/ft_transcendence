@@ -13,13 +13,14 @@ export class SkillsService {
   }
 
   async create(createSkillDto: CreateSkillDto) {
-    const user = await this.usersService.profile(createSkillDto.user);
-    const Data = this.skillsRepository.create({ ...createSkillDto, user: { id: user?.id } });
+    const user = await this.usersService.profile(createSkillDto.id);
+    const Data = this.skillsRepository.create({ name : createSkillDto.name , user: { id: user?.id } });
     return this.skillsRepository.save(Data);
   }
 
   findAll() {
-    return this.skillsRepository.find({ relations: { user: true }, });
+    return this.skillsRepository.find();
+    // return this.skillsRepository.find({ relations: { user: true }, });
   }
 
   findOne(id: string) {
@@ -28,20 +29,19 @@ export class SkillsService {
 
   async findByUser(userId: string) {
     const user = await this.usersService.profile(userId);
-    return this.skillsRepository.find({
+    const skills = await this.skillsRepository.find({
       where: {
         user: {
           id: user?.id,
         },
       },
     });
+    return skills;
   }
 
   async update(updateSkillDto: UpdateSkillDto) {
-    const { id, ...data } = updateSkillDto;
-    const user = await this.usersService.profile(id);
-    const Data1 = this.skillsRepository.update(id, { ...data, user: { id: user?.id } });
-    return this.findOne(id);
+    const Data1 = this.skillsRepository.update({id : updateSkillDto.id}, { name: updateSkillDto.name });
+    return this.findOne(updateSkillDto.id);
   }
 
   remove(id: string) {

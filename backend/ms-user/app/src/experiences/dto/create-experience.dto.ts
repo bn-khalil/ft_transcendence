@@ -11,12 +11,12 @@ export class CreateExperienceDto {
 	contract: string;
 
 	@IsNotEmpty()
-	@IsDate()
-	from: Date;
+	// @IsDate()
+	from: string;
 
 	@IsNotEmpty()
-	@IsDate()
-	to: Date;
+	// @IsDate()
+	to: string;
 
 	@IsNotEmpty()
 	location: string;
@@ -26,5 +26,5 @@ export class CreateExperienceDto {
 
 	@IsNotEmpty()
 	@IsUUID()
-	user: string;
+	id: string;
 }

@@ -1,15 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { AuthNestGuard } from 'src/auth/auth.guard';
 
 @Controller('educations')
 export class EducationsController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
+  @UseGuards(AuthNestGuard)
   @Post()
-  async create(@Body() Data: any) {
+  async create(@Body() Data: any, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'createEducation' }, Data));
+      const id = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'createEducation' },{id, ...Data}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -24,39 +27,39 @@ export class EducationsController {
     }
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    try {
-      return await firstValueFrom(this.client.send({ cmd: 'findOneEducation' }, id));
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
+  // @Get(':id')
+  // async findOne(@Param('id') id: string) {
+  //   try {
+  //     return await firstValueFrom(this.client.send({ cmd: 'findOneEducation' }, id));
+  //   } catch (error) {
+  //     throw new BadRequestException(error.message);
+  //   }
+  // }
 
-  @Get('findByUser:id')
-  async findByUser(@Param('id') id: string) {
-    try {
-      return await firstValueFrom(this.client.send({ cmd: 'findByUser' }, id));
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
-
-
-  @Patch(':id')
-  async update(@Body() Data: any, @Req() req) {
+  @UseGuards(AuthNestGuard)
+  @Get('findByUser')
+  async findByUser(@Req() req) {
     try {
       const id = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserEducation' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
-  @Delete(':id')
-  async remove(@Param('id') id: string) {
+  @Patch()
+  async update(@Body() Data: any) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeEducation' }, id));
+      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, Data ));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Delete()
+  async remove(@Body() Data: any) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'removeEducation' }, Data.id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
