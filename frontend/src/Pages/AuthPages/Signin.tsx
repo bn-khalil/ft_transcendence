@@ -32,6 +32,7 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
+				response.data.role == "USER" ?
 				getUserProfile()
 					.then((response) => {
 						setUserValue('isComplete', response.data.isComplete)
@@ -44,6 +45,7 @@ export default function Signin() {
 					})
 					.catch((error) => {
 					})
+				: "getCompanyProfile"
 				navigate("/dashboard");
 			})
 			.catch((error) => {
