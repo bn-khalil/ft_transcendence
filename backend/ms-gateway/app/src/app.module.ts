@@ -6,9 +6,10 @@ import { UsersModule } from './users/users.module';
 import { ExperiencesModule } from './experiences/experiences.module';
 import { SkillsModule } from './skills/skills.module';
 import { EducationsModule } from './educations/educations.module';
+import { CompanyModule } from './company/company.module';
 
 @Module({
-  imports: [AuthModule, UsersModule, ExperiencesModule, SkillsModule, EducationsModule],
+  imports: [AuthModule, UsersModule, ExperiencesModule, SkillsModule, EducationsModule, CompanyModule],
   controllers: [AppController],
   providers: [AppService],
 })
