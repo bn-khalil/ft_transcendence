@@ -34,7 +34,10 @@ export class AuthService {
     signUpDto.password = hashedPassword;
 
     const user = await this.authRepository.save(signUpDto);
-    firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+    if (user.role == "USER")
+      firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+    else
+      firstValueFrom(this.client.send({ cmd: 'linkWithCompany' }, user.id));
     return user;
   }
 
