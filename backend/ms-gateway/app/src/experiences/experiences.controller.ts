@@ -11,7 +11,8 @@ export class ExperiencesController {
   @Post()
   create(@Body() Data: any, @Req() req) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'createExperienc' }, Data));
+      const id = req.user.id;
+      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, {id, ...Data}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -26,17 +27,18 @@ export class ExperiencesController {
     }
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    try {
-      return await firstValueFrom(this.client.send({ cmd: 'findOneExperienc' }, id));
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
+  // @Get(':id')
+  // async findOne(@Param('id') id: string) {
+  //   try {
+  //     return await firstValueFrom(this.client.send({ cmd: 'findOneExperienc' }, id));
+  //   } catch (error) {
+  //     throw new BadRequestException(error.message);
+  //   }
+  // }
 
-  @Get('findByUser:id')
-  async findByUser(@Param('id') id: string) {
+  @UseGuards(AuthNestGuard)
+  @Get('findByUser')
+  async findByUser(@Req() req) {
     try {
       const id = req.user.id;
       return await firstValueFrom(this.client.send({ cmd: 'findByUserExperience' }, id));
@@ -49,8 +51,7 @@ export class ExperiencesController {
   @Patch()
   update(@Body() Data: any) {
     try {
-      const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'updateExperienc' }, { id, ...Data }));
+      return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -59,7 +60,7 @@ export class ExperiencesController {
   @Delete()
   async remove(@Body() Data: any) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperienc' }, id));
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, Data.id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
