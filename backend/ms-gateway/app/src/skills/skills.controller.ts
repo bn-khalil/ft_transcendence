@@ -1,18 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req } from '@nestjs/common';
-import { SkillsService } from './skills.service';
-import { CreateSkillDto } from './dto/create-skill.dto';
-import { UpdateSkillDto } from './dto/update-skill.dto';
+import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { AuthNestGuard } from 'src/auth/auth.guard';
 
 @Controller('skills')
 export class SkillsController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
+  @UseGuards(AuthNestGuard)
   @Post()
-  create(@Body() Data: any) {
+  create(@Body() Data: any, @Req() req) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, Data));
+      const id = req.user.id;
+      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, {id, ...Data}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -27,39 +27,40 @@ export class SkillsController {
     }
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    try {
-      return await firstValueFrom(this.client.send({ cmd: 'findOneSkill' }, id));
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
+  // @Get(':id')
+  // async findOne(@Param('id') id: string) {
+  //   try {
+  //     return await firstValueFrom(this.client.send({ cmd: 'findOneSkill' }, id));
+  //   } catch (error) {
+  //     throw new BadRequestException(error.message);
+  //   }
+  // }
 
-  @Get('findByUser:id')
-  async findByUser(@Param('id') id: string) {
-    try {
-      return await firstValueFrom(this.client.send({ cmd: 'findByUser' }, id));
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
-
-
-  @Patch(':id')
-  update(@Body() Data: any, @Req() req) {
+  @UseGuards(AuthNestGuard)
+  @Get('findByUser')
+  async findByUser(@Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'updateSkill' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserSkill' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
-  @Delete(':id')
-  async remove(@Param('id') id: string) {
+
+  @Patch()
+  update(@Body() Data: any) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeSkill' }, id));
+      return firstValueFrom(this.client.send({ cmd: 'updateSkill' }, Data));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Delete()
+  async remove(@Body() Data: any) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'removeSkill' }, Data.id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

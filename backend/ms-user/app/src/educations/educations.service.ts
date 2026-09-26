@@ -14,13 +14,15 @@ export class EducationsService {
   }
 
   async create(createEducationDto: CreateEducationDto) {
-    const user = await this.usersService.profile(createEducationDto.user);
-    const Data = await this.educationsRepository.create({ ...createEducationDto, user: { id: user?.id } });
+    const { id, ...data } = createEducationDto;
+    const user = await this.usersService.profile(id);
+    const Data = await this.educationsRepository.create({ ...data, user: { id: user?.id } });
     return await this.educationsRepository.save(Data);
   }
 
   async findAll() {
-    return await this.educationsRepository.find({ relations: { user: true }, });
+    return await this.educationsRepository.find();
+    // return await this.educationsRepository.find({ relations: { user: true }, });
   }
 
   findOne(id: string) {
@@ -43,8 +45,8 @@ export class EducationsService {
 
   async update(updateEducationDto: UpdateEducationDto) {
     const { id, ...data } = updateEducationDto;
-    const user = await this.usersService.profile(id);
-    const Data1 = this.educationsRepository.update(id, { ...data, user: { id: user?.id } });
+    // const user = await this.usersService.profile(id);
+    const Data1 = this.educationsRepository.update(id, { ...data});
     return this.findOne(id);
   }
 

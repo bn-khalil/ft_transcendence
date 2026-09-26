@@ -13,12 +13,14 @@ export class ExperiencesService {
   }
 
   async create(createExperienceDto: CreateExperienceDto) {
-    const user = await this.usersService.profile(createExperienceDto.user);
-    const Data = this.experiencesRepository.create({ ...createExperienceDto, user: { id: user?.id } });
+    const { id, ...data } = createExperienceDto;
+    const user = await this.usersService.profile(id);
+    const Data = this.experiencesRepository.create({ ...data, user: { id: user?.id } });
     return this.experiencesRepository.save(Data);
   }
 
   findAll() {
+    // return this.experiencesRepository.find({ relations: { user: true }, });
     return this.experiencesRepository.find({ relations: { user: true }, });
   }
 
@@ -42,8 +44,8 @@ export class ExperiencesService {
 
   async update(updateExperienceDto: UpdateExperienceDto) {
     const { id, ...data } = updateExperienceDto;
-    const user = await this.usersService.profile(id);
-    const Data1 = this.experiencesRepository.update(id, { ...data, user: { id: user?.id } });
+    // const user = await this.usersService.profile(id);
+    const Data1 = this.experiencesRepository.update(id, { ...data});
     return this.findOne(id);
   }
 

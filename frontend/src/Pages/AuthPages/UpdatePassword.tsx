@@ -1,8 +1,15 @@
 import { useForm } from "react-hook-form";
 import { updateUserPassword } from "../../network/lib/auth";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const schema = z.object({
+  newPassword: z.string().min(8, "Minimum 8 characters"),
+  oldPassword: z.string().min(8, "Minimum 8 characters"),
+});
 
 export default function UpdatePassword() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
 
 	const onSubmit = (data: any) => {
 		updateUserPassword({ oldPassword: data.oldPassword, newPassword: data.newPassword })
@@ -40,17 +47,7 @@ export default function UpdatePassword() {
 						</label>
 
 						<input
-							{...register("oldPassword", {
-								required: "old password is required",
-								minLength: {
-									value: 8,
-									message: "old password must be at least 8 characters",
-								},
-								maxLength: {
-									value: 20,
-									message: "old password must not exceed 20 characters",
-								},
-							})}
+							{...register("oldPassword")}
 							type="password"
 							placeholder="Enter your old password"
 							className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -74,17 +71,7 @@ export default function UpdatePassword() {
 						</label>
 
 						<input
-							{...register("newPassword", {
-								required: "new password is required",
-								minLength: {
-									value: 8,
-									message: "new password must be at least 8 characters",
-								},
-								maxLength: {
-									value: 20,
-									message: "new password must not exceed 20 characters",
-								},
-							})}
+							{...register("newPassword")}
 							type="password"
 							placeholder="Enter your new password"
 							className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"

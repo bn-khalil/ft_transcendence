@@ -1,43 +1,52 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import useDataStore from "./store";
 import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { Link } from "react-router-dom";
 import useUserStore from "./store";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+
+const schema = z.object({
+	firstname: z.string().min(4, "Minimum 4 characters"),
+	lastname: z.string().min(4, "Minimum 4 characters"),
+	headline: z.string().min(4, "Minimum 4 characters"),
+	location: z.string().min(4, "Minimum 4 characters"),
+	gender: z.enum(["male", "female"]),
+	date: z.string().date(),
+	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number"),
+	file: z
+		.instanceof(FileList)
+		.refine(
+			(files) => {
+				if (files.length === 0) return true;
+
+				return ["image/jpeg", "image/png", "image/webp"].includes(
+					files[0].type
+				);
+			},
+			"Only JPG, PNG, and WebP are allowed"
+		)
+		.refine(
+			(files) => {
+				if (files.length === 0) return true;
+
+				return files[0].size <= 5 * 1024 * 1024;
+			},
+			"Maximum size is 5MB"
+		),
+});
 
 export default function ProfileSettings() {
-	// const role = useDataStore((state) => state.role)
 	const user = useUserStore((state) => state.user)
 	const [userRole, setUserRole] = useState(user.role)
-	// const firstname = useDataStore((state) => state.firstname)
-	// const lastname = useDataStore((state) => state.lastname)
-	// const gender = useDataStore((state) => state.gender)
-	// const date = useDataStore((state) => state.date)
-	// const number = useDataStore((state) => state.number)
-	// const image = useDataStore((state) => state.image)
-	// const updateRole = useDataStore((state) => state.updateRole)
-	// const updateFirstname = useDataStore((state) => state.updateFirstname)
-	// const updateLastname = useDataStore((state) => state.updateLastname)
-	// const updateGender = useDataStore((state) => state.updateGender)
-	// const updateDate = useDataStore((state) => state.updateDate)
-	// const updateNumber = useDataStore((state) => state.updateNumber)
-	// const updateImage = useDataStore((state) => state.updateImage)
-	// const updateIsComplete = useDataStore((state) => state.updateIsComplete)
-	// const user = useUserStore((state) => state.user)
 	const setUserValue = useUserStore((state) => state.setUserValue)
-	const { register, formState: { errors }, handleSubmit, setError } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
-				// updateFirstname(response.data.firstname)
-				// updateLastname(response.data.lastname)
-				// updateGender(response.data.gender)
-				// updateDate(response.data.date)
-				// updateNumber(response.data.number)
-				// updateImage(response.data.image)
-				// updateIsComplete(response.data.isComplete)
 				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
 				setUserValue('gender', response.data.gender)
@@ -45,13 +54,14 @@ export default function ProfileSettings() {
 				setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
+				setUserValue('headline', response.data.headline)
+				setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				// updateRole(response.data.role)
 				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
@@ -75,6 +85,8 @@ export default function ProfileSettings() {
 			number: data.number,
 			date: data.date,
 			gender: data.gender,
+			headline: data.headline,
+			location: data.location,
 		})
 
 		updateUserRole({ role: userRole })
@@ -87,13 +99,6 @@ export default function ProfileSettings() {
 
 		getUserProfile()
 			.then((response) => {
-				// updateFirstname(response.data.firstname)
-				// updateLastname(response.data.lastname)
-				// updateGender(response.data.gender)
-				// updateDate(response.data.date)
-				// updateNumber(response.data.number)
-				// updateImage(response.data.image)
-				// updateIsComplete(response.data.isComplete)
 				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
 				setUserValue('gender', response.data.gender)
@@ -101,13 +106,14 @@ export default function ProfileSettings() {
 				setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
+				setUserValue('headline', response.data.headline)
+				setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
 		getAuthProfile()
 			.then((response) => {
-				// updateRole(response.data.role)
 				setUserValue('role', response.data.role)
 				setUserRole(response.data.role)
 			})
@@ -193,8 +199,7 @@ export default function ProfileSettings() {
 
 								<input
 									id="file-upload"
-									{...register("file", {
-									})}
+									{...register("file")}
 									type="file"
 									className="hidden"
 								/>
@@ -227,17 +232,7 @@ export default function ProfileSettings() {
 								</label>
 
 								<input
-									{...register("firstname", {
-										required: "firstname is required",
-										minLength: {
-											value: 4,
-											message: "firstname must be at least 4 characters",
-										},
-										maxLength: {
-											value: 20,
-											message: "firstname must not exceed 20 characters",
-										},
-									})}
+									{...register("firstname")}
 									defaultValue={user.firstname}
 									type="text"
 									placeholder="Enter your full name"
@@ -257,26 +252,57 @@ export default function ProfileSettings() {
 								</label>
 
 								<input
-									{...register("lastname", {
-										required: "lastname is required",
-										minLength: {
-											value: 4,
-											message: "lastname must be at least 4 characters",
-										},
-										maxLength: {
-											value: 20,
-											message: "lastname must not exceed 20 characters",
-										},
-									})}
+									{...register("lastname")}
 									defaultValue={user.lastname}
 									type="text"
 									placeholder="Enter your full name"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
 								/>
 
-								{errors.firstname && (
+								{errors.lastname && (
 									<p className="mt-1 text-xs text-red-400">
-										{errors.firstname.message}
+										{errors.lastname.message}
+									</p>
+								)}
+							</div>
+
+
+							<div className="sm:col-span-2">
+								<label className="mb-2 block text-xs font-semibold">
+									Headline <span className="text-orange-400">*</span>
+								</label>
+
+								<input
+									{...register("headline")}
+									defaultValue={user.headline}
+									type="text"
+									placeholder="Enter your headline"
+									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
+								/>
+
+								{errors.headline && (
+									<p className="mt-1 text-xs text-red-400">
+										{errors.headline.message}
+									</p>
+								)}
+							</div>
+
+							<div className="sm:col-span-2">
+								<label className="mb-2 block text-xs font-semibold">
+									Location <span className="text-orange-400">*</span>
+								</label>
+
+								<input
+									{...register("location")}
+									defaultValue={user.location}
+									type="text"
+									placeholder="Enter your location"
+									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
+								/>
+
+								{errors.location && (
+									<p className="mt-1 text-xs text-red-400">
+										{errors.location.message}
 									</p>
 								)}
 							</div>
@@ -287,13 +313,7 @@ export default function ProfileSettings() {
 								</label>
 
 								<input
-									{...register("number", {
-										required: "number is required",
-										pattern: {
-											value: /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s./0-9]*$/,
-											message: "Phone number must contain only numbers",
-										},
-									})}
+									{...register("number")}
 									defaultValue={user.number}
 									type="text"
 									placeholder="Enter phone number"
@@ -314,9 +334,7 @@ export default function ProfileSettings() {
 								</label>
 
 								<input
-									{...register("date", {
-										required: "date is required",
-									})}
+									{...register("date")}
 									defaultValue={user.date?.split("T")[0]}
 									type="date"
 									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
@@ -336,9 +354,7 @@ export default function ProfileSettings() {
 								</label>
 
 								<select
-									{...register("gender", {
-										required: "gender is required",
-									})}
+									{...register("gender")}
 									defaultValue={user.gender}
 									className="h-9 w-full border border-[#d8deea] bg-white px-3 text-xs outline-none focus:border-orange-400"
 								>

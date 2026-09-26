@@ -16,7 +16,7 @@ export default function LoginSettings() {
 		deleteUser()
 			.then((response) => {
 				localStorage.removeItem("token");
-				localStorage.removeItem("data-storage");
+				localStorage.removeItem("user-storage");
 				navigate("/accounts/register");
 			})
 			.catch((error) => {
