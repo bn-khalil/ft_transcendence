@@ -9,18 +9,18 @@ export class CreateEducationDto {
 	school: string;
 
 	@IsNotEmpty()
-	@IsDate()
-	from: Date;
+	// @IsDate()
+	from: string;
 
 	@IsNotEmpty()
-	@IsDate()
-	to: Date;
+	// @IsDate()
+	to: string;
 
 	@IsNotEmpty()
 	about: string;
 
 	@IsNotEmpty()
 	@IsUUID()
-	user: string;
+	id: string;
 
 }

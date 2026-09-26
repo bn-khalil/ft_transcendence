@@ -7,5 +7,5 @@ export class CreateSkillDto {
 
 	@IsNotEmpty()
 	@IsUUID()
-	user: string;
+	id: string;
 }

@@ -24,7 +24,7 @@ export class SkillsController {
   }
 
   @MessagePattern({ cmd: 'findByUserSkill' })
-  findByUser(@Payload() id: string) {
+  findByUser(id: string) {
     return this.skillsService.findByUser(id);
   }
 

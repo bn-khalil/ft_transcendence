@@ -38,7 +38,7 @@ export class UsersService {
   }
 
   async updateAbout(aboutDto: AboutDto) {
-    await this.usersRepository.update(aboutDto.id, { about: aboutDto.about });
+    await this.usersRepository.update({userId : aboutDto.id}, { about: aboutDto.about });
     const user = await this.usersRepository.findOneBy({ id: aboutDto.id });
     return user;
   }
