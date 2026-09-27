@@ -21,7 +21,7 @@ export class ExperiencesController {
   @Get()
   async findAll() {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'findAllExperiencs' }, ""));
+      return await firstValueFrom(this.client.send({ cmd: 'findAllExperiences' }, ""));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
