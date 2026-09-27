@@ -10,8 +10,11 @@ import {
     createExperience,
     createSkill,
     getEducations,
+    getEducationsByUser,
     getExperiences,
+    getExperiencesByUser,
     getSkills,
+    getSkillsByUser,
     getUserProfile,
     getUserProfileWithID,
     removeEducation,
@@ -40,7 +43,14 @@ function Card({ owner, title, add, onAction, children }) {
         </div>
     );
 }
+function showDate(date) {
+    if (!date) return "Present";
 
+    return new Date(date).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+    });
+}
 export default function UserProfilePage() {
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
@@ -69,18 +79,30 @@ export default function UserProfilePage() {
             const user = userResponse.data;
             setProfile(user);
 
-            const experiencesResponse = await getExperiences()
+            const experiencesResponse = await (owner
+                ? getExperiencesByUser()
+                : getExperiences())
                 .catch(() => ({ data: [] }));
 
-            const skillsResponse = await getSkills()
+            const skillsResponse = await (owner
+                ? getSkillsByUser()
+                : getSkills())
                 .catch(() => ({ data: [] }));
 
-            const educationsResponse = await getEducations()
+            const educationsResponse = await (owner
+                ? getEducationsByUser()
+                : getEducations())
                 .catch(() => ({ data: [] }));
 
-            setExperiences(experiencesResponse.data.filter((item) => item.user?.id === user.id))
-            setSkills(skillsResponse.data.filter((item) => item.user?.id === user.id));
-            setEducations(educationsResponse.data.filter((item) => item.user?.id === user.id));
+            setExperiences(owner
+                ? experiencesResponse.data
+                : experiencesResponse.data.filter((item) => item.user?.id === user.id));
+            setSkills(owner
+                ? skillsResponse.data
+                : skillsResponse.data.filter((item) => item.user?.id === user.id));
+            setEducations(owner
+                ? educationsResponse.data
+                : educationsResponse.data.filter((item) => item.user?.id === user.id));
 
         } catch (error) {
             setError("This profile could not be loaded.");
@@ -120,7 +142,7 @@ export default function UserProfilePage() {
         return <p className="p-6 text-red-500">{error}</p>;
     }
 
-    const image = profile.image.startsWith("http")
+    const image = profile.image.includes("http")
             ? profile.image
             : `http://127.0.0.1:3000/public/${profile.image}`;
 
@@ -163,19 +185,17 @@ export default function UserProfilePage() {
             setDialogError("")
             setSaving(true)
             if (dialog === "about") {
-                const response = await updateAbout({
+
+                const res = await updateAbout({
                     about: dialogData.about,
                 });
-
-                if (!response.data) {
-                    throw new Error(
-                        "The backend did not return the updated profile."
-                    );
+                if (!res.data)
+                {
+                    throw new Error("The profile don't apply the updated")
                 }
-
                 setProfile((oldProfile) => ({
                     ...oldProfile,
-                    about: response.data.about,
+                    about: res.data.about,
                 }));
             }
             if (dialog === "experience") {
@@ -187,13 +207,14 @@ export default function UserProfilePage() {
                     from: dialogData.from,
                     to: dialogData.to,
                     about: dialogData.about,
-                    user: profile.userId,
                 };
 
                 if (dialogData.id) {
                     const response = await updateExperience(
-                        dialogData.id,
-                        data
+                        {
+                            id: dialogData.id,
+                            ...data
+                        }
                     );
 
                     setExperiences((items) =>
@@ -219,14 +240,13 @@ export default function UserProfilePage() {
                     from: dialogData.from,
                     to: dialogData.to,
                     about: dialogData.about,
-                    user: profile.userId,
                 };
 
                 if (dialogData.id) {
-                    const response = await updateEducation(
-                        dialogData.id,
-                        data
-                    );
+                    const response = await updateEducation({
+                        id: dialogData.id,
+                        ...data,
+                    });
 
                     setEducations((items) =>
                         items.map((item) =>
@@ -246,14 +266,13 @@ export default function UserProfilePage() {
             if (dialog === "skill") {
                 const data = {
                     name: dialogData.name,
-                    user: profile.userId,
                 };
 
                 if (dialogData.id) {
-                    const response = await updateSkill(
-                        dialogData.id,
-                        data
-                    );
+                    const response = await updateSkill({
+                        id: dialogData.id,
+                        name: dialogData.name,
+                    });
 
                     setSkills((items) =>
                         items.map((item) =>
@@ -363,40 +382,129 @@ export default function UserProfilePage() {
                         <p className="text-sm leading-6 text-gray-600">{profile.about || "No information added yet."}</p>
                     </Card>
 
-                    <Card owner={owner} title="Experiences" add onAction={()=>openDialog("experience")}>
-                        {!experiences.length && <p className="text-sm text-gray-400">No experience added yet.</p>}
-                        {experiences.map((item) => (
-                            <div key={item.id} className="flex gap-4 mt-4">
-                                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-500 text-white"><Briefcase size={19} /></span>
-                                <div><h3 className="text-sm font-semibold">{item.title}</h3><p className="text-xs text-gray-500">{item.company}</p></div>
-                                {owner &&
-                                <button
-                                    type="button"
-                                    onClick={() => openDialog("experience", item)}
-                                    className={`ml-auto ${buttonStyle}`}
-                                >
-                                    <Pencil size={13} />
-                                </button>
-                                }
+                    <Card
+                        owner={owner}
+                        title="Experiences"
+                        add
+                        onAction={() => openDialog("experience")}
+                    >
+                        {!experiences.length && (
+                            <p className="text-sm text-gray-400">
+                                No experience added yet.
+                            </p>
+                        )}
+
+                        {experiences.map((item, index) => (
+                            <div
+                                key={item.id}
+                                className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
+                            >
+                                <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white shadow-sm">
+                                    <Briefcase size={20} />
+                                </div>
+
+                                <div className="min-w-0 flex-1 pr-9">
+                                    <h3 className="text-sm font-semibold text-gray-800">
+                                        {item.title}
+                                    </h3>
+
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        {item.company}
+
+                                        {item.contract && (
+                                            <span> · {item.contract.toUpperCase()}</span>
+                                        )}
+                                    </p>
+
+                                    <p className="mt-1 text-xs text-gray-400">
+                                        {showDate(item.from)} – {showDate(item.to)}
+                                    </p>
+
+                                    {item.location && (
+                                        <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
+                                            <MapPin size={12} />
+                                            {item.location}
+                                        </p>
+                                    )}
+
+                                    {item.about && (
+                                        <p className="mt-3 break-words text-xs leading-5 text-gray-600">
+                                            {item.about}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {owner && (
+                                    <button
+                                        type="button"
+                                        onClick={() => openDialog("experience", item)}
+                                        className="absolute right-0 top-5 border border-gray-200 p-1.5 text-orange-500 hover:border-orange-300 hover:bg-orange-50"
+                                        title="Edit experience"
+                                    >
+                                        <Pencil size={13} />
+                                    </button>
+                                )}
+                                {index < experiences.length - 1 && (
+                                    <hr className="my-5 border-gray-100" />
+                                )}
                             </div>
                         ))}
                     </Card>
 
-                    <Card owner={owner} title="Educations" add onAction={() => openDialog("education")}>
-                        {!educations.length && <p className="text-sm text-gray-400">No education added yet.</p>}
-                        {educations.map((item) => (
-                            <div key={item.id} className="mb-5 flex gap-4 mt-4 last:mb-0">
-                                <span className="flex h-12 w-12 items-center justify-center bg-[#8c2638] text-white"><GraduationCap size={20} /></span>
-                                <div><h3 className="text-sm font-semibold">{item.school}</h3><p className="text-xs text-gray-500">{item.degree}</p></div>
-                                {owner &&
-                                <button
-                                    type="button"
-                                    onClick={() => openDialog("education", item)}
-                                    className={`ml-auto ${buttonStyle}`}
-                                >
-                                    <Pencil size={13} />
-                                </button>
-                                }
+                    <Card
+                        owner={owner}
+                        title="Educations"
+                        add
+                        onAction={() => openDialog("education")}
+                    >
+                        {!educations.length && (
+                            <p className="text-sm text-gray-400">
+                                No education added yet.
+                            </p>
+                        )}
+
+                        {educations.map((item, index) => (
+                            <div
+                                key={item.id}
+                                className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
+                            >
+                                <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center bg-[#85293b] text-white shadow-sm">
+                                    <GraduationCap size={20} />
+                                </div>
+
+                                <div className="min-w-0 flex-1 pr-9">
+                                    <h3 className="text-sm font-semibold text-gray-800">
+                                        {item.school}
+                                    </h3>
+
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        {item.degree}
+                                    </p>
+
+                                    <p className="mt-1 text-xs text-gray-400">
+                                        {showDate(item.from)} – {showDate(item.to)}
+                                    </p>
+
+                                    {item.about && (
+                                        <p className="mt-3 break-words text-xs leading-5 text-gray-600">
+                                            {item.about}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {owner && (
+                                    <button
+                                        type="button"
+                                        onClick={() => openDialog("education", item)}
+                                        className="absolute right-0 top-5 border border-gray-200 p-1.5 text-orange-500 hover:border-orange-300 hover:bg-orange-50"
+                                        title="Edit education"
+                                    >
+                                        <Pencil size={13} />
+                                    </button>
+                                )}
+                                {index < educations.length - 1 && (
+                                    <hr className="my-5 border-gray-100" />
+                                )}
                             </div>
                         ))}
                     </Card>

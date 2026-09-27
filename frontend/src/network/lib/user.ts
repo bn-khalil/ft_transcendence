@@ -31,11 +31,14 @@ export async function getExperiences()
 {
     return await axiosClient.get("/experiences");
 }
-export async function updateExperience(id, data){
-    return await axiosClient.patch(`/experiences/${id}`, data);
+export async function getExperiencesByUser() {
+    return await axiosClient.get("/experiences/findByUser");
+}
+export async function updateExperience(data){
+    return await axiosClient.patch(`/experiences`, data);
 }
 export async function removeExperience(id){
-    return await axiosClient.delete(`/experiences/${id}`);
+    return await axiosClient.delete(`/experiences`, {data: {id}});
 }
 
 export async function createEducation(data){
@@ -44,11 +47,14 @@ export async function createEducation(data){
 export async function getEducations(){
     return await axiosClient.get("/educations");
 }
-export async function updateEducation(id, data){
-    return await axiosClient.patch(`/educations/${id}`, data);
+export async function getEducationsByUser(){
+    return await axiosClient.get("/educations/findByUser");
+}
+export async function updateEducation(data){
+    return await axiosClient.patch(`/educations`, data);
 }
 export async function removeEducation(id){
-    return await axiosClient.delete(`/educations/${id}`);
+    return await axiosClient.delete(`/educations`, {data: {id}});
 }
 
 export async function createSkill(data){
@@ -57,10 +63,13 @@ export async function createSkill(data){
 export async function getSkills(){
     return await axiosClient.get("/skills");
 }
-export async function updateSkill(id, data){
-    return await axiosClient.patch(`/skills/${id}`, data);
+export async function getSkillsByUser(){
+    return await axiosClient.get("/skills/findByUser");
+}
+export async function updateSkill(data){
+    return await axiosClient.patch(`/skills`, data);
 }
 export async function removeSkill(id)
 {
-    return await axiosClient.delete(`/skills/${id}`)
+    return await axiosClient.delete(`/skills`, {data: {id}})
 }
