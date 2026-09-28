@@ -24,7 +24,7 @@ export default function ConversationSidebar({
             <div className="flex-1 overflow-y-auto">
                 {loading || !conversations.length ? (
                     <div className="p-5 text-center text-gray-400">
-                        {loading ? "Loading..." : "No connections found."}
+                        {loading ? "Loading..." : "No conversations found."}
                     </div>
                 ) : (
                     conversations.map((conv) => (

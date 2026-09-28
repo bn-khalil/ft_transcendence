@@ -5,6 +5,7 @@ import com.ex.mschat.dto.MessageResponseDto;
 import com.ex.mschat.entity.Message;
 import com.ex.mschat.service.ChatRoomService;
 import com.ex.mschat.service.MessageService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -13,7 +14,9 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,7 +28,7 @@ public class MessageController {
     private final SimpMessagingTemplate messagingTemplate;
 
     @MessageMapping("/chat")
-    public void processMessage(@Payload MessageRequestDto messageDto) {
+    public void processMessage(@Valid @Payload MessageRequestDto messageDto) {
         Message chatMessage = new Message();
         chatMessage.setSenderId(messageDto.getSenderId());
         chatMessage.setReciverId(messageDto.getReciverId());
@@ -43,7 +46,8 @@ public class MessageController {
                         savedMessage.getReciverId(),
                         savedMessage.getContent(),
                         savedMessage.getFileUrl(),
-                        savedMessage.getFileType()
+                        savedMessage.getFileType(),
+                        savedMessage.getCreatedAt()
                 )
         );
     }
@@ -51,9 +55,12 @@ public class MessageController {
     @GetMapping("/messages/{senderId}/{reciverId}")
     public ResponseEntity<List<MessageResponseDto>> findChatMessages(
             @PathVariable String senderId,
-            @PathVariable String reciverId) {
+            @PathVariable String reciverId,
+            @RequestParam(name = "beforeCreatedAt", required = false) Instant beforeCreatedAt,
+            @RequestParam(name = "beforeId", required = false) String beforeId,
+            @RequestParam(name = "limit", defaultValue = "50") int limit) {
 
-        List<Message> messages = messageService.findChatMessages(senderId, reciverId);
+        List<Message> messages = messageService.findChatMessages(senderId, reciverId, beforeCreatedAt, beforeId, limit);
 
         List<MessageResponseDto> responseDtos = messages.stream().map(msg ->
                 MessageResponseDto.builder()
@@ -65,8 +72,9 @@ public class MessageController {
                         .fileType(msg.getFileType())
                         .createdAt(msg.getCreatedAt())
                         .build()
-        ).collect(Collectors.toList());
+        ).toList();
 
         return ResponseEntity.ok(responseDtos);
     }
+
 }

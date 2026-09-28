@@ -9,13 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.UUID;
 @RestController
 @RequestMapping("/api/messages")
@@ -25,6 +20,16 @@ public class FileUploadController {
 
     @Value("${minio.bucket-name}")
     private String bucketName;
+    private static final Set<String> ALLOWED_TYPES=
+            Set.of(
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp",
+                    "image/gif",
+                    "application/pdf",
+                    "application/msword",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            );
 
     public FileUploadController(MinioClient minioClient) {
         this.minioClient = minioClient;
@@ -38,7 +43,9 @@ public class FileUploadController {
         if (file.getSize() > 5 * 1024 * 1024) {
             throw new IllegalArgumentException("File size exceeds the maximum limit of 5MB.");
         }
-
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_TYPES.contains(contentType))
+            throw new IllegalArgumentException("Unsupported file type");
         try {
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
@@ -56,7 +63,7 @@ public class FileUploadController {
                             .bucket(bucketName)
                             .object(fileName)
                             .stream(file.getInputStream(), file.getSize(), (long)-1)
-                            .contentType(file.getContentType())
+                            .contentType(contentType)
                             .build()
             );
             String fileUrl = "http://localhost:8080/api/messages/files/" + fileName;

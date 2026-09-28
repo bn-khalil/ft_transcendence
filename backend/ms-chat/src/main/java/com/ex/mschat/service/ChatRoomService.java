@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,8 +31,18 @@ public class ChatRoomService {
         repository.insertIfNotExists(UUID.randomUUID().toString(), pair.first(), pair.second(), Instant.now());
         return  repository.findByParticipantOneIdAndParticipantTwoId(pair.first(), pair.second())
                     .map(ChatRoom::getId)
-                    .orElseThrow(()-> new Illega("Chat room could not be created"));
-        
+                    .orElseThrow(()-> new IllegalStateException("Chat room could not be created"));
+    }
+    public List<String> findConversationUserIds(String userId)
+    {
+        if (userId == null || userId.isBlank())
+            throw new IllegalArgumentException("the user id required");
+        List<String> conversations = repository.findByParticipantOneIdOrParticipantTwoId(userId, userId).stream().map(room ->{
+            if (room.getParticipantOneId().equals(userId))
+                return room.getParticipantTwoId();
+            return room.getParticipantOneId();
+        }).toList();
+        return conversations;
     }
     private ParticipantPair normalizeParticipants(String userA, String userB){
         if (userA == null || userA.isBlank() || userB == null || userB.isBlank()){

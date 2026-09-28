@@ -16,6 +16,8 @@ public class FriendSystem {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+    @Column(name = "relationship_key", unique = true, nullable = false, updatable = false)
+    private String relationshipKey;
     @Column(name = "follower_id")
     private String followerId;
     @Column(name = "follower_type")
@@ -27,6 +29,8 @@ public class FriendSystem {
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private FriendShipStatus status;
+    @Column(name = "blocked_by_id")
+    private String blockedById;
     @Column(name = "created_at")
     private Instant createdAt;
 }

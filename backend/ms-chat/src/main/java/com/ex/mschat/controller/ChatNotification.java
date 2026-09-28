@@ -2,6 +2,8 @@ package com.ex.mschat.controller;
 
 import lombok.*;
 
+import java.time.Instant;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -14,4 +16,5 @@ public class ChatNotification {
     private String content;
     private String fileUrl;
     private String fileType;
+    private Instant createdAt;
 }

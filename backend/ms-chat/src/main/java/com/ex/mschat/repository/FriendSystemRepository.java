@@ -8,9 +8,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface FriendSystemRepository extends JpaRepository<FriendSystem, String> {
-    @Query("SELECT f FROM FriendSystem f WHERE (f.followerId = :user1 AND f.followedId = :user2)"+
-        "OR (f.followerId = :user2 AND f.followedId = :user1)")
-    Optional<FriendSystem> findExistingRelationship(String user1, String user2);
+//    @Query("SELECT f FROM FriendSystem f WHERE (f.followerId = :user1 AND f.followedId = :user2)"+
+//        "OR (f.followerId = :user2 AND f.followedId = :user1)")
+//    Optional<FriendSystem> findExistingRelationship(String user1, String user2);
+//
+    Optional<FriendSystem> findByRelationshipKey(String relationshipKey);
 
     @Query("SELECT f FROM FriendSystem f WHERE " +
             "((f.followerId = :userId AND f.followedType = 'USER') OR " +

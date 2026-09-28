@@ -7,6 +7,7 @@ import java.time.Instant;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ChatRoomRepository extends JpaRepository<ChatRoom, String> {
@@ -23,4 +24,6 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, String> {
                           @Param("participantOneId") String participantOneId,
                           @Param("participantTwoId") String participantTwoId,
                           @Param("createdAt") Instant createdAt);
+
+    List<ChatRoom> findByParticipantOneIdOrParticipantTwoId(String participantOneId, String participantTowId);
 }
