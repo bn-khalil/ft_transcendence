@@ -17,8 +17,7 @@ public class MessageService {
     private final ChatRoomService chatRoomService;
 
     public Message save(Message message){
-        var chatId = chatRoomService.getChatRoomId(message.getSenderId(), message.getReciverId(), true)
-                .orElseThrow();
+        var chatId = chatRoomService.getOrCreateChatRoomId(message.getSenderId(), message.getReciverId());
         message.setChatId(chatId);
         message.setCreatedAt(Instant.now());
         repository.save(message);
@@ -27,7 +26,7 @@ public class MessageService {
 
     public List<Message> findChatMessages(String senderId, String reciverId)
     {
-        var chatId = chatRoomService.getChatRoomId(senderId, reciverId, false);
+        var chatId = chatRoomService.findChatRoomId(senderId, reciverId);
         return chatId.map(repository::findByChatId).orElse(new ArrayList<>());
     }
 }
