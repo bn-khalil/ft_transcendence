@@ -26,15 +26,15 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
                 <X className='w-6 h-6'/>
             </button>
           </div>
-          <nav className="space-y-1 mt-8">
+          <nav className="space-y-2 mt-8">
             {
             sidebarItems.map((ele) => 
             <NavLink
               key={ele.name}
               to={ele.url}
               className={({ isActive }) =>
-                `flex px-3 text-[13px] items-center gap-4 py-2.5 transition-colors hover:bg-global/10 hover:text-global ${
-                  isActive ? "bg-global/10 text-global font-semibold" : "text-slate-600"
+                `flex px-3 text-[13px] tracking-wider items-center gap-4 py-2.5 hover:bg-global/10 hover:text-global transition-all ease-out ${
+                  isActive ? "bg-global/10 border-l-3 border-global text-global font-semibold" : "text-slate-600 border-l-3 border-global/2"
                 }`
               }
             >
