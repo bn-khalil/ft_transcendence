@@ -5,6 +5,7 @@ volumes:
     tranceDbVol:
     tranceChatDbVol:
     minioVol:
+    frontVol:
 
     auth_database:
       driver: local
@@ -276,7 +277,7 @@ services:
   #     - minioVol:/data
   #     command: server /data
   minio:
-      image: minio/minio:latest
+      image: quay.io/minio/minio:latest
       container_name: minio_storage
       environment:
         MINIO_ROOT_USER: ${MINIO_USER}
