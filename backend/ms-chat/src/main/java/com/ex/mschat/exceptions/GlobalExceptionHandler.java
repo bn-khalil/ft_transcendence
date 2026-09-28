@@ -1,4 +1,5 @@
 package com.ex.mschat.exceptions;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,6 +30,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(NoSuchElementException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, "Resource not found.");
+    }
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataConflict(
+            DataIntegrityViolationException exception
+    ) {
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "A conflicting relationship already exists."
+        );
     }
 
     private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String message) {

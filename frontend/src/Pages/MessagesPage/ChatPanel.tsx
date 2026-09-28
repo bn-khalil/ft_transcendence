@@ -22,7 +22,7 @@ export default function ChatPanel({
     if (!activeConversation) {
         return (
             <div className="flex-1 flex items-center justify-center text-gray-400">
-                Select a connection to start messaging.
+                Select a conversation to start messaging.
             </div>
         );
     }

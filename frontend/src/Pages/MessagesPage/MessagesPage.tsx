@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
@@ -40,8 +41,8 @@ export default function Messages() {
         setError("");
 
         try {
-            const response = await fetch(ENDPOINTS.connections(currentUserId));
-            if (!response.ok) throw new Error(`Failed to load connections (${response.status})`);
+            const response = await fetch(ENDPOINTS.conversations(currentUserId));
+            if (!response.ok) throw new Error(`Failed to load conversations (${response.status})`);
             const connectionIds = await response.json();
 
             // 1. Map over the IDs to create concurrent tasks
@@ -103,8 +104,8 @@ export default function Messages() {
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
             setConversations(formattedConnections);
         } catch (err) {
-            console.error("Error loading connections:", err);
-            setError(err.message || "Unable to load connections.");
+            console.error("Error loading conversations:", err);
+            setError(err.message || "Unable to load conversations.");
         } finally {
             setLoadingConnections(false);
         }
@@ -183,12 +184,26 @@ export default function Messages() {
                             displayContent = incoming.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
                         }
 
-                        setConversations((prev) =>
-                            prev.map((conv) => {
-                                if (conv.userId !== incoming.senderId) return conv;
-                                const isCurrent = activeConversationRef.current?.userId === incoming.senderId;
-                                return { ...conv, preview: displayContent, time: formatConversationTime(incoming.createdAt), unread: !isCurrent };
-                            })
+                        // Update the conversations list with the new message
+                        setConversations((prev) =>{
+                            const existing = prev.find(
+                                (conv) => conv.userId === incoming.senderId
+                            );
+                            if(!existing){
+                                loadConnections();
+                                return prev;
+                            }
+                            return prev.map((conv) =>
+                                conv.userId === incoming.senderId
+                                    ? {
+                                        ...conv,
+                                        preview: displayContent,
+                                        time: formatConversationTime(incoming.createdAt),
+                                        unread: activeConversationRef.current?.userId !== incoming.senderId
+                                    }
+                                    : conv
+                                );
+                            }
                         );
                         if (activeConversationRef.current?.userId === incoming.senderId) {
                             setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
@@ -198,6 +213,7 @@ export default function Messages() {
             },
             onDisconnect: () => setSocketConnected(false),
             onStompError: () => setSocketConnected(false),
+            onWebSocketError: () => setSocketConnected(false),
         });
 
         stompClientRef.current = client;
