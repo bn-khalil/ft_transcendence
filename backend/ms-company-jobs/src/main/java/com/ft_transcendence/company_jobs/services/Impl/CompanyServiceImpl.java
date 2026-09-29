@@ -45,7 +45,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company getCurrentCompany(UUID ownerId) {
         if (ownerId != null) {
-            return companyRepository.findByOwnerId(ownerId)
+            return companyRepository.findFirstByOwnerId(ownerId)
                     .orElseGet(() -> initializeCompany(ownerId));
         }
 
@@ -57,7 +57,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company createCompany(CompanyUpdateDto dto, UUID ownerId) {
         Company c = (ownerId != null)
-                ? companyRepository.findByOwnerId(ownerId).orElseGet(Company::new)
+                ? companyRepository.findFirstByOwnerId(ownerId).orElseGet(Company::new)
                 : new Company();
         if (ownerId != null) {
             c.setOwnerId(ownerId);
@@ -78,6 +78,13 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company initializeCompany(UUID ownerId) {
+        if (ownerId != null) {
+            Optional<Company> existing = companyRepository.findFirstByOwnerId(ownerId);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+        }
+
         Company c = new Company();
         c.setOwnerId(ownerId);
         c.setName("");
@@ -99,7 +106,7 @@ public class CompanyServiceImpl implements CompanyService {
     public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto, UUID ownerId) {
         Company c = companyRepository.findById(id).orElseGet(() -> {
             if (ownerId != null) {
-                return companyRepository.findByOwnerId(ownerId).orElseGet(Company::new);
+                return companyRepository.findFirstByOwnerId(ownerId).orElseGet(Company::new);
             }
             return new Company();
         });
