@@ -1,4 +1,7 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Education } from 'src/educations/entities/education.entity';
+import { Experience } from 'src/experiences/entities/experience.entity';
+import { Skill } from 'src/skills/entities/skill.entity';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 
 @Entity()
 export class User {
@@ -26,6 +29,24 @@ export class User {
   @Column({ default: null })
   gender: string
 
+  @Column({ default: null })
+  headline: string
+
+  @Column({ default: null })
+  location: string
+
+  @Column({ default: null })
+  about: string
+
   @Column({ default: false })
   isComplete: boolean
+
+  @OneToMany(() => Education, (education) => education.user)
+  Educations: Education[];
+
+  @OneToMany(() => Experience, (experience) => experience.user)
+  Experiences: Experience[];
+
+  @OneToMany(() => Skill, (skill) => skill.user)
+  Skills: Skill[];
 }

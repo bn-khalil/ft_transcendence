@@ -26,34 +26,81 @@ import { getAuthProfile } from '../network/lib/auth.ts';
 import { useEffect, useState } from 'react';
 import useDataStore from '../Pages/AuthPages/store.ts';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
+import Form from '../Pages/AuthPages/Form.tsx';
+import useUserStore from '../Pages/AuthPages/store.ts';
 
 //@ts-nocheck
 
 function ProtectedRoute() {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
+    const user = useUserStore((state) => state.user)
 
-    if (!role ) {
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
     return <Outlet />;
 }
 
-function RoleRoute({ allowedRoles }) {
+function FormRoute() {
 
-    const role = useDataStore((state) => state.role)
+    // const role = useDataStore((state) => state.role)
 
-    const isComplete = useDataStore((state) => state.isComplete)
+    // const isComplete = useDataStore((state) => state.isComplete)
 
-    // if (isComplete === false)
-    //     return <Navigate to="/complete-profile" replace />;
+ const user = useUserStore((state) => state.user)
 
-    if (!role) {
+    if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
     }
 
-    if (!allowedRoles.includes(role)) {
+    if (user.isComplete)
+        return <Navigate to="/dashboard" replace />;
+
+    return <Outlet />;
+}
+
+function GAuthRoute() {
+
+    // const role = useDataStore((state) => state.role)
+
+    // const GAuth = useDataStore((state) => state.gauth)
+
+     const user = useUserStore((state) => state.user)
+
+    if (!user.role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (user.GAuth)
+        return <Navigate to="/settings" replace />;
+
+    return <Outlet />;
+}
+
+
+
+function RoleRoute({ allowedRoles }) {
+
+    // const role = useDataStore((state) => state.role)
+
+    // const isComplete = useDataStore((state) => state.isComplete)
+
+     const user = useUserStore((state) => state.user)
+
+
+    if (!user.role) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (!user.isComplete && user.role == "COMPANY")
+        return <Navigate to="/cform" replace />;
+
+    if (!user.isComplete && user.role == "USER")
+        return <Navigate to="/form" replace />;
+
+    if (!allowedRoles.includes(user.role)) {
         return <Navigate to="/unauthorized" replace />;
     }
 
@@ -63,12 +110,13 @@ function RoleRoute({ allowedRoles }) {
 
 function ProtectedSignin() {
 
-    const role = useDataStore((state) => state.role)
-    if (role === "USER") {
+    // const role = useDataStore((state) => state.role)
+     const user = useUserStore((state) => state.user)
+    if (user.role === "USER") {
         return <Navigate to="/jobs" replace />;
     }
 
-    if (role === "COMPANY") {
+    if (user.role === "COMPANY") {
         return <Navigate to="/company/offers" replace />;
     }
 
@@ -97,9 +145,11 @@ function AppRoutes() {
 
                     <Route path="/gettoken" element={<Gettoken />} />
 
-                    <Route element={<ProtectedRoute />}>
+
+                    <Route element={<FormRoute />}>
                         {/* <Route element={<UserLayout />}> */}
-                            <Route path='/complete-profile' element={<ProfileSettings />} />
+                        <Route path="/form" element={<Form />} />
+                        {/* <Route path='/settings' element={<ProfileSettings />} /> */}
                         {/* </Route> */}
                     </Route>
 
@@ -121,20 +171,41 @@ function AppRoutes() {
 
                     {/* and the once here for company  */}
 
-                    <Route path='/company/onboarding' element={<CompanyGuard/>}>
-                        <Route index element={<CompanyOnboarding/>}/>
+                    <Route element={<RoleRoute allowedRoles={["USER"]} />}>
+                        <Route element={<UserLayout />}>
+                            <Route path='/@me/applications' element={<UserApplicationPage />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
+                            <Route path='/companies' />
+                            <Route path='/@me/chats' />
+                            <Route path='/@me/profile' />
+                            <Route path='/dashboard' />
+                            <Route path='/settings' element={<ProfileSettings />} />
+                            <Route path='/help-center' element={<HelpCenter />} />
+                            <Route path='/job/:id' element={<OfferPage />} />
+                            {/* <Route path="/LoginSettings" element={<LoginSettings />} /> */}
+                        </Route>
+                    </Route>
+                    <Route element={<RoleRoute allowedRoles={["USER"]} />}>
+                        <Route element={<GAuthRoute/>}>
+                        <Route element={<UserLayout />}>
+                            <Route path="/LoginSettings" element={<LoginSettings />} />
+                        </Route>
+                        </Route>
                     </Route>
 
-                    <Route element={<CompanyLayout/>}>
-                        <Route path='/company/profile' element={<CompanyProfile/>}/>
-                        <Route path='/company/profile/:id' element={<CompanyProfile/>}/>
-                        <Route path='/applications' element={<CompanyApplicationPage/>}/>
-                        <Route path='/company/offers' element={<ListCompanyPage/>}/>
-                        <Route path='/company/dashboard'/>
-                        <Route path='/company/chats'/>
-                        <Route path='/company/settings' element={<CompanySettings/>} />
-                        <Route path='/company/application/:id/details' element={<ApplicationDetails/>}/>
-                        <Route path='/company/offer/create' element={<CreateOfferPage/>}/>
+                    {/* and the once here for company  */}
+                    <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                        <Route element={<CompanyLayout />}>
+                            <Route path='/applications' element={<CompanyApplicationPage />} />
+                            <Route path='/company/offers' element={<ListCompanyPage />} />
+                            <Route path='/company/dashboard' />
+                            <Route path='/company/chats' />
+                            <Route path='/company/profile' />
+                            <Route path='/company/settings' element={<CompanySettings />} />
+                            <Route path='/company/help-center' element={<HelpCenter />} />
+                            <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
+                            <Route path='/company/offer/create' element={<CreateOfferPage />} />
+                        </Route>
                     </Route>
 
                     {/* <Route path="*" element={<PageNotFound/>} /> */}
