@@ -27,7 +27,7 @@ function SearchOfferSection({search, onSearch}: SearchOfferProps) {
   
 
   return (
-    <section className="w-full pt-16">
+    <section className="w-full pt-30 max-lg:pt-18">
       <div className="text-center flex flex-col items-center">
 
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#18191E]">

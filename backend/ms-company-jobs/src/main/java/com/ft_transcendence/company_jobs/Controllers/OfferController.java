@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -34,7 +35,7 @@ public class OfferController {
     }
 
     @GetMapping("/offers")
-    public  ResponseEntity<ResponsePage<OfferDto>> getAllOffers(
+    public  ResponseEntity<ResponsePage<OfferSummaryDto>> getAllOffers(
             @PageableDefault(size = 5) Pageable pageable,
             @RequestParam(name = "search", required = false) String searchKey,
             @RequestParam(name = "categories", required = false) List<Categories> categories,

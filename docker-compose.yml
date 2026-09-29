@@ -5,6 +5,7 @@ volumes:
     tranceDbVol:
     tranceChatDbVol:
     minioVol:
+    frontVol:
 
     auth_database:
       driver: local
@@ -110,33 +111,6 @@ services:
   #   ports:
   #     - "5433:5432"
   #   restart: unless-stopped
-
-  # pgadmin:
-  #   image: dpage/pgadmin4
-  #   container_name: pgadmin-web
-  #   environment:
-  #     PGADMIN_DEFAULT_EMAIL: user@example.com
-  #     PGADMIN_DEFAULT_PASSWORD: pass
-  #   ports:
-  #     - "5050:80"
-  #   networks:
-  #     - tranceNet
-  #   depends_on:
-  #     - db-company-jobs
-  #     - db-chat
-
-  # frontend:
-  #   container_name: front-end
-  #   build:
-  #     context: ./frontend
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "5173:5173"
-  #   networks:
-  #     - tranceNet
-  #   volumes:
-  #     - ./frontend:/app
-  #     - /app/node_modules
 
 
   auth_database:
@@ -303,7 +277,7 @@ services:
   #     - minioVol:/data
   #     command: server /data
   minio:
-      image: quay.io/minio/minio:latest
+      image: quay.io/minio/aistor/minio:RELEASE.2026-03-26T21-24-40Z
       container_name: minio_storage
       environment:
         MINIO_ROOT_USER: ${MINIO_USER}
@@ -318,5 +292,5 @@ services:
       entrypoint: >
         /bin/sh -c "
         mkdir -p /data/resumes && 
-        minio server /data --console-address :9001
+        minio server /data --console-address :9999
         "
