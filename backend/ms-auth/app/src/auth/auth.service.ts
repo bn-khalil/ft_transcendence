@@ -40,14 +40,12 @@ export class AuthService {
     else {
       const response = await firstValueFrom(
         this.httpService.post(
-          'http://localhost:8080/api/users',
+          'http://ms-company:3080/linkcompany',
           user.id,
         ),
       );
-
       return response.data;
     }
-    // firstValueFrom(this.client.send({ cmd: 'linkWithCompany' }, user.id));
     return user;
   }
 

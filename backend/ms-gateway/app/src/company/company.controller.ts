@@ -15,9 +15,10 @@ export class CompanyController {
   @Roles(Role.COMPANY)
   @Get('profile')
   async getProfile(@Req() req) {
+    const id = req.user.id;
     const response = await firstValueFrom(
       this.httpService.get(
-        'http://localhost:8080/api/users',
+        `http://ms-company:3000/company/${id}`,
       ),
     );
 
