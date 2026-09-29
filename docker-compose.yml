@@ -2,9 +2,9 @@ networks:
   tranceNet:
 
 volumes:
-    # tranceDbVol:
-    # tranceChatDbVol:
-    # minioVol:
+    tranceDbVol:
+    tranceChatDbVol:
+    minioVol:
 
     auth_database:
       driver: local
@@ -261,8 +261,6 @@ services:
        - tranceNet
      healthcheck:
        test: ["CMD-SHELL", "pg_isready -U $DB_USER -d $DB_CHAT_NAME"]
-     ports:
-       - "5433:5432"
      restart: unless-stopped
 
   ms-chat:
@@ -271,6 +269,8 @@ services:
      depends_on:
        db-chat:
          condition: service_healthy
+       minio:
+         condition: service_started
      build:
        context: ./backend/ms-chat
      networks:
@@ -308,13 +308,13 @@ services:
   #     volumes:
   #     - minioVol:/data
   #     command: server /data
-  # minio:
-  #     image: pgsty/silo:latest
-  #     container_name: minio_storage
-  #     ports:
-  #     - "9000:9000"
-  #     networks:
-  #     - tranceNet
-  #     volumes:
-  #     - minioVol:/data
-  #     command: server /data
+  minio:
+      image: pgsty/silo:latest
+      container_name: minio_storage
+      ports:
+      - "9000:9000"
+      networks:
+      - tranceNet
+      volumes:
+      - minioVol:/data
+      command: server /data

@@ -8,9 +8,10 @@ import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts"
 import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../../utils/chatUtils.ts";
 import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
+import { useLocation, useNavigate } from "react-router-dom";
 
-export default function Messages() {
-    const currentUserId = useDataStore((state) => state.id);
+export default function MessagesPage() {
+    const currentUserId = useDataStore((state) => state.user.id);
 
     const stompClientRef = useRef(null);
     const activeConversationRef = useRef(null);
@@ -32,7 +33,10 @@ export default function Messages() {
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [error, setError] = useState("");
     const [socketConnected, setSocketConnected] = useState(false);
+    const navigate = useNavigate();
 
+    const location = useLocation();
+    const targetUserId = location.state?.targetUserId;
     // ---- Load the connection list ----
     async function loadConnections() {
         if (!currentUserId) return;
@@ -64,7 +68,7 @@ export default function Messages() {
                     // Fetch profile and messages simultaneously for maximum speed
                     const [profileRes, msgRes] = await Promise.all([
                         getUserProfileWithID({ id: targetId }),
-                        fetch(ENDPOINTS.messages(currentUserId, targetId))
+                        fetch(`${ENDPOINTS.messages(currentUserId, targetId)}?limit=1`)
                     ]);
                     const profile = profileRes?.data;
                     const fName = profile?.firstname || "";
@@ -148,10 +152,56 @@ export default function Messages() {
         }
     }
 
+
     // Load the connection list once i know who's logged in
     useEffect(() => {
-        if (currentUserId) loadConnections();
+        if (currentUserId)
+            loadConnections();
     }, [currentUserId]);
+
+
+    useEffect(() => {
+        if (loadingConnections || !targetUserId) return;
+
+        const userId = String(targetUserId);
+        const existing = conversations.find((conv) => conv.userId === userId);
+        if (existing) {
+            setActiveConversation(existing);
+            navigate(location.pathname, {
+                replace: true,
+                state: null,
+            });
+            return;
+        }
+        // If the target user isn't in the list, create a temporary conversation
+        console.log("Loading profile for target user:", userId);
+        getUserProfileWithID({ id: userId })
+            .then((res) => {
+                console.log(res);
+                const conversation = {
+                    userId,
+                    name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
+                        || `User ${userId}`,
+                    avatar: resolveImageUrl(res.data?.image),
+                    title: res.data?.gender,
+                    time: "",
+                    preview: "No messages yet",
+                    unread: false,
+                    timestamp: 0,
+                };
+                setConversations((prev) => 
+                    prev.some((item) => item.userId === userId)
+                        ? prev
+                        :[conversation, ...prev]
+                    );
+                setActiveConversation(conversation);
+                navigate(location.pathname, {
+                    replace: true,
+                    state: null,
+                });
+            })
+            .catch((err) => setError("Unable to open this conversation."));
+    }, [loadingConnections, targetUserId]);
 
     // Load messages whenever a different conversation is opened
     useEffect(() => {
@@ -179,6 +229,9 @@ export default function Messages() {
                 client.subscribe(STOMP_DESTINATIONS.receiveMessages(currentUserId), (frame) => {
                     try {
                         const incoming = normalizeMessage(JSON.parse(frame.body));
+                        const conversationUserId = incoming.senderId === String(currentUserId)
+                            ? incoming.reciverId
+                            : incoming.senderId;
                         let displayContent = incoming.content;
                         if (!displayContent && incoming.fileUrl) {
                             displayContent = incoming.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
@@ -187,28 +240,30 @@ export default function Messages() {
                         // Update the conversations list with the new message
                         setConversations((prev) =>{
                             const existing = prev.find(
-                                (conv) => conv.userId === incoming.senderId
+                                (conv) => conv.userId === conversationUserId
                             );
                             if(!existing){
                                 loadConnections();
                                 return prev;
                             }
                             return prev.map((conv) =>
-                                conv.userId === incoming.senderId
+                                conv.userId === conversationUserId
                                     ? {
                                         ...conv,
                                         preview: displayContent,
                                         time: formatConversationTime(incoming.createdAt),
-                                        unread: activeConversationRef.current?.userId !== incoming.senderId
+                                        unread: activeConversationRef.current?.userId !== conversationUserId
                                     }
                                     : conv
                                 );
                             }
                         );
-                        if (activeConversationRef.current?.userId === incoming.senderId) {
+                        if (activeConversationRef.current?.userId === conversationUserId) {
                             setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
                         }
-                    } catch (err) {}
+                    } catch (err) {
+                        console.error("WebSocket message error:", err);
+                    }
                 });
             },
             onDisconnect: () => setSocketConnected(false),
@@ -306,22 +361,6 @@ export default function Messages() {
 
         try {
             client.publish({ destination: STOMP_DESTINATIONS.sendMessage, body: JSON.stringify(payload) });
-
-            const localMessage = normalizeMessage({ ...payload, id: `local-${Date.now()}`, createdAt: new Date().toISOString() });
-            setMessages((prev) => [...prev, localMessage]);
-
-            let previewText = content;
-            if (!previewText && uploadedFileType) {
-                previewText = uploadedFileType === "IMAGE" ? "📷 Image" : "📄 Document";
-            }
-
-            setConversations((prev) =>
-                prev.map((conv) =>
-                    conv.userId === receiverId
-                        ? { ...conv, preview: previewText, time: formatConversationTime(localMessage.createdAt) }
-                        : conv
-                )
-            );
 
             setInputValue("");
             handleCancelFile();

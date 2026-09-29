@@ -164,13 +164,10 @@ function AppRoutes() {
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
-                            <Route path='/@me/chats' />
                             <Route path='/@me/profile' element={<UserProfilePage/>}/>
                             <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/dashboard' />
-                            <Route path='/@me/chats' element={<MessagesPage />} />
-                            <Route path='/@me/profile' />
-                            <Route path='/dashboard'/>
+                            <Route path='/@me/chats' element={<MessagesPage/>} />
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter />} />
                             <Route path='/job/:id' element={<OfferPage />} />

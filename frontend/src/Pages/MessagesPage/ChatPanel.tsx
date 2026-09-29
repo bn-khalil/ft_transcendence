@@ -1,6 +1,15 @@
+// @ts-nocheck
 import React from "react";
-import { AttachmentIcon, SendIcon } from "../../Components/Common/ChatIcons.tsx";
+import {
+    MoreVertical,
+    Paperclip,
+    Send,
+    User,
+    UserRound,
+} from "lucide-react";
 import { formatTime, resolveImageUrl } from "../../utils/chatUtils.ts";
+import {useState} from "react";
+import {Link} from "react-router-dom";
 
 export default function ChatPanel({
                                       activeConversation,
@@ -27,6 +36,7 @@ export default function ChatPanel({
         );
     }
 
+    const [menuOpen, setMenuOpen] = useState(false);
     const sendDisabled = (!inputValue.trim() && !selectedFile) || !socketConnected || isUploading;
 
     return (
@@ -36,6 +46,24 @@ export default function ChatPanel({
                 <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-gray-800">{activeConversation.name}</div>
                     <div className="text-xs text-gray-500">{activeConversation.title}</div>
+                </div>
+                <div className="ml-auto relative">
+                    <button
+                        type="button"
+                        onClick={()=> setMenuOpen(!menuOpen)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800">
+                            <MoreVertical size={20}/>
+                    </button>
+                    {menuOpen && 
+                                (<div className="absolute right-0 top-10 z-20 w-36 border border-gray-200 bg-white p-1 shadow-lg">
+                                    <Link to={`/users/${activeConversation.userId}/profile`} 
+                                            onClick={()=> setMenuOpen(false)}
+                                            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">
+                                                <UserRound size={16}/>
+                                                View Profile
+                                    </Link>
+                                </div>)
+                    }
                 </div>
             </div>
 
@@ -102,7 +130,7 @@ export default function ChatPanel({
                 <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
                     <input type="file" ref={fileInputRef} onChange={onFileSelect} className="hidden" accept="image/*,.pdf,.doc,.docx" />
                     <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center">
-                        <AttachmentIcon />
+                        <Paperclip size={19} className="text-gray-500" />
                     </button>
                     <input
                         type="text"
@@ -122,7 +150,7 @@ export default function ChatPanel({
                             sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600"
                         }`}
                     >
-                        {isUploading ? <span className="text-white text-xs">...</span> : <SendIcon />}
+                        {isUploading ? <span className="text-white text-xs">...</span> : <Send size={17} className="text-white" />}
                     </button>
                 </div>
             </div>
