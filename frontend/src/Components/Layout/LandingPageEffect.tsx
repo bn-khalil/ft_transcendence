@@ -12,7 +12,7 @@ export default function LandingPageEffect({
   };
 
   return (
-    <div className="relative h-[100vh] 2xl:h-[70vh] w-full bg-black overflow-hidden">
+    <div className="relative h-[100vh] 2xl:h-[82vh] w-full bg-black overflow-hidden">
       <Particles
         id="tsparticles"
         init={particlesInit}
@@ -30,7 +30,7 @@ export default function LandingPageEffect({
                 distance: 180,
                 links: { opacity: 1, color: "#f97316" },
               },
-              push: { quantity: 4 },
+              // push: { quantity: 4 },
             },
           },
           particles: {

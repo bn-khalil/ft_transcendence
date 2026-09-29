@@ -36,6 +36,19 @@ export interface FilterSectionType{
     children: React.ReactNode
 }
 
+export interface OfferDto {
+  id: string;
+  offerTitle: string;
+  offerBio: string;
+  offerJobType: string;
+  offerCityName: string;
+  offerEndsAt: Date;
+  offerCategories: string[];
+  companyName: string,
+  companyLogo: string,
+  applicationsCount: number
+}
+
 export interface Offer {
   id: string;
   offerTitle: string;
@@ -50,6 +63,11 @@ export interface Offer {
   offerResponsibilities?: string[];
   offerRequirements: string[];
   companyId: string;
+}
+
+export interface OfferCardProps{
+  onClick: any,
+  offer:OfferDto
 }
 
 export interface CreateOffer {
@@ -86,13 +104,14 @@ export interface City {
 export interface AppaySectionProps {
   close: boolean,
   onClose?: ()=>void,
-  offer?: Offer
+  offer?: Offer,
+  company?: CompanyData
 }
 
 export interface Application {
-  id: string,
+  id?: string,
   offerId: string,
-  userId: number,
+  userId: string,
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,
@@ -203,3 +222,105 @@ export interface InterviewDto {
   notes?: string,
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED"
 }
+
+import type { FC } from 'react';
+
+export type ToastType = 'success' | 'error';
+
+export interface ToastState {
+  show: boolean;
+  message: string;
+  type: ToastType;
+}
+
+export interface CompanyData {
+  id?: string;
+  name: string;
+  description: string;
+  logoUrl: string;
+  url: string;
+  bio: string;
+  companyOffers: string;
+  companyTeam: string;
+  companyContact?: string;
+  socialLinks: string[];
+  photoUrls: string[];
+  industry: string;
+  employees: string;
+  foundedDate: string;
+}
+
+export interface User {
+  fullName: string;
+  email: string;
+  avatar: string;
+}
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export interface SidebarItemProps {
+  icon: FC;
+  label: string;
+  active?: boolean;
+  badge?: number;
+  onClick?: () => void;
+}
+
+export interface SidebarProps {
+  user?: User;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export interface TopBarProps {
+  company: CompanyData | null;
+  loading: boolean;
+  onOpenSidebar: () => void;
+}
+
+export interface SectionHeaderProps {
+  title: string;
+  subtitle: string;
+}
+
+export interface SelectFieldProps {
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+}
+
+export interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+}
+
+export interface OverviewTabProps {
+  data: any;
+  onChange: (field: string, value: any) => void;
+  onSave: () => void;
+  saving: boolean;
+  showToast?: (message: string, type?: ToastType) => void;
+  hideSaveButton?: boolean;
+}
+
+export interface SocialLinksTabProps {
+  data: any;
+  onChange: (field: string, value: any) => void;
+  onSave: () => void;
+  // saving: boolean;
+  hideSaveButton?: boolean;
+}
+
+export interface CompanySettingsProps {
+  companyId?: string;
+  currentUser?: User;
+}
+
+export type TabName = 'Overview' | 'Social Links';

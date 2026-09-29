@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.services;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.Categories;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface OfferService {
-    ResponsePage<OfferDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobType, Double userLon, Double userLat, Pageable pageable);
+    ResponsePage<OfferSummaryDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobType, Double userLon, Double userLat, Pageable pageable);
     ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable);
     OfferDto createNewOffer(OfferDto offerDto);
     OfferDto getOfferById(UUID offerId);

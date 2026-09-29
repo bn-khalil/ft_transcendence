@@ -42,7 +42,8 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company getCurrentCompany() {
-        return companyRepository.findAll().get(0); 
+        return companyRepository.findTopByOrderByUpdatedAtDesc()
+                .orElseGet(() -> companyRepository.save(new Company()));
     }
 
     @Override
@@ -56,8 +57,14 @@ public class CompanyServiceImpl implements CompanyService {
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
+        c.setUrl(dto.url());
+        c.setBio(dto.bio());
+        c.setIndustry(dto.industry());
+        c.setEmployees(dto.employees());
+        c.setFoundedDate(dto.foundedDate());
         c.setPhotoUrls(dto.photoUrls());
         c.setSocialLinks(dto.socialLinks());
+        c.setComplete(true);
         return companyRepository.save(c);
     }
 
@@ -72,8 +79,14 @@ public class CompanyServiceImpl implements CompanyService {
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
+        c.setUrl(dto.url());
+        c.setBio(dto.bio());
+        c.setIndustry(dto.industry());
+        c.setEmployees(dto.employees());
+        c.setFoundedDate(dto.foundedDate());
         c.setPhotoUrls(dto.photoUrls());
         c.setSocialLinks(dto.socialLinks());
+        c.setComplete(true);
         return companyRepository.save(c);
     }
 

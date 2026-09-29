@@ -1,23 +1,38 @@
+// @ts-nocheck
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { API_BASE } from './constants';
+import { API_BASE, isCompanyProfileComplete } from './constants';
 
 export function CompanyGuard() {
-  const [hasCompany, setHasCompany] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    fetch(`${API_BASE}/current`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && (data.url || data.website)) {
-          setHasCompany(true);
-        }
-      })
-      .catch(() => {})
+    async function fetchCurrentData() {
+      try {
+        const res = await fetch(`${API_BASE}/current`);
+        const data = res.ok ? await res.json() : null;
+
+        setIsComplete(isCompanyProfileComplete(data));
+      } catch (error) {
+        console.error("Failed to fetch current data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCurrentData();
   }, []);
 
-  if (hasCompany)
-    return <Navigate to="/company/setting" replace />;
 
-  return <Outlet />;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF8C42]" />
+      </div>
+    );
+  }
+
+  return isComplete ? <Navigate to="/company/profile" replace /> : <Outlet />;
 }
