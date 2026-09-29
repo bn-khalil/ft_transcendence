@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
@@ -37,10 +36,7 @@ public class MessageController {
         chatMessage.setFileType(messageDto.getFileType());
 
         Message savedMessage = messageService.save(chatMessage);
-
-        messagingTemplate.convertAndSend(
-                "/topic/messages." + savedMessage.getReciverId(),
-                new ChatNotification(
+        ChatNotification notification = new ChatNotification(
                         savedMessage.getId(),
                         savedMessage.getSenderId(),
                         savedMessage.getReciverId(),
@@ -48,7 +44,15 @@ public class MessageController {
                         savedMessage.getFileUrl(),
                         savedMessage.getFileType(),
                         savedMessage.getCreatedAt()
-                )
+                );
+
+        messagingTemplate.convertAndSend(
+                "/topic/messages." + savedMessage.getReciverId(),
+                notification
+        );
+        messagingTemplate.convertAndSend(
+                "/topic/messages." + savedMessage.getSenderId(),
+                notification
         );
     }
 

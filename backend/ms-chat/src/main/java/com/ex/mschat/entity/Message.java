@@ -24,7 +24,7 @@ public class Message {
     private String reciverId;
     @Column(name = "chat_room_id")
     private String chatId;
-    @Column(name = "content")
+    @Column(name = "content", length = 4000)
     private String content;
     @Column(name = "created_at")
     private Instant createdAt;
