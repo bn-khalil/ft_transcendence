@@ -11,12 +11,9 @@ import java.util.UUID;
 public interface CompanyService {
     Company getCompanyById(UUID id);
     Company getCurrentCompany(UUID ownerId);
-    Company createDraftCompany(UUID ownerId);
-    Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
+    Company initializeCompany(UUID ownerId);
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto, UUID ownerId);
     Company createCompany(CompanyUpdateDto companyDto, UUID ownerId);
-    Company createCompany(CompanyUpdateDto companyDto);
-    Company createCompany(Company company);
 
     String uploadCompanyLogo(UUID companyId, MultipartFile file);
 

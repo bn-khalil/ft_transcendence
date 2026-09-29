@@ -34,11 +34,10 @@ public class CompanyController {
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
-    @PostMapping("/draft")
-    public ResponseEntity<CompanyResponseDto> createDraftCompany(
-            @RequestHeader(name = "X-User-Id", required = false) UUID userId) {
-        Company company = companyService.createDraftCompany(userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(CompanyMapper.toDto(company));
+    @PostMapping("/init/{authId}")
+    public ResponseEntity<CompanyResponseDto> initializeCompany(@PathVariable UUID authId) {
+        Company company = companyService.initializeCompany(authId);
+        return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
     @GetMapping("/{id}")
