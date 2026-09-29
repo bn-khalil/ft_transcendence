@@ -30,7 +30,7 @@ export default function LandingPageEffect({
                 distance: 180,
                 links: { opacity: 1, color: "#f97316" },
               },
-              push: { quantity: 4 },
+              // push: { quantity: 4 },
             },
           },
           particles: {
