@@ -1,0 +1,68 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
+import { AuthNestGuard } from 'src/auth/auth.guard';
+
+@Controller('skills')
+export class SkillsController {
+  constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
+
+  @UseGuards(AuthNestGuard)
+  @Post()
+  create(@Body() Data: any, @Req() req) {
+    try {
+      const id = req.user.id;
+      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, {id, ...Data}));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Get()
+  async findAll() {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'findAllSkills' }, {}));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  // @Get(':id')
+  // async findOne(@Param('id') id: string) {
+  //   try {
+  //     return await firstValueFrom(this.client.send({ cmd: 'findOneSkill' }, id));
+  //   } catch (error) {
+  //     throw new BadRequestException(error.message);
+  //   }
+  // }
+
+  @UseGuards(AuthNestGuard)
+  @Get('findByUser')
+  async findByUser(@Req() req) {
+    try {
+      const id = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserSkill' }, id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+
+  @Patch()
+  update(@Body() Data: any) {
+    try {
+      return firstValueFrom(this.client.send({ cmd: 'updateSkill' }, Data));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @Delete()
+  async remove(@Body() Data: any) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'removeSkill' }, Data.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+}
