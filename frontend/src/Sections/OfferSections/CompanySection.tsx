@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCompanyById } from "../../Services/CompanyService";
 import { HttpStatusCode } from "axios";
-import type { Offer } from "../../Services/Types";
-import type { CompanyData } from "../../Pages/Compnay_Pages/company-settings/types";
+import type { CompanyData, Offer } from "../../Services/Types";
 
 export interface CompanyDto {
   id:string;
