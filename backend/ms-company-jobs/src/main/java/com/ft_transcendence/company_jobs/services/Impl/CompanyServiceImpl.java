@@ -42,65 +42,16 @@ public class CompanyServiceImpl implements CompanyService {
         return companyRepository.findById(id).orElse(null); 
     }
 
-    private void initDefaultCompanyData(Company c) {
-        if (c.getName() == null) c.setName("tesfafdat");
-        if (c.getDescription() == null) c.setDescription("description test");
-        if (c.getIndustry() == null) c.setIndustry("tech");
-        if (c.getEmployees() == null) c.setEmployees("1 - 50");
-        if (c.getFoundedDate() == null) c.setFoundedDate("2021-07-31");
-        if (c.getSocialLinks() == null || c.getSocialLinks().isEmpty()) {
-            c.setSocialLinks(new ArrayList<>(List.of("", "", "", "", "")));
-        }
-        if (c.getPhotoUrls() == null || c.getPhotoUrls().isEmpty()) {
-            c.setPhotoUrls(new ArrayList<>(List.of("", "", "")));
-        }
-    }
-
     @Override
     public Company getCurrentCompany(UUID ownerId) {
         if (ownerId != null) {
-            Optional<Company> userCompany = companyRepository.findByOwnerId(ownerId);
-            if (userCompany.isPresent()) {
-                return userCompany.get();
-            }
-
-            Optional<Company> unassigned = companyRepository.findFirstByOwnerIdIsNull();
-            if (unassigned.isPresent()) {
-                Company c = unassigned.get();
-                c.setOwnerId(ownerId);
-                initDefaultCompanyData(c);
-                return companyRepository.save(c);
-            }
-
-            Company draft = new Company();
-            draft.setOwnerId(ownerId);
-            initDefaultCompanyData(draft);
-            return companyRepository.save(draft);
+            return companyRepository.findByOwnerId(ownerId)
+                    .orElseGet(() -> initializeCompany(ownerId));
         }
 
         return companyRepository.findFirstByOwnerIdIsNull()
                 .or(() -> companyRepository.findTopByOrderByUpdatedAtDesc())
-                .orElseGet(() -> {
-                    Company def = new Company();
-                    initDefaultCompanyData(def);
-                    return companyRepository.save(def);
-                });
-    }
-
-    @Override
-    public Company createDraftCompany(UUID ownerId) {
-        if (ownerId != null) {
-            return companyRepository.findByOwnerId(ownerId)
-                    .orElseGet(() -> {
-                        Company draft = new Company();
-                        draft.setOwnerId(ownerId);
-                        initDefaultCompanyData(draft);
-                        return companyRepository.save(draft);
-                    });
-        }
-        Company draft = new Company();
-        initDefaultCompanyData(draft);
-        return companyRepository.save(draft);
+                .orElse(null);
     }
 
     @Override
@@ -126,14 +77,23 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company createCompany(CompanyUpdateDto dto) {
-        return createCompany(dto, null);
+    public Company initializeCompany(UUID ownerId) {
+        Company c = new Company();
+        c.setOwnerId(ownerId);
+        c.setName("");
+        c.setDescription("");
+        c.setLogoUrl("");
+        c.setUrl("");
+        c.setBio("");
+        c.setIndustry("");
+        c.setEmployees(null);
+        c.setFoundedDate(null);
+        c.setPhotoUrls(new ArrayList<>());
+        c.setSocialLinks(new ArrayList<>());
+        c.setComplete(false);
+        return companyRepository.save(c);
     }
 
-    @Override
-    public Company createCompany(Company company) {
-        return companyRepository.save(company);
-    }
 
     @Override
     public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto, UUID ownerId) {
@@ -160,10 +120,6 @@ public class CompanyServiceImpl implements CompanyService {
         return companyRepository.save(c);
     }
 
-    @Override
-    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
-        return updateCompanyProfile(id, dto, null);
-    }
 
     @Override
     public void hireEmployee(UUID companyId, UUID userId) {
