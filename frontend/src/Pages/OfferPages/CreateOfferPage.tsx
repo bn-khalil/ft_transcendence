@@ -116,9 +116,7 @@ function CreateOfferPage() {
                 return;
 
             const isCityValid = await checkLocation(offer?.offerCityName || "");
-            if (!isCityValid) 
-                return;
-            else
+            if (isCityValid == true)
                 setCurrentStep(2);
 
         }
