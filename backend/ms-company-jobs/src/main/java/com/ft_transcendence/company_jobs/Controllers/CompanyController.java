@@ -34,9 +34,13 @@ public class CompanyController {
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
-    @PostMapping("/init/{authId}")
-    public ResponseEntity<CompanyResponseDto> initializeCompany(@PathVariable UUID authId) {
-        Company company = companyService.initializeCompany(authId);
+    public record InitCompanyDto(String authId) {}
+
+    @PostMapping("/init")
+    public ResponseEntity<CompanyResponseDto> initializeCompany(@RequestBody(required = false) InitCompanyDto dto) {
+        UUID uuid;
+        uuid = UUID.fromString(dto.authId().trim());
+        Company company = companyService.initializeCompany(uuid);
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
