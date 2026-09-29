@@ -66,6 +66,11 @@ export interface Offer {
   companyId: string;
 }
 
+export interface OfferCardProps{
+  onClick: any,
+  offer:OfferDto
+}
+
 export interface CreateOffer {
   offerTitle: string;
   offerBio: string;

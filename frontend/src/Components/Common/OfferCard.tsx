@@ -1,18 +1,13 @@
 
 import { useNavigate } from 'react-router-dom'
-import type { Offer, OfferDto } from '../../Services/Types'
+import type {OfferCardProps } from '../../Services/Types'
 import Button from './Button'
 import useDataStore from '../../Pages/AuthPages/store'
 import { Briefcase } from 'lucide-react'
 
-export interface OfferCardProps{
-  onClick: any,
-  offer:OfferDto
-}
 
 
-
-function OfferCard({offer, onClick}:OfferCardProps) {
+function OfferCard({offer}:OfferCardProps) {
   const user = useDataStore(state=>state)
   const navigate = useNavigate();
 
@@ -20,9 +15,6 @@ function OfferCard({offer, onClick}:OfferCardProps) {
     <div className="cursor-pointer w-full border bg-white border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md hover:border hover:bg-global/2 duration-400 hover:border-global/40 transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
       
       <div className="flex items-start gap-4">
-        {/* <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
-          {offer.companyId}
-        </div> */}
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-global/5 rounded-sm shadow-sm text-center flex items-center justify-center">
           <Briefcase className='text-global'/>
         </div>
