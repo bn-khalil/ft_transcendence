@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, UnauthorizedException, } from '@nestjs/common';
+import { Inject, Injectable, } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
@@ -6,20 +6,21 @@ import { firstValueFrom } from 'rxjs';
 import { Auth } from './entities/auth.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
+import { HttpService } from '@nestjs/axios';
 
 @Injectable()
 export class AuthService {
-  constructor(@InjectRepository(Auth) private authRepository: Repository<Auth>, @Inject('USER_SERVICE') private readonly client: ClientProxy) { }
+  constructor(@InjectRepository(Auth) private authRepository: Repository<Auth>, @Inject('USER_SERVICE') private readonly client: ClientProxy, private readonly httpService: HttpService) { }
 
   async signIn(signInDto: SignInDto) {
     const user = await this.authRepository.findOne({ where: { email: signInDto.email } });
     if (!user || user.gAuth) {
-      throw new RpcException({statusCode: 400, message: 'Invalid credentials'});
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
     }
 
     const isPasswordValid = await bcrypt.compare(signInDto.password, user.password);
     if (!isPasswordValid) {
-      throw new RpcException({statusCode: 400, message: 'Invalid credentials'});
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
     }
     return user;
   }
@@ -27,14 +28,26 @@ export class AuthService {
   async signUp(signUpDto: SignUpDto) {
     const existingUser = await this.authRepository.findOne({ where: { email: signUpDto.email } });
     if (existingUser) {
-      throw new RpcException({statusCode: 400, message: 'Email already in use'});
+      throw new RpcException({ statusCode: 400, message: 'Email already in use' });
     }
 
     const hashedPassword = await bcrypt.hash(signUpDto.password, 10);
     signUpDto.password = hashedPassword;
 
     const user = await this.authRepository.save(signUpDto);
-    firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+    if (user.role == "USER")
+      firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+    else {
+      const response = await firstValueFrom(
+        this.httpService.post(
+          'http://localhost:8080/api/users',
+          user.id,
+        ),
+      );
+
+      return response.data;
+    }
+    // firstValueFrom(this.client.send({ cmd: 'linkWithCompany' }, user.id));
     return user;
   }
 
@@ -62,7 +75,7 @@ export class AuthService {
   async updateEmail(emailDto: EmailDto) {
     const user = await this.authRepository.findOneBy({ id: emailDto.id });
     if (user && user.gAuth)
-      throw new RpcException({statusCode: 400, message: 'Invalid credentials'});
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
     return await this.authRepository.update(emailDto.id, { email: emailDto.email });
   }
 
@@ -76,10 +89,10 @@ export class AuthService {
     const user = await this.authRepository.findOneBy({ id: passwordDto.id });
     const password = user?.password;
     if (!password || user.gAuth)
-      throw new RpcException({statusCode: 400, message: 'Invalid credentials'});
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
     const isPasswordValid = await bcrypt.compare(passwordDto.oldPassword, password);
     if (!isPasswordValid) {
-      throw new RpcException({statusCode: 400, message: 'Invalid credentials'});
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
     }
     const hashedPassword = await bcrypt.hash(passwordDto.newPassword, 10);
     return await this.authRepository.update(passwordDto.id, { password: hashedPassword });
