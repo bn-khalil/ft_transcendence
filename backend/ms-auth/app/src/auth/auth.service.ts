@@ -40,7 +40,7 @@ export class AuthService {
     else {
       const response = await firstValueFrom(
         this.httpService.post(
-          'http://ms-company:3080/linkcompany',
+          'http://ms-company:3000/linkcompany',
           user.id,
         ),
       );
