@@ -27,12 +27,12 @@ function SearchOfferPage({className, exetantions = false}:searchOfferPageProps) 
     };
 
     return (
-        <div className="relative">
+        <div className="relative overflow-hidden">
                 {
                     exetantions && (
                         <>
-                           <div className="absolute  border-3 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#fff3e8]  bottom -skew-y-30"></div>
-                        <div className="absolute border-3 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] bottom -skew-y-30"></div>
+                            <div className="absolute  border-3 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#fff3e8]  bottom -skew-y-30"></div>
+                            <div className="absolute border-3 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] bottom -skew-y-30"></div>
                         </>
 
                     )

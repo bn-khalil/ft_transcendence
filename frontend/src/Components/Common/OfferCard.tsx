@@ -12,7 +12,7 @@ function OfferCard({offer}:OfferCardProps) {
   const navigate = useNavigate();
 
   return (
-    <div className="cursor-pointer w-full border bg-white border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md hover:border hover:bg-global/2 duration-400 hover:border-global/40 transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
+    <div className="cursor-pointer w-full border bg-white border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md hover:border hover:bg-[#fffbf9] duration-400 hover:border-global/35 transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
       
       <div className="flex items-start gap-4">
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-global/5 rounded-sm shadow-sm text-center flex items-center justify-center">
