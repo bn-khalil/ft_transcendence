@@ -98,7 +98,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>
-                  <span className="text-xs md:text-sm">Showing 75 results</span>
+                  <span className="text-xs md:text-sm">Showing {page?.totalItems } results</span>
                 </div>
                   <ListFilter className="md:hidden w-5 h-5 text-black cursor-pointer" onClick={() => setIsOpen(!isOpen)}/>
               </div>
