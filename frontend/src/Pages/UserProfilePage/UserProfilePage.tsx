@@ -77,7 +77,11 @@ export default function UserProfilePage() {
     const navigate = useNavigate();
 
     const logedInUserId = useUserStore((state) => state.user.id);
-    const owner = !id || logedInUserId === id;
+
+    if (logedInUserId === id)
+        navigate("/@me/profile");
+    
+    const owner = !id;
     
     async function loadPage() {
         try {
