@@ -36,10 +36,11 @@ import useUserStore from "../AuthPages/store.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
+const textWrap = "min-w-0 max-w-full [overflow-wrap:anywhere]";
 
 function Card({ owner, title, add, onAction, children }) {
     return (
-        <div className="border border-gray-200 bg-white p-5">
+        <div className="min-w-0 overflow-hidden border border-gray-200 bg-white p-5">
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
                 {owner &&
@@ -83,9 +84,9 @@ export default function UserProfilePage() {
             setLoading(true);
             setError("");
 
-            const userResponse = id
-                ? await getUserProfileWithID({ id })
-                : await getUserProfile();
+            const userResponse = await (id
+                ?  getUserProfileWithID({ id })
+                :  getUserProfile());
 
             const user = userResponse.data;
             setProfile(user);
@@ -93,17 +94,14 @@ export default function UserProfilePage() {
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
                 : getExperiences())
-                .catch(() => ({ data: [] }));
 
             const skillsResponse = await (owner
                 ? getSkillsByUser()
                 : getSkills())
-                .catch(() => ({ data: [] }));
 
             const educationsResponse = await (owner
                 ? getEducationsByUser()
                 : getEducations())
-                .catch(() => ({ data: [] }));
 
             setExperiences(owner
                 ? experiencesResponse.data
@@ -353,8 +351,8 @@ export default function UserProfilePage() {
     }
     return (
         <div className="min-h-screen bg-white p-4 sm:p-8">
-            <div className="mx-auto grid max-w-[1210px] gap-5 lg:grid-cols-[2.1fr_1fr]">
-                <div className="space-y-5">
+            <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
+                <div className="min-w-0 space-y-5">
                     <div className="overflow-hidden border border-gray-200 bg-white">
                         <div className="relative h-36 overflow-hidden bg-[#f9dce7]">
                             <div className="absolute left-[35%] h-full w-[23%] -skew-x-12 bg-[#cb8eaa]" />
@@ -397,16 +395,16 @@ export default function UserProfilePage() {
                             </div>
 
                             <div className="mt-3 space-y-2 sm:ml-28 sm:-mt-11">
-                                <h1 className="text-xl font-bold">{profile.firstname} {profile.lastname}</h1>
-                                <p className="text-sm text-gray-600">{profile.headline || "Amine kella"}</p>
-                                <p className="flex items-center gap-1 text-xs text-gray-400"><MapPin size={14} />{profile.location || "مواطن مصري"}</p>
+                                <h1 className={`${textWrap} text-xl font-bold`}>{profile.firstname} {profile.lastname}</h1>
+                                <p className={`${textWrap} text-sm text-gray-600`}>{profile.headline || "Add your professional title"}</p>
+                                {profile.location && <p className="flex min-w-0 items-start gap-1 text-xs text-gray-400"><MapPin size={14} className="mt-0.5 shrink-0" /><span className={textWrap}>{profile.location}</span></p>}
                                 {profile.isComplete && <span className="inline-block bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-600">OPEN FOR OPPORTUNITIES</span>}
                             </div>
                         </div>
                     </div>
 
-                    <Card owner={owner} title="About Me" onAction={() => openDialog("about", { about: profile.about })}>
-                        <p className="text-sm leading-6 text-gray-600">{profile.about || "No information added yet."}</p>
+                    <Card owner={owner} title="About Me" onAction={() => openDialog("about", {about: profile.about})}>
+                        <p className={`${textWrap} whitespace-pre-wrap text-sm leading-6 text-gray-600`}>{profile.about || "No information added yet."}</p>
                     </Card>
 
                     <Card
@@ -421,7 +419,7 @@ export default function UserProfilePage() {
                             </p>
                         )}
 
-                        {experiences.map((item, index) => (
+                        {experiences.map((item) => (
                             <div
                                 key={item.id}
                                 className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
@@ -431,11 +429,11 @@ export default function UserProfilePage() {
                                 </div>
 
                                 <div className="min-w-0 flex-1 pr-9">
-                                    <h3 className="text-sm font-semibold text-gray-800">
+                                    <h3 className={`${textWrap} text-sm font-semibold text-gray-800`}>
                                         {item.title}
                                     </h3>
 
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className={`${textWrap} mt-1 text-xs text-gray-500`}>
                                         {item.company}
 
                                         {item.contract && (
@@ -448,14 +446,14 @@ export default function UserProfilePage() {
                                     </p>
 
                                     {item.location && (
-                                        <p className="mt-1 flex items-center gap-1 text-xs text-gray-400">
-                                            <MapPin size={12} />
-                                            {item.location}
+                                        <p className="mt-1 flex min-w-0 items-start gap-1 text-xs text-gray-400">
+                                            <MapPin size={12} className="mt-0.5 shrink-0" />
+                                            <span className={textWrap}>{item.location}</span>
                                         </p>
                                     )}
 
                                     {item.about && (
-                                        <p className="mt-3 break-words text-xs leading-5 text-gray-600">
+                                        <p className={`${textWrap} mt-3 whitespace-pre-wrap text-xs leading-5 text-gray-600`}>
                                             {item.about}
                                         </p>
                                     )}
@@ -470,9 +468,6 @@ export default function UserProfilePage() {
                                     >
                                         <Pencil size={13} />
                                     </button>
-                                )}
-                                {index < experiences.length - 1 && (
-                                    <hr className="my-5 border-gray-100" />
                                 )}
                             </div>
                         ))}
@@ -490,7 +485,7 @@ export default function UserProfilePage() {
                             </p>
                         )}
 
-                        {educations.map((item, index) => (
+                        {educations.map((item) => (
                             <div
                                 key={item.id}
                                 className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
@@ -500,11 +495,11 @@ export default function UserProfilePage() {
                                 </div>
 
                                 <div className="min-w-0 flex-1 pr-9">
-                                    <h3 className="text-sm font-semibold text-gray-800">
+                                    <h3 className={`${textWrap} text-sm font-semibold text-gray-800`}>
                                         {item.school}
                                     </h3>
 
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className={`${textWrap} mt-1 text-xs text-gray-500`}>
                                         {item.degree}
                                     </p>
 
@@ -513,7 +508,7 @@ export default function UserProfilePage() {
                                     </p>
 
                                     {item.about && (
-                                        <p className="mt-3 break-words text-xs leading-5 text-gray-600">
+                                        <p className={`${textWrap} mt-3 whitespace-pre-wrap text-xs leading-5 text-gray-600`}>
                                             {item.about}
                                         </p>
                                     )}
@@ -529,9 +524,6 @@ export default function UserProfilePage() {
                                         <Pencil size={13} />
                                     </button>
                                 )}
-                                {index < educations.length - 1 && (
-                                    <hr className="my-5 border-gray-100" />
-                                )}
                             </div>
                         ))}
                     </Card>
@@ -539,8 +531,8 @@ export default function UserProfilePage() {
                     <Card owner={owner} title="Skills" add onAction={() => openDialog("skill")}>
                         {!skills.length && <p className="text-sm text-gray-400">No skills added yet.</p>}
                         <div className="flex flex-wrap gap-2">
-                            {skills.map((item) => <>
-                                <span key={item.id} className="bg-orange-50 px-2 py-1 text-xs text-orange-500">{item.name}</span>
+                            {skills.map((item) => <div key={item.id} className="flex min-w-0 max-w-full items-center gap-1">
+                                <span className={`${textWrap} bg-orange-50 px-2 py-1 text-xs text-orange-500`}>{item.name}</span>
                                 {owner &&
                                     <button
                                         type="button"
@@ -550,16 +542,40 @@ export default function UserProfilePage() {
                                         <Pencil size={13} />
                                     </button>
                                 }
-                            </>)}
+                            </div>)}
                         </div>
                     </Card>
                 </div>
 
-                <div className="space-y-5">
-                    <Card owner={owner} title="Additional Details">
+                <div className="min-w-0 space-y-5">
+                    <Card owner={owner} title="Additional Details" onAction={()=> {owner && navigate("/settings")}}>
                         <div className="space-y-5 text-gray-500">
-                            {profile.number && <div className="flex gap-3"><Phone size={15} /><div><p className="text-[10px]">Phone</p><p className="text-xs">{profile.number}</p></div></div>}
-                            {!profile.email && <p className="text-sm text-gray-400">No email added yet.</p>}
+                            {profile.number &&
+                                <div className="flex min-w-0 gap-3">
+                                    <Phone size={15} className="shrink-0" />
+                                    <div className="min-w-0">
+                                        <p className="text-[10px]">
+                                            Phone
+                                        </p>
+                                        <p className={`${textWrap} text-xs`}>
+                                            {profile.number}
+                                        </p>
+                                    </div>
+                                </div>
+                            }
+                            {profile.email ?
+                                <div className="flex min-w-0 gap-3">
+                                    <Mail size={15} className="shrink-0" />
+                                    <div className="min-w-0">
+                                        <p className="text-[10px]">
+                                            Email
+                                        </p>
+                                        <p className={`${textWrap} text-xs`}>
+                                            {profile.email  }
+                                        </p>
+                                    </div>
+                                </div>
+                            : <p className="text-sm text-gray-400">No email added yet.</p>}
                         </div>
                     </Card>
                 </div>
