@@ -1,9 +1,17 @@
 // @ts-nocheck
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {useNavigate, Link, useParams } from "react-router-dom";
 import {
-    Briefcase, GraduationCap, Mail, MapPin,
-    Pencil, Phone, Plus, UserRound,
+    Briefcase,
+    GraduationCap,
+    Mail,
+    MapPin,
+    MessageCircle,
+    Pencil,
+    Phone,
+    Plus,
+    UserPlus,
+    UserRound,
 } from "lucide-react";
 import {
     createEducation,
@@ -24,6 +32,7 @@ import {
     updateExperience,
     updateSkill,
 } from "../../network/lib/user.ts";
+import useUserStore from "../AuthPages/store.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -35,9 +44,9 @@ function Card({ owner, title, add, onAction, children }) {
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
                 {owner &&
-                <button type="button" onClick={onAction} className={buttonStyle}>
-                    {add ? <Plus size={14} /> : <Pencil size={13} />}
-                </button>
+                    <button type="button" onClick={onAction} className={buttonStyle}>
+                        {add ? <Plus size={14} /> : <Pencil size={13} />}
+                    </button>
                 }
             </div>
             {children}
@@ -67,8 +76,13 @@ export default function UserProfilePage() {
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
-    const owner = !id;
+    const logedInUserId = useUserStore((state) => state.user.id);
 
+    if (logedInUserId === id)
+        navigate("/@me/profile");
+    
+    const owner = !id;
+    
     async function loadPage() {
         try {
             setLoading(true);
@@ -109,8 +123,7 @@ export default function UserProfilePage() {
             setLoading(false);
         }
     }
-    function openDialog(name, item = {})
-    {
+    function openDialog(name, item = {}) {
         const data = { ...item };
 
         if (data.from) {
@@ -124,8 +137,7 @@ export default function UserProfilePage() {
         setDialogData(data);
         setDialogError("")
     }
-    function closeDialog()
-    {
+    function closeDialog() {
         setDialog(null);
     }
 
@@ -142,11 +154,11 @@ export default function UserProfilePage() {
     }
 
     const image = profile.image.includes("http")
-            ? profile.image
-            : `http://127.0.0.1:3000/public/${profile.image}`;
+        ? profile.image
+        : `http://127.0.0.1:3000/public/${profile.image}`;
 
     const fields = {
-        about:[
+        about: [
             ["about", "Description", "textArea"]
         ],
         skill: [
@@ -172,13 +184,11 @@ export default function UserProfilePage() {
         ],
     };
 
-    function handleInput(event)
-    {
-        const {name, value} = event.target;
-        setDialogData((data) => ({...data, [name]: value}));
+    function handleInput(event) {
+        const { name, value } = event.target;
+        setDialogData((data) => ({ ...data, [name]: value }));
     }
-    async function saveData(e)
-    {
+    async function saveData(e) {
         e.preventDefault();
         try {
             setDialogError("")
@@ -188,8 +198,7 @@ export default function UserProfilePage() {
                 const res = await updateAbout({
                     about: dialogData.about,
                 });
-                if (!res.data)
-                {
+                if (!res.data) {
                     throw new Error("The profile don't apply the updated")
                 }
                 setProfile((oldProfile) => ({
@@ -301,50 +310,46 @@ export default function UserProfilePage() {
             // }
             // await loadPage();
             closeDialog();
-        }catch (e) {
+        } catch (e) {
             setDialogError(e.response?.data?.message ||
                 "The information could not be saved.")
-        }finally {
+        } finally {
             setSaving(false)
         }
     }
-    async function removeData(){
+    async function removeData() {
         if (!dialogData.id)
-            return ;
+            return;
         const confim = window.confirm("Are you sure to remove this Item ?");
         if (!confim) return;
 
-        try
-        {
+        try {
             setRemoving(true);
             setDialogError("");
 
-            if (dialog === "experience")
-            {
+            if (dialog === "experience") {
                 await removeExperience(dialogData.id);
-                setExperiences((items)=>(
+                setExperiences((items) => (
                     items.filter((item) => item.id != dialogData.id)
                 ));
             }
 
-            if (dialog === "education")
-            {
+            if (dialog === "education") {
                 await removeEducation(dialogData.id);
-                setEducations((items)=>
-                    items.filter((item)=> item.id != dialogData.id));
+                setEducations((items) =>
+                    items.filter((item) => item.id != dialogData.id));
             }
-            if (dialog === "skill")
-            {
+            if (dialog === "skill") {
                 await removeSkill(dialogData.id);
-                setSkills((items)=>
-                    items.filter((item)=> item.id != dialogData.id))
+                setSkills((items) =>
+                    items.filter((item) => item.id != dialogData.id))
             }
             // await loadPage()
             closeDialog();
         } catch (e) {
             setDialogError(e?.response?.data?.message ||
-            "The item could not be removed");
-        }finally {
+                "The item could not be removed");
+        } finally {
             setRemoving(false);
         }
     }
@@ -365,7 +370,32 @@ export default function UserProfilePage() {
                                 <div className="relative z-10 -mt-16 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-sky-500 text-white">
                                     {image ? <img src={image} alt={profile.firstname} className="h-full w-full object-cover" /> : <UserRound size={42} />}
                                 </div>
-                                {owner && <Link to="/settings" className="h-fit border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500">Edit Profile</Link>}
+                                {owner ? (<Link to="/settings" className="h-fit border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500">Edit Profile</Link>)
+                                    :
+                                    (
+                                        <div className="flex flex-col gap-2 sm:flex-row">
+                                            <button
+                                                onClick={() => navigate("/@me/chats", {
+                                                    state: {
+                                                        targetUserId: profile.userId
+                                                    }
+                                                })}               
+                                                type="button"
+                                                className="flex items-center gap-2 border border-orange-400 px-4 py-2 text-xs font-semibold text-orange-500 hover:bg-orange-50"
+                                            >
+                                                <MessageCircle size={15} />
+                                                Message
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="flex items-center gap-2 bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+                                            >
+                                                <UserPlus size={15} />
+                                                Follow
+                                            </button>
+                                        </div>
+                                    )}
                             </div>
 
                             <div className="mt-3 space-y-2 sm:ml-28 sm:-mt-11">
@@ -508,13 +538,13 @@ export default function UserProfilePage() {
                             {skills.map((item) => <div key={item.id} className="flex min-w-0 max-w-full items-center gap-1">
                                 <span className={`${textWrap} bg-orange-50 px-2 py-1 text-xs text-orange-500`}>{item.name}</span>
                                 {owner &&
-                                <button
-                                    type="button"
-                                    onClick={() => openDialog("skill", item)}
-                                    className={buttonStyle}
-                                >
-                                    <Pencil size={13} />
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => openDialog("skill", item)}
+                                        className={buttonStyle}
+                                    >
+                                        <Pencil size={13} />
+                                    </button>
                                 }
                             </div>)}
                         </div>
@@ -587,52 +617,52 @@ export default function UserProfilePage() {
                                             rows={4}
                                             required
                                         />
-                                    :
+                                        :
                                         <input
-                                        key={name}
-                                        name={name}
-                                        type={type}
-                                        value={dialogData[name]}
-                                        onChange={handleInput}
-                                        placeholder={placeholder}
-                                        className={inputStyle}
-                                        required
-                                    />
+                                            key={name}
+                                            name={name}
+                                            type={type}
+                                            value={dialogData[name]}
+                                            onChange={handleInput}
+                                            placeholder={placeholder}
+                                            className={inputStyle}
+                                            required
+                                        />
                                 )
                             )}
-                        <div className="mt-5 flex justify-end gap-2">
-                            <button
-                                type="button"
-                                onClick={closeDialog}
-                                className="border px-4 py-2 text-sm"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="submit"
-                                className={buttonStyle}
-                                // onClick={saveData}
-                                disabled={saving}
-
-                            >
-                                {saving ? <p>Saving...</p> : <p>Save</p>}
-                            </button>
-                            {dialogData.id && dialog !== "about" && (
+                            <div className="mt-5 flex justify-end gap-2">
                                 <button
                                     type="button"
-                                    onClick={removeData}
-                                    disabled={removing}
-                                    className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
+                                    onClick={closeDialog}
+                                    className="border px-4 py-2 text-sm"
                                 >
-                                    {removing ? "Removing..." : "Remove"}
+                                    Cancel
                                 </button>
-                            )}
-                        </div>
-                        {dialogError && <p className="mt-4 text-sm text-red-500">
-                            {dialogError}
-                        </p>}
-                    </form>
+
+                                <button
+                                    type="submit"
+                                    className={buttonStyle}
+                                    // onClick={saveData}
+                                    disabled={saving}
+
+                                >
+                                    {saving ? <p>Saving...</p> : <p>Save</p>}
+                                </button>
+                                {dialogData.id && dialog !== "about" && (
+                                    <button
+                                        type="button"
+                                        onClick={removeData}
+                                        disabled={removing}
+                                        className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
+                                    >
+                                        {removing ? "Removing..." : "Remove"}
+                                    </button>
+                                )}
+                            </div>
+                            {dialogError && <p className="mt-4 text-sm text-red-500">
+                                {dialogError}
+                            </p>}
+                        </form>
                     </div>
                 </div>
             )}
