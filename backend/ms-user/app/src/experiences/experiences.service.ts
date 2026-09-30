@@ -45,7 +45,7 @@ export class ExperiencesService {
   async update(updateExperienceDto: UpdateExperienceDto) {
     const { id, ...data } = updateExperienceDto;
     // const user = await this.usersService.profile(id);
-    const Data1 = this.experiencesRepository.update(id, { ...data});
+    const Data1 = await this.experiencesRepository.update(id, { ...data});
     return this.findOne(id);
   }
 

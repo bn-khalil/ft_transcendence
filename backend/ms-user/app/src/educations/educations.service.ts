@@ -21,8 +21,8 @@ export class EducationsService {
   }
 
   async findAll() {
-    return await this.educationsRepository.find();
-    // return await this.educationsRepository.find({ relations: { user: true }, });
+    // return await this.educationsRepository.find();
+    return await this.educationsRepository.find({ relations: { user: true }, });
   }
 
   findOne(id: string) {
@@ -46,7 +46,7 @@ export class EducationsService {
   async update(updateEducationDto: UpdateEducationDto) {
     const { id, ...data } = updateEducationDto;
     // const user = await this.usersService.profile(id);
-    const Data1 = this.educationsRepository.update(id, { ...data});
+    const Data1 = await this.educationsRepository.update(id, { ...data});
     return this.findOne(id);
   }
 
