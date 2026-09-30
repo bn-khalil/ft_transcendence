@@ -246,7 +246,7 @@ import { MessageProvider } from '../context/MessageContext.tsx';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 import Form from '../Pages/AuthPages/Form.tsx';
 import useUserStore from '../Pages/AuthPages/store.ts';
-
+import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 
 function ProtectedRoute() {
 
@@ -266,7 +266,7 @@ function FormRoute() {
 
     // const isComplete = useDataStore((state) => state.isComplete)
 
- const user = useUserStore((state) => state.user)
+    const user = useUserStore((state) => state.user)
 
     if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
@@ -284,7 +284,7 @@ function GAuthRoute() {
 
     // const GAuth = useDataStore((state) => state.gauth)
 
-     const user = useUserStore((state) => state.user)
+    const user = useUserStore((state) => state.user)
 
     if (!user.role) {
         return <Navigate to="/accounts/login" replace />;
@@ -304,7 +304,7 @@ function RoleRoute({ allowedRoles }) {
 
     // const isComplete = useDataStore((state) => state.isComplete)
 
-     const user = useUserStore((state) => state.user)
+    const user = useUserStore((state) => state.user)
 
 
     if (!user.role) {
@@ -328,7 +328,7 @@ function RoleRoute({ allowedRoles }) {
 function ProtectedSignin() {
 
     // const role = useDataStore((state) => state.role)
-     const user = useUserStore((state) => state.user)
+    const user = useUserStore((state) => state.user)
     if (user.role === "USER") {
         return <Navigate to="/jobs" replace />;
     }
@@ -380,7 +380,8 @@ function AppRoutes() {
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
                             <Route path='/@me/chats' />
-                            <Route path='/@me/profile' />
+                            <Route path='/@me/profile' element={<UserProfilePage/>}/>
+                            <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/dashboard' />
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter />} />
@@ -390,9 +391,9 @@ function AppRoutes() {
                     </Route>
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<GAuthRoute/>}>
-                        <Route element={<UserLayout />}>
-                            <Route path="/LoginSettings" element={<LoginSettings />} />
-                        </Route>
+                            <Route element={<UserLayout />}>
+                                <Route path="/LoginSettings" element={<LoginSettings />} />
+                            </Route>
                         </Route>
                     </Route>
 
