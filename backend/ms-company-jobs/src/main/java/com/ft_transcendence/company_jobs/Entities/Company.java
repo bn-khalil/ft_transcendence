@@ -5,11 +5,15 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 public class Company extends BaseEntity {
+
+    @Column(name = "owner_id")
+    private UUID ownerId;
 
     private String name;
     @Column(columnDefinition = "TEXT")
@@ -31,15 +35,12 @@ public class Company extends BaseEntity {
     private List<String> photoUrls;
 
     @Column(nullable = false)
-    @JsonProperty("isComplete")
     private boolean isComplete = false;
 
-    @JsonProperty("isComplete")
     public boolean isComplete() {
         return isComplete;
     }
 
-    @JsonProperty("isComplete")
     public void setComplete(boolean isComplete) {
         this.isComplete = isComplete;
     }
