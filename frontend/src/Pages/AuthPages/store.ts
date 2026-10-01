@@ -5,11 +5,11 @@ const useUserStore = create(
 	persist(
 		(set) => ({
 			user: {
-				id: "",
+				// id: "",
 				username: "",
 				email: "",
 				role: "",
-				gauth: "",
+				gAuth: "",
 				firstname: "",
 				lastname: "",
 				gender: "",

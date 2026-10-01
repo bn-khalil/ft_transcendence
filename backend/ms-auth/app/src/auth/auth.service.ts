@@ -40,8 +40,8 @@ export class AuthService {
     else {
       const response = await firstValueFrom(
         this.httpService.post(
-          'http://ms-company:3000/linkcompany',
-          user.id,
+          'http://company-jobs-service:9001/api/v1/companies/init',
+          {"authId" : user.id},
         ),
       );
       return response.data;

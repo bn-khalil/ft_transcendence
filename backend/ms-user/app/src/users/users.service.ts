@@ -26,6 +26,7 @@ export class UsersService {
 
   async update(Data: UpdateDto) {
     const { id, ...data } = Data;
+    console.log("!!!!!!!!!!!!!!!!!!!!!" + data.location)
 
     await this.usersRepository.update({ userId: id }, data);
     return await this.usersRepository.update({ userId: id }, { isComplete: true });

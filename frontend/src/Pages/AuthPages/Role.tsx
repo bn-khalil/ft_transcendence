@@ -1,0 +1,69 @@
+import React, { useState } from 'react'
+import { getAuthProfile, updateUserRole } from '../../network/lib/auth';
+import useUserStore from './store';
+import { useNavigate } from 'react-router-dom';
+
+
+export default function Role() {
+	const [role, setRole] = useState('USER')
+	const setUserValue = useUserStore((state) => state.setUserValue)
+	let navigate = useNavigate();
+
+	const handleSubmit = () => {
+		updateUserRole({ role: role })
+			.then((response) => {
+				localStorage.setItem("token", response.data.token);
+			})
+			.catch((error) => {
+			})
+		getAuthProfile()
+			.then((response) => {
+				// setUserValue('id', response.data.id)
+				// setUserValue('username', response.data.username)
+				// setUserValue('email', response.data.email)
+				// setUserValue('gAuth', response.data.gAuth)
+				setUserValue('role', response.data.role)
+			})
+			.catch((error) => {
+			})
+		navigate("/dashboard");
+	}
+
+	return (
+		<div className='w-[100vw] h-[100vh] flex items-center justify-center flex-col gap-4'>
+			<div className="flex text-sm font-semibold gap-8">
+				<button
+					type="button"
+					value="USER"
+					onClick={(e) => setRole(e.target.value)}
+					className={`px-6 py-4 ${role === "USER"
+						? "bg-orange-400 text-white"
+						: "text-orange-400"
+						}`}
+				>
+					Job Seeker
+				</button>
+
+				<button
+					type="button"
+					value="COMPANY"
+					onClick={(e) => setRole(e.target.value)}
+					className={`px-6 py-4 ${role === "COMPANY"
+						? "bg-orange-400 text-white"
+						: "text-orange-400"
+						}`}
+				>
+					Company
+				</button>
+			</div>
+			<div className="flex justify-end py-4">
+				<button
+					onClick={() => handleSubmit()}
+					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+				>
+					Save
+				</button>
+			</div>
+		</div>
+	)
+}

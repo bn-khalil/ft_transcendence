@@ -19,7 +19,7 @@ export class Auth {
     {
       type: 'enum',
       enum: UserRole,
-      default: UserRole.USER,
+      default: null,
     }
   )
   role: string;
