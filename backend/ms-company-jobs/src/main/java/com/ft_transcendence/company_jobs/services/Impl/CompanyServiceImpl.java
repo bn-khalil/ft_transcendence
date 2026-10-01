@@ -148,6 +148,24 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    public String uploadImage(UUID companyId, MultipartFile file) {
+        try {
+            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(bucketName).object(objectKey)
+                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .contentType(file.getContentType()).build());
+
+            return publicMinioClient().getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
+                    .bucket(bucketName).object(objectKey).build());
+        } catch (Exception e) {
+            throw new RuntimeException("Upload failed: " + e.getMessage());
+        }
+    }
+
+    @Override
     public String uploadCompanyLogo(UUID companyId, MultipartFile file) {
         try {
             String objectKey = "company-logos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();

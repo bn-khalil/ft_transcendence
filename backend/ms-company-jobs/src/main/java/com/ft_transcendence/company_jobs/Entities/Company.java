@@ -35,15 +35,12 @@ public class Company extends BaseEntity {
     private List<String> photoUrls;
 
     @Column(nullable = false)
-    @JsonProperty("isComplete")
     private boolean isComplete = false;
 
-    @JsonProperty("isComplete")
     public boolean isComplete() {
         return isComplete;
     }
 
-    @JsonProperty("isComplete")
     public void setComplete(boolean isComplete) {
         this.isComplete = isComplete;
     }

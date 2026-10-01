@@ -21,7 +21,6 @@ public record CompanyResponseDto(
         String foundedDate,
         List<String> socialLinks,
         List<String> photoUrls,
-        @JsonProperty("isComplete")
         boolean isComplete,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
