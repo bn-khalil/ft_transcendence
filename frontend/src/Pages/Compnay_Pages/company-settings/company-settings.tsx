@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom"; 
 import OverviewTab from "./overview-tab";
 import { SocialLinksTab } from "./social-links-tab";
-import { API_BASE } from './constants';
+import { API_BASE, getAuthHeaders } from './constants';
 
 function CompanySettings() {
     let navigate = useNavigate();
@@ -35,7 +35,7 @@ function CompanySettings() {
         try {
             let res = await fetch(`${API_BASE}/${company.id}`, { 
                 method: 'PUT', 
-                headers: { 'Content-Type': 'application/json' }, 
+                headers: { 'Content-Type': 'application/json', ...getAuthHeaders() }, 
                 body: JSON.stringify(company) 
             });
             

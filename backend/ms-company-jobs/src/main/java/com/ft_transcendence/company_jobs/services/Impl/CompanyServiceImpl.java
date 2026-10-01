@@ -14,7 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -37,23 +39,80 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company getCompanyById(UUID id) {
-        return companyRepository.findById(id).get(); 
+        return companyRepository.findById(id).orElse(null); 
     }
 
     @Override
-    public Company getCurrentCompany() {
-        return companyRepository.findTopByOrderByUpdatedAtDesc()
-                .orElseGet(() -> companyRepository.save(new Company()));
+    public Company getCurrentCompany(UUID ownerId) {
+        if (ownerId != null) {
+            return companyRepository.findFirstByOwnerId(ownerId)
+                    .orElseGet(() -> initializeCompany(ownerId));
+        }
+
+        return companyRepository.findFirstByOwnerIdIsNull()
+                .or(() -> companyRepository.findTopByOrderByUpdatedAtDesc())
+                .orElse(null);
     }
 
     @Override
-    public Company createDraftCompany() {
-        return companyRepository.save(new Company());
+    public Company createCompany(CompanyUpdateDto dto, UUID ownerId) {
+        Company c = (ownerId != null)
+                ? companyRepository.findFirstByOwnerId(ownerId).orElseGet(Company::new)
+                : new Company();
+        if (ownerId != null) {
+            c.setOwnerId(ownerId);
+        }
+        c.setName(dto.name());
+        c.setDescription(dto.description());
+        c.setLogoUrl(dto.logoUrl());
+        c.setUrl(dto.url());
+        c.setBio(dto.bio());
+        c.setIndustry(dto.industry());
+        c.setEmployees(dto.employees());
+        c.setFoundedDate(dto.foundedDate());
+        c.setPhotoUrls(dto.photoUrls() != null ? new ArrayList<>(dto.photoUrls()) : new ArrayList<>());
+        c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
+        c.setComplete(true);
+        return companyRepository.save(c);
     }
 
     @Override
-    public Company createCompany(CompanyUpdateDto dto) {
+    public Company initializeCompany(UUID ownerId) {
+        if (ownerId != null) {
+            Optional<Company> existing = companyRepository.findFirstByOwnerId(ownerId);
+            if (existing.isPresent()) {
+                return existing.get();
+            }
+        }
+
         Company c = new Company();
+        c.setOwnerId(ownerId);
+        c.setName("");
+        c.setDescription("");
+        c.setLogoUrl("");
+        c.setUrl("");
+        c.setBio("");
+        c.setIndustry("");
+        c.setEmployees(null);
+        c.setFoundedDate(null);
+        c.setPhotoUrls(new ArrayList<>());
+        c.setSocialLinks(new ArrayList<>());
+        c.setComplete(false);
+        return companyRepository.save(c);
+    }
+
+
+    @Override
+    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto, UUID ownerId) {
+        Company c = companyRepository.findById(id).orElseGet(() -> {
+            if (ownerId != null) {
+                return companyRepository.findFirstByOwnerId(ownerId).orElseGet(Company::new);
+            }
+            return new Company();
+        });
+        if (ownerId != null && c.getOwnerId() == null) {
+            c.setOwnerId(ownerId);
+        }
         c.setName(dto.name());
         c.setDescription(dto.description());
         c.setLogoUrl(dto.logoUrl());
@@ -62,33 +121,12 @@ public class CompanyServiceImpl implements CompanyService {
         c.setIndustry(dto.industry());
         c.setEmployees(dto.employees());
         c.setFoundedDate(dto.foundedDate());
-        c.setPhotoUrls(dto.photoUrls());
-        c.setSocialLinks(dto.socialLinks());
+        c.setPhotoUrls(dto.photoUrls() != null ? new ArrayList<>(dto.photoUrls()) : new ArrayList<>());
+        c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
         c.setComplete(true);
         return companyRepository.save(c);
     }
 
-    @Override
-    public Company createCompany(Company company) {
-        return companyRepository.save(company);
-    }
-
-    @Override
-    public Company updateCompanyProfile(UUID id, CompanyUpdateDto dto) {
-        Company c = companyRepository.findById(id).get();
-        c.setName(dto.name());
-        c.setDescription(dto.description());
-        c.setLogoUrl(dto.logoUrl());
-        c.setUrl(dto.url());
-        c.setBio(dto.bio());
-        c.setIndustry(dto.industry());
-        c.setEmployees(dto.employees());
-        c.setFoundedDate(dto.foundedDate());
-        c.setPhotoUrls(dto.photoUrls());
-        c.setSocialLinks(dto.socialLinks());
-        c.setComplete(true);
-        return companyRepository.save(c);
-    }
 
     @Override
     public void hireEmployee(UUID companyId, UUID userId) {
@@ -107,6 +145,24 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public List<Member> getCompanyMembers(UUID companyId) {
         return memberRepository.findByCompanyId(companyId);
+    }
+
+    @Override
+    public String uploadImage(UUID companyId, MultipartFile file) {
+        try {
+            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(bucketName).object(objectKey)
+                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .contentType(file.getContentType()).build());
+
+            return publicMinioClient().getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
+                    .bucket(bucketName).object(objectKey).build());
+        } catch (Exception e) {
+            throw new RuntimeException("Upload failed: " + e.getMessage());
+        }
     }
 
     @Override

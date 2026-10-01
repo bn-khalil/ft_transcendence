@@ -28,6 +28,12 @@ export default function CompanyProfile() {
       .finally(function() { setLoading(false); });
   }, [id]);
 
+  useEffect(function() {
+    if (!id && layoutCompany) {
+      setCompany(layoutCompany);
+    }
+  }, [id, layoutCompany]);
+
   function formatUrl(u?: string) {
     return u ? (u.startsWith('http') ? u : `https://${u}`) : '';
   }

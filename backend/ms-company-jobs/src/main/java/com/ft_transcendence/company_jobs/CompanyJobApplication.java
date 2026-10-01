@@ -54,24 +54,9 @@ public class CompanyJobApplication {
 
 
            List<Company> existingCompanies = companyRepository.findAll();
-           Company activeCompany;
-
-           if (existingCompanies.isEmpty()) {
-               System.out.println("default company data...");
-               Company defaultCompany = new Company();
-               defaultCompany.setName("test");
-               defaultCompany.setDescription("description test");
-               defaultCompany.setIndustry("tech");
-               defaultCompany.setEmployees("1 - 50");
-               defaultCompany.setFoundedDate("2021-07-31");
-               activeCompany = companyService.createCompany(defaultCompany);
-           } else {
-               System.out.println("deja kayna");
-               activeCompany = existingCompanies.get(0);
-           }
-
-           System.out.println(activeCompany.getId());
-
+           Company activeCompany = existingCompanies.isEmpty()
+                   ? companyRepository.save(new Company())
+                   : existingCompanies.get(0);
 
           Faker fake = new Faker();
 
