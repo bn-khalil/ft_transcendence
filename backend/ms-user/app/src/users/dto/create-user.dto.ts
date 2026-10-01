@@ -1,6 +1,5 @@
-import { IsNotEmpty, Length, IsDate, IsEnum, Matches, ValidateNested, IsDateString, IsPhoneNumber } from "class-validator";
+import { IsNotEmpty, Length, IsDate, IsEnum, Matches, IsDateString } from "class-validator";
 import { UserGender } from "../gender.enum";
-import { Type } from "class-transformer";
 
 export class CreateUserDto 
 {
@@ -23,6 +22,12 @@ export class CreateUserDto
 	@IsNotEmpty()
 	@IsEnum(UserGender, {message: 'role must be MALE or FEMALE',})
 	gender: UserGender;
+
+	@IsNotEmpty()
+	headline: string
+
+	@IsNotEmpty()
+	location: string
 }
 
 export class UpdateDto 
@@ -49,4 +54,19 @@ export class UpdateDto
 	@IsNotEmpty()
 	@IsEnum(UserGender, {message: 'role must be MALE or FEMALE',})
 	gender: UserGender;
+
+	@IsNotEmpty()
+	headline: string
+
+	@IsNotEmpty()
+	location: string
+}
+
+export class AboutDto 
+{
+	@IsNotEmpty()
+	id: string;
+
+	@IsNotEmpty()
+	about: string;
 }

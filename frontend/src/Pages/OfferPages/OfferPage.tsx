@@ -1,7 +1,7 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Application, Offer, searchQueries } from '../../Services/Types';
+import type { Application, Offer, OfferDto, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
@@ -19,7 +19,7 @@ function OfferPage() {
     const state = useDataStore(state=> state);
 
 	const [offer, setOffer] = useState<Offer>();
-    const [offers, setOffers] = useState<Offer[]>();
+    const [offers, setOffers] = useState<OfferDto[]>();
     const [company, setCompany] = useState<CompanyData>()
     const [open, setOpen] = useState(false);
     const [isApplyed, setIsApplyed] = useState<boolean>(false);

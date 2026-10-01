@@ -36,6 +36,19 @@ export interface FilterSectionType{
     children: React.ReactNode
 }
 
+export interface OfferDto {
+  id: string;
+  offerTitle: string;
+  offerBio: string;
+  offerJobType: string;
+  offerCityName: string;
+  offerEndsAt: Date;
+  offerCategories: string[];
+  companyName: string,
+  companyLogo: string,
+  applicationsCount: number
+}
+
 export interface Offer {
   id: string;
   offerTitle: string;
@@ -50,6 +63,11 @@ export interface Offer {
   offerResponsibilities?: string[];
   offerRequirements: string[];
   companyId: string;
+}
+
+export interface OfferCardProps{
+  onClick: any,
+  offer:OfferDto
 }
 
 export interface CreateOffer {

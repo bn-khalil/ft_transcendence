@@ -5,7 +5,7 @@ import OfferCard from "../../Components/Common/OfferCard";
 import { ListFilter, X } from "lucide-react";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
-import { type ListOfferProps, type Offer, type Page, type searchQueries } from "../../Services/Types";
+import { type ListOfferProps, type Offer, type OfferDto, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
@@ -13,7 +13,7 @@ import PaginationComponent from "../../Components/Common/PaginationComponent";
 
 function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const [offers, setOffers] = useState<Offer[] | undefined>();
+    const [offers, setOffers] = useState<OfferDto[] | undefined>();
     const [page, setPage] = useState<Page>();
 	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
@@ -24,6 +24,8 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
       try {
         const response = await offersList(search);
         if (response && response.status == HttpStatusCode.Ok){
+          console.log("hello")
+          console.log(response.data)
           setOffers(response.data.content);
           setPage(response.data);
         }
@@ -96,7 +98,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>
-                  <span className="text-xs md:text-sm">Showing 75 results</span>
+                  <span className="text-xs md:text-sm">Showing {page?.totalItems } results</span>
                 </div>
                   <ListFilter className="md:hidden w-5 h-5 text-black cursor-pointer" onClick={() => setIsOpen(!isOpen)}/>
               </div>
