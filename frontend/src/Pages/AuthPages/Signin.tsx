@@ -6,15 +6,16 @@ import { FcGoogle } from "react-icons/fc";
 import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { getCompanyProfile } from "../../network/lib/company";
 
 
 const schema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(8, "Minimum 8 characters"),
+	email: z.string().email("Invalid email"),
+	password: z.string().min(8, "Minimum 8 characters"),
 });
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 	let navigate = useNavigate();
 	const setUserValue = useUserStore((state) => state.setUserValue)
 
@@ -24,32 +25,48 @@ export default function Signin() {
 				localStorage.setItem("token", response.data.token);
 				getAuthProfile()
 					.then((response) => {
-						setUserValue('id', response.data.id)
+						// setUserValue('id', response.data.id)
 						setUserValue('username', response.data.username)
 						setUserValue('email', response.data.email)
-						setUserValue('role', response.data.role)
 						setUserValue('gAuth', response.data.gAuth)
+						setUserValue('role', response.data.role)
 					})
 					.catch((error) => {
 					})
-				response.data.role == "USER" ?
-				getUserProfile()
-					.then((response) => {
-						setUserValue('isComplete', response.data.isComplete)
-						setUserValue('firstname', response.data.firstname)
-						setUserValue('lastname', response.data.lastname)
-						setUserValue('gender', response.data.gender)
-						setUserValue('date', response.data.date)
-						setUserValue('number', response.data.number)
-						setUserValue('image', response.data.image)
-					})
-					.catch((error) => {
-					})
-				: "getCompanyProfile"
-				navigate("/dashboard");
+				response.data.role == "USER"
+					?
+					getUserProfile()
+						.then((response) => {
+							setUserValue('firstname', response.data.firstname)
+							setUserValue('lastname', response.data.lastname)
+							setUserValue('gender', response.data.gender)
+							setUserValue('date', response.data.date)
+							setUserValue('number', response.data.number)
+							setUserValue('image', response.data.image)
+							setUserValue('isComplete', response.data.isComplete)
+						})
+						.catch((error) => {
+						})
+					:
+					getCompanyProfile()
+						.then((response) => {
+							setUserValue('isComplete', response.data.isComplete)
+							// console.log(response.data)
+							// setUserValue('firstname', response.data.firstname)
+							// setUserValue('lastname', response.data.lastname)
+							// setUserValue('gender', response.data.gender)
+							// setUserValue('date', response.data.date)
+							// setUserValue('number', response.data.number)
+							// setUserValue('image', response.data.image)
+							// setUserValue('isComplete', response.data.isComplete)
+						})
+						.catch((error) => {
+						})
+				// "getCompanyProfile"
+				navigate("/");
 			})
 			.catch((error) => {
-				setError("password", {message: error.response.data.message});
+				setError("password", { message: error.response.data.message });
 			})
 	}
 

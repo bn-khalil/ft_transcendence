@@ -18,10 +18,9 @@ export class CompanyController {
     const id = req.user.id;
     const response = await firstValueFrom(
       this.httpService.get(
-        `http://ms-company:3000/company/${id}`,
+        `http://company-jobs-service:9001/api/v1/companies/owner/${id}`,
       ),
     );
-
     return response.data;
   }
 

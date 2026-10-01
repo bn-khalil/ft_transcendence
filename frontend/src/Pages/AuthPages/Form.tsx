@@ -41,7 +41,7 @@ const schema = z.object({
 
 export default function Form() {
 	const user = useUserStore((state) => state.user)
-	const [userRole, setUserRole] = useState(user.role)
+	// const [userRole, setUserRole] = useState(user.role)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 	let navigate = useNavigate();
@@ -49,26 +49,26 @@ export default function Form() {
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
-				setUserValue('firstname', response.data.firstname)
-				setUserValue('lastname', response.data.lastname)
-				setUserValue('gender', response.data.gender)
-				setUserValue('date', response.data.date)
-				setUserValue('number', response.data.number)
+				// setUserValue('firstname', response.data.firstname)
+				// setUserValue('lastname', response.data.lastname)
+				// setUserValue('gender', response.data.gender)
+				// setUserValue('date', response.data.date)
+				// setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
-				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.isComplete)
+				// setUserValue('headline', response.data.headline)
+				// setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				setUserRole(response.data.role)
-			})
-			.catch((error) => {
-			})
+		// getAuthProfile()
+		// 	.then((response) => {
+		// 		setUserValue('role', response.data.role)
+		// 		setUserRole(response.data.role)
+		// 	})
+		// 	.catch((error) => {
+		// 	})
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -91,13 +91,13 @@ export default function Form() {
 			location: data.location,
 		})
 
-		updateUserRole({ role: userRole })
-			.then((response) => {
-				localStorage.setItem("token", response.data.token);
-			})
-			.catch((error) => {
-				setError("role", { message: error.response.data.message });
-			})
+		// updateUserRole({ role: userRole })
+		// 	.then((response) => {
+		// 		localStorage.setItem("token", response.data.token);
+		// 	})
+		// 	.catch((error) => {
+		// 		setError("role", { message: error.response.data.message });
+		// 	})
 
 		getUserProfile()
 			.then((response) => {
@@ -114,15 +114,15 @@ export default function Form() {
 			.catch((error) => {
 			})
 
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				setUserRole(response.data.role)
-			})
-			.catch((error) => {
-			})
+		// getAuthProfile()
+		// 	.then((response) => {
+		// 		setUserValue('role', response.data.role)
+		// 		setUserRole(response.data.role)
+		// 	})
+		// 	.catch((error) => {
+		// 	})
 
-		navigate("/dashboard");
+		// navigate("/dashboard");
 	}
 
 	return (
@@ -362,7 +362,7 @@ export default function Form() {
 				</section>
 
 				{/* Account Type */}
-				<section className="border-b border-gray-200 py-5">
+				{/* <section className="border-b border-gray-200 py-5">
 					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
 
 						<div>
@@ -373,9 +373,9 @@ export default function Form() {
 							<p className="mt-1 text-xs text-[#68748b]">
 								You can update your account type
 							</p>
-						</div>
+						</div> */}
 
-						<div className="space-y-5">
+						{/* <div className="space-y-5">
 
 							<label className="flex cursor-pointer items-start gap-3">
 								<input
@@ -415,9 +415,9 @@ export default function Form() {
 								</div>
 							</label>
 
-						</div>
-					</div>
-				</section>
+						</div> */}
+					{/* </div> */}
+				{/* </section> */}
 
 				{/* Save */}
 				<div className="flex justify-end py-4">

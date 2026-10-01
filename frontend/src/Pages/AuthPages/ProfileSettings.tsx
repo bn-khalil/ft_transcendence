@@ -40,7 +40,7 @@ const schema = z.object({
 
 export default function ProfileSettings() {
 	const user = useUserStore((state) => state.user)
-	const [userRole, setUserRole] = useState(user.role)
+	// const [userRole, setUserRole] = useState(user.role)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 
@@ -55,18 +55,18 @@ export default function ProfileSettings() {
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
 				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.isComplete)
+				setUserValue('location', response.data.location)
 			})
 			.catch((error) => {
 			})
 
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				setUserRole(response.data.role)
-			})
-			.catch((error) => {
-			})
+		// getAuthProfile()
+		// 	.then((response) => {
+		// 		setUserValue('role', response.data.role)
+		// 		setUserRole(response.data.role)
+		// 	})
+		// 	.catch((error) => {
+		// 	})
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -89,13 +89,13 @@ export default function ProfileSettings() {
 			location: data.location,
 		})
 
-		updateUserRole({ role: userRole })
-			.then((response) => {
-				localStorage.setItem("token", response.data.token);
-			})
-			.catch((error) => {
-				setError("role", { message: error.response.data.message });
-			})
+		// updateUserRole({ role: userRole })
+		// 	.then((response) => {
+		// 		localStorage.setItem("token", response.data.token);
+		// 	})
+		// 	.catch((error) => {
+		// 		setError("role", { message: error.response.data.message });
+		// 	})
 
 		getUserProfile()
 			.then((response) => {
@@ -107,18 +107,18 @@ export default function ProfileSettings() {
 				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
 				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.isComplete)
+				setUserValue('location', response.data.location)
 			})
 			.catch((error) => {
 			})
 
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				setUserRole(response.data.role)
-			})
-			.catch((error) => {
-			})
+		// getAuthProfile()
+		// 	.then((response) => {
+		// 		setUserValue('role', response.data.role)
+		// 		setUserRole(response.data.role)
+		// 	})
+		// 	.catch((error) => {
+		// 	})
 	}
 
 	return (
@@ -374,7 +374,7 @@ export default function ProfileSettings() {
 				</section>
 
 				{/* Account Type */}
-				<section className="border-b border-gray-200 py-5">
+				{/* <section className="border-b border-gray-200 py-5">
 					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
 
 						<div>
@@ -429,7 +429,7 @@ export default function ProfileSettings() {
 
 						</div>
 					</div>
-				</section>
+				</section> */}
 
 				{/* Save */}
 				<div className="flex justify-end py-4">
