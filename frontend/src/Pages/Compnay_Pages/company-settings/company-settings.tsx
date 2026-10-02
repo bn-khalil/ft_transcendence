@@ -33,11 +33,7 @@ function CompanySettings() {
         setSaving(true);
 
         try {
-            let res = await fetch(`${API_BASE}/${company.id}`, { 
-                method: 'PUT', 
-                headers: { 'Content-Type': 'application/json', ...getAuthHeaders() }, 
-                body: JSON.stringify(company) 
-            });
+            let res = await fetch(`${API_BASE}/${company.id}`) 
             
             let savedData = res.ok ? await res.json() : null;
             
