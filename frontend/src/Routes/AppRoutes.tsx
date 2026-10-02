@@ -4,7 +4,7 @@
 // // import PageNotFound from '../Pages/PageNotFound.tsx';
 // import MainLayoutNavbar from '../Components/Layout/MainLayoutNavbar.tsx';
 // import OfferPage from '../Pages/OfferPages/OfferPage.tsx';
-// import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
+import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
 // import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
 // import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/companyOnboarding.tsx';
 // import { CompanyGuard } from '../Pages/Compnay_Pages/company-settings/company-guard.tsx';
@@ -296,8 +296,8 @@ function RoleRoute({ allowedRoles }) {
         return <Navigate to="/role" replace />;
     }
 
-    if (!user.isComplete && user.role == "COMPANY")
-        return <Navigate to="/company/onboarding " replace />;
+  //if (!user.isComplete && user.role == "COMPANY")
+//	return <Navigate to="/company/profile" replace />;
 
     if (!user.isComplete && user.role == "USER")
         return <Navigate to="/form" replace />;
@@ -390,12 +390,11 @@ function AppRoutes() {
                             <Route path='/company/offers' element={<ListCompanyPage />} />
                             <Route path='/company/dashboard' />
                             <Route path='/company/chats' />
-                            <Route path='/company/profile' />
-                            {/* <Route path='/company/settings' element={<CompanySettings />} /> */}
+                            {/*<Route path='/company/settings' element={<CompanySettings/>} />*/}
+			    <Route path='/company/settings' element={<CompanySettings />} />
                             <Route path='/company/help-center' element={<HelpCenter />} />
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                             <Route path='/company/offer/create' element={<CreateOfferPage />} />
-                            {/* <Route path='/company/onboarding' element={<CompanyOnboarding />} /> */}
                             <Route path='/company/profile' element={<CompanyProfile />} />
                         </Route>
                     </Route>
