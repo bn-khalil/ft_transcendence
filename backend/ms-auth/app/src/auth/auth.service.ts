@@ -74,7 +74,8 @@ export class AuthService {
     const user = await this.authRepository.findOneBy({ id: emailDto.id });
     if (user && user.gAuth)
       throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
-    return await this.authRepository.update(emailDto.id, { email: emailDto.email });
+    await this.authRepository.update(emailDto.id, { email: emailDto.email });
+    return await this.authRepository.findOneBy({ id: emailDto.id });
   }
 
   async updateRole(roleDto: RoleDto) {

@@ -72,15 +72,20 @@ export default function Form() {
 			headline: data.headline,
 			location: data.location,
 		})
-
-		getUserProfile()
 			.then((response) => {
+				setUserValue('firstname', response.data.firstname)
+				setUserValue('lastname', response.data.lastname)
+				setUserValue('gender', response.data.gender)
+				setUserValue('date', response.data.date)
+				setUserValue('number', response.data.number)
+				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
+				setUserValue('headline', response.data.headline)
+				setUserValue('location', response.data.location)
+				navigate("/dashboard");
 			})
 			.catch((error) => {
 			})
-
-		navigate("/dashboard");
 	}
 
 	return (

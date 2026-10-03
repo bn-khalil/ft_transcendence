@@ -29,13 +29,13 @@ import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-set
 function RoleRoute({ allowedRoles }) {
     const user = useUserStore((state) => state.user)
 
-    if (!user.isComplete && user.role == "COMPANY")
-        return <Navigate to="/company/onboarding" replace />;
+    // if (!user.isComplete && user.role == "COMPANY")
+    //     return <Navigate to="/company/onboarding" replace />;
 
-    if (!user.isComplete && user.role == "USER")
-        return <Navigate to="/form" replace />;
+    // if (!user.isComplete && user.role == "USER")
+    //     return <Navigate to="/form" replace />;
 
-    if (!allowedRoles.includes(user.role)) {
+    if (!user.isComplete || !allowedRoles.includes(user.role)) {
         return <Navigate to="/unauthorized" replace />;
     }
 

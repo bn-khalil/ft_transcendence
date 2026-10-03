@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { getAuthProfile, updateUserRole } from '../../network/lib/auth';
 import useUserStore from './store';
 import { useNavigate } from 'react-router-dom';
+import { getCompanyProfile } from '../../network/lib/company';
+import { getUserProfile } from '../../network/lib/user';
 
 
 export default function Role() {
@@ -19,9 +21,26 @@ export default function Role() {
 		getAuthProfile()
 			.then((response) => {
 				setUserValue('role', response.data.role)
-				if (response.data.role == "USER")
-					navigate("/dashboard");
-				navigate("/company/dashboard")
+				response.data.role == "USER"
+					? getUserProfile()
+						.then((response) => {
+							setUserValue('isComplete', response.data.isComplete)
+							console.log(response.data.isComplete);
+							if (response.data.isComplete == false)
+								navigate("/form")
+							else
+								navigate("/dashboard")
+						})
+						.catch((error) => {
+						})
+					: getCompanyProfile()
+						.then((response) => {
+							setUserValue('isComplete', response.data.isComplete)
+							if (response.data.isComplete == false)
+								navigate("/company/onboarding")
+							else
+								navigate("/company/dashboard")
+						})
 			})
 			.catch((error) => {
 			})

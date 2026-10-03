@@ -38,7 +38,6 @@ export class UsersController {
   update(@Body() Data: any, @Req() req) {
     try {
       const id = req.user.id;
-      console.log("g!!!!!!!!!!!!!!!!", Data.location)
       return firstValueFrom(this.client.send({ cmd: 'update' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
