@@ -17,9 +17,6 @@ export default function Gettoken() {
 		localStorage.setItem('token', token);
 		getAuthProfile()
 			.then((response) => {
-				setUserValue('id', response.data.id)
-				setUserValue('username', response.data.username)
-				setUserValue('email', response.data.email)
 				setUserValue('role', response.data.role)
 				setUserValue('gAuth', response.data.gAuth)
 			})
@@ -28,16 +25,10 @@ export default function Gettoken() {
 		getUserProfile()
 			.then((response) => {
 				setUserValue('isComplete', response.data.isComplete)
-				setUserValue('firstname', response.data.firstname)
-				setUserValue('lastname', response.data.lastname)
-				setUserValue('gender', response.data.gender)
-				setUserValue('date', response.data.date)
-				setUserValue('number', response.data.number)
-				setUserValue('image', response.data.image)
 			})
 			.catch((error) => {
 			})
-		navigate("/settings");
+		navigate("/role");
 	}, []);
 	return (
 		<></>

@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { Link } from "react-router-dom";
 import useUserStore from "./store";
@@ -40,7 +39,6 @@ const schema = z.object({
 
 export default function ProfileSettings() {
 	const user = useUserStore((state) => state.user)
-	// const [userRole, setUserRole] = useState(user.role)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 
@@ -59,14 +57,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-
-		// getAuthProfile()
-		// 	.then((response) => {
-		// 		setUserValue('role', response.data.role)
-		// 		setUserRole(response.data.role)
-		// 	})
-		// 	.catch((error) => {
-		// 	})
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -89,14 +79,6 @@ export default function ProfileSettings() {
 			location: data.location,
 		})
 
-		// updateUserRole({ role: userRole })
-		// 	.then((response) => {
-		// 		localStorage.setItem("token", response.data.token);
-		// 	})
-		// 	.catch((error) => {
-		// 		setError("role", { message: error.response.data.message });
-		// 	})
-
 		getUserProfile()
 			.then((response) => {
 				setUserValue('firstname', response.data.firstname)
@@ -111,14 +93,6 @@ export default function ProfileSettings() {
 			})
 			.catch((error) => {
 			})
-
-		// getAuthProfile()
-		// 	.then((response) => {
-		// 		setUserValue('role', response.data.role)
-		// 		setUserRole(response.data.role)
-		// 	})
-		// 	.catch((error) => {
-		// 	})
 	}
 
 	return (
@@ -372,64 +346,6 @@ export default function ProfileSettings() {
 						</div>
 					</div>
 				</section>
-
-				{/* Account Type */}
-				{/* <section className="border-b border-gray-200 py-5">
-					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-
-						<div>
-							<h2 className="text-sm font-semibold text-[#27324a]">
-								Account Type
-							</h2>
-
-							<p className="mt-1 text-xs text-[#68748b]">
-								You can update your account type
-							</p>
-						</div>
-
-						<div className="space-y-5">
-
-							<label className="flex cursor-pointer items-start gap-3">
-								<input
-									type="radio"
-									value="USER"
-									checked={userRole === "USER"}
-									onChange={(e) => setUserRole(e.target.value)}
-									className="mt-0.5 h-4 w-4 accent-orange-400"
-								/>
-
-								<div>
-									<p className="text-xs font-semibold text-[#27324a]">
-										Job Seeker
-									</p>
-									<p className="mt-0.5 text-xs text-gray-500">
-										Looking for a job
-									</p>
-								</div>
-							</label>
-
-							<label className="flex cursor-pointer items-start gap-3">
-								<input
-									type="radio"
-									value="COMPANY"
-									checked={userRole === "COMPANY"}
-									onChange={(e) => setUserRole(e.target.value)}
-									className="mt-0.5 h-4 w-4 accent-orange-400"
-								/>
-
-								<div>
-									<p className="text-xs font-semibold text-[#27324a]">
-										Employer
-									</p>
-									<p className="mt-0.5 text-xs text-gray-500">
-										Hiring, sourcing candidates, or posting jobs
-									</p>
-								</div>
-							</label>
-
-						</div>
-					</div>
-				</section> */}
 
 				{/* Save */}
 				<div className="flex justify-end py-4">

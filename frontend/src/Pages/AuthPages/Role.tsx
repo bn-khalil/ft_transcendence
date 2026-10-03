@@ -18,15 +18,13 @@ export default function Role() {
 			})
 		getAuthProfile()
 			.then((response) => {
-				// setUserValue('id', response.data.id)
-				// setUserValue('username', response.data.username)
-				// setUserValue('email', response.data.email)
-				// setUserValue('gAuth', response.data.gAuth)
 				setUserValue('role', response.data.role)
+				if (response.data.role == "USER")
+					navigate("/dashboard");
+				navigate("/company/dashboard")
 			})
 			.catch((error) => {
 			})
-		navigate("/dashboard");
 	}
 
 	return (
