@@ -25,45 +25,29 @@ export default function Signin() {
 				localStorage.setItem("token", response.data.token);
 				getAuthProfile()
 					.then((response) => {
-						// setUserValue('id', response.data.id)
-						setUserValue('username', response.data.username)
-						setUserValue('email', response.data.email)
-						setUserValue('gAuth', response.data.gAuth)
 						setUserValue('role', response.data.role)
+						response.data.role == "USER"
+							? getUserProfile()
+								.then((response) => {
+									setUserValue('isComplete', response.data.isComplete)
+									if (response.data.isComplete == false)
+										navigate("/form")
+									navigate("/dashboard")
+								})
+								.catch((error) => {
+								})
+							: getCompanyProfile()
+								.then((response) => {
+									setUserValue('isComplete', response.data.isComplete)
+									if (response.data.isComplete == false)
+										navigate("/company/onboarding")
+									navigate("/company/dashboard")
+								})
+								.catch((error) => {
+								})
 					})
 					.catch((error) => {
 					})
-				response.data.role == "USER"
-					?
-					getUserProfile()
-						.then((response) => {
-							setUserValue('firstname', response.data.firstname)
-							setUserValue('lastname', response.data.lastname)
-							setUserValue('gender', response.data.gender)
-							setUserValue('date', response.data.date)
-							setUserValue('number', response.data.number)
-							setUserValue('image', response.data.image)
-							setUserValue('isComplete', response.data.isComplete)
-						})
-						.catch((error) => {
-						})
-					:
-					getCompanyProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							// console.log(response.data)
-							// setUserValue('firstname', response.data.firstname)
-							// setUserValue('lastname', response.data.lastname)
-							// setUserValue('gender', response.data.gender)
-							// setUserValue('date', response.data.date)
-							// setUserValue('number', response.data.number)
-							// setUserValue('image', response.data.image)
-							// setUserValue('isComplete', response.data.isComplete)
-						})
-						.catch((error) => {
-						})
-				// "getCompanyProfile"
-				navigate("/");
 			})
 			.catch((error) => {
 				setError("password", { message: error.response.data.message });

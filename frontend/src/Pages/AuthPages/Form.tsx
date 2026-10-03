@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { useNavigate } from "react-router-dom";
 import useUserStore from "./store";
@@ -41,7 +40,6 @@ const schema = z.object({
 
 export default function Form() {
 	const user = useUserStore((state) => state.user)
-	// const [userRole, setUserRole] = useState(user.role)
 	const setUserValue = useUserStore((state) => state.setUserValue)
 	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 	let navigate = useNavigate();
@@ -49,26 +47,10 @@ export default function Form() {
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
-				// setUserValue('firstname', response.data.firstname)
-				// setUserValue('lastname', response.data.lastname)
-				// setUserValue('gender', response.data.gender)
-				// setUserValue('date', response.data.date)
-				// setUserValue('number', response.data.number)
 				setUserValue('image', response.data.image)
-				setUserValue('isComplete', response.data.isComplete)
-				// setUserValue('headline', response.data.headline)
-				// setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
-
-		// getAuthProfile()
-		// 	.then((response) => {
-		// 		setUserValue('role', response.data.role)
-		// 		setUserRole(response.data.role)
-		// 	})
-		// 	.catch((error) => {
-		// 	})
 	}, []);
 
 	const onSubmit = (data: any) => {
@@ -91,38 +73,14 @@ export default function Form() {
 			location: data.location,
 		})
 
-		// updateUserRole({ role: userRole })
-		// 	.then((response) => {
-		// 		localStorage.setItem("token", response.data.token);
-		// 	})
-		// 	.catch((error) => {
-		// 		setError("role", { message: error.response.data.message });
-		// 	})
-
 		getUserProfile()
 			.then((response) => {
-				setUserValue('firstname', response.data.firstname)
-				setUserValue('lastname', response.data.lastname)
-				setUserValue('gender', response.data.gender)
-				setUserValue('date', response.data.date)
-				setUserValue('number', response.data.number)
-				setUserValue('image', response.data.image)
 				setUserValue('isComplete', response.data.isComplete)
-				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.isComplete)
 			})
 			.catch((error) => {
 			})
 
-		// getAuthProfile()
-		// 	.then((response) => {
-		// 		setUserValue('role', response.data.role)
-		// 		setUserRole(response.data.role)
-		// 	})
-		// 	.catch((error) => {
-		// 	})
-
-		// navigate("/dashboard");
+		navigate("/dashboard");
 	}
 
 	return (
@@ -360,64 +318,6 @@ export default function Form() {
 						</div>
 					</div>
 				</section>
-
-				{/* Account Type */}
-				{/* <section className="border-b border-gray-200 py-5">
-					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-
-						<div>
-							<h2 className="text-sm font-semibold text-[#27324a]">
-								Account Type
-							</h2>
-
-							<p className="mt-1 text-xs text-[#68748b]">
-								You can update your account type
-							</p>
-						</div> */}
-
-						{/* <div className="space-y-5">
-
-							<label className="flex cursor-pointer items-start gap-3">
-								<input
-									type="radio"
-									value="USER"
-									checked={userRole === "USER"}
-									onChange={(e) => setUserRole(e.target.value)}
-									className="mt-0.5 h-4 w-4 accent-orange-400"
-								/>
-
-								<div>
-									<p className="text-xs font-semibold text-[#27324a]">
-										Job Seeker
-									</p>
-									<p className="mt-0.5 text-xs text-gray-500">
-										Looking for a job
-									</p>
-								</div>
-							</label>
-
-							<label className="flex cursor-pointer items-start gap-3">
-								<input
-									type="radio"
-									value="COMPANY"
-									checked={userRole === "COMPANY"}
-									onChange={(e) => setUserRole(e.target.value)}
-									className="mt-0.5 h-4 w-4 accent-orange-400"
-								/>
-
-								<div>
-									<p className="text-xs font-semibold text-[#27324a]">
-										Employer
-									</p>
-									<p className="mt-0.5 text-xs text-gray-500">
-										Hiring, sourcing candidates, or posting jobs
-									</p>
-								</div>
-							</label>
-
-						</div> */}
-					{/* </div> */}
-				{/* </section> */}
 
 				{/* Save */}
 				<div className="flex justify-end py-4">
