@@ -54,6 +54,7 @@ export class AuthService {
   }
 
   async remove(id: string) {
+    firstValueFrom(this.client.send({ cmd: 'remove' }, id));
     return await this.authRepository.delete({ id });
   }
 

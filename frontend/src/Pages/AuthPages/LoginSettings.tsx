@@ -12,7 +12,7 @@ export default function LoginSettings() {
 
 	const [show, setShow] = useState(false);
 
-	function removeUser() {
+	function removeUser () {
 		deleteUser()
 			.then((response) => {
 				localStorage.removeItem("token");
