@@ -26,16 +26,17 @@ export class UsersService {
 
   async update(Data: UpdateDto) {
     const { id, ...data } = Data;
-    console.log("!!!!!!!!!!!!!!!!!!!!!" + data.location)
 
     await this.usersRepository.update({ userId: id }, data);
-    return await this.usersRepository.update({ userId: id }, { isComplete: true });
+    await this.usersRepository.update({ userId: id }, { isComplete: true });
+    return await this.profile(id)
   }
 
   async upload(id: string, file: Express.Multer.File) {
     await this.usersRepository.update({ userId: id }, { image: file.filename })
+    return await this.profile(id)
 
-    return { message: 'File uploaded successfully', filePath: file.path };
+    // return { message: 'File uploaded successfully', filePath: file.path };
   }
 
   async updateAbout(aboutDto: AboutDto) {

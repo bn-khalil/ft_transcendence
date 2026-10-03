@@ -12,7 +12,7 @@ const schema = z.object({
 export default function UpdateEmail() {
   const setUserValue = useUserStore((state) => state.setUserValue)
   const user = useUserStore((state) => state.user)
-  const { register, formState: { errors }, handleSubmit } = useForm({resolver: zodResolver(schema),})
+  const { register, formState: { errors }, handleSubmit } = useForm({ resolver: zodResolver(schema), })
 
   useEffect(() => {
     getAuthProfile()
@@ -25,12 +25,6 @@ export default function UpdateEmail() {
 
   const onSubmit = (data: any) => {
     updateUserEmail({ email: data.email })
-      .then((response) => {
-      })
-      .catch((error) => {
-      })
-
-    getAuthProfile()
       .then((response) => {
         setUserValue('email', response.data.email)
       })

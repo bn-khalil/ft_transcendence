@@ -30,9 +30,11 @@ export default function Signin() {
 							? getUserProfile()
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
+									console.log(response.data.isComplete);
 									if (response.data.isComplete == false)
 										navigate("/form")
-									navigate("/dashboard")
+									else
+										navigate("/dashboard")
 								})
 								.catch((error) => {
 								})
@@ -41,7 +43,8 @@ export default function Signin() {
 									setUserValue('isComplete', response.data.isComplete)
 									if (response.data.isComplete == false)
 										navigate("/company/onboarding")
-									navigate("/company/dashboard")
+									else
+										navigate("/company/dashboard")
 								})
 								.catch((error) => {
 								})

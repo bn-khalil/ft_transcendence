@@ -78,8 +78,6 @@ export default function ProfileSettings() {
 			headline: data.headline,
 			location: data.location,
 		})
-
-		getUserProfile()
 			.then((response) => {
 				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
