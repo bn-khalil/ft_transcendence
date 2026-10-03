@@ -30,7 +30,6 @@ export default function Signin() {
 							? getUserProfile()
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
-									console.log(response.data.isComplete);
 									if (response.data.isComplete == false)
 										navigate("/form")
 									else
