@@ -102,6 +102,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public String uploadImage(UUID companyId, MultipartFile file) {
         try {
+            ensureBucketExists();
             String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
 
             minioClient.putObject(PutObjectArgs.builder()
@@ -120,6 +121,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public String uploadCompanyLogo(UUID companyId, MultipartFile file) {
         try {
+            ensureBucketExists();
             String objectKey = "company-logos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
             
             minioClient.putObject(PutObjectArgs.builder()
@@ -145,6 +147,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public String uploadCompanyPhoto(UUID companyId, MultipartFile file) {
         try {
+            ensureBucketExists();
             String objectKey = "company-photos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
             
             minioClient.putObject(PutObjectArgs.builder()
@@ -160,8 +163,19 @@ public class CompanyServiceImpl implements CompanyService {
         }
     }
 
+    private void ensureBucketExists() {
+        try {
+            if (!minioClient.bucketExists(io.minio.BucketExistsArgs.builder().bucket(bucketName).build())) {
+                minioClient.makeBucket(io.minio.MakeBucketArgs.builder().bucket(bucketName).build());
+            }
+        } catch (Exception e) {
+            System.err.println(">>> ensureBucketExists error: " + e.getMessage());
+        }
+    }
+
     private MinioClient publicMinioClient() {
         return MinioClient.builder().endpoint(publicUrl)
+                .region("us-east-1")
                 .credentials(minioAccessKey, minioSecretKey).build();
     }
 }
