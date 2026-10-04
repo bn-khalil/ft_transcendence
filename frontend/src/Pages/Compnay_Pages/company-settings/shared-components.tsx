@@ -8,7 +8,7 @@ export const SectionHeader = ({ title, subtitle }) => (
   </div>
 );
 
-export const TextField = ({ label, value = '', onChange, placeholder, type = 'text' }) => (
+export const TextField = ({ label, value = '', onChange, placeholder, type = 'text', error }) => (
   <div className="mb-6">
     {label && <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>}
     <input
@@ -16,30 +16,31 @@ export const TextField = ({ label, value = '', onChange, placeholder, type = 'te
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full border border-gray-300  px-4 py-3 text-sm text-gray-700 outline-none focus:outline-none focus:ring-0 placeholder-gray-400"
+      className={`w-full border ${error ? 'border-red-500' : 'border-gray-300'} px-4 py-3 text-sm text-gray-700 outline-none focus:outline-none focus:ring-0 placeholder-gray-400`}
     />
+    {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
   </div>
 );
 
-export const SelectField = ({ label, value = '', onChange, options = [] }) => (
+export const SelectField = ({ label, value = '', onChange, options = [], error }) => (
   <div className="mb-6 w-full">
     {label && <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>}
     <div className="relative">
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-gray-300  px-4 py-3 text-sm text-gray-700 appearance-none bg-white outline-none focus:outline-none focus:ring-0"
+        className={`w-full border ${error ? 'border-red-500' : 'border-gray-300'} px-4 py-3 text-sm text-gray-700 appearance-none bg-white outline-none focus:outline-none focus:ring-0`}
       >
-        {label && <option value="">Select {label}</option>}
-        {options.map((opt) => {
-          const val = typeof opt === 'object' ? opt.value : opt;
-          const text = typeof opt === 'object' ? opt.label : opt;
-          return <option key={val} value={val}>{text}</option>;
-        })}
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
       </select>
       <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
         <Icon.ChevronDown />
       </div>
     </div>
+    {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
   </div>
 );

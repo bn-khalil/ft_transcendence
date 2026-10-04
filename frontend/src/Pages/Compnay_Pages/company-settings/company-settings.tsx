@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom"; 
 import OverviewTab from "./overview-tab";
 import { SocialLinksTab } from "./social-links-tab";
-import { API_BASE } from './constants';
+import { API_BASE, validateCompanyProfile } from './constants';
 
 function CompanySettings() {
     let navigate = useNavigate();
@@ -15,10 +15,15 @@ function CompanySettings() {
     let [activeTab, setActiveTab] = useState('Overview'); 
     let [company, setCompany] = useState(parentCompany || {});
     let [saving, setSaving] = useState(false);
+    let [showErrors, setShowErrors] = useState(false);
 
     useEffect(function() {
         if (parentCompany) {
-            setCompany(parentCompany);
+            setCompany({
+                ...parentCompany,
+                employees: parentCompany.employees || '1 - 50',
+                industry: parentCompany.industry || 'Technology',
+            });
         }
     }, [parentCompany]);
 
@@ -28,8 +33,15 @@ function CompanySettings() {
         });
     }
 
+    let { isComplete, errors } = validateCompanyProfile(company);
+
     async function handleSave() {
         if (!company.id) return;
+        if (!isComplete) {
+            setShowErrors(true);
+            return;
+        }
+
         setSaving(true);
 
         try {
@@ -53,6 +65,13 @@ function CompanySettings() {
         setSaving(false);
     }
 
+    function handleLogout() {
+        localStorage.removeItem('token');
+        navigate('/', { replace: true });
+    }
+
+    let activeErrors = showErrors ? errors : {};
+
     return (
         <div className="max-w-5xl py-7 px-7">
             
@@ -72,9 +91,9 @@ function CompanySettings() {
             </div>
 
             {activeTab === 'Overview' ? (
-                <OverviewTab data={company} onChange={handleChange} onSave={handleSave} saving={saving} />
+                <OverviewTab data={company} onChange={handleChange} onSave={handleSave} onLogout={handleLogout} saving={saving} errors={activeErrors} />
             ) : (
-                <SocialLinksTab data={company} onChange={handleChange} onSave={handleSave} saving={saving} />
+                <SocialLinksTab data={company} onChange={handleChange} onSave={handleSave} onLogout={handleLogout} saving={saving} errors={activeErrors} />
             )}
 
         </div>

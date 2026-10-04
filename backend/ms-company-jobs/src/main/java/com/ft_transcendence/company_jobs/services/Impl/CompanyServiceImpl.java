@@ -2,9 +2,7 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Member;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
-import com.ft_transcendence.company_jobs.repositories.MemberRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
@@ -23,7 +21,6 @@ import java.util.UUID;
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
-    private final MemberRepository memberRepository;
     private final MinioClient minioClient;
 
     @Value("${minio.bucket-name}") private String bucketName;
@@ -31,9 +28,8 @@ public class CompanyServiceImpl implements CompanyService {
     @Value("${minio.access-key}") private String minioAccessKey;
     @Value("${minio.secret-key}") private String minioSecretKey;
 
-    public CompanyServiceImpl(CompanyRepository cRepo, MemberRepository mRepo, MinioClient minio) {
+    public CompanyServiceImpl(CompanyRepository cRepo, MinioClient minio) {
         this.companyRepository = cRepo;
-        this.memberRepository = mRepo;
         this.minioClient = minio;
     }
 
@@ -50,28 +46,6 @@ public class CompanyServiceImpl implements CompanyService {
         }
 
         return null;
-    }
-
-    @Override
-    public Company createCompany(CompanyUpdateDto dto, UUID ownerId) {
-        Company c = (ownerId != null)
-                ? companyRepository.findFirstByOwnerId(ownerId).orElseGet(Company::new)
-                : new Company();
-        if (ownerId != null) {
-            c.setOwnerId(ownerId);
-        }
-        c.setName(dto.name());
-        c.setDescription(dto.description());
-        c.setLogoUrl(dto.logoUrl());
-        c.setUrl(dto.url());
-        c.setBio(dto.bio());
-        c.setIndustry(dto.industry());
-        c.setEmployees(dto.employees());
-        c.setFoundedDate(dto.foundedDate());
-        c.setPhotoUrls(dto.photoUrls() != null ? new ArrayList<>(dto.photoUrls()) : new ArrayList<>());
-        c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
-        c.setComplete(true);
-        return companyRepository.save(c);
     }
 
     @Override
@@ -123,26 +97,6 @@ public class CompanyServiceImpl implements CompanyService {
         c.setSocialLinks(dto.socialLinks() != null ? new ArrayList<>(dto.socialLinks()) : new ArrayList<>());
         c.setComplete(true);
         return companyRepository.save(c);
-    }
-
-
-    @Override
-    public void hireEmployee(UUID companyId, UUID userId) {
-        Member m = new Member();
-        m.setCompany(companyRepository.findById(companyId).get());
-        m.setUserId(userId);
-        memberRepository.save(m);
-    }
-
-    @Override
-    public void fireEmployee(UUID companyId, UUID userId) {
-        Member m = memberRepository.findByCompanyIdAndUserId(companyId, userId).get();
-        memberRepository.delete(m);
-    }
-
-    @Override
-    public List<Member> getCompanyMembers(UUID companyId) {
-        return memberRepository.findByCompanyId(companyId);
     }
 
     @Override

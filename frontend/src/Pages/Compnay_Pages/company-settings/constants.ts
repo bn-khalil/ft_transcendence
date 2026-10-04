@@ -28,14 +28,16 @@ export const MONTH_OPTIONS = [
   { value: '11', label: 'November' }, { value: '12', label: 'December' },
 ];
 
-export const DAY_OPTIONS = Array.from({ length: 31 }, function(_, i) {
-  return { value: String(i + 1), label: String(i + 1) };
-});
+export const DAY_OPTIONS = [];
+for (let i = 1; i <= 31; i++) {
+  DAY_OPTIONS.push({ value: String(i), label: String(i) });
+}
 
-export const YEAR_OPTIONS = Array.from({ length: 50 }, function(_, i) {
-  let year = new Date().getFullYear() - i;
-  return { value: String(year), label: String(year) };
-});
+export const YEAR_OPTIONS = [];
+const currentYear = new Date().getFullYear();
+for (let y = currentYear; y >= currentYear - 50; y--) {
+  YEAR_OPTIONS.push({ value: String(y), label: String(y) });
+}
 
 export const SOCIAL_PLATFORMS = [
   { key: 'instagram', label: 'Instagram', placeholder: 'https://www.instagram.com/company/', index: 0 },
@@ -45,40 +47,40 @@ export const SOCIAL_PLATFORMS = [
   { key: 'youtube', label: 'Youtube', placeholder: 'Enter your youtube address', index: 4 },
 ];
 
+import z from 'zod';
+
+export const companySchema = z.object({
+  name: z.string().trim().min(1, 'Company Name is required'),
+  url: z.string().trim().min(1, 'Website URL is required'),
+  logoUrl: z.string().trim().min(1, 'Company Logo is required'),
+  industry: z.string().trim().min(1, 'Industry is required'),
+  employees: z.string().trim().min(1, 'Company Size is required'),
+  foundedDate: z.string().trim().min(1, 'Founded Date is required'),
+  description: z.string().trim().min(1, 'Description is required'),
+  photoUrls: z.array(z.string().trim().min(1, 'Photo is required')).length(3, '3 workplace photos required'),
+  socialLinks: z.array(z.string().trim().min(1, 'Link is required')).length(5, '5 social links required'),
+});
+
 export function validateCompanyProfile(company) {
-  let missing = [];
-  
-  if (!company?.name?.trim()) missing.push('Company Name');
-  if (!company?.logoUrl?.trim()) missing.push('Company Logo');
-  if (!company?.url?.trim()) missing.push('Website URL');
-  if (!company?.industry?.trim()) missing.push('Industry');
-  if (!company?.employees?.trim()) missing.push('Company Size');
-  if (!company?.foundedDate?.trim()) missing.push('Date Founded');
-  if (!company?.description?.trim()) missing.push('Description');
-
-  let photos = (company?.photoUrls || []).filter(function(p) {
-    return p && typeof p === 'string' && p.trim() !== '';
-  });
-
-  if (photos.length !== 3) {
-    missing.push(`Office Photos (${photos.length}/3 uploaded)`);
+  if (!company || !company.id) {
+    return { isComplete: false, errors: {} };
   }
 
-  let socials = (company?.socialLinks || []).filter(function(s) {
-    return s && typeof s === 'string' && s.trim() !== '';
-  });
-
-  if (socials.length !== 5) {
-    missing.push(`Social Links (${socials.length}/5 provided)`);
+  const result = companySchema.safeParse(company);
+  if (result.success) {
+    return { isComplete: true, errors: {} };
   }
 
-  return {
-    isComplete: missing.length === 0,
-    missingFields: missing,
-  };
+  const errors = {};
+  for (const issue of result.error.issues) {
+    const field = issue.path[0];
+    if (!errors[field]) {
+      errors[field] = issue.message;
+    }
+  }
+  return { isComplete: false, errors };
 }
 
 export function isCompanyProfileComplete(company) {
-  if (!company || !company.id) return false;
   return validateCompanyProfile(company).isComplete;
 }
