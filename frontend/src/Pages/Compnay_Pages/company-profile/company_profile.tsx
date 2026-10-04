@@ -76,23 +76,21 @@ export default function CompanyProfile() {
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full">
             <div className="w-24 h-24 sm:w-28 sm:h-28 bg-[#E8F3F1] border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
               {company.logoUrl ? (
-                <img src={company.logoUrl} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#2D2D2D]" style={{ clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' }} />
-              )}
+                <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+              ) : null}
             </div>
             <div className="flex flex-col justify-center w-full">
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e]">{company.name || 'Company Name'}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e]">{company.name}</h1>
               {company.url && (
-                <a href={formatUrl(company.url)} target="_blank" className="text-[#FF8C42] font-semibold text-sm hover:underline mt-1 break-all">
+                <a href={formatUrl(company.url)} target="_blank" rel="noreferrer" className="text-[#FF8C42] font-semibold text-sm hover:underline mt-1 break-all">
                   {company.url.replace(/^https?:\/\//, '')}
                 </a>
               )}
               <div className="flex flex-wrap gap-4 sm:gap-8 mt-4 sm:mt-5">
                 {[
-                  { icon: <Flame size={16} />, label: 'Founded', val: company.foundedDate ? new Date(company.foundedDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '-' },
-                  { icon: <Users size={16} />, label: 'Employees', val: company.employees || '-' }
-                ].map(function(stat, i) {
+                  { icon: <Flame size={16} />, label: 'Founded', val: company.foundedDate ? new Date(company.foundedDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '' },
+                  { icon: <Users size={16} />, label: 'Employees', val: company.employees || '' }
+                ].filter(stat => stat.val).map(function(stat, i) {
                   return (
                     <div key={i} className="flex items-center gap-3">
                       <div className="w-8 h-8 border border-blue-100 flex items-center justify-center text-blue-400 bg-white shrink-0">{stat.icon}</div>
@@ -116,7 +114,7 @@ export default function CompanyProfile() {
         {/* Profile */}
         <section>
           <h2 className="text-xl font-bold text-[#1a1a2e] mb-4">Company Profile</h2>
-          <p className="text-gray-600 text-sm whitespace-pre-wrap">{company.description || 'No description yet.'}</p>
+          <p className="text-gray-600 text-sm whitespace-pre-wrap">{company.description}</p>
         </section>
 
         <hr className="border-gray-200 my-8 md:my-10" />
@@ -128,7 +126,7 @@ export default function CompanyProfile() {
             {socials.map(function(s, i) {
               if (!s.u) return null;
               return (
-                <a key={i} href={formatUrl(s.u)} target="_blank" className="border border-[#FF8C42]/40 text-[#FF8C42] flex items-center gap-2 px-4 py-2 text-sm font-semibold hover:bg-orange-50 break-all w-full sm:w-auto">
+                <a key={i} href={formatUrl(s.u)} target="_blank" rel="noreferrer" className="border border-[#FF8C42]/40 text-[#FF8C42] flex items-center gap-2 px-4 py-2 text-sm font-semibold hover:bg-orange-50 break-all w-full sm:w-auto">
                   <s.Icon size={16} className="shrink-0" /> {s.u.replace(/^https?:\/\//, '')}
                 </a>
               );
@@ -138,7 +136,6 @@ export default function CompanyProfile() {
                 <Mail size={16} className="shrink-0" /> {email}
               </a>
             )}
-            {!socials.some(function(s) { return s.u; }) && !email && <p className="text-sm text-gray-500">No contact information available.</p>}
           </div>
         </section>
 
@@ -146,33 +143,20 @@ export default function CompanyProfile() {
 
         {/* Gallery */}
         <section>
-          <h2 className="text-xl font-bold text-[#1a1a2e] mb-6">Working at {company.name || 'Company'}</h2>
-          {photos.some(function(p) { return p?.trim(); }) ? (
-            
-            /* Reduced desktop height from md:h-[400px] to md:h-[320px] */
-            <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:h-[320px]">
-              
-              {/* Reduced mobile height from h-64 to h-56 */}
-              <div className="h-56 md:h-full bg-gray-100 overflow-hidden">
-                {photos[0] && <img src={photos[0]} className="w-full h-full object-cover" />}
-              </div>
-              
-              {/* Reduced mobile height from h-[400px] to h-[320px] */}
-              <div className="flex flex-col gap-4 h-[320px] md:h-full">
-                <div className="flex-1 bg-gray-100 overflow-hidden">
-                  {photos[1] && <img src={photos[1]} className="w-full h-full object-cover" />}
-                </div>
-                <div className="flex-1 bg-gray-100 overflow-hidden">
-                  {photos[2] && <img src={photos[2]} className="w-full h-full object-cover" />}
-                </div>
-              </div>
-              
+          <h2 className="text-xl font-bold text-[#1a1a2e] mb-6">Working at {company.name}</h2>
+          <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:h-[320px]">
+            <div className="h-56 md:h-full bg-gray-100 overflow-hidden">
+              {photos[0] && <img src={photos[0]} alt="Workplace photo 1" className="w-full h-full object-cover" />}
             </div>
-          ) : (
-            <div className="w-full h-40 bg-gray-50 border border-gray-200 flex items-center justify-center text-sm text-gray-400">
-              No workplace photos uploaded yet.
+            <div className="flex flex-col gap-4 h-[320px] md:h-full">
+              <div className="flex-1 bg-gray-100 overflow-hidden">
+                {photos[1] && <img src={photos[1]} alt="Workplace photo 2" className="w-full h-full object-cover" />}
+              </div>
+              <div className="flex-1 bg-gray-100 overflow-hidden">
+                {photos[2] && <img src={photos[2]} alt="Workplace photo 3" className="w-full h-full object-cover" />}
+              </div>
             </div>
-          )}
+          </div>
         </section>
 
       </div>

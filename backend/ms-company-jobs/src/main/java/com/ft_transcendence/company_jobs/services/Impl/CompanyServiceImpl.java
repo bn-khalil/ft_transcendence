@@ -49,9 +49,7 @@ public class CompanyServiceImpl implements CompanyService {
                     .orElseGet(() -> initializeCompany(ownerId));
         }
 
-        return companyRepository.findFirstByOwnerIdIsNull()
-                .or(() -> companyRepository.findTopByOrderByUpdatedAtDesc())
-                .orElse(null);
+        return null;
     }
 
     @Override

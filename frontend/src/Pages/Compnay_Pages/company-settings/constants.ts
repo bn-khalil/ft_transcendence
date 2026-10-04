@@ -80,41 +80,5 @@ export function validateCompanyProfile(company) {
 
 export function isCompanyProfileComplete(company) {
   if (!company || !company.id) return false;
-  return Boolean(company.isComplete) || validateCompanyProfile(company).isComplete;
-}
-
-export function getAuthHeaders() {
-  const token = localStorage.getItem('token');
-  let userId = '';
-  try {
-    const dataStorage = localStorage.getItem('data-storage');
-    if (dataStorage) {
-      const parsed = JSON.parse(dataStorage);
-      userId = parsed?.state?.id || '';
-    }
-  } catch (e) {}
-
-  if (!userId && token) {
-    try {
-      const base64Url = token.split('.')[1];
-      if (base64Url) {
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          atob(base64)
-            .split('')
-            .map(function(c) {
-              return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-            })
-            .join('')
-        );
-        const parsed = JSON.parse(jsonPayload);
-        userId = parsed?.id || '';
-      }
-    } catch (e) {}
-  }
-
-  const headers = {};
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-  if (userId) headers['X-User-Id'] = userId;
-  return headers;
+  return validateCompanyProfile(company).isComplete;
 }

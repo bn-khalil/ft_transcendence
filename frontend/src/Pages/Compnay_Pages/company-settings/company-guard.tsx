@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { API_BASE, isCompanyProfileComplete, getAuthHeaders } from './constants';
+import { API_BASE, isCompanyProfileComplete } from './constants';
 
 export function CompanyGuard() {
   const [loading, setLoading] = useState(true);
@@ -10,9 +10,7 @@ export function CompanyGuard() {
   useEffect(() => {
     async function fetchCurrentData() {
       try {
-        const res = await fetch(`${API_BASE}/current`, {
-          headers: getAuthHeaders()
-        });
+        const res = await fetch(`${API_BASE}/current`);
         const data = res.ok ? await res.json() : null;
 
         setIsComplete(isCompanyProfileComplete(data));
