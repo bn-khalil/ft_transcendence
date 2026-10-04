@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom"; 
 import OverviewTab from "./overview-tab";
 import { SocialLinksTab } from "./social-links-tab";
-import { API_BASE, getAuthHeaders } from './constants';
+import { API_BASE } from './constants';
 
 function CompanySettings() {
     let navigate = useNavigate();
@@ -33,7 +33,11 @@ function CompanySettings() {
         setSaving(true);
 
         try {
-            let res = await fetch(`${API_BASE}/${company.id}`) 
+            let res = await fetch(`${API_BASE}/${company.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(company),
+            });
             
             let savedData = res.ok ? await res.json() : null;
             

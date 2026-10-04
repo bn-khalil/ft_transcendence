@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import TopBarCompany from './TopBarCompany';
 import CompanySideBar from './CompanySideBar';
-import { API_BASE, isCompanyProfileComplete, getAuthHeaders } from '../../Pages/Compnay_Pages/company-settings/constants';
+import { isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
+import { getCompanyProfile } from '../../network/lib/company';
+import useUserStore from '../../Pages/AuthPages/store';
 
 function CompanyLayout() {
     let { pathname } = useLocation();
@@ -11,25 +13,26 @@ function CompanyLayout() {
     let [loading, setLoading] = useState(!isPublic);
     let [company, setCompany] = useState(null);
 
-useEffect(function() {
-    if (!isPublic) {
-        async function fetchCompany() {
-            try {
-                let res = await fetch(`${API_BASE}/current`, {
-                    headers: getAuthHeaders()
-                });
-                let data = res.ok ? await res.json() : null;
-                setCompany(data);
-            } catch (error) {
-                console.error("Failed to fetch company:", error);
-            } finally {
-                setLoading(false);
+    useEffect(function() {
+        if (!isPublic) {
+            async function fetchCompany() {
+                try {
+                    let res = await getCompanyProfile();
+                    let data = res?.data;
+                    setCompany(data);
+                    if (data?.isComplete || isCompanyProfileComplete(data)) {
+                        useUserStore.getState().setUserValue('isComplete', true);
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch company profile:", error);
+                } finally {
+                    setLoading(false);
+                }
             }
-        }
 
-        fetchCompany();
-    }
-}, [isPublic, pathname]);
+            fetchCompany();
+        }
+    }, [isPublic]);
 
     if (!isPublic) {
         if (loading) {
