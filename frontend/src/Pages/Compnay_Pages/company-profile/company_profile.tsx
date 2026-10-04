@@ -22,10 +22,22 @@ export default function CompanyProfile() {
 
   useEffect(function() {
     if (!id) return;
-    fetch(`${API_BASE}/${id}`)
-      .then(function(res) { return res.ok ? res.json() : null; })
-      .then(setCompany)
-      .finally(function() { setLoading(false); });
+
+    async function loadCompany() {
+      try {
+        let res = await fetch(`${API_BASE}/${id}`);
+        if (res.ok) {
+          let data = await res.json();
+          setCompany(data);
+        }
+      } catch (err) {
+        console.error("Failed to load company:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadCompany();
   }, [id]);
 
   useEffect(function() {
@@ -60,11 +72,11 @@ export default function CompanyProfile() {
   const photos = company.photoUrls || [];
   const email = company.email || company.contactEmail;
   const socials = [
-    { u: company.instagramUrl || company.socialLinks?.[0], Icon: FaInstagram },
-    { u: company.twitterUrl   || company.socialLinks?.[1], Icon: FaTwitter },
-    { u: company.facebookUrl  || company.socialLinks?.[2], Icon: FaFacebookF },
-    { u: company.linkedinUrl  || company.socialLinks?.[3], Icon: FaLinkedinIn },
-    { u: company.youtubeUrl   || company.socialLinks?.[4], Icon: FaYoutube },
+    { u: company.socialLinks?.[0], Icon: FaInstagram },
+    { u: company.socialLinks?.[1], Icon: FaTwitter },
+    { u: company.socialLinks?.[2], Icon: FaFacebookF },
+    { u: company.socialLinks?.[3], Icon: FaLinkedinIn },
+    { u: company.socialLinks?.[4], Icon: FaYoutube },
   ];
 
   return (

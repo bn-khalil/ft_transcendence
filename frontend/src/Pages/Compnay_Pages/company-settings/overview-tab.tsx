@@ -1,26 +1,61 @@
-// @ts-nocheck
-import { useRef } from 'react';
+//@ts-nocheck
+import { useRef, useEffect } from 'react';
 import { Icon } from './icons';
-import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS } from './constants';
+import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from './constants';
 import { SectionHeader, SelectField, TextField } from './shared-components';
 
-export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButton = false }) {
+export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) {
   const fileInputRef = useRef(null);
 
-  const [year = '2024', month = '1', day = '1'] = (data.foundedDate || '').split('-');
+  useEffect(() => {
+    if (!data.employees) onChange('employees', '1 - 50');
+    if (!data.industry) onChange('industry', 'Technology');
+  }, []);
+
+  let dateParts = (data.foundedDate || '2024-01-01').split('-');
+  let year = dateParts[0] || '2024';
+  let month = dateParts[1] || '1';
+  let day = dateParts[2] || '1';
 
   const handleDateChange = (type, val) => {
-    const d = type === 'day' ? val : day;
-    const m = type === 'month' ? val : month;
-    const y = type === 'year' ? val : year;
-    onChange('foundedDate', `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`);
+    let d = type === 'day' ? val : day;
+    let m = type === 'month' ? val : month;
+    let y = type === 'year' ? val : year;
+
+    // If month or day is 1 digit, add '0' (e.g. '5' becomes '05')
+    if (d.length === 1) d = '0' + d;
+    if (m.length === 1) m = '0' + m;
+
+    onChange('foundedDate', `${y}-${m}-${d}`);
   };
 
-  const readImage = (e, callback) => {
+  const handleImageUpload = async (e, callback) => {
     const file = e.target.files?.[0];
-    const reader = new FileReader();
-    reader.onload = () => callback(reader.result);
-    reader.readAsDataURL(file);
+    if (!file) return;
+
+    const previewUrl = URL.createObjectURL(file);
+    callback(previewUrl);
+
+    if (data?.id) {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const res = await fetch(`${API_BASE}/${data.id}/upload-image`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (res.ok) {
+          const result = await res.json();
+          if (result?.url) {
+            callback(result.url);
+          }
+        }
+      } catch (err) {
+        console.error('Image upload failed:', err);
+      }
+    }
   };
 
   return (
@@ -32,21 +67,24 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
           <img
             src={data.logoUrl || DEFAULT_LOGO}
             alt="Company logo"
-            className="w-20 h-20 rounded-xl object-cover border border-gray-200 shrink-0"
+            className={`w-20 h-20 rounded-xl object-cover border ${errors.logoUrl ? 'border-red-500' : 'border-gray-200'} shrink-0`}
           />
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full sm:flex-1 border-2 border-dashed border-[#FF8C42] p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer"
-          >
-            <Icon.Image />
-            <p className="text-sm text-[#FF8C42] font-medium mt-2">Click to replace logo</p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => readImage(e, (base64) => onChange('logoUrl', base64))}
-            />
+          <div className="flex-1 w-full">
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className={`w-full border-2 border-dashed ${errors.logoUrl ? 'border-red-500 bg-red-50/20' : 'border-[#FF8C42]'} p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer`}
+            >
+              <Icon.Image />
+              <p className="text-sm text-[#FF8C42] font-medium mt-2">Click to replace logo</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleImageUpload(e, (url) => onChange('logoUrl', url))}
+              />
+            </div>
+            {errors.logoUrl && <p className="text-red-500 text-xs mt-1">{errors.logoUrl}</p>}
           </div>
         </div>
       </div>
@@ -54,12 +92,24 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="Company Details" subtitle="Introduce your company core info quickly to users." />
         <div className="flex-1 space-y-2">
-          <TextField label="Company Name" value={data.name || ''} onChange={(v) => onChange('name', v)} />
-          <TextField label="Website" value={data.url || ''} onChange={(v) => onChange('url', v)} placeholder="https://www.company.com" />
+          <TextField label="Company Name" value={data.name || ''} onChange={(v) => onChange('name', v)} error={errors.name} />
+          <TextField label="Website" value={data.url || ''} onChange={(v) => onChange('url', v)} placeholder="https://www.company.com" error={errors.url} />
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <SelectField label="Employee" value={data.employees || ''} onChange={(v) => onChange('employees', v)} options={EMPLOYEE_OPTIONS} />
-            <SelectField label="Industry" value={data.industry || ''} onChange={(v) => onChange('industry', v)} options={INDUSTRY_OPTIONS} />
+            <SelectField 
+              label="Employee" 
+              value={data.employees || '1 - 50'} 
+              onChange={(v) => onChange('employees', v)} 
+              options={EMPLOYEE_OPTIONS} 
+              error={errors.employees} 
+            />
+            <SelectField 
+              label="Industry" 
+              value={data.industry || 'Technology'} 
+              onChange={(v) => onChange('industry', v)} 
+              options={INDUSTRY_OPTIONS} 
+              error={errors.industry} 
+            />
           </div>
 
           <div>
@@ -69,6 +119,7 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
               <SelectField value={String(Number(month))} onChange={(v) => handleDateChange('month', v)} options={MONTH_OPTIONS} />
               <SelectField value={year} onChange={(v) => handleDateChange('year', v)} options={YEAR_OPTIONS} />
             </div>
+            {errors.foundedDate && <p className="text-red-500 text-xs mt-1">{errors.foundedDate}</p>}
           </div>
         </div>
       </div>
@@ -83,13 +134,15 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
             rows={5}
             maxLength={500}
             placeholder="Tell us about your company..."
-            className="w-full border border-gray-300  p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none"
+            className={`w-full border ${errors.description ? 'border-red-500' : 'border-gray-300'} p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none`}
           />
+          {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
         </div>
       </div>
 
       <div className="flex flex-col gap-4">
         <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company board." />
+        {errors.photoUrls && <p className="text-red-500 text-xs">{errors.photoUrls}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {[0, 1, 2].map((i) => {
             const photo = data.photoUrls?.[i] || '';
@@ -98,17 +151,22 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
                 {photo ? (
                   <img src={photo} alt={`Photo ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
-                  <span className="text-sm text-[#FF8C42]">Choose photo {i + 1}</span>
+                  <div className="flex flex-col items-center">
+                    <Icon.Image />
+                    <span className="text-xs text-gray-400 mt-1">Upload Photo</span>
+                  </div>
                 )}
                 <input
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => readImage(e, (base64) => {
-                    const updated = [...(data.photoUrls || ['', '', ''])];
-                    updated[i] = base64;
-                    onChange('photoUrls', updated);
-                  })}
+                  onChange={(e) => {
+                    handleImageUpload(e, (url) => {
+                      const next = [...(data.photoUrls || ['', '', ''])];
+                      next[i] = url;
+                      onChange('photoUrls', next);
+                    });
+                  }}
                 />
               </label>
             );
@@ -116,20 +174,46 @@ export function OverviewTab({ data = {}, onChange, onSave, saving, hideSaveButto
         </div>
       </div>
 
-      {/* 5. Save Button */}
+      {/* 5. Save & Logout Buttons */}
       {!hideSaveButton && (
-        <div className="flex justify-end pt-8 pb-8 border-t border-gray-200">
+        <div className="flex justify-end pt-9 pb-9">
           <button
+            type="button"
             onClick={onSave}
             disabled={saving}
-            className="w-full sm:w-auto bg-[#FF8C42] text-white px-8 py-3 text-sm font-semibold hover:bg-[#e67d3a] disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
+            className="w-full sm:w-auto bg-[#FF8C42] text-white px-9 py-5 text"
           >
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? 
+            'Saving...' : 
+            'Save Changes'
+          }
           </button>
         </div>
       )}
+
+
+
+
+
+        <div className="pt-8 pb-8 border-t border-gray-200">
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-semibold transition-colors cursor-pointer shadow-sm"
+            >
+              Logout
+            </button>
+          )}
+        </div>
+
+
+
     </div>
   );
 }
+
+
+
 
 export default OverviewTab;

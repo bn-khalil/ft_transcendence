@@ -2,8 +2,8 @@
 import { SOCIAL_PLATFORMS } from './constants';
 import { SectionHeader, TextField } from './shared-components';
 
-export const SocialLinksTab = ({ data, onChange, onSave, saving, hideSaveButton = false }) => {
-  const links = (data?.socialLinks && data.socialLinks.length) ? data.socialLinks : Array(5).fill('');
+export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) => {
+  const links = (data?.socialLinks && data.socialLinks.length === 5) ? data.socialLinks : ['', '', '', '', ''];
 
   const updateLink = (index, value) => {
     const newLinks = [...links];
@@ -26,12 +26,22 @@ export const SocialLinksTab = ({ data, onChange, onSave, saving, hideSaveButton 
               value={links[platform.index] || ''}
               onChange={(v) => updateLink(platform.index, v)}
               placeholder={platform.placeholder}
+              error={!links[platform.index]?.trim() && errors.socialLinks ? errors.socialLinks : undefined}
             />
           ))}
         </div>
       </div>
       {!hideSaveButton && (
-        <div className="flex justify-end pt-4 pb-8 border-t border-gray-200">
+        <div className="flex justify-end gap-4 pt-4 pb-8 border-t border-gray-200">
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-semibold transition-colors min-w-[160px] cursor-pointer shadow-sm"
+            >
+              Logout
+            </button>
+          )}
           <button
             onClick={onSave}
             disabled={saving}

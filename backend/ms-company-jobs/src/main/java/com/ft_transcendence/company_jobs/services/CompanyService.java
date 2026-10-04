@@ -2,10 +2,8 @@ package com.ft_transcendence.company_jobs.services;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Member;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface CompanyService {
@@ -17,17 +15,9 @@ public interface CompanyService {
 
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto, UUID ownerId);
 
-    Company createCompany(CompanyUpdateDto companyDto, UUID ownerId);
-
     String uploadImage(UUID companyId, MultipartFile file);
 
     String uploadCompanyLogo(UUID companyId, MultipartFile file);
 
     String uploadCompanyPhoto(UUID companyId, MultipartFile file);
-
-    void hireEmployee(UUID companyId, UUID userId);
-
-    void fireEmployee(UUID companyId, UUID userId);
-
-    List<Member> getCompanyMembers(UUID companyId);
 }
