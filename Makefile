@@ -1,7 +1,7 @@
 all:
 	mkdir -p databases/auth databases/user
 	touch .env
-	docker compose up --build
+	docker compose up --build -d
 
 clean:
 	docker compose down -v
