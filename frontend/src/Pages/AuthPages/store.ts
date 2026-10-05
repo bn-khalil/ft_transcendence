@@ -65,7 +65,7 @@ const initialUser: User = {
   username: "",
   email: "",
   role: "",
-  gAuth: "",
+  gAuth: false,
   firstname: "",
   lastname: "",
   gender: "",
