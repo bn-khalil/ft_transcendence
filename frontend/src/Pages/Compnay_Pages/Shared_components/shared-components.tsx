@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { Icon } from './icons';
+//@ts-nocheck
+
+import { Icon } from '../company-settings/Icons/icons';
 
 export const SectionHeader = ({ title, subtitle }) => (
   <div className="w-full lg:w-64 shrink-0 mb-4 lg:mb-0">

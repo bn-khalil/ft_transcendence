@@ -1,9 +1,9 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE, validateCompanyProfile } from './constants';
-import { OverviewTab } from './overview-tab';
-import { SocialLinksTab } from './social-links-tab';
+import { API_BASE, validateCompanyProfile } from '../company-settings/constants';
+import { OverviewTab } from '../company-settings/overview/overview-tab';
+import { SocialLinksTab } from '../company-settings/social_links/social-links-tab';
 import { getCompanyProfile } from '../../../network/lib/company';
 import useUserStore from '../../AuthPages/store';
 

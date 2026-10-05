@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { SOCIAL_PLATFORMS } from './constants';
-import { SectionHeader, TextField } from './shared-components';
+import { SOCIAL_PLATFORMS } from '../constants';
+import { SectionHeader, TextField } from '../../Shared_components/shared-components';
 
 export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) => {
   const links = (data?.socialLinks && data.socialLinks.length === 5) ? data.socialLinks : ['', '', '', '', ''];
