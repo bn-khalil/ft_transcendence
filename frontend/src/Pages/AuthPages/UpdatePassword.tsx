@@ -13,7 +13,7 @@ export default function UpdatePassword() {
 
 	const onSubmit = (data: any) => {
 		updateUserPassword({ oldPassword: data.oldPassword, newPassword: data.newPassword })
-			.then((response) => {
+			.then(() => {
 			})
 			.catch((error) => {
 				setError("newPassword", {message: error.response.data.message});
@@ -37,7 +37,7 @@ export default function UpdatePassword() {
 
 				<form
 					onSubmit={handleSubmit(onSubmit)}
-					className="w-full max-w-[360px] space-y-3"
+					className="w-full max-w-90 space-y-3"
 				>
 
 					{/* Old Password */}

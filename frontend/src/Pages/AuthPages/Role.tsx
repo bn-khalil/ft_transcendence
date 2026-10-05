@@ -16,7 +16,7 @@ export default function Role() {
 			.then((response) => {
 				localStorage.setItem("token", response.data.token);
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 		getAuthProfile()
 			.then((response) => {
@@ -31,7 +31,7 @@ export default function Role() {
 							else
 								navigate("/dashboard")
 						})
-						.catch((error) => {
+						.catch(() => {
 						})
 					: getCompanyProfile()
 						.then((response) => {
@@ -42,17 +42,17 @@ export default function Role() {
 								navigate("/company/dashboard")
 						})
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 	}
 
 	return (
-		<div className='w-[100vw] h-[100vh] flex items-center justify-center flex-col gap-4'>
+		<div className='w-screen h-screen flex items-center justify-center flex-col gap-4'>
 			<div className="flex text-sm font-semibold gap-8">
 				<button
 					type="button"
 					value="USER"
-					onClick={(e) => setRole(e.target.value)}
+					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
 					className={`px-6 py-4 ${role === "USER"
 						? "bg-orange-400 text-white"
 						: "text-orange-400"
@@ -64,7 +64,7 @@ export default function Role() {
 				<button
 					type="button"
 					value="COMPANY"
-					onClick={(e) => setRole(e.target.value)}
+					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
 					className={`px-6 py-4 ${role === "COMPANY"
 						? "bg-orange-400 text-white"
 						: "text-orange-400"

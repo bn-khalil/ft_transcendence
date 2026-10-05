@@ -26,7 +26,12 @@ import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/companyOn
 import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
 
-function RoleRoute({ allowedRoles }) {
+
+interface RoleRouteProps {
+  allowedRoles: string[];
+}
+
+function RoleRoute({ allowedRoles } : RoleRouteProps) {
     const user = useUserStore((state) => state.user)
 
     if (!user.isComplete || !allowedRoles.includes(user.role)) {

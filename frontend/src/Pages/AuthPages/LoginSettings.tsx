@@ -14,12 +14,12 @@ export default function LoginSettings() {
 
 	function removeUser () {
 		deleteUser()
-			.then((response) => {
+			.then(() => {
 				localStorage.removeItem("token");
 				localStorage.removeItem("user-storage");
 				navigate("/accounts/register");
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 	}
 

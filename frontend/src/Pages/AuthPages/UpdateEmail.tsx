@@ -19,7 +19,7 @@ export default function UpdateEmail() {
       .then((response) => {
         setUserValue('email', response.data.email)
       })
-      .catch((error) => {
+      .catch(() => {
       })
   }, []);
 
@@ -28,7 +28,7 @@ export default function UpdateEmail() {
       .then((response) => {
         setUserValue('email', response.data.email)
       })
-      .catch((error) => {
+      .catch(() => {
       })
   }
 
@@ -50,7 +50,7 @@ export default function UpdateEmail() {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="w-full max-w-[360px] space-y-3"
+          className="w-full max-w-90 space-y-3"
         >
 
           <div>
