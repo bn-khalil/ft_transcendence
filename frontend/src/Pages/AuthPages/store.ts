@@ -44,7 +44,7 @@ interface User {
   username: string;
   email: string;
   role: Role | "";
-  gAuth: string;
+  gAuth: boolean;
   firstname: string;
   lastname: string;
   gender: string;
