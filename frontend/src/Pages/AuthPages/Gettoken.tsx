@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getAuthProfile } from "../../network/lib/auth";
 import { getUserProfile } from "../../network/lib/user";
 import useUserStore from "./store";
+import { getCompanyProfile } from "../../network/lib/company";
 
 export default function Gettoken() {
 	let navigate = useNavigate();
@@ -19,12 +20,25 @@ export default function Gettoken() {
 			.then((response) => {
 				setUserValue('role', response.data.role)
 				setUserValue('gAuth', response.data.gAuth)
-			})
-			.catch((error) => {
-			})
-		getUserProfile()
-			.then((response) => {
-				setUserValue('isComplete', response.data.isComplete)
+				response.data.role == "USER"
+					? getUserProfile()
+						.then((response) => {
+							setUserValue('isComplete', response.data.isComplete)
+							if (response.data.isComplete == false)
+								navigate("/form")
+							else
+								navigate("/dashboard")
+						})
+						.catch((error) => {
+						})
+					: getCompanyProfile()
+						.then((response) => {
+							setUserValue('isComplete', response.data.isComplete)
+							if (response.data.isComplete == false)
+								navigate("/company/onboarding")
+							else
+								navigate("/company/dashboard")
+						})
 			})
 			.catch((error) => {
 			})

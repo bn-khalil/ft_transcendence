@@ -5,7 +5,6 @@ const useUserStore = create(
 	persist(
 		(set) => ({
 			user: {
-				// id: "",
 				username: "",
 				email: "",
 				role: "",
