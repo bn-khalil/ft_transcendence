@@ -20,3 +20,4 @@ COPY *.ts .
 COPY *.js .
 # COPY app/index.html .
 CMD npm i && npm run dev -- --host 0.0.0.0
+# CMD npm i && npm run build && npm run preview -- --host 0.0.0.0

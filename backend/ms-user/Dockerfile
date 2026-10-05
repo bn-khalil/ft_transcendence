@@ -5,4 +5,5 @@ WORKDIR ms-user
 COPY app/src .
 COPY app/package.json .
 COPY app/package-lock.json .
-CMD npm i && npm run start:dev
+# CMD npm i && npm run start:dev
+CMD npm i && npm run build && npm run start:prod
