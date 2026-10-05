@@ -1,16 +1,3 @@
-# FROM node:22-alpine
-
-# WORKDIR /app
-
-# COPY package*.json ./
-# RUN npm install
-
-# COPY . .
-
-# EXPOSE 5173
-
-# CMD ["npm", "run", "dev", "--", "--host"]
-
 FROM node:26-alpine3.22
 # RUN npm create vite@latest frontend -- --template react-ts --no-interactive
 WORKDIR frontend

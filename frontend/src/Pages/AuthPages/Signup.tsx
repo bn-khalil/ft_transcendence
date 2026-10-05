@@ -8,14 +8,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 
 const schema = z.object({
-  username: z.string().min(4, "Minimum 4 characters"),
-  email: z.string().email("Invalid email"),
-  password: z.string().min(8, "Minimum 8 characters"),
+	username: z.string().min(4, "Minimum 4 characters"),
+	email: z.string().email("Invalid email"),
+	password: z.string().min(8, "Minimum 8 characters"),
 });
 
 
 export default function Signup() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 	const [role, setRole] = useState('USER')
 	let navigate = useNavigate();
 
@@ -26,7 +26,7 @@ export default function Signup() {
 			password: data.password,
 			role: role,
 		})
-			.then((response) => {
+			.then(() => {
 				navigate("/accounts/login");
 			})
 			.catch((error) => {
@@ -47,7 +47,7 @@ export default function Signup() {
 
 			{/* Right */}
 			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
-				<div className="w-full max-w-[408px]">
+				<div className="w-full max-w-102">
 
 					{/* Role */}
 					<div className="flex justify-center mb-7">
@@ -55,7 +55,7 @@ export default function Signup() {
 							<button
 								type="button"
 								value="USER"
-								onClick={(e) => setRole(e.target.value)}
+								onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
 								className={`px-3 py-2 ${role === "USER"
 									? "bg-orange-400 text-white"
 									: "text-orange-400"
@@ -67,7 +67,7 @@ export default function Signup() {
 							<button
 								type="button"
 								value="COMPANY"
-								onClick={(e) => setRole(e.target.value)}
+								onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
 								className={`px-3 py-2 ${role === "COMPANY"
 									? "bg-orange-400 text-white"
 									: "text-orange-400"

@@ -35,7 +35,7 @@ export default function Signin() {
 									else
 										navigate("/dashboard")
 								})
-								.catch((error) => {
+								.catch(() => {
 								})
 							: getCompanyProfile()
 								.then((response) => {
@@ -45,10 +45,10 @@ export default function Signin() {
 									else
 										navigate("/company/dashboard")
 								})
-								.catch((error) => {
+								.catch(() => {
 								})
 					})
-					.catch((error) => {
+					.catch(() => {
 					})
 			})
 			.catch((error) => {
@@ -69,7 +69,7 @@ export default function Signin() {
 
 			{/* Right */}
 			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
-				<div className="w-full max-w-[408px]">
+				<div className="w-full max-w-102">
 
 					<h1 className="text-center text-3xl font-bold tracking-tight text-gray-800 mb-7">
 						Welcome Back, Dude

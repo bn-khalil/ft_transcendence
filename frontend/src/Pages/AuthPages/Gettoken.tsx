@@ -29,7 +29,7 @@ export default function Gettoken() {
 							else
 								navigate("/dashboard")
 						})
-						.catch((error) => {
+						.catch(() => {
 						})
 					: getCompanyProfile()
 						.then((response) => {
@@ -40,7 +40,7 @@ export default function Gettoken() {
 								navigate("/company/dashboard")
 						})
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 		navigate("/role");
 	}, []);

@@ -55,7 +55,7 @@ export default function ProfileSettings() {
 				setUserValue('headline', response.data.headline)
 				setUserValue('location', response.data.location)
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 	}, []);
 
@@ -63,7 +63,7 @@ export default function ProfileSettings() {
 		const formData = new FormData();
 		formData.append('file', data.file[0]);
 		data.file[0] && uploadUserPhoto(formData)
-			.then((response) => {
+			.then(() => {
 			})
 			.catch((error) => {
 				setError("file", { message: error.response.data.message });
@@ -89,7 +89,7 @@ export default function ProfileSettings() {
 				setUserValue('headline', response.data.headline)
 				setUserValue('location', response.data.location)
 			})
-			.catch((error) => {
+			.catch(() => {
 			})
 	}
 
@@ -154,7 +154,7 @@ export default function ProfileSettings() {
 
 							<label
 								htmlFor="file-upload"
-								className="flex h-24 w-full max-w-[255px] cursor-pointer flex-col items-center justify-center border border-dashed border-orange-400 text-center text-xs"
+								className="flex h-24 w-full max-w-63.75 cursor-pointer flex-col items-center justify-center border border-dashed border-orange-400 text-center text-xs"
 							>
 								<span className="text-lg text-orange-400">▧</span>
 
@@ -195,7 +195,7 @@ export default function ProfileSettings() {
 							Personal Details
 						</h2>
 
-						<div className="grid gap-5 sm:grid-cols-2 max-w-[360px]">
+						<div className="grid gap-5 sm:grid-cols-2 max-w-90">
 
 							{/* Full Name */}
 							<div className="sm:col-span-2">
