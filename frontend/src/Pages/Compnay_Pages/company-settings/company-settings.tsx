@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { useEffect, useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom"; 
-import OverviewTab from "./overview-tab";
-import { SocialLinksTab } from "./social-links-tab";
+import OverviewTab from "./overview/overview-tab";
+import { SocialLinksTab } from "./social_links/social-links-tab";
 import { API_BASE, validateCompanyProfile } from './constants';
 
 function CompanySettings() {

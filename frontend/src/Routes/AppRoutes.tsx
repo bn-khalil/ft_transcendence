@@ -22,7 +22,7 @@ import Form from '../Pages/AuthPages/Form.tsx';
 import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import Role from '../Pages/AuthPages/Role.tsx';
-import CompanyOnboarding from '../Pages/Compnay_Pages/company-settings/companyOnboarding.tsx';
+import CompanyOnboarding from '../Pages/Compnay_Pages/company-onboarding/companyonboarding.tsx';
 import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
 

@@ -1,8 +1,8 @@
 //@ts-nocheck
 import { useRef, useEffect } from 'react';
-import { Icon } from './icons';
-import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from './constants';
-import { SectionHeader, SelectField, TextField } from './shared-components';
+import { Icon } from '../Icons/icons';
+import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from '../constants';
+import { SectionHeader, SelectField, TextField } from '../../Shared_components/shared-components';
 
 export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) {
   const fileInputRef = useRef(null);
