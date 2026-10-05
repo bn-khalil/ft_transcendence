@@ -29,12 +29,6 @@ import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-set
 function RoleRoute({ allowedRoles }) {
     const user = useUserStore((state) => state.user)
 
-    // if (!user.isComplete && user.role == "COMPANY")
-    //     return <Navigate to="/company/onboarding" replace />;
-
-    // if (!user.isComplete && user.role == "USER")
-    //     return <Navigate to="/form" replace />;
-
     if (!user.isComplete || !allowedRoles.includes(user.role)) {
         return <Navigate to="/unauthorized" replace />;
     }
@@ -45,14 +39,11 @@ function RoleRoute({ allowedRoles }) {
 
 function ProtectedSignin() {
 
-    // const user = useUserStore((state) => state.user)
-    // if (user.role === "USER") {
-    //     return <Navigate to="/jobs" replace />;
-    // }
+    const user = useUserStore((state) => state.user)
 
-    // if (user.role === "COMPANY") {
-    //     return <Navigate to="/company/offers" replace />;
-    // }
+    if (user.role === "COMPANY" || user.role === "USER") {
+        return <Navigate to="/unauthorized/" replace />;
+    }
 
     return <Outlet />;
 }
@@ -67,13 +58,13 @@ function AppRoutes() {
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
 
-                        <Route element={<MainLayoutNavbar />}>
-                            <Route index element={<LandingPage />} />
-                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
-                            <Route path='/offer/:id' element={<OfferPage />} />
+                    </Route>
+                    <Route element={<MainLayoutNavbar />}>
+                        <Route index element={<LandingPage />} />
+                        <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
+                        <Route path='/offer/:id' element={<OfferPage />} />
 
-                            {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
-                        </Route>
+                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
                     </Route>
 
                     {/* this routes here should be visible to user only */}

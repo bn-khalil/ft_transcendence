@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { getAuthProfile, updateUserRole } from '../../network/lib/auth';
 import useUserStore from './store';
 import { useNavigate } from 'react-router-dom';
