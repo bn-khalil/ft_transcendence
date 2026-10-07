@@ -42,25 +42,17 @@ public class CompanyController {
     @GetMapping("/{id}")
     public ResponseEntity<CompanyResponseDto> getCompany(@PathVariable UUID id) {
         Company company = companyService.getCompanyById(id);
-        if (company == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CompanyResponseDto> updateCompany(
-            @PathVariable UUID id,
-            UUID userId,
-            @Valid @RequestBody CompanyUpdateDto updateDto) {
+    public ResponseEntity<CompanyResponseDto> updateCompany(@PathVariable UUID id,UUID userId, @Valid @RequestBody CompanyUpdateDto updateDto) {
         Company company = companyService.updateCompanyProfile(id, updateDto, userId);
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
     @PostMapping("/{id}/upload-image")
-    public ResponseEntity<Map<String, String>> uploadImage(
-            @PathVariable UUID id,
-            @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<Map<String, String>> uploadImage(@PathVariable UUID id,@RequestParam("file") MultipartFile file) {
         String url = companyService.uploadImage(id, file);
         return ResponseEntity.ok(Map.of("url", url));
     }
