@@ -25,6 +25,7 @@ import Role from '../Pages/AuthPages/Role.tsx';
 import CompanyOnboarding from '../Pages/Compnay_Pages/company-onboarding/companyonboarding.tsx';
 import CompanyProfile from '../Pages/Compnay_Pages/company-profile/company_profile.tsx';
 import CompanySettings from '../Pages/Compnay_Pages/company-settings/company-settings.tsx';
+import CompanyDashboard from '../Pages/Compnay_Pages/company-dashboard/company_dashboard.tsx';
 
 function RoleRoute({ allowedRoles }) {
     const user = useUserStore((state) => state.user)
@@ -103,7 +104,7 @@ function AppRoutes() {
                         <Route element={<CompanyLayout />}>
                             <Route path='/applications' element={<CompanyApplicationPage />} />
                             <Route path='/company/offers' element={<ListCompanyPage />} />
-                            <Route path='/company/dashboard' />
+                            <Route path='/company/dashboard' element={<CompanyDashboard />} />
                             <Route path='/company/chats' />
                             {/*<Route path='/company/settings' element={<CompanySettings/>} />*/}
                             <Route path='/company/settings' element={<CompanySettings />} />
