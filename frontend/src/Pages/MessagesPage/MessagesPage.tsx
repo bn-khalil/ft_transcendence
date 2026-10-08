@@ -9,6 +9,7 @@ import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../..
 import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
+import { axiosClient } from "../../network/apiClient.ts";
 
 export default function MessagesPage() {
     const currentUserId = useDataStore((state) => state.user.id);
@@ -45,19 +46,19 @@ export default function MessagesPage() {
         setError("");
 
         try {
-            const response = await fetch(ENDPOINTS.conversations(currentUserId));
-            if (!response.ok) throw new Error(`Failed to load conversations (${response.status})`);
-            const connectionIds = await response.json();
+            // const response = await fetch(ENDPOINTS.conversations(currentUserId));
+            // if (!response.ok) throw new Error(`Failed to load conversations (${response.status})`);
+            const connectionIds = (await axiosClient.get("chat/conversations")).data;
 
             // 1. Map over the IDs to create concurrent tasks
             const connectionPromises = connectionIds.map(async (id) => {
                 const targetId = String(id);
-                let conversation = {
+                const conversation = {
                     id: targetId,
                     userId: targetId,
                     name: `User ${targetId}`,
                     avatar: "",
-                    title: "Connection",
+                    title: "headline",
                     time: "",
                     preview: "No messages yet",
                     unread: false,
@@ -68,7 +69,7 @@ export default function MessagesPage() {
                     // Fetch profile and messages simultaneously for maximum speed
                     const [profileRes, msgRes] = await Promise.all([
                         getUserProfileWithID({ id: targetId }),
-                        fetch(`${ENDPOINTS.messages(currentUserId, targetId)}?limit=1`)
+                        axiosClient.get(`/chat/messages/${targetId}?limit=1`)
                     ]);
                     const profile = profileRes?.data;
                     const fName = profile?.firstname || "";
@@ -77,24 +78,25 @@ export default function MessagesPage() {
 
                     conversation.name = fullName || conversation.name;
                     conversation.avatar = resolveImageUrl(profile?.image);
-                    conversation.title = profile?.gender;
+                    conversation.title = profile?.headline;
 
-                    if (msgRes.ok) {
-                        const msgs = await msgRes.json();
-                        if (msgs && msgs.length > 0) {
-                            msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-                            const latest = msgs[msgs.length - 1];
+                    console.log(profile);
+                   
+                    const msgs = msgRes.data;
+                    if (msgs && msgs.length > 0) {
+                        msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                        const latest = msgs[msgs.length - 1];
 
-                            conversation.timestamp = new Date(latest.createdAt).getTime();
-                            conversation.time = formatConversationTime(latest.createdAt);
+                        conversation.timestamp = new Date(latest.createdAt).getTime();
+                        conversation.time = formatConversationTime(latest.createdAt);
 
-                            if (latest.content) {
-                                conversation.preview = latest.content;
-                            } else if (latest.fileUrl) {
-                                conversation.preview = latest.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
-                            }
+                        if (latest.content) {
+                            conversation.preview = latest.content;
+                        } else if (latest.fileUrl) {
+                            conversation.preview = latest.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
                         }
                     }
+                    
                 } catch (err) {
                     console.warn(`Failed to load details for user ${targetId}`, err);
                 }
@@ -123,10 +125,10 @@ export default function MessagesPage() {
         setLoadingMessages(true);
         setMessages([]);
         try {
-            const response = await fetch(ENDPOINTS.messages(currentUserId, receiverId));
-            if (!response.ok) throw new Error(`Failed to load messages (${response.status})`);
+            // const response = await fetch(ENDPOINTS.messages(currentUserId, receiverId));
+            // if (!response.ok) throw new Error(`Failed to load messages (${response.status})`);
 
-            const data = await response.json();
+            const data = (await axiosClient.get(`/chat/messages/${receiverId}`)).data;
             const normalized = data.map(normalizeMessage).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
             if (requestId !== messagesRequestRef.current) return;
             setMessages(normalized);
@@ -183,7 +185,7 @@ export default function MessagesPage() {
                     name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
                         || `User ${userId}`,
                     avatar: resolveImageUrl(res.data?.image),
-                    title: res.data?.gender,
+                    title: res.data?.headline,
                     time: "",
                     preview: "No messages yet",
                     unread: false,
@@ -222,6 +224,10 @@ export default function MessagesPage() {
 
         const client = new Client({
             webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
+            beforeConnect: () => {
+                const token = localStorage.getItem("token");
+                client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+            },
             reconnectDelay: 5000,
             debug: () => {},
             onConnect: () => {
@@ -335,12 +341,14 @@ export default function MessagesPage() {
             formData.append("file", selectedFile);
 
             try {
-                const response = await fetch(ENDPOINTS.upload, { method: "POST", body: formData });
-                if (!response.ok) throw new Error("Upload failed");
+                // const response = await fetch(ENDPOINTS.upload, { method: "POST", body: formData });
+                // if (!response.ok) throw new Error("Upload failed");
 
-                const upload = await response.json();
-                if (!upload.fileUrl) throw new Error("Upload response did not include a file URL");
+                const upload = (await axiosClient.post("chat/upload", formData)).data;
+                if (!upload.fileUrl)
+                    throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
+                console.log(upload.fileUrl)
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
             } catch (err) {
                 console.error("Upload error:", err);

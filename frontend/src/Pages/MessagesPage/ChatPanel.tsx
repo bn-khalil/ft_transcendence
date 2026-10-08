@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React from "react";
+import React, { useEffect } from "react";
 import {
     MoreVertical,
     Paperclip,
@@ -7,10 +7,74 @@ import {
     User,
     UserRound,
 } from "lucide-react";
+import Modal from "@mui/material/Modal";
 import { formatTime, resolveImageUrl } from "../../utils/chatUtils.ts";
 import {useState} from "react";
 import {Link} from "react-router-dom";
+import { axiosClient } from "../../network/apiClient.ts";
+import { ur } from "zod/v4/locales";
 
+function ChatAttachment({ fileUrl, fileType }) {
+    const [url, setUrl] = useState("");
+    const [zoom, setZoom] = useState(1);
+    const [open, setOpen] = useState(false);
+    const name = fileUrl.split("/").pop();
+    const displayName = name.replace(/^[0-9a-f-]{36}_/i, "");
+
+    useEffect(() => {
+        let cancelled = false;
+        let objectUrl = "";
+
+        axiosClient.get(`/chat/files/${encodeURIComponent(name)}`, {
+            responseType: "blob",
+        }).then(({ data }) => {
+            objectUrl = URL.createObjectURL(data);
+            if (cancelled) URL.revokeObjectURL(objectUrl);
+            else setUrl(objectUrl);
+        }).catch(console.error);
+
+        return () => {
+            cancelled = true;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [fileUrl]);
+
+    if (!url) return null;
+
+    return fileType === "IMAGE" ? (
+        <>
+            <button type="button" onClick={()=> setOpen(true)} aria-label="Expand image">
+                <img src={url} alt="attachment"
+                    className="max-h-64 max-w-full rounded-lg object-contain" />
+            </button>
+            <Modal open={open} onClose={() => setOpen(false)}>
+                <div className="fixed inset-0 flex flex-col bg-[#0b141a] text-white outline-none">
+                    <div className="flex h-14 shrink-0 items-center justify-between bg-[#202c33] px-5">
+                        <button type="button" onClick={() => setOpen(false)}
+                                aria-label="Close viewer" className="text-2xl hover:text-gray-300">
+                            ×
+                        </button>
+                        <span className="max-w-[50vw] truncate text-sm">{displayName}</span>
+                        <div className="flex gap-5 text-xl">
+                            <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>−</button>
+                            <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.25))}>+</button>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-1 items-center justify-center overflow-auto p-6">
+                        <img src={url} alt={displayName}
+                            style={{ transform: `scale(${zoom})` }}
+                            className="max-h-full max-w-full object-contain transition-transform" />
+                    </div>
+                </div>
+            </Modal>
+        </>
+    ) : (
+        <a href={url} target="_blank" rel="noreferrer" >
+            📄 {displayName}
+        </a>
+    );
+}
 export default function ChatPanel({
                                       activeConversation,
                                       messages,
@@ -28,6 +92,8 @@ export default function ChatPanel({
                                       onSend,
                                       socketConnected,
                                   }) {
+
+    const [menuOpen, setMenuOpen] = useState(false);
     if (!activeConversation) {
         return (
             <div className="flex-1 flex items-center justify-center text-gray-400">
@@ -35,10 +101,8 @@ export default function ChatPanel({
             </div>
         );
     }
-
-    const [menuOpen, setMenuOpen] = useState(false);
     const sendDisabled = (!inputValue.trim() && !selectedFile) || !socketConnected || isUploading;
-
+  
     return (
         <>
             <div className="shrink-0 h-[60px] flex items-center gap-3 px-3 sm:px-6 border-b border-gray-200 bg-white">
@@ -75,8 +139,8 @@ export default function ChatPanel({
 
                 {messages.map((msg) => {
                     const isMe = msg.senderId === String(currentUserId);
-                    const fullFileUrl = msg.fileUrl ? resolveImageUrl(msg.fileUrl) : null;
-
+                    const fullFileUrl = msg.fileUrl;
+                
                     return (
                         <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             <div
@@ -84,19 +148,8 @@ export default function ChatPanel({
                                     isMe ? "bg-orange-500 text-white" : "bg-white text-gray-800"
                                 }`}
                             >
-                                {msg.fileUrl && msg.fileType === "IMAGE" && (
-                                    <img src={fullFileUrl} alt="attachment" className={`max-h-64 max-w-full rounded-lg object-contain sm:max-h-80 ${msg.content ? "mb-2" : ""}`} />
-                                )}
-
-                                {msg.fileUrl && msg.fileType === "DOCUMENT" && (
-                                    <a
-                                        href={fullFileUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className={`block underline font-semibold ${isMe ? "text-white" : "text-blue-500"} ${msg.content ? "mb-2" : ""}`}
-                                    >
-                                        {msg.fileUrl.split("/").pop()}
-                                    </a>
+                                {msg.fileUrl && (
+                                    <ChatAttachment fileUrl={msg.fileUrl} fileType={msg.fileType} />
                                 )}
 
                                 {msg.content && <div>{msg.content}</div>}

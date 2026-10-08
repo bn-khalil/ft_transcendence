@@ -66,7 +66,7 @@ public class FileUploadController {
                             .contentType(contentType)
                             .build()
             );
-            String fileUrl = "http://localhost:8080/api/messages/files/" + fileName;
+            String fileUrl = fileName;
 
             return ResponseEntity.ok(new FileUploadResponseDto(fileUrl));
 
