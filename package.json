@@ -1,6 +1,10 @@
 {
   "dependencies": {
     "@stomp/stompjs": "^7.3.0",
+    "http-proxy-middleware": "^4.2.0",
     "sockjs-client": "^1.6.1"
+  },
+  "devDependencies": {
+    "@types/http-proxy-middleware": "^1.0.0"
   }
 }

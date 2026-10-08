@@ -19,7 +19,7 @@ export function formatConversationTime(dateValue) {
 
 export function normalizeMessage(message) {
     return {
-        id: message.id || `${message.senderId}-${message.createdAt}-${Math.random()}`,
+        id: message.id,
         senderId: String(message.senderId),
         reciverId: String(message.reciverId),
         chatId: message.chatId || null,
