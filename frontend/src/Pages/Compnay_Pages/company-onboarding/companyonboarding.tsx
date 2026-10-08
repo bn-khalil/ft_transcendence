@@ -38,7 +38,7 @@ function CompanyOnboarding() {
 
   return (
     <div className="p-6 max-w-3xl mx-auto font-sans">
-      <h1 className="text-2xl font-bold mb-6">Complete Profile</h1>
+      <h1 className="text-3xl font-bold mb-6">Complete Profile</h1>
 
       <OverviewTab data={company} onChange={(field, value) => setCompany({ ...company, [field]: value })} hideSaveButton errors={errors} />
       <hr className="border-t border-[#FF8C48] my-5" />
