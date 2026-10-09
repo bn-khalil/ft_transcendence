@@ -62,15 +62,15 @@ export class ChatController {
         file.originalname,
     );
 
-    const respose = await fetch('http://ms-chat:8080/api/messages/upload', {
+    const response = await fetch('http://ms-chat:8080/api/messages/upload', {
         method: 'POST',
         body: form,
     });
 
-    if (!respose.ok) {
+    if (!response.ok) {
         throw new BadGatewayException('Could not upload file');
     }
-    return respose.json();
+    return response.json();
     }
 
     @Get('files/:fileName')

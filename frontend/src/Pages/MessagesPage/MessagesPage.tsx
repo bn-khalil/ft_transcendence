@@ -10,16 +10,18 @@ import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
+import { getAuthProfile } from "../../network/lib/auth.ts";
 
 export default function MessagesPage() {
-    const currentUserId = useDataStore((state) => state.user.id);
+    const [profileId, setProfileId] = useState(null);
 
+    
     const stompClientRef = useRef(null);
     const activeConversationRef = useRef(null);
     const messagesRequestRef = useRef(0);
     const messagesContainerRef = useRef(null);
     const fileInputRef = useRef(null);
-
+    
     const [selectedFile, setSelectedFile] = useState(null);
     const [filePreview, setFilePreview] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
@@ -38,15 +40,20 @@ export default function MessagesPage() {
 
     const location = useLocation();
     const targetUserId = location.state?.targetUserId;
+
+    
     // ---- Load the connection list ----
     async function loadConnections() {
-        if (!currentUserId) return;
+        if (!profileId){
+            setLoadingConnections(false);
+            return;
+        }
 
         setLoadingConnections(true);
         setError("");
 
         try {
-            // const response = await fetch(ENDPOINTS.conversations(currentUserId));
+            // const response = await fetch(ENDPOINTS.conversations(profileId));
             // if (!response.ok) throw new Error(`Failed to load conversations (${response.status})`);
             const connectionIds = (await axiosClient.get("chat/conversations")).data;
 
@@ -79,8 +86,6 @@ export default function MessagesPage() {
                     conversation.name = fullName || conversation.name;
                     conversation.avatar = resolveImageUrl(profile?.image);
                     conversation.title = profile?.headline;
-
-                    console.log(profile);
                    
                     const msgs = msgRes.data;
                     if (msgs && msgs.length > 0) {
@@ -119,13 +124,13 @@ export default function MessagesPage() {
 
     // Load the message history for whichever conversation is open
     async function loadMessages(receiverId) {
-        if (!currentUserId || !receiverId) return;
+        if (!profileId || !receiverId) return;
 
         const requestId = ++messagesRequestRef.current;
         setLoadingMessages(true);
         setMessages([]);
         try {
-            // const response = await fetch(ENDPOINTS.messages(currentUserId, receiverId));
+            // const response = await fetch(ENDPOINTS.messages(profileId, receiverId));
             // if (!response.ok) throw new Error(`Failed to load messages (${response.status})`);
 
             const data = (await axiosClient.get(`/chat/messages/${receiverId}`)).data;
@@ -157,9 +162,11 @@ export default function MessagesPage() {
 
     // Load the connection list once i know who's logged in
     useEffect(() => {
-        if (currentUserId)
+        getAuthProfile().then((res)=> setProfileId(res.data.id)).catch(setError("Profile issue"));
+        console.log(profileId);
+        if (profileId)
             loadConnections();
-    }, [currentUserId]);
+    }, [profileId]);
 
 
     useEffect(() => {
@@ -220,7 +227,7 @@ export default function MessagesPage() {
 
     // WebSocket: connect once and listen for incoming messages
     useEffect(() => {
-        if (!currentUserId) return;
+        if (!profileId) return;
 
         const client = new Client({
             webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
@@ -232,10 +239,10 @@ export default function MessagesPage() {
             debug: () => {},
             onConnect: () => {
                 setSocketConnected(true);
-                client.subscribe(STOMP_DESTINATIONS.receiveMessages(currentUserId), (frame) => {
+                client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
                     try {
                         const incoming = normalizeMessage(JSON.parse(frame.body));
-                        const conversationUserId = incoming.senderId === String(currentUserId)
+                        const conversationUserId = incoming.senderId === String(profileId)
                             ? incoming.reciverId
                             : incoming.senderId;
                         let displayContent = incoming.content;
@@ -284,7 +291,7 @@ export default function MessagesPage() {
             setSocketConnected(false);
             if (stompClientRef.current) stompClientRef.current.deactivate();
         };
-    }, [currentUserId]);
+    }, [profileId]);
 
     useEffect(() => () => {
         if (filePreview) URL.revokeObjectURL(filePreview);
@@ -323,7 +330,7 @@ export default function MessagesPage() {
     // Send a message (text and/or a file)
     async function handleSend() {
         const content = inputValue.trim();
-        if ((!content && !selectedFile) || !currentUserId || !activeConversation?.userId) return;
+        if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
 
         const client = stompClientRef.current;
         if (!client || !client.connected) {
@@ -345,6 +352,7 @@ export default function MessagesPage() {
                 // if (!response.ok) throw new Error("Upload failed");
 
                 const upload = (await axiosClient.post("chat/upload", formData)).data;
+                console.log(formData)
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
@@ -360,7 +368,7 @@ export default function MessagesPage() {
         }
 
         const payload = {
-            senderId: String(currentUserId),
+            senderId: String(profileId),
             reciverId: String(receiverId),
             content,
             fileUrl: uploadedFileUrl,
@@ -413,7 +421,7 @@ export default function MessagesPage() {
                         activeConversation={activeConversation}
                         messages={messages}
                         loadingMessages={loadingMessages}
-                        currentUserId={currentUserId}
+                        currentUserId={profileId}
                         messagesContainerRef={messagesContainerRef}
                         fileInputRef={fileInputRef}
                         selectedFile={selectedFile}
