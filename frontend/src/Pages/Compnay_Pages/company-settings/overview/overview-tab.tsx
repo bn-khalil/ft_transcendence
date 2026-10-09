@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import { useRef, useEffect } from 'react';
 import { Icon } from '../Icons/icons';
 import { DEFAULT_LOGO, DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from '../constants';
@@ -8,7 +8,7 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    if (!data.employees) onChange('employees', '1 - 50');
+    if (!data.employees) onChange('employee', '1 - 50');
     if (!data.industry) onChange('industry', 'Technology');
   }, []);
 
@@ -22,7 +22,6 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
     let m = type === 'month' ? val : month;
     let y = type === 'year' ? val : year;
 
-    // If month or day is 1 digit, add '0' (e.g. '5' becomes '05')
     if (d.length === 1) d = '0' + d;
     if (m.length === 1) m = '0' + m;
 
@@ -67,12 +66,12 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
           <img
             src={data.logoUrl || DEFAULT_LOGO}
             alt="Company logo"
-            className={`w-20 h-20 rounded-xl object-cover border ${errors.logoUrl ? 'border-red-500' : 'border-gray-200'} shrink-0`}
+            className="w-20 h-20 rounded-xl object-cover border border-gray-200 shrink-0"
           />
           <div className="flex-1 w-full">
             <div
               onClick={() => fileInputRef.current?.click()}
-              className={`w-full border-2 border-dashed ${errors.logoUrl ? 'border-red-500 bg-red-50/20' : 'border-[#FF8C42]'} p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer`}
+              className="w-full border-2 border-dashed border-[#FF8C42] p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer"
             >
               <Icon.Image />
               <p className="text-sm text-[#FF8C42] font-medium mt-2">Click to replace logo</p>
@@ -89,6 +88,7 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
         </div>
       </div>
 
+      {/* 2. Details Section */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="Company Details" subtitle="Introduce your company core info quickly to users." />
         <div className="flex-1 space-y-2">
@@ -124,6 +124,7 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
         </div>
       </div>
 
+      {/* 3. Description Section */}
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="About Company" subtitle="Brief description for your company." />
         <div className="flex-1">
@@ -134,12 +135,13 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
             rows={5}
             maxLength={500}
             placeholder="Tell us about your company..."
-            className={`w-full border ${errors.description ? 'border-red-500' : 'border-gray-300'} p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none`}
+            className="w-full border border-gray-300 p-4 text-sm outline-none focus:outline-none focus:ring-0 resize-none"
           />
           {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description}</p>}
         </div>
       </div>
 
+      {/* 4. Photos Section */}
       <div className="flex flex-col gap-4">
         <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company board." />
         {errors.photoUrls && <p className="text-red-500 text-xs">{errors.photoUrls}</p>}
@@ -147,7 +149,7 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
           {[0, 1, 2].map((i) => {
             const photo = data.photoUrls?.[i] || '';
             return (
-              <label key={i} className="relative flex h-36 sm:h-40 cursor-pointer items-center justify-center  border-2 border-dashed border-[#FF8C42] overflow-hidden">
+              <label key={i} className="relative flex h-36 sm:h-40 cursor-pointer items-center justify-center border-2 border-dashed border-[#FF8C42] overflow-hidden">
                 {photo ? (
                   <img src={photo} alt={`Photo ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
@@ -181,39 +183,26 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="w-full sm:w-auto bg-[#FF8C42] text-white px-9 py-5 text"
+            className="w-full sm:w-auto bg-[#FF8C42] text-white px-9 py-5"
           >
-            {saving ? 
-            'Saving...' : 
-            'Save Changes'
-          }
+            {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
       )}
 
-
-
-
-
-        <div className="pt-8 pb-8 border-t border-gray-200">
-          {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-semibold transition-colors cursor-pointer shadow-sm"
-            >
-              Logout
-            </button>
-          )}
-        </div>
-
-
-
+      <div className="pt-8 pb-8 border-t border-gray-200">
+        {onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-semibold transition-colors cursor-pointer shadow-sm"
+          >
+            Logout
+          </button>
+        )}
+      </div>
     </div>
   );
 }
-
-
-
 
 export default OverviewTab;
