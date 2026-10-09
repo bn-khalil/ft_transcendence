@@ -17,5 +17,4 @@ public interface CompanyService {
 
     String uploadImage(UUID companyId, MultipartFile file);
 
-
 }
