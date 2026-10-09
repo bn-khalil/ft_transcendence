@@ -17,7 +17,7 @@ public interface CompanyService {
 
     String uploadImage(UUID companyId, MultipartFile file);
 
-    String uploadCompanyLogo(UUID companyId, MultipartFile file);
+    // String uploadCompanyLogo(UUID companyId, MultipartFile file);
 
-    String uploadCompanyPhoto(UUID companyId, MultipartFile file);
+    // String uploadCompanyPhoto(UUID companyId, MultipartFile file);
 }
