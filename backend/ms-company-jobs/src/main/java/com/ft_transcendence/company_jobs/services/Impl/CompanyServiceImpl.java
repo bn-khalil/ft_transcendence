@@ -101,6 +101,10 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public String uploadImage(UUID companyId, MultipartFile file) {
+        
+        if (file == null || file.isEmpty()) {
+        throw new IllegalArgumentException("Cannot upload an empty or null file");
+    }
         try {
             ensureBucketExists();
             String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
@@ -116,8 +120,8 @@ public class CompanyServiceImpl implements CompanyService {
         } catch (Exception e) {
             throw new RuntimeException("Upload failed: " + e.getMessage());
         }
+        
     }
-
 
     private void ensureBucketExists() {
         try {
