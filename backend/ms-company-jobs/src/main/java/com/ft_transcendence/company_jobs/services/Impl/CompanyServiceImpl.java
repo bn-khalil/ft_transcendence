@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetPresignedObjectUrlArgs;
@@ -101,75 +102,35 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public String uploadImage(UUID companyId, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Cannot upload an empty or null file");
+        }
+
         try {
             ensureBucketExists();
-            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+            String filename = file.getOriginalFilename() == null ? "image" : file.getOriginalFilename();
+            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + filename;
 
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucketName).object(objectKey)
                     .stream(file.getInputStream(), file.getSize(), -1L)
-                    .contentType(file.getContentType()).build());
+                    .contentType(file.getContentType() == null ? "application/octet-stream" : file.getContentType()).build());
 
             return publicMinioClient().getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
                     .bucket(bucketName).object(objectKey).build());
         } catch (Exception e) {
-            throw new RuntimeException("Upload failed: " + e.getMessage());
+            throw new StorageException("Failed to upload image to storage: " + e.getMessage());
         }
     }
 
-    @Override
-    public String uploadCompanyLogo(UUID companyId, MultipartFile file) {
-        try {
-            ensureBucketExists();
-            String objectKey = "company-logos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
-            
-            minioClient.putObject(PutObjectArgs.builder()
-                    .bucket(bucketName).object(objectKey)
-                    .stream(file.getInputStream(), file.getSize(), -1L)
-                    .contentType(file.getContentType()).build());
-
-            String url = publicMinioClient().getPresignedObjectUrl(
-                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
-                    .bucket(bucketName).object(objectKey).build());
-
-            Company c = companyRepository.findById(companyId).get();
-            c.setLogoUrl(url);
-            
-            companyRepository.save(c);
-            
-            return url;
-        } catch (Exception e) {
-            throw new RuntimeException("Upload failed: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public String uploadCompanyPhoto(UUID companyId, MultipartFile file) {
-        try {
-            ensureBucketExists();
-            String objectKey = "company-photos/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
-            
-            minioClient.putObject(PutObjectArgs.builder()
-                    .bucket(bucketName).object(objectKey)
-                    .stream(file.getInputStream(), file.getSize(), -1L)
-                    .contentType(file.getContentType()).build());
-
-            return publicMinioClient().getPresignedObjectUrl(
-                    GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
-                    .bucket(bucketName).object(objectKey).build());
-        } catch (Exception e) {
-            throw new RuntimeException("Upload failed: " + e.getMessage());
-        }
-    }
-
-    private void ensureBucketExists() {
+    private void ensureBucketExists() throws Exception {
         try {
             if (!minioClient.bucketExists(io.minio.BucketExistsArgs.builder().bucket(bucketName).build())) {
                 minioClient.makeBucket(io.minio.MakeBucketArgs.builder().bucket(bucketName).build());
             }
         } catch (Exception e) {
-            System.err.println(">>> ensureBucketExists error: " + e.getMessage());
+            throw new StorageException("Failed to initialize storage bucket: " + e.getMessage());
         }
     }
 
