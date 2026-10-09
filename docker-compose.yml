@@ -113,6 +113,22 @@ services:
   #   restart: unless-stopped
 
 
+  nginx:
+    container_name: nginx
+    image: nginx
+    depends_on:
+      ms-gateway:
+        condition: service_healthy
+    # env_file: .env
+    build:  backend/gateway/.
+    ports:
+      - 443:443
+    networks:
+      - tranceNet
+    # volumes:
+    #   - wp:/var/www/html
+    restart: on-failure
+
   auth_database:
     container_name: auth_database
     image: postgres:18-alpine3.22
@@ -151,14 +167,12 @@ services:
     env_file: .env
     build:  backend/ms-gateway/.
     depends_on:
-      - ms-auth
-      - ms-user
-      # ms-auth:
-      #   condition: service_healthy
-      # ms-user:
-      #   condition: service_healthy
-    ports:
-      - 3000:3000
+      ms-auth:
+        condition: service_healthy
+      ms-user:
+        condition: service_healthy
+    # ports:
+    #   - 3000:3000
     networks:
       - tranceNet
     volumes:
