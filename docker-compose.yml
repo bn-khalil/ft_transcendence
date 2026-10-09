@@ -270,6 +270,9 @@ services:
        DB_NAME: ${DB_CHAT_NAME}
        DB_USER: ${DB_USER}
        DB_PASSWORD: ${DB_PASSWORD}
+       MINIO_URL: ${MINIO_URL}
+       MINIO_USER: ${MINIO_USER}
+       MINIO_PASS: ${MINIO_PASS}
      restart: unless-stopped
   # pgadmin:
   #   image: dpage/pgadmin4
@@ -296,7 +299,7 @@ services:
   #     - minioVol:/data
   #     command: server /data
   minio:
-      image: quay.io/minio/aistor/minio:RELEASE.2026-03-26T21-24-40Z
+      image: pgsty/silo:latest
       container_name: minio_storage
       environment:
         MINIO_ROOT_USER: ${MINIO_USER}
@@ -308,8 +311,4 @@ services:
       - tranceNet
       volumes:
       - minioVol:/data
-      entrypoint: >
-        /bin/sh -c "
-        mkdir -p /data/resumes && 
-        minio server /data --console-address :9999
-        "
+      command: server /data --console-address ":9999"

@@ -77,10 +77,6 @@ export default function UserProfilePage() {
     const navigate = useNavigate();
 
     const logedInUserId = useUserStore((state) => state.user.id);
-
-    if (logedInUserId === id)
-        navigate("/@me/profile");
-    
     const owner = !id;
     
     async function loadPage() {
@@ -142,8 +138,14 @@ export default function UserProfilePage() {
     }
 
     useEffect(() => {
+        const isOner = id && logedInUserId != null && String(logedInUserId) === String(id);
+
+        if (isOner){
+            navigate("/@me/profile", {replace: true});
+            return;
+        }
         loadPage();
-    }, [id]);
+    }, [id, logedInUserId, navigate]);
 
     if (loading) {
         return <div className="m-6 h-64 animate-pulse bg-gray-100" />;
