@@ -3,14 +3,15 @@ export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9
 export const DEFAULT_LOGO = 'https://placehold.co/80x80/e5e7eb/9ca3af?text=';
 
 export const EMPLOYEE_OPTIONS = [
+  { value : 'Not Selected' , label : 'Select number of empoyee please :)'},
   { value: '1 - 50', label: '1 - 50' },
   { value: '51 - 200', label: '51 - 200' },
   { value: '201 - 500', label: '201 - 500' },
   { value: '501 - 1000', label: '501 - 1000' },
   { value: '1000+', label: '1000+' },
 ];
-
 export const INDUSTRY_OPTIONS = [
+  { value : 'Not Selected '  , label : 'Select  industry please :)'},
   { value: 'Technology', label: 'Technology' },
   { value: 'Finance', label: 'Finance' },
   { value: 'Healthcare', label: 'Healthcare' },
@@ -20,6 +21,7 @@ export const INDUSTRY_OPTIONS = [
 ];
 
 export const MONTH_OPTIONS = [
+  
   { value: '1', label: 'January' }, { value: '2', label: 'February' },
   { value: '3', label: 'March' }, { value: '4', label: 'April' },
   { value: '5', label: 'May' }, { value: '6', label: 'June' },
