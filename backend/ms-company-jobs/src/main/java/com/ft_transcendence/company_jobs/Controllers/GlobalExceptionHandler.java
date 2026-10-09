@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.ErrorResponse;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

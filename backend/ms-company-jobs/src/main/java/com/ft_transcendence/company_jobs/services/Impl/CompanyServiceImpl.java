@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetPresignedObjectUrlArgs;
@@ -107,13 +108,14 @@ public class CompanyServiceImpl implements CompanyService {
         try {
             ensureBucketExists();
             // String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+
             String filename = file.getOriginalFilename() == null ? "image" : file.getOriginalFilename();
             String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + filename;
 
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucketName).object(objectKey)
                     .stream(file.getInputStream(), file.getSize(), -1L)
-                    .contentType(file.getContentType()).build());
+                    .contentType(file.getContentType() == null ? "application/octet-stream" : file.getContentType()).build());
 
             return publicMinioClient().getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder().method(Http.Method.GET)
@@ -121,6 +123,7 @@ public class CompanyServiceImpl implements CompanyService {
         } catch (Exception e) {
             throw new RuntimeException("Upload failed: " + e.getMessage());
             // throw new StorageException("Failed to upload image to storage: " + e.getMessage());
+
         }
     }
 
@@ -130,7 +133,7 @@ public class CompanyServiceImpl implements CompanyService {
                 minioClient.makeBucket(io.minio.MakeBucketArgs.builder().bucket(bucketName).build());
             }
         } catch (Exception e) {
-            System.err.println(">>> ensureBucketExists error: " + e.getMessage());
+            throw new StorageException("Failed to initialize storage bucket: " + e.getMessage());
         }
     }
 

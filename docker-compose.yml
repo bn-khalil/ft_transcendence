@@ -56,6 +56,8 @@ services:
     depends_on:
       db-company-jobs:
         condition: service_healthy
+      minio:
+        condition: service_healthy
     build:
       context: ./backend/ms-company-jobs
     ports:
@@ -294,3 +296,9 @@ services:
         mkdir -p /data/resumes && 
         minio server /data --console-address :9999
         "
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
+        interval: 10s
+        timeout: 5s
+        retries: 12
+        start_period: 10s
