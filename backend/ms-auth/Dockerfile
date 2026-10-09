@@ -1,4 +1,5 @@
 FROM node:26-alpine3.22
+RUN apk add --no-cache curl
 RUN npm i -g @nestjs/cli
 # RUN nest new auth --package-manager npm
 WORKDIR ms-auth

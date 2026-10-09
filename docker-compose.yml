@@ -153,12 +153,21 @@ services:
     depends_on:
       - ms-auth
       - ms-user
+      # ms-auth:
+      #   condition: service_healthy
+      # ms-user:
+      #   condition: service_healthy
     ports:
       - 3000:3000
     networks:
       - tranceNet
     volumes:
       - ms-gateway:/ms-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: on-failure
 
   ms-auth:
@@ -173,6 +182,11 @@ services:
       - tranceNet
     volumes:
       - ms-auth:/ms-auth
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: on-failure
 
   ms-user:
@@ -187,6 +201,11 @@ services:
       - tranceNet
     volumes:
       - ms-user:/ms-user
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: on-failure
 
   frontend:
@@ -195,7 +214,8 @@ services:
     env_file: .env
     build:  frontend/.
     depends_on:
-      - ms-gateway
+      ms-gateway:
+        condition: service_healthy
     ports:
       - 5173:5173
     networks:
