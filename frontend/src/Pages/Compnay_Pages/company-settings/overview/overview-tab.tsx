@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import axios from 'axios';
 import { Icon } from '../Icons/icons';
-import { DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from '../constants';
+import {DEFAULT_LOGO,  DAY_OPTIONS, MONTH_OPTIONS, YEAR_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, API_BASE } from '../constants';
 import { SectionHeader, SelectField, TextField } from '../../Shared_components/shared-components';
 
 export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) {
@@ -44,7 +44,7 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-8 pb-8 border-b border-gray-200">
         <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as company logo." />
         <div className="flex-1 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
-          <img src={data.logoUrl} className="w-20 h-20 rounded-xl object-cover border border-gray-200 shrink-0" />
+          <img src={data.logoUrl || DEFAULT_LOGO} alt="Company Logo" className="w-20 h-20 rounded-xl object-cover border border-gray-200 shrink-0" />
           <div className="flex-1 w-full">
             <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-[#FF8C42] p-4 sm:p-6 flex flex-col items-center justify-center cursor-pointer">
               <Icon.Image />
