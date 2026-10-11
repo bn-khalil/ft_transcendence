@@ -11,25 +11,20 @@ function CompanyLayout() {
   const [loading, setLoading] = useState(true);
   const [company, setCompany] = useState(null);
 
-  useEffect(() => {
-    async function fetchCompany() {
-      try {
-        const res = await getCompanyProfile();
-        const data = res?.data;
-        setCompany(data);
-
-        if (data?.isComplete || isCompanyProfileComplete(data)) {
-          useUserStore.getState().setUserValue('isComplete', true);
-        }
-      } catch (error) {
-        console.error('Failed to fetch company profile:', error);
-      } finally {
-        setLoading(false);
+useEffect(() => {
+  getCompanyProfile()
+    .then((res) => {
+      const data = res?.data;
+      setCompany(data);
+      
+      if (data?.isComplete || isCompanyProfileComplete(data)) {
+        useUserStore.getState().setUserValue('isComplete', true);
       }
-    }
+    })
+    .catch((error) => console.error('Failed to fetch profile:', error))
+    .finally(() => setLoading(false));
+}, []);
 
-    fetchCompany();
-  }, []);
 
   if (loading) {
     return (
@@ -43,8 +38,8 @@ function CompanyLayout() {
     <div className="text-gray-500 h-screen overflow-hidden text-sm font-sans flex">
       <CompanySideBar />
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
-        <div className="absolute border-4 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] -skew-y-30"></div>
-        <div className="absolute border-4 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] -skew-y-30"></div>
+        <div className="absolute border-4 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] -skew-y-30" />
+        <div className="absolute border-4 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] -skew-y-30" />
 
         <TopBarCompany />
         <div className="flex-1 w-full overflow-y-auto">
