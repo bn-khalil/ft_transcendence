@@ -7,14 +7,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 public interface CompanyService {
+    
     Company getCompanyById(UUID id);
-
-    Company getCurrentCompany(UUID ownerId);
-
     Company initializeCompany(UUID ownerId);
-
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto, UUID ownerId);
-
     String uploadImage(UUID companyId, MultipartFile file);
+    Company getCurrentCompany(UUID ownerId);
 
 }
