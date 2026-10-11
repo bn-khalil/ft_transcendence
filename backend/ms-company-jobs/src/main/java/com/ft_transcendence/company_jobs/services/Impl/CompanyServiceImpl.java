@@ -39,16 +39,6 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company getCurrentCompany(UUID ownerId) {
-        if (ownerId != null) {
-            return companyRepository.findFirstByOwnerId(ownerId)
-                    .orElseGet(() -> initializeCompany(ownerId));
-        }
-
-        return null;
-    }
-
-    @Override
     public Company initializeCompany(UUID ownerId) {
         if (ownerId != null) {
             Optional<Company> existing = companyRepository.findFirstByOwnerId(ownerId);
@@ -106,7 +96,6 @@ public class CompanyServiceImpl implements CompanyService {
         throw new IllegalArgumentException("Cannot upload an empty or null file");
     }
         try {
-            ensureBucketExists();
             String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
 
             minioClient.putObject(PutObjectArgs.builder()
@@ -123,14 +112,14 @@ public class CompanyServiceImpl implements CompanyService {
         
     }
 
-    private void ensureBucketExists() {
-        try {
-            if (!minioClient.bucketExists(io.minio.BucketExistsArgs.builder().bucket(bucketName).build())) {
-                minioClient.makeBucket(io.minio.MakeBucketArgs.builder().bucket(bucketName).build());
-            }
-        } catch (Exception e) {
-            System.err.println(">>> ensureBucketExists error: " + e.getMessage());
+    @Override
+    public Company getCurrentCompany(UUID ownerId) {
+        if (ownerId != null) {
+            return companyRepository.findFirstByOwnerId(ownerId)
+                    .orElseGet(() -> initializeCompany(ownerId));
         }
+
+        return null;
     }
 
     private MinioClient publicMinioClient() {
