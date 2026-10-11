@@ -14,19 +14,6 @@ import { getUserProfileWithID } from "../../network/lib/user";
 import { statues } from "../../constants/Filters";
 import { getInterviewWithApplicationId } from "../../Services/InterviewService";
 
-// import {  
-//   ChevronDown, 
-//   Star, 
-//   MessageSquare, 
-//   Mail, 
-//   Smartphone, 
-//   Instagram, 
-//   Twitter, 
-//   Globe 
-// } from 'lucide-react';
-
-
-
 function ApplicationDetails() {
 
     const [application, setApplication] = useState<Application>();

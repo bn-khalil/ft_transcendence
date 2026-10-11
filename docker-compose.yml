@@ -122,7 +122,7 @@ services:
     # env_file: .env
     build:  backend/gateway/.
     ports:
-      - 443:443
+      - 8445:443
     networks:
       - tranceNet
     # volumes:

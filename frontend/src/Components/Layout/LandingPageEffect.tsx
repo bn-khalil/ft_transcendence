@@ -22,7 +22,7 @@ export default function LandingPageEffect({
           fpsLimit: 10,
           interactivity: {
             events: {
-              onClick: { enable: true, mode: "push" },
+              onClick: { enable: false, mode: "push" },
               onHover: { enable: true, mode: "grab" },
             },
             modes: {

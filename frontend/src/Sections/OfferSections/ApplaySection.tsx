@@ -114,7 +114,6 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
       const applicationPayload: Application = {
         offerId: offer.id,
-        userId: user.id,
         companyId: offer.companyId,
         fullName: data.fullName,
         applicationEmail: data.email,
