@@ -1,6 +1,6 @@
 // @ts-nocheck
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9001/api/v1/companies';
-export const DEFAULT_LOGO = 'https://placehold.co/80x80/e5e7eb/9ca3af?text=';
+export const DEFAULT_LOGO = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIZl1c0aqF0dh7ip0qBsGsmExKUCQyka5T1aeTu-gHog&s';
 
 export const EMPLOYEE_OPTIONS = [
   { value : 'Not Selected' , label : 'Select number of empoyee please :)'},
