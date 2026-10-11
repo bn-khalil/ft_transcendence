@@ -33,15 +33,6 @@ export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideS
       </div>
       {!hideSaveButton && (
         <div className="flex justify-end gap-4 pt-4 pb-8 border-t border-gray-200">
-          {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-semibold transition-colors min-w-[160px] cursor-pointer shadow-sm"
-            >
-              Logout
-            </button>
-          )}
           <button
             onClick={onSave}
             disabled={saving}
