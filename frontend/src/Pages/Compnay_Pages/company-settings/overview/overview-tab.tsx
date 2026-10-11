@@ -8,7 +8,6 @@ import { SectionHeader, SelectField, TextField } from '../../Shared_components/s
 export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) {
   const fileInputRef = useRef(null);
 
-  // Safely grab date parts, fallback to standard components instead of long logic strings
   const [year = '2024', month = '01', day = '01'] = (data.foundedDate || '').split('-');
 
   const handleDateChange = (type, val) => {
@@ -21,7 +20,6 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Fast client-side preview fallback
     callback(URL.createObjectURL(file));
 
     if (data?.id) {
@@ -29,7 +27,6 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
         const formData = new FormData();
         formData.append('file', file);
 
-        // Axios manages multipart/form-data boundary markers implicitly
         const res = await axios.post(`${API_BASE}/${data.id}/upload-image`, formData);
         if (res.data?.url) callback(res.data.url);
       } catch (err) {
@@ -64,8 +61,8 @@ export function OverviewTab({ data = {}, onChange, onSave, onLogout, saving, hid
           <TextField label="Website" value={data.url || ''} onChange={(v) => onChange('url', v)} placeholder="https://www.company.com" error={errors.url} />
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <SelectField label="Employee" value={data.employees || '1 - 50'} onChange={(v) => onChange('employees', v)} options={EMPLOYEE_OPTIONS} error={errors.employees} />
-            <SelectField label="Industry" value={data.industry || 'Technology'} onChange={(v) => onChange('industry', v)} options={INDUSTRY_OPTIONS} error={errors.industry} />
+            <SelectField label="Employee" value={data.employees || 'Not Selected '} onChange={(v) => onChange('employees', v)} options={EMPLOYEE_OPTIONS} error={errors.employees} />
+            <SelectField label="Industry" value={data.industry || 'Not Selected '} onChange={(v) => onChange('industry', v)} options={INDUSTRY_OPTIONS} error={errors.industry} />
           </div>
 
           <div>
