@@ -1,21 +1,15 @@
 // @ts-nocheck
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
-import { Settings, Flame, Users, Mail, Factory } from 'lucide-react';
+import { useOutletContext, useNavigate } from 'react-router-dom';
+import { Settings, Flame, Users, Factory } from 'lucide-react';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 
 export default function CompanyProfile() {
-  const { id } = useParams();
   const navigate = useNavigate();
-  const { company: layoutCompany } = useOutletContext() || {};
-  const [company, setCompany] = useState(layoutCompany || {});
+  const { company } = useOutletContext();
 
-  useEffect(() => {
-    if (layoutCompany) setCompany(layoutCompany);
-  }, [layoutCompany]);
+  if (!company) return null;
 
   const photos = company.photoUrls || [];
-  const email = company.email || company.contactEmail;
   const socials = [
     { u: company.socialLinks?.[0] || company.instagramUrl, Icon: FaInstagram },
     { u: company.socialLinks?.[1] || company.twitterUrl, Icon: FaTwitter },
@@ -36,9 +30,7 @@ export default function CompanyProfile() {
             </div>
             <div className="flex flex-col justify-center w-full">
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e]">{company.name}</h1>
-              <a href={company.url} className="text-[#FF8C42] font-semibold text-sm mt-1">
-                {company.url}
-              </a>
+              <a href={company.url} className="text-[#FF8C42] font-semibold text-sm mt-1">{company.url}</a>
 
               <div className="flex flex-wrap gap-4 sm:gap-8 mt-4 sm:mt-5">
                 {[
@@ -79,14 +71,8 @@ export default function CompanyProfile() {
           <h2 className="text-xl font-bold text-[#1a1a2e] mb-4">Contact</h2>
           <div className="flex flex-wrap gap-4">
             {socials.map((s, i) => (
-              <a
-                key={i}
-                href={s.u}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-[#FF8C42] text-[#FF8C42] flex items-center gap-2 px-4 py-2 text-sm sm:w-auto"
-              >
-                <s.Icon size={16}  /> {s.u}
+              <a key={i} href={s.u} target="_blank" rel="noopener noreferrer" className="border border-[#FF8C42] text-[#FF8C42] flex items-center gap-2 px-4 py-2 text-sm">
+                <s.Icon size={16} /> {s.u}
               </a>
             ))}
           </div>
@@ -102,17 +88,16 @@ export default function CompanyProfile() {
               {photos[0] && <img src={photos[0]} alt="Workplace photo 1" className="w-full h-full object-cover" />}
             </div>
             <div className="flex flex-col gap-4 h-[320px] md:h-full">
-              <div className="flex-1 bg-gray-100 overflow-hidden">
-                {photos[1] && <img src={photos[1]} alt="Workplace photo 2" className="w-full h-full object-cover" />}
-              </div>
-              <div className="flex-1 bg-gray-100 overflow-hidden">
-                {photos[2] && <img src={photos[2]} alt="Workplace photo 3" className="w-full h-full object-cover" />}
-              </div>
+              {photos.slice(1, 3).map((photo, i) => (
+                <div key={i} className="flex-1 bg-gray-100 overflow-hidden">
+                  <img src={photo} alt={`Workplace photo ${i + 2}`} className="w-full h-full object-cover" />
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
       </div>
-    </div >
+    </div>
   );
 }
