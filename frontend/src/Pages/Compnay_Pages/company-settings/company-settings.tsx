@@ -1,11 +1,10 @@
 // @ts-nocheck
 import { useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
-import axios from "axios";
 import OverviewTab from "./overview/overview-tab";
 import { SocialLinksTab } from "./social_links/social-links-tab";
-import { API_BASE, validateCompanyProfile } from './constants';
-import { motion, AnimatePresence } from 'framer-motion';
+import { validateCompanyProfile } from './constants';
+import { updateCompanyProfile } from '../../../network/lib/company';
 
 
 function CompanySettings() {
@@ -18,18 +17,25 @@ function CompanySettings() {
     const [showErrors, setShowErrors] = useState(false);
 
     const handleChange = (field, value) => setCompany(prev => ({ ...prev, [field]: value }));
-    const { errors } = validateCompanyProfile(company);
+    const { isComplete, errors } = validateCompanyProfile(company);
 
     async function handleSave() {
+        setShowErrors(true);
+        if (!isComplete) return;
         setSaving(true);
         try {
-            const res = await axios.put(`${API_BASE}/${company.id}`, company);
-            if (setParentCompany) setParentCompany(res.data || company);
-            navigate('/company/profile');
+            const res = await updateCompanyProfile(company);
+            if (res.status >= 200 && res.status < 300 && setParentCompany) {
+                setParentCompany(company);
+            }
+            if (res.status >= 200 && res.status < 300) {
+                navigate('/company/profile');
+            }
         } catch (error) {
             console.error("Save failed:", error);
+        } finally {
+            setSaving(false);
         }
-        setSaving(false);
     }
 
     const handleLogout = () => {
