@@ -1,5 +1,4 @@
 // @ts-nocheck
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:9001/api/v1/companies';
 export const DEFAULT_LOGO = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIZl1c0aqF0dh7ip0qBsGsmExKUCQyka5T1aeTu-gHog&s';
 
 export const EMPLOYEE_OPTIONS = [
@@ -51,16 +50,28 @@ export const SOCIAL_PLATFORMS = [
 
 import z from 'zod';
 
+const httpsUrl = (label) => z.string()
+  .trim()
+  .url(`${label} must be a valid URL`)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && Boolean(url.hostname);
+    } catch {
+      return false;
+    }
+  }, `${label} must start with https://`);
+
 export const companySchema = z.object({
   name: z.string().trim().min(1, 'Company Name is required'),
-  url: z.string().trim().min(1, 'Website URL is required'),
+  url: httpsUrl('Website URL'),
   logoUrl: z.string().trim().min(1, 'Company Logo is required'),
   industry: z.string().trim().min(1, 'Industry is required'),
   employees: z.string().trim().min(1, 'Company Size is required'),
   foundedDate: z.string().trim().min(1, 'Founded Date is required'),
   description: z.string().trim().min(1, 'Description is required'),
   photoUrls: z.array(z.string().trim().min(1, 'Photo is required')).length(3, '3 workplace photos required'),
-  socialLinks: z.array(z.string().trim().min(1, 'Link is required')).length(5, '5 social links required'),
+  socialLinks: z.array(httpsUrl('Social link')).length(5, '5 social links required'),
 });
 
 export function validateCompanyProfile(company) {
@@ -75,8 +86,11 @@ export function validateCompanyProfile(company) {
 
   const errors = {};
   for (const issue of result.error.issues) {
-    const field = issue.path[0];
-    if (!errors[field]) {
+    const [field, index] = issue.path;
+    if (field === 'socialLinks' && typeof index === 'number') {
+      if (!errors.socialLinks) errors.socialLinks = [];
+      if (!errors.socialLinks[index]) errors.socialLinks[index] = issue.message;
+    } else if (!errors[field]) {
       errors[field] = issue.message;
     }
   }
