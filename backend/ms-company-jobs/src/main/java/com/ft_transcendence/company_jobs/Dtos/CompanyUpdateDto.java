@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Dtos;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
@@ -18,6 +19,10 @@ public record CompanyUpdateDto(
         String bio,
 
         @NotBlank(message = "Website URL is required")
+        @Pattern(
+                regexp = "^https://[^\\s/$.?#].[^\\s]*$",
+                message = "Website URL must be a valid https URL"
+        )
         String url,
 
         String companyOffers,
@@ -35,7 +40,10 @@ public record CompanyUpdateDto(
 
         @NotNull(message = "Social links are required")
         @Size(min = 5, max = 5, message = "5 social links required")
-        List<String> socialLinks,
+        List<@Pattern(
+                regexp = "^https://[^\\s/$.?#].[^\\s]*$",
+                message = "Social links must be valid https URLs"
+        ) String> socialLinks,
 
         @NotNull(message = "Photos are required")
         @Size(min = 3, max = 3, message = "3 workplace photos required")
