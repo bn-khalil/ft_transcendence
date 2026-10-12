@@ -22,7 +22,11 @@ export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideS
               value={links[platform.index] || ''}
               onChange={(v) => updateLink(platform.index, v)}
               placeholder={platform.placeholder}
-              error={errors.socialLinks?.[platform.index]}
+              error={Array.isArray(errors.socialLinks)
+                ? errors.socialLinks[platform.index]
+                : platform.index === 0
+                  ? errors.socialLinks
+                  : undefined}
             />
           ))}
         </div>
