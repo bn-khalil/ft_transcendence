@@ -11,6 +11,7 @@ function CompanyOnboarding() {
   const navigate = useNavigate();
   const setUserValue = useUserStore((state) => state.setUserValue);
   const [company, setCompany] = useState({});
+  const [showErrors, setShowErrors] = useState(false);
 
   useEffect(() => {
     getCompanyProfile().then((res) => setCompany(res.data));
@@ -19,9 +20,8 @@ function CompanyOnboarding() {
   const { isComplete, errors } = validateCompanyProfile(company);
 
   async function handleSave() {
-
-    if (!isComplete)
-      return;
+    setShowErrors(true);
+    if (!isComplete) return;
 
     const method = 'PUT';
     const url = `${API_BASE}/${company.id}`;
@@ -40,9 +40,9 @@ function CompanyOnboarding() {
     <div className="p-6 max-w-3xl mx-auto font-sans">
       <h1 className="text-3xl font-bold mb-6">Complete Profile</h1>
 
-      <OverviewTab data={company} onChange={(field, value) => setCompany({ ...company, [field]: value })} hideSaveButton errors={errors} />
+      <OverviewTab data={company} onChange={(field, value) => setCompany({ ...company, [field]: value })} hideSaveButton errors={showErrors ? errors : {}} />
       <hr className="border-t border-[#FF8C48] my-5" />
-      <SocialLinksTab data={company} onChange={(field, value) => setCompany({ ...company, [field]: value })} hideSaveButton errors={errors} />
+      <SocialLinksTab data={company} onChange={(field, value) => setCompany({ ...company, [field]: value })} hideSaveButton errors={showErrors ? errors : {}} />
       <button onClick={handleSave} className="px-6 py-2 rounded text-white bg-[#FF8C42]">
         Complete Profile
       </button>
