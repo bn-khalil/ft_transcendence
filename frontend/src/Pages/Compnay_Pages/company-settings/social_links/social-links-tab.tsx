@@ -3,13 +3,9 @@ import { SOCIAL_PLATFORMS } from '../constants';
 import { SectionHeader, TextField } from '../../Shared_components/shared-components';
 
 export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) => {
-  const links = (data?.socialLinks && data.socialLinks.length === 5) ? data.socialLinks : ['', '', '', '', ''];
+  const links = [...(data?.socialLinks || []), '', '', '', '', ''].slice(0, 5);
 
-  const updateLink = (index, value) => {
-    const newLinks = [...links];
-    newLinks[index] = value;
-    onChange('socialLinks', newLinks);
-  };
+  const updateLink = (index, value) => onChange('socialLinks', links.map((link, i) => i === index ? value : link));
 
   return (
     <div className="space-y-8">
@@ -26,7 +22,7 @@ export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideS
               value={links[platform.index] || ''}
               onChange={(v) => updateLink(platform.index, v)}
               placeholder={platform.placeholder}
-              error={!links[platform.index]?.trim() && errors.socialLinks ? errors.socialLinks : undefined}
+              error={errors.socialLinks?.[platform.index]}
             />
           ))}
         </div>
