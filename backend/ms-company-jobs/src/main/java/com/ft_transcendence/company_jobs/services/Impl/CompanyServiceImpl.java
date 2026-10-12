@@ -12,10 +12,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.awt.image.BufferedImage;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
@@ -91,12 +93,22 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public String uploadImage(UUID companyId, MultipartFile file) {
-        
         if (file == null || file.isEmpty()) {
-        throw new IllegalArgumentException("Cannot upload an empty or null file");
-    }
+            throw new IllegalArgumentException("Cannot upload an empty or null file");
+        }
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Image must be 5 MB or smaller");
+        }
+        if (!List.of("image/jpeg", "image/png").contains(file.getContentType())) {
+            throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
+        }
         try {
-            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+            BufferedImage image = ImageIO.read(file.getInputStream());
+            if (image == null) {
+                throw new IllegalArgumentException("Uploaded file is not a valid image");
+            }
+            String extension = "image/png".equals(file.getContentType()) ? ".png" : ".jpg";
+            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + extension;
 
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucketName).object(objectKey)
