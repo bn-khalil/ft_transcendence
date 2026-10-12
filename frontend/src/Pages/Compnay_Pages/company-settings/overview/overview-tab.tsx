@@ -101,9 +101,17 @@ export function OverviewTab({
 
   return (
     <div className="space-y-8">
-
       {/* company logo */}
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+      <section className="
+      flex
+      flex-col
+      gap-4
+      border-b
+      border-gray-200
+      pb-8
+      lg:flex-row
+      lg:gap-8
+      ">
 
         <SectionHeader
           title="Company Logo"
@@ -115,16 +123,30 @@ export function OverviewTab({
           <img
             src={data.logoUrl || DEFAULT_LOGO}
             alt="Company Logo"
-            className="mb-4 h-20 w-20 rounded-xl border object-cover"
+            className="mb-4
+            h-20
+            w-20 
+            rounded-xl
+            border
+            object-cover"
           />
 
           <div
             onClick={() => logoInput.current?.click()}
-            className="flex cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6"
+            className="flex
+            cursor-pointer 
+            flex-col items-center 
+            border-2 border-dashed 
+            border-[#FF8C42] 
+            p-6"
           >
             <Icon.Image />
 
-            <p className="mt-2 text-sm text-[#FF8C42]">
+            <p className="
+            mt-2 
+            text-sm 
+            text-[#FF8C42]
+            ">
               Click to replace logo
             </p>
 
@@ -140,13 +162,15 @@ export function OverviewTab({
           </div>
 
           {errors.logoUrl && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs
+            text-red-500">
               {errors.logoUrl}
             </p>
           )}
 
           {uploadError && (
-            <p className="text-xs text-red-500">
+            <p className="text-xs
+            text-red-500">
               {uploadError}
             </p>
           )}
@@ -155,7 +179,13 @@ export function OverviewTab({
       </section>
 
       {/* company details */}
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+      <section className="flex 
+      flex-col 
+      gap-4 
+      border-b 
+      border-gray-200 
+      pb-8 lg:flex-row 
+      lg:gap-8">
 
         <SectionHeader
           title="Company Details"
@@ -179,7 +209,9 @@ export function OverviewTab({
             error={errors.url}
           />
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid 
+          gap-4 
+          sm:grid-cols-2">
 
             <SelectField
               label="Employee"
@@ -199,11 +231,18 @@ export function OverviewTab({
 
           </div>
 
-          <label className="block text-sm font-semibold text-gray-700">
+          <label className="
+          block 
+          text-sm 
+          font-semibold 
+          text-gray-700">
             Date Founded
           </label>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="
+          grid
+          grid-cols-3 
+          gap-2">
 
             <SelectField
               value={String(Number(day))}
@@ -235,7 +274,15 @@ export function OverviewTab({
       </section>
 
       {/* about company */}
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+      <section className="
+      flex 
+      flex-col 
+      gap-4 
+      border-b 
+      border-gray-200 
+      pb-8 
+      lg:flex-row 
+      lg:gap-8">
 
         <SectionHeader
           title="About Company"
@@ -244,7 +291,11 @@ export function OverviewTab({
 
         <div className="flex-1">
 
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
+          <label className="mb-2 
+          block 
+          text-sm 
+          font-semibold 
+          text-gray-700">
             Description
           </label>
 
@@ -260,7 +311,9 @@ export function OverviewTab({
           />
 
           {errors.description && (
-            <p className="text-xs text-red-500">
+            <p className="
+            text-xs 
+            text-red-500">
               {errors.description}
             </p>
           )}
@@ -277,30 +330,51 @@ export function OverviewTab({
         />
 
         {errors.photoUrls && (
-          <p className="text-xs text-red-500">
+          <p className="
+          text-xs 
+          text-red-500">
             {errors.photoUrls}
           </p>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="
+        grid 
+        gap-4 
+        sm:grid-cols-3">
 
           {[0, 1, 2].map((index) => (
             <label
               key={index}
-              className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-[#FF8C42]"
+              className="relative 
+              flex 
+              h-40 
+              cursor-pointer 
+              items-center 
+              justify-center 
+              overflow-hidden 
+              border-2 
+              border-dashed 
+              border-[#FF8C42]"
             >
 
               {data.photoUrls?.[index] ? (
                 <img
                   src={data.photoUrls[index]}
                   alt={`Photo ${index + 1}`}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute 
+                  inset-0 
+                  h-full 
+                  w-full 
+                  object-cover"
                 />
               ) : (
                 <>
                   <Icon.Image />
 
-                  <span className="ml-2 text-xs text-gray-400">
+                  <span className="
+                  ml-2 
+                  text-xs 
+                  text-gray-400">
                     Upload Photo
                   </span>
                 </>
@@ -327,7 +401,11 @@ export function OverviewTab({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="bg-[#FF8C42] px-9 py-5 font-bold text-white"
+          className="bg-[#FF8C42] 
+          px-9 
+          py-5 
+          font-bold 
+          text-white"
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
@@ -337,7 +415,13 @@ export function OverviewTab({
         <button
           type="button"
           onClick={onLogout}
-          className="ml-4 bg-red-600 px-8 py-3 text-sm font-semibold text-white"
+          className="ml-4 
+          bg-red-600 
+          px-8 
+          py-3 
+          text-sm 
+          font-semibold 
+          text-white"
         >
           Logout
         </button>
