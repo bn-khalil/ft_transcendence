@@ -50,28 +50,43 @@ export const SOCIAL_PLATFORMS = [
 
 import z from 'zod';
 
-const httpsUrl = (label) => z.string()
-  .trim()
-  .url(`${label} must be a valid URL`)
-  .refine((value) => {
-    try {
-      const url = new URL(value);
-      return url.protocol === 'https:' && Boolean(url.hostname);
-    } catch {
-      return false;
-    }
-  }, `${label} must start with https://`);
+const requiredText = (label) => z.preprocess(
+  (value) => value == null ? '' : value,
+  z.string().trim().min(1, `${label} is required`)
+);
+
+const httpsUrl = (label) => z.preprocess(
+  (value) => value == null ? '' : value,
+  z.string()
+    .trim()
+    .min(1, `${label} is required`)
+    .url(`${label} must be a valid URL`)
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && Boolean(url.hostname);
+      } catch {
+        return false;
+      }
+    }, `${label} must start with https://`)
+);
 
 export const companySchema = z.object({
-  name: z.string().trim().min(1, 'Company Name is required'),
+  name: requiredText('Company Name'),
   url: httpsUrl('Website URL'),
-  logoUrl: z.string().trim().min(1, 'Company Logo is required'),
-  industry: z.string().trim().min(1, 'Industry is required'),
-  employees: z.string().trim().min(1, 'Company Size is required'),
-  foundedDate: z.string().trim().min(1, 'Founded Date is required'),
-  description: z.string().trim().min(1, 'Description is required'),
-  photoUrls: z.array(z.string().trim().min(1, 'Photo is required')).length(3, '3 workplace photos required'),
-  socialLinks: z.array(httpsUrl('Social link')).length(5, '5 social links required'),
+  logoUrl: requiredText('Company Logo'),
+  industry: requiredText('Industry'),
+  employees: requiredText('Company Size'),
+  foundedDate: requiredText('Founded Date'),
+  description: requiredText('Description'),
+  photoUrls: z.preprocess(
+    (value) => value == null ? [] : value,
+    z.array(requiredText('Photo')).length(3, '3 workplace photos required')
+  ),
+  socialLinks: z.preprocess(
+    (value) => value == null ? [] : value,
+    z.array(httpsUrl('Social link')).length(5, '5 social links required')
+  ),
 });
 
 export function validateCompanyProfile(company) {
