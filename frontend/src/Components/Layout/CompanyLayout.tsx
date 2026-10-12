@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import TopBarCompany from './TopBarCompany';
@@ -10,18 +9,17 @@ import useUserStore from '../../Pages/AuthPages/store';
 function CompanyLayout() {
   const [loading, setLoading] = useState(true);
   const [company, setCompany] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
 
 useEffect(() => {
   getCompanyProfile()
     .then((res) => {
       const data = res?.data;
       setCompany(data);
-      
       if (data?.isComplete || isCompanyProfileComplete(data)) {
         useUserStore.getState().setUserValue('isComplete', true);
       }
     })
-    .catch((error) => console.error('Failed to fetch profile:', error))
     .finally(() => setLoading(false));
 }, []);
 
@@ -36,12 +34,12 @@ useEffect(() => {
 
   return (
     <div className="text-gray-500 h-screen overflow-hidden text-sm font-sans flex">
-      <CompanySideBar />
+      <CompanySideBar isOpen={isOpen} setIsOpen={() => setIsOpen(false)} />
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
         <div className="absolute border-4 border-global/40 -z-40 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] -skew-y-30" />
         <div className="absolute border-4 border-global/40 -z-50 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] -skew-y-30" />
 
-        <TopBarCompany />
+        <TopBarCompany onToggle={() => setIsOpen(!isOpen)} />
         <div className="flex-1 w-full overflow-y-auto">
           <Outlet context={{ company, setCompany }} />
         </div>
