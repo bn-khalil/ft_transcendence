@@ -71,5 +71,29 @@ export function updateSkill(data){
 }
 export function removeSkill(id)
 {
-    return axiosClient.delete(`/skills`, {data: {id}})
+    return axiosClient.delete(`/skills`, {data: {id}});
+}
+export function getFriendShip(targetId)
+{
+    return axiosClient.get(`/friends/friendship`, {params: {targetId}});
+}
+export function sendReq(targetId)
+{
+    return axiosClient.post(`/friends/request`, {targetId});
+}
+export function accept(targetId)
+{
+    return axiosClient.put(`/friends/accept`, {targetId});
+}
+export function unfollow(targetId)
+{
+    return axiosClient.delete(`/friends/unfollow`, {data:{targetId}});
+}
+export function block(targetId)
+{
+    return axiosClient.post(`/friends/block`, {targetId});
+}
+export function unblock(targetId)
+{
+    return axiosClient.put(`/friends/unblock`, {targetId});
 }

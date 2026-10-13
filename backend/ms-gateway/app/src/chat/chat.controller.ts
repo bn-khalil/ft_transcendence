@@ -1,0 +1,93 @@
+import {
+  BadGatewayException,
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { AuthNestGuard } from '../auth/auth.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
+
+@Controller('chat')
+@UseGuards(AuthNestGuard)
+export class ChatController {
+    @Get('me')
+    me(@Req() req) {
+        return { id: req.user.id };
+    }
+    @Get('conversations')
+    async conversatios(@Req() req) {
+    const response = await fetch(`http://ms-chat:8080/conversations/${req.user.id}`);
+    if (!response.ok) {
+        throw new BadGatewayException('Chat service unavaliable');
+    }
+    return response.json();
+    }
+
+    @Get('messages/:otherUserId')
+    async messages(
+    @Req() req,
+    @Param('otherUserId') otherUserId,
+    @Query() query,
+    ) {
+    const params = new URLSearchParams(query).toString();
+    const url = `http://ms-chat:8080/messages/${req.user.id}/${encodeURIComponent(otherUserId)}${params ? `?${params}` : ''}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new BadGatewayException('Could not load messages');
+    }
+    return response.json();
+    }
+
+    @Post('upload')
+    @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }),
+    )
+    async upload(@UploadedFile() file) {
+    if (!file) {
+        throw new BadRequestException('File is Required');
+    }
+
+    const form = new FormData();
+    form.append(
+        'file',
+        new Blob([new Uint8Array(file.buffer)], { type: file.mimetype }),
+        file.originalname,
+    );
+
+    const response = await fetch('http://ms-chat:8080/api/messages/upload', {
+        method: 'POST',
+        body: form,
+    });
+
+    if (!response.ok) {
+        throw new BadGatewayException('Could not upload file');
+    }
+    return response.json();
+    }
+
+    @Get('files/:fileName')
+    async file(@Param('fileName') fileName, @Res() res) {
+    const response = await fetch(
+        `http://ms-chat:8080/api/messages/files/${encodeURIComponent(fileName)}`,
+    );
+    if (!response.ok) {
+        throw new BadGatewayException('Could not load file');
+    }
+
+    res.setHeader(
+        'Content-Type',
+        response.headers.get('content-type') ?? 'application/octet-stream',
+    );
+    res.send(Buffer.from(await response.arrayBuffer()));
+    }
+
+}
