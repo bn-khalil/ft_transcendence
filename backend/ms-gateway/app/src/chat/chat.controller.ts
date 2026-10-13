@@ -1,6 +1,7 @@
 import {
   BadGatewayException,
   BadRequestException,
+  Body,
   Controller,
   Get,
   Param,
@@ -88,4 +89,5 @@ export class ChatController {
     );
     res.send(Buffer.from(await response.arrayBuffer()));
     }
+
 }
