@@ -61,7 +61,7 @@ public class FriendSystemService {
         {
          throw new IllegalStateException("There's no Pending Application to accept");
         }
-        if (!relation.getFollowedId().equals(receiverId))
+        if (!relation.getFollowedId().equals(senderId))
         {
                  throw new SecurityException("Only the receiver can accept the request.");
         }
@@ -73,9 +73,12 @@ public class FriendSystemService {
     @Transactional
     public void unfollowUser(String user1, String user2) {
         FriendSystem relation = checkRelationShip(user1, user2);
-        if (FriendShipStatus.ACCEPTED != relation.getStatus())
-        {
-            throw new IllegalStateException("The user not accepted yet to unfollow them");
+        boolean accepted = relation.getStatus() == FriendShipStatus.ACCEPTED;
+        boolean sentPending = relation.getStatus() == FriendShipStatus.PENDING
+                && user1.equals(relation.getFollowerId());
+
+        if (!accepted && !sentPending) {
+            throw new IllegalStateException("Cannot remove this relationship");
         }
         friendSystemRepository.delete(relation);
     }
@@ -125,6 +128,23 @@ public class FriendSystemService {
         String key = buildRelationKey(userOne, "USER", userTwo, "USER");
         return friendSystemRepository.findByRelationshipKey(key).map(relation ->
                 relation.getStatus() == FriendShipStatus.BLOCKED).orElse(false);
+    }
+    public String friendShip(String sourceId, String targetId){
+        String key = buildRelationKey(sourceId, "USER", targetId, "USER");
+
+        return friendSystemRepository.findByRelationshipKey(key).map(relation ->{
+            switch (relation.getStatus()) {
+                case FriendShipStatus.PENDING: 
+                    return relation.getFollowerId().equals(sourceId) ? "PENDING" : "PENDING_RECEIVED";
+                case FriendShipStatus.ACCEPTED:
+                    return "ACCEPTED";
+                case FriendShipStatus.BLOCKED:
+                    return relation.getBlockedById().equals(sourceId) ? "UNBLOCK" : "UNAVAILABLE";
+                default:
+                    return "NONE";
+            }
+        }
+        ).orElse("NONE");
     }
     public List<String> getUserConnections(String userId) {
         List<FriendSystem> connections = friendSystemRepository.findAcceptedConnection(userId);

@@ -163,7 +163,6 @@ export default function MessagesPage() {
     // Load the connection list once i know who's logged in
     useEffect(() => {
         getAuthProfile().then((res)=> setProfileId(res.data.id)).catch(setError("Profile issue"));
-        console.log(profileId);
         if (profileId)
             loadConnections();
     }, [profileId]);
@@ -183,10 +182,8 @@ export default function MessagesPage() {
             return;
         }
         // If the target user isn't in the list, create a temporary conversation
-        console.log("Loading profile for target user:", userId);
         getUserProfileWithID({ id: userId })
             .then((res) => {
-                console.log(res);
                 const conversation = {
                     userId,
                     name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
@@ -352,11 +349,9 @@ export default function MessagesPage() {
                 // if (!response.ok) throw new Error("Upload failed");
 
                 const upload = (await axiosClient.post("chat/upload", formData)).data;
-                console.log(formData)
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
-                console.log(upload.fileUrl)
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
             } catch (err) {
                 console.error("Upload error:", err);
@@ -399,7 +394,7 @@ export default function MessagesPage() {
         : conversations;
 
     return (
-        <div className="flex h-[calc(100vh-100px)] w-full flex-col bg-white font-sans">
+        <div className="flex h-full w-full flex-col bg-white font-sans">
             {error && (
                 <div className="shrink-0 border-b border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700 sm:px-6">
                     {error}
