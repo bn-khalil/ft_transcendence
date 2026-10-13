@@ -12,8 +12,11 @@ import {
     Plus,
     UserPlus,
     UserRound,
+    UserSearch,
 } from "lucide-react";
 import {
+    accept,
+    block,
     createEducation,
     createExperience,
     createSkill,
@@ -21,18 +24,23 @@ import {
     getEducationsByUser,
     getExperiences,
     getExperiencesByUser,
+    getFriendShip,
     getSkills,
     getSkillsByUser,
     getUserProfile,
     getUserProfileWithID,
     removeEducation,
     removeExperience, removeSkill,
+    sendReq,
+    unblock,
+    unfollow,
     updateAbout,
     updateEducation,
     updateExperience,
     updateSkill,
 } from "../../network/lib/user.ts";
 import useUserStore from "../AuthPages/store.ts";
+import { FaLess } from "react-icons/fa";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -74,13 +82,12 @@ export default function UserProfilePage() {
     const [removing, setRemoving] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [friendShip, setFriendShip] = useState(null);
+    const [actionLoading, setActionLoading] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
     const navigate = useNavigate();
 
     const logedInUserId = useUserStore((state) => state.user.id);
-
-    if (logedInUserId === id)
-        navigate("/@me/profile");
-    
     const owner = !id;
     
     async function loadPage() {
@@ -102,6 +109,16 @@ export default function UserProfilePage() {
             const skillsResponse = await (owner
                 ? getSkillsByUser()
                 : getSkills())
+            
+            if (!owner) {
+                try {
+                    const response = await getFriendShip(user.userId);
+                    setFriendShip(response.data);
+                    console.log(friendShip);
+                } catch {
+                    setFriendShip("ERROR");
+                }
+            }
 
             const educationsResponse = await (owner
                 ? getEducationsByUser()
@@ -116,9 +133,10 @@ export default function UserProfilePage() {
             setEducations(owner
                 ? educationsResponse.data
                 : educationsResponse.data.filter((item) => item.user?.id === user.id));
+            
 
         } catch (error) {
-            setError("This profile could not be loaded.");
+            setError(error.response?.data?.message  || "This profile could not be loaded.");
         } finally {
             setLoading(false);
         }
@@ -142,8 +160,14 @@ export default function UserProfilePage() {
     }
 
     useEffect(() => {
+        const isOner = id && logedInUserId != null && String(logedInUserId) === String(id);
+
+        if (isOner){
+            navigate("/@me/profile", {replace: true});
+            return;
+        }
         loadPage();
-    }, [id]);
+    }, [id, logedInUserId, navigate]);
 
     if (loading) {
         return <div className="m-6 h-64 animate-pulse bg-gray-100" />;
@@ -353,6 +377,70 @@ export default function UserProfilePage() {
             setRemoving(false);
         }
     }
+    async function sentFollow() {
+        if (friendShip !== "NONE" || actionLoading) return;
+
+        setActionLoading(true)
+        try{
+            await sendReq(profile.userId);
+            setFriendShip("PENDING");
+        }finally{
+            setActionLoading(false);
+        }
+    }
+    async function cancelFollow(){
+        if (!window.confirm("Cancel your follow request ?"))return;
+
+        setActionLoading(true);
+        try{
+            await unfollow(profile.userId);
+            setFriendShip("NONE");
+        }catch{
+            setFriendShip("PENDING");
+        }finally{
+            setActionLoading(false);
+        }
+    }
+    async function acceptFollow(){
+        setActionLoading(true);
+        try{
+            await accept(profile.userId);
+            setFriendShip("ACCEPTED");
+        }finally{
+            setActionLoading(false);
+        }
+    }
+    async function removeFollow() {
+        setActionLoading(true);
+        try{
+            await unfollow(profile.userId);
+            setFriendShip("NONE");
+            setMoreOpen(false);
+        }finally{
+            setActionLoading(false);
+        }
+    }
+    async function blockFriend(){
+        if (!window.confirm("Are you sure about blocking ?"))return;
+
+        setActionLoading(true);
+        try{
+            await block(profile.userId);
+            setFriendShip("UNBLOCK");
+            setMoreOpen(false);
+        }finally{
+            setActionLoading(false);
+        }
+    }
+    async function unblockFriend(){
+        setActionLoading(true);
+        try{
+            await unblock(profile.userId);
+            setFriendShip("ACCEPTED");
+        }finally{
+            setActionLoading(false);
+        }
+    }
     return (
         <div className="min-h-screen bg-white p-4 sm:p-8">
             <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
@@ -365,44 +453,156 @@ export default function UserProfilePage() {
                             {owner && <Link to="/settings" className="absolute right-4 top-4 border border-white/40 p-1.5 text-white"><Pencil size={13} /></Link>}
                         </div>
 
-                        <div className="p-6">
-                            <div className="flex justify-between">
-                                <div className="relative z-10 -mt-16 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-sky-500 text-white">
-                                    {image ? <img src={image} alt={profile.firstname} className="h-full w-full object-cover" /> : <UserRound size={42} />}
+                        <div className="p-4 sm:p-6">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                                <div className="flex min-w-0 items-end gap-3">
+                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
+                                        {image ? (
+                                            <img
+                                                src={image}
+                                                alt={`${profile.firstname}'s profile`}
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full w-full items-center justify-center">
+                                                <UserRound size={36} />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="min-w-0 flex-1 pb-1">
+                                        <h1 className={`${textWrap} text-lg font-bold sm:text-xl`}>
+                                            {profile.firstname} {profile.lastname}
+                                        </h1>
+                                        <p className={`${textWrap} text-sm text-gray-600`}>
+                                            {profile.headline || "Add your professional title"}
+                                        </p>
+
+                                        {profile.location && (
+                                            <p className="flex min-w-0 items-start gap-1 text-xs text-gray-400">
+                                                <MapPin size={14} className="mt-0.5 shrink-0" />
+                                                <span className={textWrap}>{profile.location}</span>
+                                            </p>
+                                        )}
+
+                                        {profile.isComplete && (
+                                            <span className="mt-2 inline-block bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-600">
+                                                OPEN FOR OPPORTUNITIES
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
-                                {owner ? (<Link to="/settings" className="h-fit border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500">Edit Profile</Link>)
-                                    :
-                                    (
-                                        <div className="flex flex-col gap-2 sm:flex-row">
-                                            <button
-                                                onClick={() => navigate("/@me/chats", {
-                                                    state: {
-                                                        targetUserId: profile.userId
-                                                    }
-                                                })}               
-                                                type="button"
-                                                className="flex items-center gap-2 border border-orange-400 px-4 py-2 text-xs font-semibold text-orange-500 hover:bg-orange-50"
-                                            >
-                                                <MessageCircle size={15} />
-                                                Message
-                                            </button>
 
-                                            <button
-                                                type="button"
-                                                className="flex items-center gap-2 bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
-                                            >
-                                                <UserPlus size={15} />
-                                                Follow
-                                            </button>
-                                        </div>
+                                <div className="flex flex-wrap gap-2 sm:justify-end">
+                                    {owner ? (
+                                        <Link
+                                            to="/settings"
+                                            className="border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500"
+                                        >
+                                            Edit Profile
+                                        </Link>
+                                    ) : (
+                                        <>
+                                            {["NONE", "PENDING", "PENDING_RECEIVED", "ACCEPTED"].includes(friendShip) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate("/@me/chats", {
+                                                        state: { targetUserId: profile.userId }
+                                                    })}
+                                                    className="flex items-center gap-2 whitespace-nowrap border border-orange-400 px-4 py-2 text-xs font-semibold text-orange-500 hover:bg-orange-50"
+                                                >
+                                                    <MessageCircle size={15} />
+                                                    Message
+                                                </button>
+                                            )}
+
+                                            {friendShip === "NONE" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={sentFollow}
+                                                    disabled={actionLoading}
+                                                    className="flex items-center gap-2 whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                                                >
+                                                    <UserPlus size={15} />
+                                                    Follow
+                                                </button>
+                                            )}
+
+                                            {friendShip === "PENDING" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={cancelFollow}
+                                                    disabled={actionLoading}
+                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                                                >
+                                                    Pending
+                                                </button>
+                                            )}
+
+                                            {friendShip === "PENDING_RECEIVED" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={acceptFollow}
+                                                    disabled={actionLoading}
+                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                                                >
+                                                    Accept
+                                                </button>
+                                            )}
+
+                                            {friendShip === "ACCEPTED" && (
+                                                <div className="relative">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setMoreOpen(!moreOpen)}
+                                                        disabled={actionLoading}
+                                                        className="whitespace-nowrap bg-gray-100 px-4 py-2 text-xs font-semibold hover:bg-gray-200"
+                                                    >
+                                                        More
+                                                    </button>
+
+                                                    {moreOpen && (
+                                                        <div className="absolute right-0 bottom-full z-20 mb-1 min-w-32 border border-gray-200 bg-white py-1 shadow-lg">
+                                                            <button
+                                                                type="button"
+                                                                onClick={removeFollow}
+                                                                disabled={actionLoading}
+                                                                className="block w-full px-3 py-2 text-left text-xs hover:bg-gray-50"
+                                                            >
+                                                                Unfollow
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={blockFriend}
+                                                                disabled={actionLoading}
+                                                                className="block w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50"
+                                                            >
+                                                                Block
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {friendShip === "UNBLOCK" && (
+                                                <button
+                                                    type="button"
+                                                    onClick={unblockFriend}
+                                                    disabled={actionLoading}
+                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                                                >
+                                                    Unblock
+                                                </button>
+                                            )}
+
+                                            {friendShip === "ERROR" && (
+                                                <p className="text-xs text-red-600">
+                                                    Could not load friendship status.
+                                                </p>
+                                            )}
+                                        </>
                                     )}
-                            </div>
-
-                            <div className="mt-3 space-y-2 sm:ml-28 sm:-mt-11">
-                                <h1 className={`${textWrap} text-xl font-bold`}>{profile.firstname} {profile.lastname}</h1>
-                                <p className={`${textWrap} text-sm text-gray-600`}>{profile.headline || "Add your professional title"}</p>
-                                {profile.location && <p className="flex min-w-0 items-start gap-1 text-xs text-gray-400"><MapPin size={14} className="mt-0.5 shrink-0" /><span className={textWrap}>{profile.location}</span></p>}
-                                {profile.isComplete && <span className="inline-block bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-600">OPEN FOR OPPORTUNITIES</span>}
+                                </div>
                             </div>
                         </div>
                     </div>
