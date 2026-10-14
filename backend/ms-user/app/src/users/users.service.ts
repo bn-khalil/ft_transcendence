@@ -12,36 +12,34 @@ export class UsersService {
   }
 
   async link(id: string) {
-    return await this.usersRepository.save({ userId: id });
+    return await this.usersRepository.save({ authId: id });
   }
 
 
   async profile(id: string) {
-    return await this.usersRepository.findOneBy({ userId: id });
+    return await this.usersRepository.findOneBy({ authId: id });
   }
 
   async remove(id: string) {
-    return await this.usersRepository.delete({ userId: id });
+    return await this.usersRepository.delete({ authId: id });
   }
 
   async update(Data: UpdateDto) {
     const { id, ...data } = Data;
 
-    await this.usersRepository.update({ userId: id }, data);
-    await this.usersRepository.update({ userId: id }, { isComplete: true });
+    await this.usersRepository.update({ authId: id }, data);
+    await this.usersRepository.update({ authId: id }, { isComplete: true });
     return await this.profile(id)
   }
 
   async upload(id: string, file: Express.Multer.File) {
-    await this.usersRepository.update({ userId: id }, { image: file.filename })
+    await this.usersRepository.update({ authId: id }, { image: file.filename })
     return await this.profile(id)
-
-    // return { message: 'File uploaded successfully', filePath: file.path };
   }
 
   async updateAbout(aboutDto: AboutDto) {
-    await this.usersRepository.update({userId : aboutDto.id}, { about: aboutDto.about });
-    const user = await this.usersRepository.findOneBy({ userId: aboutDto.id });
+    await this.usersRepository.update({authId : aboutDto.id}, { about: aboutDto.about });
+    const user = await this.usersRepository.findOneBy({ authId: aboutDto.id });
     return user;
   }
 
