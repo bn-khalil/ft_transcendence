@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { BACK_URL } from "./global";
 
 
 const schema = z.object({
@@ -35,7 +36,7 @@ export default function Signup() {
 	}
 
 	const handleClick = async () => {
-		window.location.href = 'http://127.0.0.1:3000/auth/google';
+		window.location.href = `${BACK_URL}/auth/google`;
 	}
 
 	return (

@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 type Role = "USER" | "COMPANY";
 
 interface User {
+  id: string;
   username: string;
   email: string;
   role: Role | "";
@@ -25,6 +26,7 @@ interface UserStore {
 }
 
 const initialUser: User = {
+  id: "",
   username: "",
   email: "",
   role: "",
