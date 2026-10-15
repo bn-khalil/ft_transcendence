@@ -235,7 +235,7 @@ export interface ToastState {
 
 export interface CompanyData {
   id?: string;
-  name: string;
+  name?: string;
   description: string;
   logoUrl: string;
   url: string;

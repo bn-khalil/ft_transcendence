@@ -1,7 +1,6 @@
 import { CheckCircle2, Share2 } from 'lucide-react'
 import Button from '../../Components/Common/Button'
-import type { Offer } from '../../Services/Types'
-import type { CompanyData } from '../../Pages/Compnay_Pages/company-settings/types'
+import type { CompanyData, Offer } from '../../Services/Types'
 import cover1 from "../../assets/cover2.svg"
 
 export interface hereApplayProps{
@@ -20,7 +19,7 @@ function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
                 <div className="flex items-start gap-4 w-full md:w-auto">
                 <div className="w-12 h-12 bg-global text-white font-bold flex items-center justify-center text-sm rounded">
                     {
-                        company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name.charAt(0).toUpperCase() || 'C'
+                        company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name?.charAt(0)?.toUpperCase() || 'C'
                     }
                 </div>
 

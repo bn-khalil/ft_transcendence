@@ -1,7 +1,7 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Application, Offer, OfferDto, searchQueries } from '../../Services/Types';
+import type { Application, CompanyData, Offer, OfferDto, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
@@ -9,7 +9,6 @@ import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
-import type { CompanyData } from '../Compnay_Pages/company-settings/types';
 import useDataStore from '../AuthPages/store';
 import { getApply } from '../../Services/ApplicationServices';
 
@@ -63,7 +62,6 @@ function OfferPage() {
             if (!offer)
                 return ;
             const response = await getCompanyById(offer.companyId);
-
             if (response && response.status == HttpStatusCode.Ok){
                 setCompany(response.data);
             }
@@ -74,10 +72,9 @@ function OfferPage() {
         try {
             if (!offer)
                 return ;
-            const response = await getApply(offer.id, state.id);
+            const response = await getApply(offer.id, state.user.id);
 
             if (response && response.status == HttpStatusCode.Ok){
-                console.log(response)
                 setIsApplyed(response.data.isApplyed);
             }
         } catch (error: any) {}
@@ -94,7 +91,6 @@ function OfferPage() {
     },[offer])
 
 
-    console.log(offer)
 	return (
 		<div className='relative'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
