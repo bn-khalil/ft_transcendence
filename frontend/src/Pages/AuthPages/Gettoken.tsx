@@ -24,6 +24,7 @@ export default function Gettoken() {
 					? getUserProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
+							setUserValue('id', response.data.id)
 							if (response.data.isComplete == false)
 								navigate("/form")
 							else
@@ -34,6 +35,7 @@ export default function Gettoken() {
 					: getCompanyProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
+							setUserValue('id', response.data.id)
 							if (response.data.isComplete == false)
 								navigate("/company/onboarding")
 							else

@@ -7,6 +7,7 @@ import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCompanyProfile } from "../../network/lib/company";
+import { BACK_URL } from "./global";
 
 
 const schema = z.object({
@@ -30,6 +31,7 @@ export default function Signin() {
 							? getUserProfile()
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
+									setUserValue('id', response.data.id)
 									if (response.data.isComplete == false)
 										navigate("/form")
 									else
@@ -40,6 +42,7 @@ export default function Signin() {
 							: getCompanyProfile()
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
+									setUserValue('id', response.data.id)
 									if (response.data.isComplete == false)
 										navigate("/company/onboarding")
 									else
@@ -57,7 +60,7 @@ export default function Signin() {
 	}
 
 	const handleClick = async () => {
-		window.location.href = 'http://127.0.0.1:3000/auth/google';
+		window.location.href = `${BACK_URL}/auth/google`;
 	}
 
 	return (

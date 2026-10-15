@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { BACK_URL } from "./global";
 
 
 const schema = z.object({
@@ -124,7 +125,7 @@ export default function Form() {
 									src={
 										user.image.includes("http")
 											? user.image
-											: `http://127.0.0.1:3000/public/${user.image}`
+											: `${BACK_URL}/public/${user.image}`
 									}
 									alt="Profile"
 									className="h-20 w-20 rounded-full object-cover"
