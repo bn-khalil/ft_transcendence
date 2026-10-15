@@ -9,7 +9,7 @@ export class User {
   id: string;
 
   @Column({ default: null })
-  userId: string;
+  authId: string;
 
   @Column({ default: null })
   firstname: string;
