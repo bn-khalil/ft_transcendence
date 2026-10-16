@@ -1,47 +1,71 @@
-// @ts-nocheck
-import { SOCIAL_PLATFORMS } from '../constants';
-import { SectionHeader, TextField } from '../../Shared_components/shared-components';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { SOCIAL_PLATFORMS, type CompanyProfileValues } from '../constants';
+import { FormTextField, SectionHeader } from '../form-components';
 
-export const SocialLinksTab = ({ data, onChange, onSave, onLogout, saving, hideSaveButton = false, errors = {} }) => {
-  const links = [...(data?.socialLinks || []), '', '', '', '', ''].slice(0, 5);
+type SocialLinksTabProps = {
+  hideSaveButton?: boolean;
+  onLogout?: () => void;
+  saving?: boolean;
+};
 
-  const updateLink = (index, value) => onChange('socialLinks', links.map((link, i) => i === index ? value : link));
+type FieldError = { message?: string };
+
+export function SocialLinksTab({ hideSaveButton = false, onLogout, saving = false }: SocialLinksTabProps) {
+  const {
+    control,
+    formState: { errors },
+    setValue,
+  } = useFormContext<CompanyProfileValues>();
+  const socialLinks = useWatch({ control, name: 'socialLinks' }) ?? [];
+  const socialLinkErrors = errors.socialLinks as unknown as FieldError[] | undefined;
+
+  const updateLink = (index: number, value: string) => {
+    const nextLinks = Array.from({ length: 5 }, (_, linkIndex) => socialLinks[linkIndex] ?? '');
+    nextLinks[index] = value;
+    setValue('socialLinks', nextLinks, {
+      shouldDirty: true,
+      shouldValidate: Boolean(socialLinkErrors?.[index]),
+    });
+  };
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
         <SectionHeader
-          title="Basic Information"
-          subtitle="Add elsewhere links to your company profile. You can add only username without full https links."
+          title="Social Links"
+          subtitle="Add the full HTTPS address for each of your company social profiles."
         />
-        <div className="flex-1 w-full space-y-6">
+        <div className="w-full flex-1 space-y-6">
           {SOCIAL_PLATFORMS.map((platform) => (
-            <TextField
+            <FormTextField
               key={platform.key}
               label={platform.label}
-              value={links[platform.index] || ''}
-              onChange={(v) => updateLink(platform.index, v)}
+              value={socialLinks[platform.index] ?? ''}
+              onChange={(value) => updateLink(platform.index, value)}
               placeholder={platform.placeholder}
-              error={Array.isArray(errors.socialLinks)
-                ? errors.socialLinks[platform.index]
-                : platform.index === 0
-                  ? errors.socialLinks
-                  : undefined}
+              error={socialLinkErrors?.[platform.index]?.message}
             />
           ))}
         </div>
       </div>
+
       {!hideSaveButton && (
-        <div className="flex justify-end gap-4 pt-4 pb-8 border-t border-gray-200">
+        <div className="flex justify-end gap-4 border-t border-gray-200 pb-8 pt-4">
           <button
-            onClick={onSave}
+            type="submit"
             disabled={saving}
-            className="w-full sm:w-auto bg-[#FF8C42] hover:bg-[#e67d3a] disabled:opacity-60 text-white px-8 py-3 text-sm font-semibold transition-colors min-w-[160px] cursor-pointer shadow-sm"
+            className="w-full min-w-[160px] cursor-pointer bg-[#FF8C42] px-8 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e67d3a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
       )}
+
+      {onLogout && (
+        <button type="button" onClick={onLogout} className="bg-red-600 px-8 py-3 text-sm font-semibold text-white">
+          Logout
+        </button>
+      )}
     </div>
   );
-};
+}

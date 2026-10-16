@@ -1,432 +1,236 @@
-// @ts-nocheck
-
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { Icon } from '../Icons/icons';
-
 import {
-  DEFAULT_LOGO,
   DAY_OPTIONS,
-  MONTH_OPTIONS,
-  YEAR_OPTIONS,
+  DEFAULT_LOGO,
   EMPLOYEE_OPTIONS,
   INDUSTRY_OPTIONS,
+  MONTH_OPTIONS,
+  YEAR_OPTIONS,
+  type CompanyProfileValues,
 } from '../constants';
-
-import {
-  SectionHeader,
-  SelectField,
-  TextField,
-} from '../../Shared_components/shared-components';
-
+import { FormSelectField, FormTextField, SectionHeader } from '../form-components';
 import { uploadCompanyImage } from '../../../../network/lib/company';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png'];
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
-export function OverviewTab({
-  data = {},
-  onChange,
-  onSave,
-  onLogout,
-  saving,
-  hideSaveButton,
-  errors = {},
-}) {
-  const logoInput = useRef(null);
-  const [uploadError, setUploadError] = useState('');
+type OverviewTabProps = {
+  companyId?: string;
+  hideSaveButton?: boolean;
+  onLogout?: () => void;
+  saving?: boolean;
+};
 
-  const [year = '2024', month = '01', day = '01'] = (
-    data.foundedDate || ''
-  ).split('-');
+type DatePart = 'day' | 'month' | 'year';
+type FieldError = { message?: string };
 
-  // handle changes to the founded date
-  const dateChange = (part, value) => {
-    const date = {
-      year,
-      month,
-      day,
-      [part]: value.padStart(2, '0'),
-    };
+function getErrorMessage(error: unknown) {
+  return typeof error === 'object' && error && 'message' in error
+    ? String(error.message)
+    : undefined;
+}
 
-    onChange(
-      'foundedDate',
-      `${date.year}-${date.month}-${date.day}`
-    );
+export function OverviewTab({ companyId, hideSaveButton = false, onLogout, saving = false }: OverviewTabProps) {
+  const {
+    control,
+    formState: { errors },
+    register,
+    setValue,
+  } = useFormContext<CompanyProfileValues>();
+  const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
+
+  const logoUrl = useWatch({ control, name: 'logoUrl' });
+  const photoUrls = useWatch({ control, name: 'photoUrls' }) ?? [];
+  const foundedDate = useWatch({ control, name: 'foundedDate' });
+  const [year = '', month = '', day = ''] = (foundedDate || '--').split('-');
+
+  const setUploadError = (field: string, message = '') => {
+    setUploadErrors((current) => ({ ...current, [field]: message }));
   };
 
-  // handle image uploads
-  const upload = async (event, done) => {
-    const file = event.target.files?.[0];
+  const updateFoundedDate = (part: DatePart, value: string) => {
+    const next = { year, month, day, [part]: value };
+    const formattedDate = `${next.year}-${next.month.padStart(2, '0')}-${next.day.padStart(2, '0')}`;
 
-    if (!file) return;
+    setValue('foundedDate', formattedDate, {
+      shouldDirty: true,
+      shouldValidate: Boolean(errors.foundedDate),
+    });
+  };
 
-    setUploadError('');
+  const uploadImage = async (file: File, errorField: string, onUpload: (url: string) => void) => {
+    setUploadError(errorField);
 
-    if (!IMAGE_TYPES.includes(file.type)) {
-      setUploadError('Only JPEG and PNG images are allowed.');
-      event.target.value = '';
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      setUploadError(errorField, 'Only JPEG and PNG images are allowed.');
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setUploadError('Images must be 5 MB or smaller.');
-      event.target.value = '';
+      setUploadError(errorField, 'Images must be 5 MB or smaller.');
       return;
     }
 
-    // show the selected image immediately
-    done(URL.createObjectURL(file));
-
-    if (!data.id) return;
+    if (!companyId) {
+      setUploadError(errorField, 'Your company profile is still loading. Please try again.');
+      return;
+    }
 
     try {
-      const url = await uploadCompanyImage(data.id, file);
-
-      if (url) {
-        done(url);
-      }
+      const url = await uploadCompanyImage(companyId, file);
+      onUpload(url);
     } catch {
-      setUploadError('Image upload failed. Please try again.');
+      setUploadError(errorField, 'Image upload failed. Please try again.');
     }
   };
 
-  // update a company photo
-  const changePhoto = (index, url) => {
-    const photos = [...(data.photoUrls || ['', '', ''])];
-
-    photos[index] = url;
-
-    onChange('photoUrls', photos);
+  const changePhoto = (index: number, url: string) => {
+    const nextPhotos = Array.from({ length: 3 }, (_, photoIndex) => photoUrls[photoIndex] ?? '');
+    nextPhotos[index] = url;
+    setValue('photoUrls', nextPhotos, {
+      shouldDirty: true,
+      shouldValidate: Boolean(errors.photoUrls),
+    });
   };
+
+  const photoError = getErrorMessage(errors.photoUrls);
+  const photoErrors = errors.photoUrls as unknown as FieldError[] | undefined;
 
   return (
     <div className="space-y-8">
-      {/* company logo */}
-      <section className="
-      flex
-      flex-col
-      gap-4
-      border-b
-      border-gray-200
-      pb-8
-      lg:flex-row
-      lg:gap-8
-      ">
-
-        <SectionHeader
-          title="Company Logo"
-          subtitle="This image will be shown publicly as company logo."
-        />
-
+      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+        <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as your company logo." />
         <div className="flex-1">
-
-          <img
-            src={data.logoUrl || DEFAULT_LOGO}
-            alt="Company Logo"
-            className="mb-4
-            h-20
-            w-20 
-            rounded-xl
-            border
-            object-cover"
-          />
-
-          <div
-            onClick={() => logoInput.current?.click()}
-            className="flex
-            cursor-pointer 
-            flex-col items-center 
-            border-2 border-dashed 
-            border-[#FF8C42] 
-            p-6"
-          >
+          <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className="mb-4 h-20 w-20 rounded-xl border object-cover" />
+          <label className="flex cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6">
             <Icon.Image />
-
-            <p className="
-            mt-2 
-            text-sm 
-            text-[#FF8C42]
-            ">
-              Click to replace logo
-            </p>
-
+            <span className="mt-2 text-sm text-[#FF8C42]">Click to replace logo</span>
             <input
-              ref={logoInput}
               type="file"
               accept="image/jpeg,image/png"
               className="hidden"
-              onChange={(event) =>
-                upload(event, (url) => onChange('logoUrl', url))
-              }
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                  void uploadImage(file, 'logo', (url) => {
+                    setValue('logoUrl', url, { shouldDirty: true, shouldValidate: Boolean(errors.logoUrl) });
+                  });
+                }
+                event.target.value = '';
+              }}
             />
-          </div>
-
-          {errors.logoUrl && (
-            <p className="text-xs
-            text-red-500">
-              {errors.logoUrl}
-            </p>
+          </label>
+          {(getErrorMessage(errors.logoUrl) || uploadErrors.logo) && (
+            <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.logoUrl) || uploadErrors.logo}</p>
           )}
-
-          {uploadError && (
-            <p className="text-xs
-            text-red-500">
-              {uploadError}
-            </p>
-          )}
-
         </div>
       </section>
 
-      {/* company details */}
-      <section className="flex 
-      flex-col 
-      gap-4 
-      border-b 
-      border-gray-200 
-      pb-8 lg:flex-row 
-      lg:gap-8">
-
-        <SectionHeader
-          title="Company Details"
-          subtitle="Introduce your company core info quickly to users."
-        />
-
+      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+        <SectionHeader title="Company Details" subtitle="Introduce your company's core information." />
         <div className="flex-1">
-
-          <TextField
-            label="Company Name"
-            value={data.name}
-            onChange={(value) => onChange('name', value)}
-            error={errors.name}
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState }) => (
+              <FormTextField label="Company Name" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+            )}
           />
-
-          <TextField
-            label="Website"
-            value={data.url}
-            onChange={(value) => onChange('url', value)}
-            placeholder="https://www.company.com"
-            error={errors.url}
+          <Controller
+            name="url"
+            control={control}
+            render={({ field, fieldState }) => (
+              <FormTextField label="Website" value={field.value} onChange={field.onChange} placeholder="https://www.company.com" error={fieldState.error?.message} />
+            )}
           />
-
-          <div className="grid 
-          gap-4 
-          sm:grid-cols-2">
-
-            <SelectField
-              label="Employee"
-              value={data.employees || 'Not Selected'}
-              onChange={(value) => onChange('employees', value)}
-              options={EMPLOYEE_OPTIONS}
-              error={errors.employees}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Controller
+              name="employees"
+              control={control}
+              render={({ field, fieldState }) => (
+                <FormSelectField label="Company Size" value={field.value} onChange={field.onChange} options={EMPLOYEE_OPTIONS} error={fieldState.error?.message} />
+              )}
             />
-
-            <SelectField
-              label="Industry"
-              value={data.industry || 'Not Selected'}
-              onChange={(value) => onChange('industry', value)}
-              options={INDUSTRY_OPTIONS}
-              error={errors.industry}
+            <Controller
+              name="industry"
+              control={control}
+              render={({ field, fieldState }) => (
+                <FormSelectField label="Industry" value={field.value} onChange={field.onChange} options={INDUSTRY_OPTIONS} error={fieldState.error?.message} />
+              )}
             />
-
           </div>
-
-          <label className="
-          block 
-          text-sm 
-          font-semibold 
-          text-gray-700">
-            Date Founded
-          </label>
-
-          <div className="
-          grid
-          grid-cols-3 
-          gap-2">
-
-            <SelectField
-              value={String(Number(day))}
-              onChange={(value) => dateChange('day', value)}
-              options={DAY_OPTIONS}
-            />
-
-            <SelectField
-              value={String(Number(month))}
-              onChange={(value) => dateChange('month', value)}
-              options={MONTH_OPTIONS}
-            />
-
-            <SelectField
-              value={year}
-              onChange={(value) => dateChange('year', value)}
-              options={YEAR_OPTIONS}
-            />
-
+          <p className="mb-2 block text-sm font-semibold text-gray-700">Date Founded</p>
+          <div className="grid grid-cols-3 gap-2">
+            <FormSelectField value={day ? String(Number(day)) : ''} onChange={(value) => updateFoundedDate('day', value)} options={[{ value: '', label: 'Day' }, ...DAY_OPTIONS]} />
+            <FormSelectField value={month ? String(Number(month)) : ''} onChange={(value) => updateFoundedDate('month', value)} options={[{ value: '', label: 'Month' }, ...MONTH_OPTIONS]} />
+            <FormSelectField value={year} onChange={(value) => updateFoundedDate('year', value)} options={[{ value: '', label: 'Year' }, ...YEAR_OPTIONS]} />
           </div>
-
-          {errors.foundedDate && (
-            <p className="text-xs text-red-500">
-              {errors.foundedDate}
-            </p>
-          )}
-
+          {getErrorMessage(errors.foundedDate) && <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.foundedDate)}</p>}
         </div>
       </section>
 
-      {/* about company */}
-      <section className="
-      flex 
-      flex-col 
-      gap-4 
-      border-b 
-      border-gray-200 
-      pb-8 
-      lg:flex-row 
-      lg:gap-8">
-
-        <SectionHeader
-          title="About Company"
-          subtitle="Brief description for your company."
-        />
-
+      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
+        <SectionHeader title="About Company" subtitle="Briefly describe your company." />
         <div className="flex-1">
-
-          <label className="mb-2 
-          block 
-          text-sm 
-          font-semibold 
-          text-gray-700">
-            Description
-          </label>
-
+          <label className="mb-2 block text-sm font-semibold text-gray-700" htmlFor="company-description">Description</label>
           <textarea
-            value={data.description || ''}
-            onChange={(event) =>
-              onChange('description', event.target.value)
-            }
+            id="company-description"
+            {...register('description')}
             rows={5}
             maxLength={500}
             placeholder="Tell us about your company..."
             className="w-full resize-none border border-gray-300 p-4 text-sm"
           />
-
-          {errors.description && (
-            <p className="
-            text-xs 
-            text-red-500">
-              {errors.description}
-            </p>
-          )}
-
+          {getErrorMessage(errors.description) && <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.description)}</p>}
         </div>
       </section>
 
-      {/* company photos */}
       <section>
-
-        <SectionHeader
-          title="Company Photos"
-          subtitle="Update the three photos shown on your company board."
-        />
-
-        {errors.photoUrls && (
-          <p className="
-          text-xs 
-          text-red-500">
-            {errors.photoUrls}
-          </p>
-        )}
-
-        <div className="
-        grid 
-        gap-4 
-        sm:grid-cols-3">
-
-          {[0, 1, 2].map((index) => (
-            <label
-              key={index}
-              className="relative 
-              flex 
-              h-40 
-              cursor-pointer 
-              items-center 
-              justify-center 
-              overflow-hidden 
-              border-2 
-              border-dashed 
-              border-[#FF8C42]"
-            >
-
-              {data.photoUrls?.[index] ? (
-                <img
-                  src={data.photoUrls[index]}
-                  alt={`Photo ${index + 1}`}
-                  className="absolute 
-                  inset-0 
-                  h-full 
-                  w-full 
-                  object-cover"
-                />
-              ) : (
-                <>
-                  <Icon.Image />
-
-                  <span className="
-                  ml-2 
-                  text-xs 
-                  text-gray-400">
-                    Upload Photo
-                  </span>
-                </>
-              )}
-
-              <input
-                type="file"
-                accept="image/jpeg,image/png"
-                className="hidden"
-                onChange={(event) =>
-                  upload(event, (url) => changePhoto(index, url))
-                }
-              />
-
-            </label>
-          ))}
-
+        <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company profile." />
+        {photoError && <p className="mb-2 text-xs text-red-500">{photoError}</p>}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((index) => {
+            const uploadErrorKey = `photo-${index}`;
+            return (
+              <div key={index}>
+                <label className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-[#FF8C42]">
+                  {photoUrls[index] ? (
+                    <img src={photoUrls[index]} alt={`Company photo ${index + 1}`} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <><Icon.Image /><span className="ml-2 text-xs text-gray-400">Upload Photo</span></>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadImage(file, uploadErrorKey, (url) => changePhoto(index, url));
+                      event.target.value = '';
+                    }}
+                  />
+                </label>
+                {(photoErrors?.[index]?.message || uploadErrors[uploadErrorKey]) && (
+                  <p className="mt-1 text-xs text-red-500">{photoErrors?.[index]?.message || uploadErrors[uploadErrorKey]}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* action buttons */}
       {!hideSaveButton && (
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving}
-          className="bg-[#FF8C42] 
-          px-9 
-          py-5 
-          font-bold 
-          text-white"
-        >
+        <button type="submit" disabled={saving} className="bg-[#FF8C42] px-9 py-5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
       )}
-
       {onLogout && (
-        <button
-          type="button"
-          onClick={onLogout}
-          className="ml-4 
-          bg-red-600 
-          px-8 
-          py-3 
-          text-sm 
-          font-semibold 
-          text-white"
-        >
+        <button type="button" onClick={onLogout} className="ml-4 bg-red-600 px-8 py-3 text-sm font-semibold text-white">
           Logout
         </button>
       )}
-
     </div>
   );
 }

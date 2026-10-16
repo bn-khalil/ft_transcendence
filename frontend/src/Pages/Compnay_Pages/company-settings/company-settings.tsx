@@ -1,70 +1,88 @@
-// @ts-nocheck
-import { useState } from "react";
-import { useOutletContext, useNavigate } from "react-router-dom";
-import OverviewTab from "./overview/overview-tab";
-import { SocialLinksTab } from "./social_links/social-links-tab";
-import { validateCompanyProfile } from './constants';
+import { useState } from 'react';
+import { FormProvider, type FieldErrors } from 'react-hook-form';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { updateCompanyProfile } from '../../../network/lib/company';
+import { type CompanyProfileValues } from './constants';
+import OverviewTab from './overview/overview-tab';
+import { SocialLinksTab } from './social_links/social-links-tab';
+import { useCompanyProfileForm } from './use-company-profile-form';
 
+type Company = Partial<CompanyProfileValues> & { id?: string };
+
+type CompanyLayoutContext = {
+  company: Company | null;
+  setCompany: (company: Company) => void;
+};
+
+type SettingsTab = 'Overview' | 'Social Links';
 
 function CompanySettings() {
-    const navigate = useNavigate();
-    const { company: parentCompany = {}, setCompany: setParentCompany } = useOutletContext() || {};
+  const navigate = useNavigate();
+  const { company, setCompany } = useOutletContext<CompanyLayoutContext>();
+  const [activeTab, setActiveTab] = useState<SettingsTab>('Overview');
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const form = useCompanyProfileForm(company);
 
-    const [activeTab, setActiveTab] = useState('Overview');
-    const [company, setCompany] = useState(parentCompany);
-    const [saving, setSaving] = useState(false);
-    const [showErrors, setShowErrors] = useState(false);
-
-    const handleChange = (field, value) => setCompany(prev => ({ ...prev, [field]: value }));
-    const { isComplete, errors } = validateCompanyProfile(company);
-
-    async function handleSave() {
-        setShowErrors(true);
-        if (!isComplete) return;
-        setSaving(true);
-        try {
-            const res = await updateCompanyProfile(company);
-            if (res.status >= 200 && res.status < 300 && setParentCompany) {
-                setParentCompany(company);
-            }
-            if (res.status >= 200 && res.status < 300) {
-                navigate('/company/profile');
-            }
-        } catch (error) {
-            console.error("Save failed:", error);
-        } finally {
-            setSaving(false);
-        }
+  const saveProfile = async (values: CompanyProfileValues) => {
+    if (!company?.id) {
+      setSaveError('Could not find your company profile. Please refresh and try again.');
+      return;
     }
 
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        navigate('/', { replace: true });
-    };
+    setSaving(true);
+    setSaveError('');
 
-    return (
-        <div className="max-w-5xl py-9 px-7">
-            <div className="flex gap-4 sm:gap-8 mb-2 pb-3">
-                {['Overview', 'Social Links'].map(tab => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={activeTab === tab ? 'text-[#1a1a2e] border-b-2 border-[#FF8C42] font-bold' : 'text-gray-500'}
-                    >
-                        {tab}
-                    </button>
-                ))}
+    try {
+      await updateCompanyProfile({ ...values, id: company.id });
+      setCompany({ ...company, ...values });
+      navigate('/company/profile');
+    } catch {
+      setSaveError('Could not save your company profile. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
-            </div>
+  const showInvalidSection = (errors: FieldErrors<CompanyProfileValues>) => {
+    if (errors.socialLinks) {
+      setActiveTab('Social Links');
+    } else {
+      setActiveTab('Overview');
+    }
+  };
 
-            {activeTab === 'Overview' ? (
-                <OverviewTab data={company} onChange={handleChange} onSave={handleSave} onLogout={handleLogout} saving={saving} errors={showErrors ? errors : {}} />
-            ) : (
-                <SocialLinksTab data={company} onChange={handleChange} onSave={handleSave} onLogout={handleLogout} saving={saving} errors={showErrors ? errors : {}} />
-            )}
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    navigate('/', { replace: true });
+  };
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className="max-w-5xl px-7 py-9">
+        <div className="mb-2 flex gap-4 border-b pb-3 sm:gap-8">
+          {(['Overview', 'Social Links'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={activeTab === tab ? 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]' : 'text-gray-500'}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
-    );
+
+        {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
+
+        {activeTab === 'Overview' ? (
+          <OverviewTab companyId={company?.id} onLogout={handleLogout} saving={saving} />
+        ) : (
+          <SocialLinksTab onLogout={handleLogout} saving={saving} />
+        )}
+      </form>
+    </FormProvider>
+  );
 }
 
 export default CompanySettings;
