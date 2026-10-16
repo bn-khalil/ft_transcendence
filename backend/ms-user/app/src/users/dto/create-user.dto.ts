@@ -16,7 +16,7 @@ export class CreateUserDto
 	number: string;
 	
 	@IsNotEmpty()
-	@IsDate()
+	@IsDateString()
 	date: Date;
 	
 	@IsNotEmpty()
