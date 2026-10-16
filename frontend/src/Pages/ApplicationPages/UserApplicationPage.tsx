@@ -30,7 +30,7 @@ function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
-  const state = useDataStore(state=>state);
+  const state = useDataStore(state=>state.user);
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     console.log(state.id)

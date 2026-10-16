@@ -43,6 +43,7 @@ public class ApplicationController {
             @RequestPart("applicationData") @Valid ApplicationDto request,
             @RequestPart("resume") MultipartFile resume
     ){
+        System.out.println("hello khalil");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(applicationService.createNewApplication(request, resume));
     }
