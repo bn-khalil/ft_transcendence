@@ -20,7 +20,7 @@ export class UsersService {
     return await this.usersRepository.findOneBy({ authId: id });
   }
 
-  async profileId(id: string) {
+  async profileID(id: string) {
     return await this.usersRepository.findOneBy({ id: id });
   }
 
