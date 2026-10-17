@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException,
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
+import { CreateEducationDto } from './dto/create-education.dto';
+import { UpdateEducationDto } from './dto/update-education.dto';
 
 @Controller('educations')
 export class EducationsController {
@@ -9,7 +11,7 @@ export class EducationsController {
 
   @UseGuards(AuthNestGuard)
   @Post()
-  async create(@Body() Data: any, @Req() req) {
+  async create(@Body() Data: CreateEducationDto, @Req() req) {
     try {
       const id = req.user.id;
       return await firstValueFrom(this.client.send({ cmd: 'createEducation' },{id, ...Data}));
@@ -48,7 +50,7 @@ export class EducationsController {
   }
 
   @Patch()
-  async update(@Body() Data: any) {
+  async update(@Body() Data: UpdateEducationDto) {
     try {
       return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, Data ));
     } catch (error) {
