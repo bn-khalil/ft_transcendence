@@ -30,7 +30,8 @@ export default function CompanyDashboard() {
   }, [company.id]);
 
   const activeOffers = offers.filter((offer) =>  offer.dueDate && new Date(offer.dueDate) > new Date()).length;
-  const stats = [['Total Offers', offers.length],['Active Offers', activeOffers], ['Applications', applications.length],];
+  const expiredOffers = offers.filter((offer) =>  offer.dueDate && new Date(offer.dueDate) < new Date()).length;
+  const stats = [['Total Offers', offers.length],['Active Offers', activeOffers], ['Applications', applications.length], ];
 
   const chartData = DAYS.map((day) => { const dailyApps = applications.filter((application) => application.appliedDate && new Date(application.appliedDate).toLocaleDateString( 'en-US', { weekday: 'short' } ) === day);
     return { day, applicants:  dailyApps.length, };
