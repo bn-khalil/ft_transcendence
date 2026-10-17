@@ -59,8 +59,8 @@ const requiredText = (label: string) => z.string().trim().min(1, `${label} is re
 
 const httpsUrl = (label: string) => requiredText(label)
   .url(`${label} must be a valid URL`)
-  .refine((value) => new URL(value).protocol === 'https:', `${label} must start with https://`);
-
+  .refine((value) => value.startsWith('https://'), `${label} must start with https://`);
+  
 const foundedDate = requiredText('Founded Date')
   .regex(
     /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
