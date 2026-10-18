@@ -20,6 +20,10 @@ export class UsersService {
     return await this.usersRepository.findOneBy({ authId: id });
   }
 
+  async profileID(id: string) {
+    return await this.usersRepository.findOneBy({ id: id });
+  }
+
   async remove(id: string) {
     return await this.usersRepository.delete({ authId: id });
   }

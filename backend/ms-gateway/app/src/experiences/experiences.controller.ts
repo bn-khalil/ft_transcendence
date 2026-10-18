@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException,
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
+import { CreateExperienceDto } from './dto/create-experience.dto';
+import { UpdateExperienceDto } from './dto/update-experience.dto';
 
 @Controller('experiences')
 export class ExperiencesController {
@@ -9,7 +11,7 @@ export class ExperiencesController {
 
   @UseGuards(AuthNestGuard)
   @Post()
-  create(@Body() Data: any, @Req() req) {
+  create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
       const id = req.user.id;
       return firstValueFrom(this.client.send({ cmd: 'createExperience' }, {id, ...Data}));
@@ -49,7 +51,7 @@ export class ExperiencesController {
 
 
   @Patch()
-  update(@Body() Data: any) {
+  update(@Body() Data: UpdateExperienceDto) {
     try {
       return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
     } catch (error) {
