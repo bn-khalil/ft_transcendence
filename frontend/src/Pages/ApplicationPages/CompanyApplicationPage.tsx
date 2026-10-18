@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Plus, Search, SearchX, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
@@ -61,9 +61,8 @@ function CompanyApplicationPage() {
   };
 
   return (
-    <div className="p-8 h-screen flex flex-col">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div className="p-8 h-[85vh] overflow-y-auto flex flex-col w-full bg-white">
+      <div className="flex items-center justify-between gap-4 mb-6">
         <h1 className="text-lg text-slate-900 font-semibold">
           Total Applications: <span className="text-global">{page?.totalItems ?? 0}</span>
         </h1>
@@ -83,78 +82,121 @@ function CompanyApplicationPage() {
           </button>
         </div>
       </div>
-
-      {/* Main Content Area: Clean Flex Cards */}
-      <div className="flex flex-col justify-between flex-1 gap-4 overflow-hidden">
-        <div className="flex flex-col gap-3 overflow-y-auto flex-1">
-          {applications.map((applicant, idx) => (
-            <div
-              className="flex flex-wrap items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md hover:border-global/40"
-            >
-              {/* Left: Avatar, Name & Role */}
-              <div className="flex items-center gap-3 min-w-[200px]">
-                <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-global/30 bg-global/10 text-global text-xs font-bold shrink-0">
-                  {applicant.userPhoto ? (
-                    <img
-                      src={applicant.userPhoto}
-                      alt={applicant.username}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span>
-                      {applicant.username
-                        ? applicant.username
-                            .split(' ')
-                            .map((n: string) => n[0])
-                            .slice(0, 2)
-                            .join('')
-                            .toUpperCase()
-                        : 'U'}
-                    </span>
-                  )}
-                </div>
-
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{applicant.username}</h2>
-                  <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
-                </div>
+      {
+        applications ?
+          applications.length === 0 ? 
+            <div className="border border-slate-200 flex flex-col items-center justify-center p-8 text-center shadow-xs">
+              <div className="w-16 h-16 2xl:w-20 2xl:h-20 bg-orange-50 text-global rounded-full flex items-center justify-center mb-4">
+                <SearchX className="w-8 h-8 2xl:w-10 2xl:h-10" />
               </div>
-
-              {/* Right: Date, Status Badge & Action Button */}
-              <div className="flex flex-wrap items-center gap-6 text-xs">
-                <div className="text-slate-500">
-                  <span className="block text-[11px] text-gray-400">Applied Date</span>
-                  <span className="font-medium text-slate-700">
-                    {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
-                  </span>
-                </div>
-
-                <span
-                  className={`px-3 py-1 rounded-full border font-semibold ${getStatusStyle(
-                    applicant.status
-                  )}`}
-                >
-                  {formatLabel(applicant.status)}
-                </span>
-
-                <Link
-                  to={`/company/application/${applicant.applicationId}/details`}
-                  className="px-4 py-2 border rounded-md border-global/30 text-global bg-global/10 font-semibold hover:bg-global hover:text-white transition-colors"
-                >
-                  See Application
-                </Link>
-              </div>
+              <h3 className="text-base sm:text-lg 2xl:text-xl font-bold text-slate-800">
+                No job applications found
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 max-w-sm mt-1 mb-6">
+                You haven't apply for any jobs yet. Create your first opening to start receiving candidates.
+              </p>
+              <Link
+                to="/company/offer/create"
+                className="px-5 py-2.5 bg-global text-white text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create New Job</span>
+              </Link>
             </div>
-          ))}
-        </div>
+          :
+          <div className="flex flex-col gap-3">
+            {
+              applications.map((applicant) => (
+                <div
+                  className="flex  w-full items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md hover:bg-global/4 hover:shadow transition-color transition-all"
+                >
+                  <div className="flex items-center gap-3 min-w-50">
+                    <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-global/30 bg-global/10 text-global text-xs font-bold">
+                      {applicant.userPhoto ? (
+                        <img
+                          src={applicant.userPhoto}
+                          alt={applicant.username}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span>
+                          {applicant.username
+                            ? applicant.username
+                                .split(' ')
+                                .map((n: string) => n[0])
+                                .slice(0, 2)
+                                .join('')
+                                .toUpperCase()
+                            : 'U'}
+                        </span>
+                      )}
+                    </div>
 
-        {/* Pagination */}
-        <div className="flex justify-center">
+                    <div>
+                      <h2 className="text-sm font-semibold text-slate-900">{applicant.username}</h2>
+                      <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-slate-500">
+                    <span className="block text-[11px] text-gray-400">Applied Date</span>
+                    <span className="font-medium text-slate-700">
+                      {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
+                    </span>
+                  </div>
+                  <span
+                    className={`px-4 py-2 rounded-full border text-xs font-bold opacity-80 ${getStatusStyle(
+                      applicant.status
+                    )}`}
+                  >
+                    {formatLabel(applicant.status)}
+                  </span>
+                  <Link
+                    to={`/company/application/${applicant.applicationId}/details`}
+                    className="px-4 py-2 border rounded-md border-global/30 text-global bg-global/10 font-semibold hover:bg-global hover:text-white transition-color transition-all"
+                  >
+                    See Application
+                  </Link>
+                </div>
+              ))
+            }
+          </div>
+          
+
+          :(
+            <div className="flex flex-col w-full items-center justify-between gap-3">
+            {
+              Array.from({ length: 7 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex  w-full items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md animate-pulse"
+                >
+                  <div className="flex items-center gap-3 min-w-50">
+                    <div className="w-10 h-10 rounded-full bg-slate-200" />
+                    <div className="space-y-2">
+                      <div className="h-3.5 w-32 bg-slate-200 rounded" />
+                      <div className="h-2.5 w-24 bg-slate-200 rounded" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-2.5 w-16 bg-slate-200 rounded" />
+                    <div className="h-3.5 w-24 bg-slate-200 rounded" />
+                  </div>
+                  <div className="h-8 w-24 bg-slate-200 rounded-full" />
+                  <div className="h-9 w-32 bg-slate-200 rounded-md" />
+                </div>
+              ))
+            }
+
+          </div>
+        )
+      }
+        <div className="flex justify-center mt-10">
           {page && applications.length > 0 && (
             <PaginationComponent page={page} onSearch={handleNavigatePages} />
           )}
         </div>
-      </div>
+
     </div>
   );
 }

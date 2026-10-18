@@ -166,58 +166,58 @@ function CreateOfferPage() {
         }
     }
   return (
-<div className="flex flex-col h-full max-h-[calc(100vh-4.5rem)] px-8 py-5 bg-white overflow-hidden">
-  
-  <div className="flex items-center gap-4 mb-4">
-    <ArrowLeft onClick={() => navigate(-1)} className="cursor-pointer text-slate-900 w-5 h-5" />
-    <h1 className="text-xl font-bold tracking-tight text-slate-900">Post a Job</h1>
-  </div>
+    <div className="flex flex-col h-full max-h-[calc(100vh-4.5rem)] px-8 py-5 bg-white overflow-hidden">
+      
+      <div className="flex items-center gap-4 mb-4">
+        <ArrowLeft onClick={() => navigate(-1)} className="cursor-pointer text-slate-900 w-5 h-5" />
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">Post a Job</h1>
+      </div>
 
-  <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-6 w-full">
-    <div className="space-y-6 w-full">
-      <CreateOfferStepSection currentStep={currentStep} />
+      <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-6 w-full">
+        <div className="space-y-6 w-full">
+          <CreateOfferStepSection currentStep={currentStep} />
 
-      {currentStep === 1 ? (
-        <BasicInfo offer={offer} setOffer={setOffer} errors={errors}/>
-      ) : (
-        <OfferDetailInfo offer={offer} setOffer={setOffer} errors={errorsDetails} />
-      )}
-    </div>
-  </div>
+          {currentStep === 1 ? (
+            <BasicInfo offer={offer} setOffer={setOffer} errors={errors}/>
+          ) : (
+            <OfferDetailInfo offer={offer} setOffer={setOffer} errors={errorsDetails} />
+          )}
+        </div>
+      </div>
 
-  <div className="border-t border-gray-200 pt-3 pb-1 shrink-0 bg-white w-full">
-    <div className="flex justify-between items-center w-full">
-      {currentStep > 1 ? (
-        <>
-            <button
-            type="button"
-            onClick={() => handleBack()}
-            className="text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1"
-            >
-            <ChevronLeft className="w-4 h-4" /> Back
-            </button>
-            <button
-                onClick={(e) => handleCrateNewOffer(e)}
-                type="submit"
-                className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
-            >
-            Submit
-        </button>
-        </>
-      ) : (
-        <button
-                onClick={() => handleNext()}
+      <div className="border-t border-gray-200 pt-3 pb-1 shrink-0 bg-white w-full">
+        <div className="flex justify-between items-center w-full">
+          {currentStep > 1 ? (
+            <>
+                <button
                 type="button"
-                className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
-            >
-            Next Step
-        </button>
-      )}
-    </div>
-  </div>
-	
+                onClick={() => handleBack()}
+                className="text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1"
+                >
+                <ChevronLeft className="w-4 h-4" /> Back
+                </button>
+                <button
+                    onClick={(e) => handleCrateNewOffer(e)}
+                    type="submit"
+                    className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
+                >
+                Submit
+            </button>
+            </>
+          ) : (
+            <button
+                    onClick={() => handleNext()}
+                    type="button"
+                    className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
+                >
+                Next Step
+            </button>
+          )}
+        </div>
+      </div>
+      
 
-</div>
+    </div>
   )
 }
 
