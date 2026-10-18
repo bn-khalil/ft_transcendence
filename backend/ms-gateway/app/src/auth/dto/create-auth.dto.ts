@@ -8,7 +8,6 @@ export class SignInDto
 {
 	@IsNotEmpty()
 	@IsEmail()
-	@Length(8, 20)
 	email: string;
 
 	@IsNotEmpty()
@@ -24,7 +23,6 @@ export class SignUpDto
 
 	@IsNotEmpty()
 	@IsEmail()
-	@Length(8, 20)
 	email: string;
 
 	@IsNotEmpty()
@@ -40,7 +38,6 @@ export class EmailDto
 {
 	@IsNotEmpty()
 	@IsEmail()
-	@Length(8, 20)
 	email: string;
 }
 

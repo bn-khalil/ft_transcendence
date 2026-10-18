@@ -24,9 +24,11 @@ export class CreateUserDto
 	gender: UserGender;
 
 	@IsNotEmpty()
+	@Length(4, 20)
 	headline: string
 
 	@IsNotEmpty()
+	@Length(4, 20)
 	location: string
 }
 
@@ -56,14 +58,17 @@ export class UpdateDto
 	gender: UserGender;
 
 	@IsNotEmpty()
+	@Length(4, 20)
 	headline: string
 
 	@IsNotEmpty()
+	@Length(4, 20)
 	location: string
 }
 
 export class AboutDto 
 {
 	@IsNotEmpty()
+	@Length(10, 500)
 	about: string;
 }
