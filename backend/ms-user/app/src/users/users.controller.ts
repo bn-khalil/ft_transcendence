@@ -20,6 +20,12 @@ export class UsersController
     return this.usersService.profile(id);
   }
 
+  @MessagePattern({ cmd: 'profile_id' })
+  getProfileId(id : string) 
+  {
+    return this.usersService.profileID(id);
+  }
+
   @MessagePattern({ cmd: 'remove' })
   remove(id : string)
   {
