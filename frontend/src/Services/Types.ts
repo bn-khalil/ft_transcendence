@@ -60,7 +60,7 @@ export interface Offer {
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities?: string[];
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
 }
@@ -80,7 +80,7 @@ export interface CreateOffer {
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities: string;
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
 }
@@ -142,7 +142,7 @@ export interface ApplicationsCompany {
   userPhoto :string,
   offerTitle :string,
   appliedDate :Date,
-  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" ,
   offerId :String,
   companyId :String,
   applicationId :String

@@ -12,7 +12,7 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
     }
 
     const handleResponsibilities = (res: string) => {
-        setOffer((prev: CreateOffer)=>({...prev, offerResponsibilities: res}))
+        setOffer((prev: CreateOffer)=>({...prev, offerResponsibilities: res.split(',')}))
     }
 
     const handleRequirements = (res: string) => {
@@ -22,6 +22,7 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
     const handleNiceToHave = (res: string) => {
         setOffer((prev: CreateOffer)=>({...prev, offerAdditions: res.split(',')}))
     }
+
 
     const inputFields: OfferDetailInfoProps[] = [
         {
@@ -48,9 +49,10 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
             title: "Responsibilities",
             desc: "Outline the core responsibilities of the position",
             palaceholder: "Enter job responsibilities",
-            charSize: offer?.offerResponsibilities?.length ?? 0,
-            value: offer?.offerResponsibilities,
+            charSize: offer?.offerResponsibilities?.join(',')?.length ?? 0,
+            value: offer?.offerResponsibilities?.join(','),
             setValue: handleResponsibilities,
+            message: "Please separate Requirements by (,)",
             error: errors?.offerResponsibilities
         },
         {

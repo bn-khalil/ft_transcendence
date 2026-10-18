@@ -12,7 +12,7 @@ import java.util.UUID;
 @Builder
 @Entity
 @Table(name = "applications")
-@AllArgsConstructor
+@AllArgsConstructor 
 @NoArgsConstructor
 public class Application extends BaseEntity {
 

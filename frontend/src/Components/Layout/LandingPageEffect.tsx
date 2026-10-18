@@ -22,12 +22,12 @@ export default function LandingPageEffect({
           fpsLimit: 10,
           interactivity: {
             events: {
-              onClick: { enable: true, mode: "push" },
+              // onClick: { enable: true, mode: "push" },
               onHover: { enable: true, mode: "grab" },
             },
             modes: {
               grab: {
-                distance: 180,
+                distance: 80,
                 links: { opacity: 1, color: "#f97316" },
               },
               // push: { quantity: 4 },
@@ -39,7 +39,7 @@ export default function LandingPageEffect({
               color: "#f97316",
               distance: 400,
               enable: true,
-              opacity: 0.23,
+              opacity: 0.30,
               width: 2,
             },
             move: {
@@ -49,7 +49,7 @@ export default function LandingPageEffect({
             },
             number: {
               density: { enable: true },
-              value: 65,
+              value: 20,
             },
             opacity: { value: 0.6 },
             size: { value: { min: 3.5, max: 10 } },

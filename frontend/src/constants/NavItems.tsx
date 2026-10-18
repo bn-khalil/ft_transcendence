@@ -58,7 +58,7 @@ export const sidebarItemsCompany = [
     badge: 1,
   },
   {
-    name: "My Applications",
+    name: "All Applications",
     icon: <Users2 className="w-5 h-5 font-bold" />,
     url: "/applications",
   },

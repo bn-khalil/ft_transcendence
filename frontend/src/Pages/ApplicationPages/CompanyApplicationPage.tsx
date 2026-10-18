@@ -1,204 +1,162 @@
-import { ChevronsUpDown, Search, SlidersHorizontal } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
 import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 import { HttpStatusCode } from 'axios';
 import { format } from 'date-fns';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
+import useDataStore from "../AuthPages/store";
+
+export const formatLabel = (value?: string): string => {
+  if (!value) return 'N/A';
+  return value
+    .toLowerCase()
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
 
 const getStatusStyle = (status: ApplicationsList['status']) => {
-      switch (status) {
-      case 'IN_REVIEW':
-        return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
-      case 'SHORTLISTED':
-        return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
-      case 'REJECTED':
-        return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
-      case 'HIRED':
-        return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
-      case 'INTERVIEW':
-        return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
-      default:
-        return 'border-gray-200 text-gray-600 bg-gray-50';
-    }
+  switch (status) {
+    case 'IN_REVIEW':
+      return 'border-amber-400 text-amber-600 bg-amber-50';
+    case 'SHORTLISTED':
+      return 'border-global text-global bg-global/10';
+    case 'REJECTED':
+      return 'border-red-400 text-red-600 bg-red-50';
+    case 'HIRED':
+      return 'border-green-400 text-green-600 bg-green-50';
+    case 'INTERVIEW':
+      return 'border-sky-400 text-sky-600 bg-sky-50';
+    default:
+      return 'border-gray-200 text-gray-600 bg-gray-50';
+  }
 };
 
 function CompanyApplicationPage() {
+  const [applications, setApplications] = useState<ApplicationsCompany[]>([]);
+  const [page, setPage] = useState<Page>();
+  const company = useDataStore(state=>state.user)
 
-    const [applications, setApplications] = useState<ApplicationsCompany[]>([]);
-    const [page, setPage] = useState<Page>();
-
-      const listAllApplications = async (pageNumber = 0) => {
-        
-        try {
-          const response = await getApplicationsByCompany("75d6de3c-b32d-4bd9-9d4e-3bca28642495", {
-              page: pageNumber,
-              size: 7
-          });
-          if (response && response.status == HttpStatusCode.Ok){
-            setApplications(response.data.content)
-            setPage(response.data)
-          }
-        } catch (error: any) {}
+  const listAllApplications = async (pageNumber = 0) => {
+    try {
+      const response = await getApplicationsByCompany(company.id, {
+        page: pageNumber,
+        size: 7,
+      });
+      if (response && response.status === HttpStatusCode.Ok) {
+        setApplications(response.data.content);
+        setPage(response.data);
       }
-    
-      useEffect(()=>{
-        listAllApplications(0);
-      },[])
+    } catch (error: any) {}
+  };
 
-      const handleNavigatePages = ({page}: {page: number})=> {
-        listAllApplications(page);
-      }
+  useEffect(() => {
+    listAllApplications(0);
+  }, []);
+
+  const handleNavigatePages = ({ page }: { page: number }) => {
+    listAllApplications(page);
+  };
 
   return (
-        <div className="p-8 h-screen flex flex-col overflow-hidden">
-    <div className="flex items-center justify-between gap-4 mb-6 shrink-0">
-        <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Total Applications: <span className='text-global'>{page?.totalItems}</span> </h1>
+    <div className="p-8 h-screen flex flex-col">
+      {/* Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <h1 className="text-lg text-slate-900 font-semibold">
+          Total Applications: <span className="text-global">{page?.totalItems ?? 0}</span>
+        </h1>
+
         <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute text-gray-400 left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search Applicants"
+              className="pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-global w-64"
+            />
+          </div>
+          <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-sm font-medium text-slate-900 hover:bg-slate-50">
+            <SlidersHorizontal className="w-4 h-4 text-slate-600" />
+            <span>Filter</span>
+          </button>
+        </div>
+      </div>
 
-            <div className="relative">
-                <Search className="w-5 h-5 absolute text-gray-400 left-3 top-1/2 -translate-y-1/2" />
-                <input
-                    type="text"
-                    placeholder="Search Applicants"
-                    className="pl-9 pr-4 py-2 border border-slate-200 text-sm placeholder:text-xs placeholder:text-gray-400 focus:outline-none focus:border-[#f97316] w-64 transition-all"
-                />
+      {/* Main Content Area: Clean Flex Cards */}
+      <div className="flex flex-col justify-between flex-1 gap-4 overflow-hidden">
+        <div className="flex flex-col gap-3 overflow-y-auto flex-1">
+          {applications.map((applicant, idx) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md hover:border-global/40"
+            >
+              {/* Left: Avatar, Name & Role */}
+              <div className="flex items-center gap-3 min-w-[200px]">
+                <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-global/30 bg-global/10 text-global text-xs font-bold shrink-0">
+                  {applicant.userPhoto ? (
+                    <img
+                      src={applicant.userPhoto}
+                      alt={applicant.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>
+                      {applicant.username
+                        ? applicant.username
+                            .split(' ')
+                            .map((n: string) => n[0])
+                            .slice(0, 2)
+                            .join('')
+                            .toUpperCase()
+                        : 'U'}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900">{applicant.username}</h2>
+                  <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
+                </div>
+              </div>
+
+              {/* Right: Date, Status Badge & Action Button */}
+              <div className="flex flex-wrap items-center gap-6 text-xs">
+                <div className="text-slate-500">
+                  <span className="block text-[11px] text-gray-400">Applied Date</span>
+                  <span className="font-medium text-slate-700">
+                    {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
+                  </span>
+                </div>
+
+                <span
+                  className={`px-3 py-1 rounded-full border font-semibold ${getStatusStyle(
+                    applicant.status
+                  )}`}
+                >
+                  {formatLabel(applicant.status)}
+                </span>
+
+                <Link
+                  to={`/company/application/${applicant.applicationId}/details`}
+                  className="px-4 py-2 border rounded-md border-global/30 text-global bg-global/10 font-semibold hover:bg-global hover:text-white transition-colors"
+                >
+                  See Application
+                </Link>
+              </div>
             </div>
-            <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-sm font-medium text-slate-900 hover:bg-slate-50 transition-colors">
-                <SlidersHorizontal className="w-4 h-4 text-slate-600" />
-                <span>Filter</span>
-            </button>
-        </div>
-    </div>
-
-    {/* Scrollable Table Area */}
-
-    <div className="flex flex-col justify-between h-[75vh] gap-4">
-        <div className="border border-slate-200 bg-white overflow-hidden flex-1 flex flex-col">
-            <table className="w-full h-full text-left text-sm table-fixed border-collapse">
-                <thead className="border-b border-slate-200 bg-white shadow-xs">
-                    <tr className="text-gray-500 font-medium text-xs">
-                        <th className="py-4 px-6 font-semibold text-gray-600 w-[30%] bg-white">
-                            <div className="flex items-center gap-1.5 cursor-pointer">
-                                <span>Full Name</span>
-                                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400" />
-                            </div>
-                        </th>
-                        <th className="py-4 px-4 font-semibold text-gray-600 w-[18%] bg-white">
-                            <div className="flex items-center gap-1.5 cursor-pointer">
-                                <span>Hiring Stage</span>
-                                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400" />
-                            </div>
-                        </th>
-                        <th className="py-4 px-4 font-semibold text-gray-600 w-[18%] bg-white">
-                            <div className="flex items-center gap-1.5 cursor-pointer">
-                                <span>Applied Date</span>
-                                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400" />
-                            </div>
-                        </th>
-                        <th className="py-4 px-4 font-semibold text-gray-600 w-[18%] bg-white">
-                            <div className="flex items-center gap-1.5 cursor-pointer">
-                                <span>Job Role</span>
-                                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400" />
-                            </div>
-                        </th>
-                        <th className="py-4 px-6 font-semibold text-gray-600 text-right w-[16%] bg-white">
-                            <div className="flex items-center justify-end gap-1.5 cursor-pointer">
-                                <span>Action</span>
-                                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400" />
-                            </div>
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody className="divide-slate-100">
-                    {applications && applications.length > 0 && applications.map((applicant, idx) => (
-                        <tr
-                            key={idx}
-                            className={`h-[14.28%] transition-colors ${
-                                idx % 2 === 1 ? 'bg-global/5' : 'bg-white'
-                            }`}
-                        >
-                            <td className="px-6 font-semibold text-slate-900">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-orange-200/60 bg-[#fff7ed] text-[#ea580c] text-xs font-bold">
-                                        {applicant.userPhoto ? (
-                                            <img
-                                                src={applicant.userPhoto}
-                                                alt={applicant.username}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <span>
-                                                {applicant.username
-                                                    ? applicant.username
-                                                        .split(' ')
-                                                        .map((n: string) => n[0])
-                                                        .slice(0, 2)
-                                                        .join('')
-                                                        .toUpperCase()
-                                                    : 'U'}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <span className="truncate">{applicant.username}</span>
-                                </div>
-                            </td>
-
-                            <td className="px-4">
-                                <span
-                                    className={` px-3 py-1.5 rounded-full border text-xs font-semibold ${getStatusStyle(applicant.status)}`}
-                                >
-                                    {applicant.status}
-                                </span>
-                            </td>
-
-                            <td className="px-4 text-slate-600 font-normal text-xs">
-                                {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
-                            </td>
-
-                            <td className="px-4 text-slate-800 font-medium text-xs">
-                                {applicant.offerTitle}
-                            </td>
-
-                            <td className="px-6 text-right">
-                                <Link
-                                    to={`/company/application/${applicant.applicationId}/details`}
-                                    className=" inline-flex items-center px-5 py-3 border rounded-md border-orange-200/60 text-global bg-[#fff7ed] font-semibold text-xs transition-colors shadow-xs"
-                                >
-                                    See Application
-                                </Link>
-                            </td>
-                        </tr>
-                        ))
-                    }
-
-                    {applications && applications.length < 7 &&
-                        Array.from({ length: 7 - applications.length }).map((_, emptyIdx) => (
-                            <tr
-                                key={`empty-${emptyIdx}`}
-                                className={`h-[14.28%] select-none pointer-events-none ${
-                                    (applications.length + emptyIdx) % 2 === 1 ? 'bg-global/5' : 'bg-white'
-                                }`}
-                            >
-                                <td colSpan={5} className="px-6">&nbsp;</td>
-                            </tr>
-                        ))}
-                </tbody>
-            </table>
+          ))}
         </div>
 
+        {/* Pagination */}
         <div className="flex justify-center">
-            {page && applications && applications.length > 0 && (
-                <PaginationComponent page={page} onSearch={handleNavigatePages} />
-            )}
+          {page && applications.length > 0 && (
+            <PaginationComponent page={page} onSearch={handleNavigatePages} />
+          )}
         </div>
+      </div>
     </div>
-
-</div>
-
-  )
+  );
 }
 
-export default CompanyApplicationPage
+export default CompanyApplicationPage;

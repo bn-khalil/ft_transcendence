@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto } from "../../Services/Types";
+import type { Application, InterviewDto, User } from "../../Services/Types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
@@ -36,7 +36,7 @@ function ApplicationDetails() {
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
     const [stage, setStage] = useState<number>(0);
-    const [user, setUser] = useState();
+    const [user, setUser] = useState<User>();
     const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
     const [interview, setInterview] = useState<InterviewDto>();
 
