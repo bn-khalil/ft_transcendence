@@ -1,9 +1,5 @@
 import LandingPageEffect from "../../Components/Layout/LandingPageEffect";
-import { ArrowLeft, ArrowRight, ChevronDown, MapPin, Search } from "lucide-react";
-import { CITIES } from "../../constants/cities";
-import { useState } from "react";
-import type { City } from "../../Services/Types";
-import Button from "../../Components/Common/Button";
+import {ArrowRight} from "lucide-react";
 import user1 from "../../assets/user1.png"
 import { CategorySection } from "../../Sections/PublicSections/CategorySection";
 import { IntroSection } from "../../Sections/PublicSections/IntroSection";
@@ -27,35 +23,35 @@ const LandingPage = () => {
               <span>#1 Platform for Early-Stage & Tech Careers</span>
             </div>
 
-          <h1 className="text-5xl xl:text-6xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
-            Shape your future at {" "}
-            <span className="relative ">
-              <span className="bg-linear-to-r from-orange-400 via-amber-400 to-global bg-clip-text text-transparent">
-                top <br/> startups
-              </span>
-            </span>{" "}
-            & modern <br/> teams.
-          </h1>
+            <h1 className="text-5xl xl:text-6xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
+              Shape your future at {" "}
+              <span className="relative ">
+                <span className="bg-linear-to-r from-orange-400 via-amber-400 to-global bg-clip-text text-transparent">
+                  top <br/> startups
+                </span>
+              </span>{" "}
+              & modern <br/> teams.
+            </h1>
 
-          <p className="mt-6 sm:text-lg lg:text-xl text-neutral-400 font-normal leading-relaxed max-w-xl">
-            Skip the noise. Discover verified remote and on-site engineering, design, and product roles with transparent salary ranges.
-          </p>
+            <p className="mt-6 sm:text-lg lg:text-xl text-neutral-400 font-normal leading-relaxed max-w-xl">
+              Skip the noise. Discover verified remote and on-site engineering, design, and product roles with transparent salary ranges.
+            </p>
 
-          <div className="mt-8 flex items-center gap-6 text-xs sm:text-sm text-neutral-400 border-t border-white/50 pt-5 max-w-xl">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white text-base">1,200+</span>
-              <span>Live Offers</span>
+            <div className="mt-8 flex items-center gap-6 text-xs sm:text-sm text-neutral-400 border-t border-white/50 pt-5 max-w-xl">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white text-base">1,200+</span>
+                <span>Live Offers</span>
+              </div>
+              <span className="h-3 w-px bg-neutral-800" />
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white text-base">340+</span>
+                <span>Verified Startups</span>
+              </div>
+              <span className="h-3 w-px bg-neutral-800" />
+              <div className="flex items-center gap-2">
+                <span className="text-emerald-400 font-medium">● Instant Apply</span>
+              </div>
             </div>
-            <span className="h-3 w-px bg-neutral-800" />
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white text-base">340+</span>
-              <span>Verified Startups</span>
-            </div>
-            <span className="h-3 w-px bg-neutral-800" />
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-400 font-medium">● Instant Apply</span>
-            </div>
-          </div>
           </div>
 
          <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -80,16 +76,14 @@ const LandingPage = () => {
           <span>UI Designer, UX Researcher, Web Developer, Admin</span>
         </div>
 
-        <div className="max-xl:hidden absolute w-1/2 right-0 2xl:mt-40 -z-50 overflow-hidden">
-            <div className="relative w-full h-full">
-              <img src={user1} className="w-full" alt="" />
+        <div className="max-xl:hidden h-full absolute w-1/2 right-0 2xl:mt-40 -z-50 overflow-hidden">
+            <div className="relative w-full h-full flex flex-col justify-center items-end ">
+              <img src={user1} className="w-full xl:w-[85%]" alt="" />
               
-              <div className="absolute inset-0 bg-linear-to-r from-black/70 to-transparent"></div>
+              <div className="absolute inset-0 bg-linear-to-r from-black/80 to-transparent"></div>
             </div>
           <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
         </div>
-
-
         </div>
       </LandingPageEffect>
 

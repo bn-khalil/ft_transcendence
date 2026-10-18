@@ -26,7 +26,10 @@ const basicInfoSchema = z.object({
 
 const offerDetailSchema = z.object({
   offerBio: z.string().trim().min(1, 'Job description is required'),
-  offerResponsibilities: z.string().trim().min(1, 'Job responsibility is required'),
+  offerResponsibilities: z.array(z.string()).refine(
+    (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
+    'Please provide at least one responsibilities'
+  ),
   offerRequirements: z.array(z.string()).refine(
     (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
     'Please provide at least one requirement'
@@ -39,10 +42,10 @@ function CreateOfferPage() {
     const [offer, setOffer] = useState<CreateOffer>();
     const [errors, setErrors] = useState<BasicInfoErrors>({});
     const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
-	const [lon, setLon] = useState<number>(0);
-	const [lat, setLat] = useState<number>(0);
-	const {showMessage} = useMessage();
-    const company = useDataStore(state=>state)
+    const [lon, setLon] = useState<number>(0);
+    const [lat, setLat] = useState<number>(0);
+    const {showMessage} = useMessage();
+    const company = useDataStore(state=>state.user)
 
 
     const validateBasicInfo = (): boolean => {
@@ -149,11 +152,9 @@ function CreateOfferPage() {
             };
             if (!validateOfferDetails())
               return;
-			data.latitude = lat;
-			data.longitude = lon;
-            console.log(data);
+            data.latitude = lat;
+            data.longitude = lon;
             const response = await createOffer(data);
-            console.log(response);
             if (response && response.status == HttpStatusCode.Created){
               navigate("/company/offers");
             	showMessage('success', "New offer created seccussful", "Create Offer")

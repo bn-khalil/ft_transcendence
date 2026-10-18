@@ -24,9 +24,6 @@ public class Offer extends BaseEntity{
     @Column(nullable = false)
     private String offerBio;
 
-    @Column
-    private String offerResponsibilities;
-
     @Column(nullable = false)
     private String offerCityName;
 
@@ -38,6 +35,10 @@ public class Offer extends BaseEntity{
 
     @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
+
+    @ElementCollection
+    @CollectionTable(name = "offer_resposibilities", joinColumns = @JoinColumn(name = "offer_id"))
+    private List<String> offerResponsibilities;
 
     @ElementCollection
     @CollectionTable(name = "offer_additions", joinColumns = @JoinColumn(name = "offer_id"))
