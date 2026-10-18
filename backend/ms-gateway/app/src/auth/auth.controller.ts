@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthNestGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
+import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
 
 
 @Controller('auth')
@@ -12,7 +13,7 @@ export class AuthController {
   constructor(@Inject('AUTH_SERVICE') private readonly client: ClientProxy, private jwtService: JwtService) { }
 
   @Post('signin')
-  async signIn(@Body() Data: any) {
+  async signIn(@Body() Data: SignInDto) {
     try {
       const user = await firstValueFrom(this.client.send({ cmd: 'signin' }, Data))
       const token = await this.jwtService.sign({ id: user.id, role: user.role });
@@ -23,7 +24,7 @@ export class AuthController {
   }
 
   @Post('signup')
-  async signUp(@Body() Data: any) {
+  async signUp(@Body() Data: SignUpDto) {
     try {
       return await firstValueFrom(this.client.send({ cmd: 'signup' }, Data));
     } catch (error) {
@@ -81,8 +82,7 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updateEmail')
-  async updateEmail(@Req() req, @Body() body: any) {
-    
+  async updateEmail(@Req() req, @Body() body: EmailDto) {
     try {
       const id = req.user.id;
       const email = body.email;
@@ -94,8 +94,7 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updateRole')
-  async updateRole(@Req() req, @Body() body: any) {
-    
+  async updateRole(@Req() req, @Body() body: RoleDto) {
     try {
       const id = req.user.id;
       const role = body.role;
@@ -109,7 +108,7 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updatePassword')
-  async updatePassword(@Req() req, @Body() body: any) {
+  async updatePassword(@Req() req, @Body() body: PasswordDto) {
     try {
       const id = req.user.id;
       const oldPassword = body.oldPassword;
