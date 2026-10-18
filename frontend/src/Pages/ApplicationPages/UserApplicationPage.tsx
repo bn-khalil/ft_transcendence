@@ -100,7 +100,7 @@ function UserApplicationPage() {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 bg-white">
       <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, {state.firstname}</h1>
       <p className=" tracking-widest mt-2 px-8">Here is job applications status</p>
       <div className="">
@@ -115,18 +115,6 @@ function UserApplicationPage() {
         </nav>
         <div className="p-8">
           <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Applications History</h1>
-
-
-          {/* <div className="">
-            <div className=" grid grid-rows-3">
-              <span>#</span>
-              <span>Company Names</span>
-              <span>Roles</span>
-              <span>Date Applied</span>
-              <span>Status</span>
-            </div>
-          </div> */}
-
 
       <div className="w-full mt-5 h-[62vh] flex flex-col justify-between">
         <table className="w-full text-left text-xs">

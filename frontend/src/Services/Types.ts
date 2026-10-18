@@ -256,6 +256,21 @@ export interface User {
   avatar: string;
 }
 
+export interface UserObject {
+  id: string;
+  firstname: string;
+  lastname: string;
+  image: string;
+  number: string;
+  date: Date;
+  gender: string;
+  headline: string;
+  location: string;
+  about: string;
+  isComplete: boolean;
+}
+
+
 export interface SelectOption {
   value: string;
   label: string;

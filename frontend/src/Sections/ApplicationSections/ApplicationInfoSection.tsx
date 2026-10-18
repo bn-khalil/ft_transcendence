@@ -1,6 +1,11 @@
 import React from 'react'
+import type { UserObject } from '../../Services/Types'
 
-function ApplicationInfoSection() {
+interface ApplicationInfoSectionProps {
+    user: UserObject
+}
+
+function ApplicationInfoSection({user}: ApplicationInfoSectionProps) {
   return (
     <div className="px-6 md:px-8 mt-4">
 

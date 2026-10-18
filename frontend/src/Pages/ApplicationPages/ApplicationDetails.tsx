@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto, User } from "../../Services/Types";
+import type { Application, InterviewDto, User, UserObject } from "../../Services/Types";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
@@ -9,22 +9,10 @@ import ApplicationInfoSection from "../../Sections/ApplicationSections/Applicati
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
-import useDataStore from "../AuthPages/store";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { statues } from "../../constants/Filters";
 import { getInterviewWithApplicationId } from "../../Services/InterviewService";
-
-// import {  
-//   ChevronDown, 
-//   Star, 
-//   MessageSquare, 
-//   Mail, 
-//   Smartphone, 
-//   Instagram, 
-//   Twitter, 
-//   Globe 
-// } from 'lucide-react';
-
+import { tuple } from "zod";
 
 
 function ApplicationDetails() {
@@ -36,7 +24,7 @@ function ApplicationDetails() {
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
     const [stage, setStage] = useState<number>(0);
-    const [user, setUser] = useState<User>();
+    const [user, setUser] = useState<UserObject>();
     const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
     const [interview, setInterview] = useState<InterviewDto>();
 
@@ -72,8 +60,8 @@ function ApplicationDetails() {
                 return;
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
-                setUser(response?.data);
                 console.log(response)
+                setUser(response?.data);
             }
             
         } catch (error: any) {}
@@ -92,15 +80,18 @@ function ApplicationDetails() {
     },[]) 
 
     const navigateTabs = () => {
+        if (!user){
+            return ;
+        }
         switch(navTab){
             case 'profile':
-                return <ApplicationInfoSection/>
+                return <ApplicationInfoSection user={user}/>
             case 'resume':
                 return <ApplicationResumeSection pdf={subject}/>
             case 'progress':
                 return <ApplicationProcess interview={interview} setInterview={setInterview} setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default :
-                return <ApplicationInfoSection/>
+                return <ApplicationInfoSection user={user}/>
         }
     }
 
@@ -117,13 +108,13 @@ function ApplicationDetails() {
             <div className="lg:col-span-4 xl:col-span-3.5 border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
                         <img
-                        src={user && user?.image}
+                        src={user?.image}
                         alt="Jerome Bell"
                         className="w-16 h-16 rounded-full object-cover shrink-0"
                         />
                     <div>
-                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">{user && user?.username}</h2>
-                    <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5">Product Designer</p>
+                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">{user?.firstname}</h2>
+                    <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5">{application?.fullName}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
                     </div>
@@ -244,9 +235,7 @@ function ApplicationDetails() {
                     ))}
                 </div>
                 <hr className="text-gray-200" />
-                {
-                    navigateTabs()
-                }
+                {navigateTabs()}
             </div>
 
         </div>
