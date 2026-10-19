@@ -47,7 +47,7 @@ function ProtectedSignin() {
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY" || user.role === "USER") {
-        return <Navigate to="/unauthorized/" replace />;
+        return <Navigate to="/" replace />;
     }
 
     return <Outlet />;
