@@ -27,6 +27,8 @@ export default function Signin() {
 				getAuthProfile()
 					.then((response) => {
 						setUserValue('role', response.data.role)
+						setUserValue('email', response.data.email)
+						setUserValue('username', response.data.username)
 						response.data.role == "USER"
 							? getUserProfile()
 								.then((response) => {
