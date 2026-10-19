@@ -11,11 +11,12 @@ import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 import { getAuthProfile } from "../../network/lib/auth.ts";
+import useUserStore from "../AuthPages/store.ts";
 
 export default function MessagesPage() {
-    const [profileId, setProfileId] = useState(null);
+    // const [profileId, setProfileId] = useState(null);
 
-    
+    const profileId = useUserStore((state) => state.user.id);
     const stompClientRef = useRef(null);
     const activeConversationRef = useRef(null);
     const messagesRequestRef = useRef(0);
@@ -40,7 +41,7 @@ export default function MessagesPage() {
 
     const location = useLocation();
     const targetUserId = location.state?.targetUserId;
-
+    console.log(targetUserId)
     
     // ---- Load the connection list ----
     async function loadConnections() {
@@ -48,7 +49,6 @@ export default function MessagesPage() {
             setLoadingConnections(false);
             return;
         }
-
         setLoadingConnections(true);
         setError("");
 
@@ -162,7 +162,6 @@ export default function MessagesPage() {
 
     // Load the connection list once i know who's logged in
     useEffect(() => {
-        getAuthProfile().then((res)=> setProfileId(res.data.id)).catch(setError("Profile issue"));
         if (profileId)
             loadConnections();
     }, [profileId]);
@@ -228,10 +227,6 @@ export default function MessagesPage() {
 
         const client = new Client({
             webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
-            beforeConnect: () => {
-                const token = localStorage.getItem("token");
-                client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
-            },
             reconnectDelay: 5000,
             debug: () => {},
             onConnect: () => {

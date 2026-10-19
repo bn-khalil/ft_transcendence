@@ -79,21 +79,21 @@ export function getFriendShip(targetId)
 }
 export function sendReq(targetId)
 {
-    return axiosClient.post(`/friends/request`, {targetId});
+    return axiosClient.post(`/friends/request`, targetId);
 }
 export function accept(targetId)
 {
-    return axiosClient.put(`/friends/accept`, {targetId});
+    return axiosClient.put(`/friends/accept`, targetId);
 }
 export function unfollow(targetId)
 {
-    return axiosClient.delete(`/friends/unfollow`, {data:{targetId}});
+    return axiosClient.delete(`/friends/unfollow`, targetId);
 }
 export function block(targetId)
 {
-    return axiosClient.post(`/friends/block`, {targetId});
+    return axiosClient.post(`/friends/block`, targetId);
 }
 export function unblock(targetId)
 {
-    return axiosClient.put(`/friends/unblock`, {targetId});
+    return axiosClient.put(`/friends/unblock`, targetId);
 }
