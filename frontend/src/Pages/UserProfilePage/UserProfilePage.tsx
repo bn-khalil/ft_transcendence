@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
-import {useNavigate, Link, useParams } from "react-router-dom";
+import { Profiler, useEffect, useState } from "react";
+import {useNavigate, Link, useParams, data } from "react-router-dom";
 import {
     Briefcase,
     GraduationCap,
@@ -41,6 +41,9 @@ import {
 } from "../../network/lib/user.ts";
 import useUserStore from "../AuthPages/store.ts";
 import { FaLess } from "react-icons/fa";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -70,12 +73,54 @@ function showDate(date) {
     });
 }
 export default function UserProfilePage() {
+    const text = (label) => z.string().trim().min(1, `${label} is required`);
+    const date = (label) => z.string().min(1, `${label} is required`)
+                            .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
+    const schemas ={
+        about: z.object({
+            about: text("About")
+        }),
+        skill: z.object({
+            name: text("Skill")
+        }),
+        education: z.object({
+            school: text("School"),
+            degree: text("Degree"),
+            from: date("Start Date"),
+            to: date("End Date"),
+            about: text("Description")
+        }).refine((data) => data.to >= data.from,{
+            path: ["to"],
+            message: "End date must be on or after the start date"
+        }),
+        experience: z.object({
+            title: text("Job title"),
+            company: text("Company"),
+            contract: text("Contract"),
+            location: text("Location"),
+            from: date("Start date"),
+            to: date("End date"),
+            about: text("Description"),
+        }).refine((data) => data.to >= data.from, {
+            path: ["to"],
+            message: "End date must be on or after the start date",
+        })
+    }
     const { id } = useParams();
     const [profile, setProfile] = useState(null);
     const [experiences, setExperiences] = useState([]);
     const [educations, setEducations] = useState([]);
     const [skills, setSkills] = useState([]);
     const [dialog, setDialog] = useState(null);
+    const {
+        register,
+        reset,
+        handleSubmit,
+        formState: { errors },
+    } = useForm({
+        resolver: zodResolver(schemas[dialog] || schemas.about),
+        defaultValues: {},
+    });
     const [dialogData, setDialogData] = useState({});
     const [dialogError, setDialogError] = useState("");
     const [saving, setSaving] = useState(false)
@@ -112,10 +157,10 @@ export default function UserProfilePage() {
             
             if (!owner) {
                 try {
-                    const response = await getFriendShip(user.userId);
+                    const response = await getFriendShip(user.id);
                     setFriendShip(response.data);
-                    console.log(friendShip);
-                } catch {
+                } catch(e) {
+                    console.log(e.response?.data?.message)
                     setFriendShip("ERROR");
                 }
             }
@@ -143,16 +188,17 @@ export default function UserProfilePage() {
     }
     function openDialog(name, item = {}) {
         const data = { ...item };
-
+        
         if (data.from) {
             data.from = data.from.slice(0, 10);
         }
-
+        
         if (data.to) {
             data.to = data.to.slice(0, 10);
         }
         setDialog(name);
         setDialogData(data);
+        reset(data);
         setDialogError("")
     }
     function closeDialog() {
@@ -179,7 +225,7 @@ export default function UserProfilePage() {
 
     const image = profile.image.includes("http")
         ? profile.image
-        : `http://127.0.0.1:3000/public/${profile.image}`;
+        : `https://127.0.0.1/public/${profile.image}`;
 
     const fields = {
         about: [
@@ -208,19 +254,14 @@ export default function UserProfilePage() {
         ],
     };
 
-    function handleInput(event) {
-        const { name, value } = event.target;
-        setDialogData((data) => ({ ...data, [name]: value }));
-    }
-    async function saveData(e) {
-        e.preventDefault();
+    async function saveData(values) {
         try {
             setDialogError("")
             setSaving(true)
             if (dialog === "about") {
 
                 const res = await updateAbout({
-                    about: dialogData.about,
+                    about: values.about,
                 });
                 if (!res.data) {
                     throw new Error("The profile don't apply the updated")
@@ -232,13 +273,13 @@ export default function UserProfilePage() {
             }
             if (dialog === "experience") {
                 const data = {
-                    title: dialogData.title,
-                    company: dialogData.company,
-                    contract: dialogData.contract,
-                    location: dialogData.location,
-                    from: dialogData.from,
-                    to: dialogData.to,
-                    about: dialogData.about,
+                    title: values.title,
+                    company: values.company,
+                    contract: values.contract,
+                    location: values.location,
+                    from: values.from,
+                    to: values.to,
+                    about: values.about,
                 };
 
                 if (dialogData.id) {
@@ -267,11 +308,11 @@ export default function UserProfilePage() {
             }
             if (dialog === "education") {
                 const data = {
-                    school: dialogData.school,
-                    degree: dialogData.degree,
-                    from: dialogData.from,
-                    to: dialogData.to,
-                    about: dialogData.about,
+                    school: values.school,
+                    degree: values.degree,
+                    from: values.from,
+                    to: values.to,
+                    about: values.about,
                 };
 
                 if (dialogData.id) {
@@ -297,13 +338,13 @@ export default function UserProfilePage() {
             }
             if (dialog === "skill") {
                 const data = {
-                    name: dialogData.name,
+                    name: values.name,
                 };
 
                 if (dialogData.id) {
                     const response = await updateSkill({
                         id: dialogData.id,
-                        name: dialogData.name,
+                        name: values.name,
                     });
 
                     setSkills((items) =>
@@ -325,7 +366,7 @@ export default function UserProfilePage() {
             // if (dialog === "skill")
             // {
             //     const data = {
-            //         name: dialogData.name,
+            //         name: values.name,
             //         user: profile.userId
             //     }
             //
@@ -382,7 +423,7 @@ export default function UserProfilePage() {
 
         setActionLoading(true)
         try{
-            await sendReq(profile.userId);
+            await sendReq(profile.id);
             setFriendShip("PENDING");
         }finally{
             setActionLoading(false);
@@ -393,7 +434,7 @@ export default function UserProfilePage() {
 
         setActionLoading(true);
         try{
-            await unfollow(profile.userId);
+            await unfollow(profile.id);
             setFriendShip("NONE");
         }catch{
             setFriendShip("PENDING");
@@ -404,7 +445,7 @@ export default function UserProfilePage() {
     async function acceptFollow(){
         setActionLoading(true);
         try{
-            await accept(profile.userId);
+            await accept(profile.id);
             setFriendShip("ACCEPTED");
         }finally{
             setActionLoading(false);
@@ -413,7 +454,7 @@ export default function UserProfilePage() {
     async function removeFollow() {
         setActionLoading(true);
         try{
-            await unfollow(profile.userId);
+            await unfollow(profile.id);
             setFriendShip("NONE");
             setMoreOpen(false);
         }finally{
@@ -425,7 +466,7 @@ export default function UserProfilePage() {
 
         setActionLoading(true);
         try{
-            await block(profile.userId);
+            await block(profile.id);
             setFriendShip("UNBLOCK");
             setMoreOpen(false);
         }finally{
@@ -435,7 +476,7 @@ export default function UserProfilePage() {
     async function unblockFriend(){
         setActionLoading(true);
         try{
-            await unblock(profile.userId);
+            await unblock(profile.id);
             setFriendShip("ACCEPTED");
         }finally{
             setActionLoading(false);
@@ -507,7 +548,7 @@ export default function UserProfilePage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => navigate("/@me/chats", {
-                                                        state: { targetUserId: profile.userId }
+                                                        state: { targetUserId: profile.id }
                                                     })}
                                                     className="flex items-center gap-2 whitespace-nowrap border border-orange-400 px-4 py-2 text-xs font-semibold text-orange-500 hover:bg-orange-50"
                                                 >
@@ -803,33 +844,32 @@ export default function UserProfilePage() {
                             </button>
                         </div>
 
-                        <form onSubmit={saveData} className="space-y-3">
-                            {fields[dialog]?.map(
-                                ([name, placeholder, type = "text"]) => (
-                                    type === "textArea" ?
+                        <form onSubmit={handleSubmit(saveData)} noValidate className="space-y-3">
+                            {fields[dialog]?.map(([name, placeholder, type = "text"]) => (
+                                <div key={name}>
+                                    {type === "textArea" ? (
                                         <textarea
-                                            key={name}
-                                            name={name}
-                                            value={dialogData[name]}
-                                            onChange={handleInput}
+                                            {...register(name)}
                                             placeholder={placeholder}
                                             className={inputStyle}
                                             rows={4}
-                                            required
                                         />
-                                        :
+                                    ) : (
                                         <input
-                                            key={name}
-                                            name={name}
+                                            {...register(name)}
                                             type={type}
-                                            value={dialogData[name]}
-                                            onChange={handleInput}
                                             placeholder={placeholder}
                                             className={inputStyle}
-                                            required
                                         />
-                                )
-                            )}
+                                    )}
+
+                                    {errors[name] && (
+                                        <p className="mt-1 text-xs text-red-600">
+                                            {errors[name].message}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
                             <div className="mt-5 flex justify-end gap-2">
                                 <button
                                     type="button"
