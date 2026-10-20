@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import { Icon } from '../Icons/icons';
+import { Icon } from './Icons';
 import {
   DAY_OPTIONS,
+  defaultWorkplacePhoto,
+  showDefaultWorkplacePhoto,
   DEFAULT_LOGO,
   EMPLOYEE_OPTIONS,
   INDUSTRY_OPTIONS,
   MONTH_OPTIONS,
   YEAR_OPTIONS,
   type CompanyProfileValues,
-} from '../constants';
-import { FormSelectField, FormTextField, SectionHeader } from '../form-components';
-import { uploadCompanyImage } from '../../../../network/lib/company';
+} from '../companyForm';
+import { SelectField, TextField, SectionHeader } from './FormFields';
+import { uploadCompanyImage } from '../../../network/lib/company';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
-type OverviewTabProps = {
+type CompanyDetailsFormProps = {
   companyId?: string;
   hideSaveButton?: boolean;
   onLogout?: () => void;
@@ -24,17 +26,11 @@ type OverviewTabProps = {
 };
 
 type DatePart = 'day' | 'month' | 'year';
-type FieldError = { message?: string };
 
-function getErrorMessage(error: unknown) {
-  return typeof error === 'object' && error && 'message' in error
-    ? String(error.message)
-    : undefined;
-}
-
-export function OverviewTab({ companyId, hideSaveButton = false, onLogout, saving = false }: OverviewTabProps) {
+export function CompanyDetailsForm({ companyId, hideSaveButton = false, onLogout, saving = false }: CompanyDetailsFormProps) {
   const {
     control,
+    getValues,
     formState: { errors },
     register,
     setValue,
@@ -51,10 +47,15 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
   };
 
   const updateFoundedDate = (part: DatePart, value: string) => {
-    const next = { year, month, day, [part]: value };
-    const formattedDate = `${next.year}-${next.month.padStart(2, '0')}-${next.day.padStart(2, '0')}`;
+    const next = { year, month: month === '00' ? '' : month, day: day === '00' ? '' : day, [part]: value };
+    let date = '';
+    if (next.year || next.month || next.day) {
+      const monthValue = next.month ? next.month.padStart(2, '0') : '';
+      const dayValue = next.day ? next.day.padStart(2, '0') : '';
+      date = `${next.year}-${monthValue}-${dayValue}`;
+    }
 
-    setValue('foundedDate', formattedDate, {
+    setValue('foundedDate', date, {
       shouldDirty: true,
       shouldValidate: Boolean(errors.foundedDate),
     });
@@ -87,16 +88,13 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
   };
 
   const changePhoto = (index: number, url: string) => {
-    const nextPhotos = Array.from({ length: 3 }, (_, photoIndex) => photoUrls[photoIndex] ?? '');
-    nextPhotos[index] = url;
-    setValue('photoUrls', nextPhotos, {
+    const photos = [...getValues('photoUrls')];
+    photos[index] = url;
+    setValue('photoUrls', photos, {
       shouldDirty: true,
       shouldValidate: Boolean(errors.photoUrls),
     });
   };
-
-  const photoError = getErrorMessage(errors.photoUrls);
-  const photoErrors = errors.photoUrls as unknown as FieldError[] | undefined;
 
   return (
     <div className="space-y-8">
@@ -122,8 +120,8 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
               }}
             />
           </label>
-          {(getErrorMessage(errors.logoUrl) || uploadErrors.logo) && (
-            <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.logoUrl) || uploadErrors.logo}</p>
+          {(errors.logoUrl?.message || uploadErrors.logo) && (
+            <p className="mt-1 text-xs text-red-500">{errors.logoUrl?.message || uploadErrors.logo}</p>
           )}
         </div>
       </section>
@@ -135,14 +133,14 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
             name="name"
             control={control}
             render={({ field, fieldState }) => (
-              <FormTextField label="Company Name" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+              <TextField label="Company Name" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
             )}
           />
           <Controller
             name="url"
             control={control}
             render={({ field, fieldState }) => (
-              <FormTextField label="Website" value={field.value} onChange={field.onChange} placeholder="https://www.company.com" error={fieldState.error?.message} />
+              <TextField label="Website" value={field.value} onChange={field.onChange} placeholder="https://www.company.com" error={fieldState.error?.message} />
             )}
           />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -150,24 +148,24 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
               name="employees"
               control={control}
               render={({ field, fieldState }) => (
-                <FormSelectField label="Company Size" value={field.value} onChange={field.onChange} options={EMPLOYEE_OPTIONS} error={fieldState.error?.message} />
+                <SelectField label="Company Size" value={field.value} onChange={field.onChange} options={EMPLOYEE_OPTIONS} error={fieldState.error?.message} />
               )}
             />
             <Controller
               name="industry"
               control={control}
               render={({ field, fieldState }) => (
-                <FormSelectField label="Industry" value={field.value} onChange={field.onChange} options={INDUSTRY_OPTIONS} error={fieldState.error?.message} />
+                <SelectField label="Industry" value={field.value} onChange={field.onChange} options={INDUSTRY_OPTIONS} error={fieldState.error?.message} />
               )}
             />
           </div>
           <p className="mb-2 block text-sm font-semibold text-gray-700">Date Founded</p>
           <div className="grid grid-cols-3 gap-2">
-            <FormSelectField value={day ? String(Number(day)) : ''} onChange={(value) => updateFoundedDate('day', value)} options={[{ value: '', label: 'Day' }, ...DAY_OPTIONS]} />
-            <FormSelectField value={month ? String(Number(month)) : ''} onChange={(value) => updateFoundedDate('month', value)} options={[{ value: '', label: 'Month' }, ...MONTH_OPTIONS]} />
-            <FormSelectField value={year} onChange={(value) => updateFoundedDate('year', value)} options={[{ value: '', label: 'Year' }, ...YEAR_OPTIONS]} />
+            <SelectField value={day ? String(Number(day)) : ''} onChange={(value) => updateFoundedDate('day', value)} options={[{ value: '', label: 'Day' }, ...DAY_OPTIONS]} />
+            <SelectField value={month ? String(Number(month)) : ''} onChange={(value) => updateFoundedDate('month', value)} options={[{ value: '', label: 'Month' }, ...MONTH_OPTIONS]} />
+            <SelectField value={year} onChange={(value) => updateFoundedDate('year', value)} options={[{ value: '', label: 'Year' }, ...YEAR_OPTIONS]} />
           </div>
-          {getErrorMessage(errors.foundedDate) && <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.foundedDate)}</p>}
+          {errors.foundedDate?.message && <p className="mt-1 text-xs text-red-500">{errors.foundedDate?.message}</p>}
         </div>
       </section>
 
@@ -183,23 +181,29 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
             placeholder="Tell us about your company..."
             className="w-full resize-none border border-gray-300 p-4 text-sm"
           />
-          {getErrorMessage(errors.description) && <p className="mt-1 text-xs text-red-500">{getErrorMessage(errors.description)}</p>}
+          {errors.description?.message && <p className="mt-1 text-xs text-red-500">{errors.description?.message}</p>}
         </div>
       </section>
 
       <section>
         <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company profile." />
-        {photoError && <p className="mb-2 text-xs text-red-500">{photoError}</p>}
+        {errors.photoUrls?.message && <p className="mb-2 text-xs text-red-500">{errors.photoUrls.message}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((index) => {
             const uploadErrorKey = `photo-${index}`;
             return (
               <div key={index}>
                 <label className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-[#FF8C42]">
-                  {photoUrls[index] ? (
-                    <img src={photoUrls[index]} alt={`Company photo ${index + 1}`} className="absolute inset-0 h-full w-full object-cover" />
-                  ) : (
-                    <><Icon.Image /><span className="ml-2 text-xs text-gray-400">Upload Photo</span></>
+                  <img
+                    src={photoUrls[index] || defaultWorkplacePhoto}
+                    alt={photoUrls[index] ? `Company photo ${index + 1}` : 'Default workplace illustration'}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={showDefaultWorkplacePhoto}
+                  />
+                  {!photoUrls[index] && (
+                    <span className="relative z-10 flex items-center rounded bg-white/90 px-3 py-2 text-[#FF8C42]">
+                      <Icon.Image /><span className="ml-2 text-xs">Upload Photo</span>
+                    </span>
                   )}
                   <input
                     type="file"
@@ -212,8 +216,22 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
                     }}
                   />
                 </label>
-                {(photoErrors?.[index]?.message || uploadErrors[uploadErrorKey]) && (
-                  <p className="mt-1 text-xs text-red-500">{photoErrors?.[index]?.message || uploadErrors[uploadErrorKey]}</p>
+                {photoUrls[index] && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={`Remove workplace photo ${index + 1}`}
+                    onClick={() => {
+                      changePhoto(index, '');
+                      setUploadError(uploadErrorKey);
+                    }}
+                    className="mt-2 text-sm font-semibold text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Remove photo
+                  </button>
+                )}
+                {(errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]) && (
+                  <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]}</p>
                 )}
               </div>
             );
@@ -235,4 +253,4 @@ export function OverviewTab({ companyId, hideSaveButton = false, onLogout, savin
   );
 }
 
-export default OverviewTab;
+export default CompanyDetailsForm;
