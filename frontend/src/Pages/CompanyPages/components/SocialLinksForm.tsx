@@ -1,30 +1,28 @@
 import { useFormContext, useWatch } from 'react-hook-form';
-import { SOCIAL_PLATFORMS, type CompanyProfileValues } from '../constants';
-import { FormTextField, SectionHeader } from '../form-components';
+import { SOCIAL_PLATFORMS, type CompanyProfileValues } from '../companyForm';
+import { TextField, SectionHeader } from './FormFields';
 
-type SocialLinksTabProps = {
+type SocialLinksFormProps = {
   hideSaveButton?: boolean;
   onLogout?: () => void;
   saving?: boolean;
 };
 
-type FieldError = { message?: string };
-
-export function SocialLinksTab({ hideSaveButton = false, onLogout, saving = false }: SocialLinksTabProps) {
+export function SocialLinksForm({ hideSaveButton = false, onLogout, saving = false }: SocialLinksFormProps) {
   const {
     control,
+    getValues,
     formState: { errors },
     setValue,
   } = useFormContext<CompanyProfileValues>();
   const socialLinks = useWatch({ control, name: 'socialLinks' }) ?? [];
-  const socialLinkErrors = errors.socialLinks as unknown as FieldError[] | undefined;
 
   const updateLink = (index: number, value: string) => {
-    const nextLinks = Array.from({ length: 5 }, (_, linkIndex) => socialLinks[linkIndex] ?? '');
-    nextLinks[index] = value;
-    setValue('socialLinks', nextLinks, {
+    const links = [...getValues('socialLinks')];
+    links[index] = value;
+    setValue('socialLinks', links, {
       shouldDirty: true,
-      shouldValidate: Boolean(socialLinkErrors?.[index]),
+      shouldValidate: Boolean(errors.socialLinks?.[index]),
     });
   };
 
@@ -37,13 +35,13 @@ export function SocialLinksTab({ hideSaveButton = false, onLogout, saving = fals
         />
         <div className="w-full flex-1 space-y-6">
           {SOCIAL_PLATFORMS.map((platform) => (
-            <FormTextField
+            <TextField
               key={platform.key}
               label={platform.label}
               value={socialLinks[platform.index] ?? ''}
               onChange={(value) => updateLink(platform.index, value)}
               placeholder={platform.placeholder}
-              error={socialLinkErrors?.[platform.index]?.message}
+              error={errors.socialLinks?.[platform.index]?.message}
             />
           ))}
         </div>
