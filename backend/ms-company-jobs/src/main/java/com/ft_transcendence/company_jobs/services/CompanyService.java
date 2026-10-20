@@ -10,8 +10,9 @@ public interface CompanyService {
     
     Company getCompanyById(UUID id);
     Company initializeCompany(UUID ownerId);
-    Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto, UUID ownerId);
+    Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
     String uploadImage(UUID companyId, MultipartFile file);
+    byte[] getImage(UUID companyId, String filename);
     Company getCurrentCompany(UUID ownerId);
 
 }
