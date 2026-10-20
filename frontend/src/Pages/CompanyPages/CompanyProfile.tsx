@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import { Settings, Flame, Users, Factory } from 'lucide-react';
+import { defaultWorkplacePhoto, showDefaultWorkplacePhoto } from './companyForm';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 
 export default function CompanyProfile() {
@@ -9,7 +10,9 @@ export default function CompanyProfile() {
 
   if (!company) return null;
 
-  const photos = company.photoUrls || [];
+  const photos = Array.from({ length: 3 }, (_, index) =>
+    company.photoUrls?.[index]?.trim() || defaultWorkplacePhoto
+  );
   const socials = [
     { u: company.socialLinks?.[0] || company.instagramUrl, Icon: FaInstagram },
     { u: company.socialLinks?.[1] || company.twitterUrl, Icon: FaTwitter },
@@ -85,12 +88,12 @@ export default function CompanyProfile() {
           <h2 className="text-xl font-bold text-[#1a1a2e] mb-6">Working at {company.name}</h2>
           <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:h-[320px]">
             <div className="h-56 md:h-full bg-gray-100 overflow-hidden">
-              {photos[0] && <img src={photos[0]} alt="Workplace photo 1" className="w-full h-full object-cover shadow-lg transition-all duration-100 hover:scale-105 hover:shadow-xl" />}
+              <img src={photos[0]} onError={showDefaultWorkplacePhoto} alt={photos[0] === defaultWorkplacePhoto ? "Default workplace illustration" : "Workplace photo 1"} className="w-full h-full object-cover shadow-lg transition-all duration-100 hover:scale-105 hover:shadow-xl" />
             </div>
             <div className="flex flex-col gap-4 h-[320px] md:h-full">
               {photos.slice(1, 3).map((photo, i) => (
                 <div key={i} className="flex-1 bg-gray-100 overflow-hidden shadow-lg transition-all duration-100 hover:scale-105 hover:shadow-xl">
-                  <img src={photo} alt={`Workplace photo ${i + 2}`} className="w-full h-full object-cover " />
+                  <img src={photo} onError={showDefaultWorkplacePhoto} alt={photo === defaultWorkplacePhoto ? "Default workplace illustration" : `Workplace photo ${i + 2}`} className="w-full h-full object-cover " />
                 </div>
               ))}
             </div>
