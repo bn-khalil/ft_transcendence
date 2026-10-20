@@ -1,15 +1,35 @@
-//@ts-nocheck
+import { Icon } from './Icons';
 
-import { Icon } from '../company-settings/Icons/icons';
+type SectionHeaderProps = {
+  title: string;
+  subtitle: string;
+};
 
-export const SectionHeader = ({ title, subtitle }) => (
+type TextFieldProps = {
+  label?: string;
+  value?: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+  error?: string;
+};
+
+type SelectFieldProps = {
+  label?: string;
+  value?: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  error?: string;
+};
+
+export const SectionHeader = ({ title, subtitle }: SectionHeaderProps) => (
   <div className="w-full lg:w-64 shrink-0 mb-4 lg:mb-0">
     <h3 className="text-base font-bold text-gray-800 mb-1">{title}</h3>
     <p className="text-sm text-gray-500 leading-relaxed">{subtitle}</p>
   </div>
 );
 
-export const TextField = ({ label, value = '', onChange, placeholder, type = 'text', error }) => (
+export const TextField = ({ label, value = '', onChange, placeholder, type = 'text', error }: TextFieldProps) => (
   <div className="mb-6">
     {label && <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>}
     <input
@@ -23,7 +43,7 @@ export const TextField = ({ label, value = '', onChange, placeholder, type = 'te
   </div>
 );
 
-export const SelectField = ({ label, value = '', onChange, options = [], error }) => (
+export const SelectField = ({ label, value = '', onChange, options = [], error }: SelectFieldProps) => (
   <div className="mb-6 w-full">
     {label && <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>}
     <div className="relative">
