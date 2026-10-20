@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { BarChart, Card } from '@tremor/react';
-import { getOffersByCompany } from '../../../Services/OfferServices';
-import { getApplicationsByCompany } from '../../../Services/ApplicationServices';
+import { getOffersByCompany } from '../../Services/OfferServices';
+import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 
 const COLORS = [ 'bg-[#ff8c42]', 'bg-[#0d9488]', 'bg-[#6366f1]',];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -12,25 +12,49 @@ export default function CompanyDashboard() {
   const { company } = useOutletContext();
   const [offers, setOffers] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
+    const loadAll = async (fetchPage) => {
+      const items = [];
+      let page = 0;
+      let hasNext = true;
+      while (hasNext) {
+        const { data } = await fetchPage(company.id, { page, size: 100 });
+        items.push(...(data.content ?? []));
+        hasNext = data.hasNext;
+        page += 1;
+      }
+      return items;
+    };
     const loadDashboard = async () => {
+      setLoading(true);
+      setError('');
       try {
-        const offersResponse = await getOffersByCompany(company.id, {});
-        setOffers(offersResponse.data.content ?? []);
-
-        const applicationsResponse = await getApplicationsByCompany( company.id, {} );
-        setApplications(applicationsResponse.data.content ?? []);
-      } catch (error) {
-        console.error('Failed to load company dashboard:', error);
+        const [offers, applications] = await Promise.all([
+          loadAll(getOffersByCompany),
+          loadAll(getApplicationsByCompany),
+        ]);
+        if (!cancelled) {
+          setOffers(offers);
+          setApplications(applications);
+        }
+      } catch {
+        if (!cancelled) setError('Could not load your dashboard. Please refresh and try again.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
-
     loadDashboard();
+    return () => { cancelled = true; };
   }, [company.id]);
 
+  if (loading) return <div className="p-6">Loading dashboard...</div>;
+  if (error) return <div role="alert" className="p-6">{error}</div>;
+
   const activeOffers = offers.filter((offer) =>  offer.dueDate && new Date(offer.dueDate) > new Date()).length;
-  const expiredOffers = offers.filter((offer) =>  offer.dueDate && new Date(offer.dueDate) < new Date()).length;
   const stats = [['Total Offers', offers.length],['Active Offers', activeOffers], ['Applications', applications.length], ];
 
   const chartData = DAYS.map((day) => { const dailyApps = applications.filter((application) => application.appliedDate && new Date(application.appliedDate).toLocaleDateString( 'en-US', { weekday: 'short' } ) === day);
