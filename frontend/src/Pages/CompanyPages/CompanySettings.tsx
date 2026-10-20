@@ -1,17 +1,16 @@
+import useUserStore from '../AuthPages/store';
 import { useState } from 'react';
 import { FormProvider, type FieldErrors } from 'react-hook-form';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { updateCompanyProfile } from '../../../network/lib/company';
-import { type CompanyProfileValues } from './constants';
-import OverviewTab from './overview/overview-tab';
-import { SocialLinksTab } from './social_links/social-links-tab';
-import { useCompanyProfileForm } from './use-company-profile-form';
-
-type Company = Partial<CompanyProfileValues> & { id?: string };
+import { updateCompanyProfile } from '../../network/lib/company';
+import { type CompanyProfileValues, type CompanyProfileSource } from './companyForm';
+import CompanyDetailsForm from './components/CompanyDetailsForm';
+import { SocialLinksForm } from './components/SocialLinksForm';
+import { useCompanyForm } from './useCompanyForm';
 
 type CompanyLayoutContext = {
-  company: Company | null;
-  setCompany: (company: Company) => void;
+  company: CompanyProfileSource | null;
+  setCompany: (company: CompanyProfileSource) => void;
 };
 
 type SettingsTab = 'Overview' | 'Social Links';
@@ -22,7 +21,7 @@ function CompanySettings() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('Overview');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
-  const form = useCompanyProfileForm(company);
+  const form = useCompanyForm(company);
 
   const saveProfile = async (values: CompanyProfileValues) => {
     if (!company?.id) {
@@ -54,6 +53,7 @@ function CompanySettings() {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    useUserStore.getState().setUser({});
     navigate('/', { replace: true });
   };
 
@@ -76,9 +76,9 @@ function CompanySettings() {
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
         {activeTab === 'Overview' ? (
-          <OverviewTab companyId={company?.id} onLogout={handleLogout} saving={saving} />
+          <CompanyDetailsForm companyId={company?.id} onLogout={handleLogout} saving={saving} />
         ) : (
-          <SocialLinksTab onLogout={handleLogout} saving={saving} />
+          <SocialLinksForm onLogout={handleLogout} saving={saving} />
         )}
       </form>
     </FormProvider>
