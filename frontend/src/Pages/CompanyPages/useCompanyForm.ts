@@ -5,11 +5,10 @@ import {
   companySchema,
   createCompanyProfileValues,
   type CompanyProfileValues,
-} from './constants';
+  type CompanyProfileSource,
+} from './companyForm';
 
-type CompanyProfileSource = Partial<CompanyProfileValues> & { id?: string };
-
-export function useCompanyProfileForm(company: CompanyProfileSource | null | undefined) {
+export function useCompanyForm(company: CompanyProfileSource | null | undefined) {
   const form = useForm<CompanyProfileValues>({
     defaultValues: createCompanyProfileValues(company ?? {}),
     mode: 'onBlur',
