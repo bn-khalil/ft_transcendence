@@ -1,23 +1,21 @@
 import { useEffect, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { getCompanyProfile, updateCompanyProfile } from '../../../network/lib/company';
-import useUserStore from '../../AuthPages/store';
-import { type CompanyProfileValues } from '../company-settings/constants';
-import OverviewTab from '../company-settings/overview/overview-tab';
-import { SocialLinksTab } from '../company-settings/social_links/social-links-tab';
-import { useCompanyProfileForm } from '../company-settings/use-company-profile-form';
-
-type Company = Partial<CompanyProfileValues> & { id?: string };
+import { getCompanyProfile, updateCompanyProfile } from '../../network/lib/company';
+import useUserStore from '../AuthPages/store';
+import { type CompanyProfileValues, type CompanyProfileSource } from './companyForm';
+import CompanyDetailsForm from './components/CompanyDetailsForm';
+import { SocialLinksForm } from './components/SocialLinksForm';
+import { useCompanyForm } from './useCompanyForm';
 
 function CompanyOnboarding() {
   const navigate = useNavigate();
   const setUserValue = useUserStore((state) => state.setUserValue);
-  const [company, setCompany] = useState<Company | null>(null);
+  const [company, setCompany] = useState<CompanyProfileSource | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const form = useCompanyProfileForm(company);
+  const form = useCompanyForm(company);
 
   useEffect(() => {
     getCompanyProfile()
@@ -53,11 +51,12 @@ function CompanyOnboarding() {
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(completeProfile)} className="mx-auto max-w-3xl p-6 font-sans">
-        <h1 className="mb-6 text-3xl font-bold">Complete Profile</h1>
+        <h1 className="mb-2 text-3xl font-bold">Complete Profile</h1>
+        <p className="mb-6 text-gray-600">Only your company name and logo are required. You can add the other details later.</p>
         {saveError && <p role="alert" className="mb-4 text-red-600">{saveError}</p>}
-        <OverviewTab companyId={company?.id} hideSaveButton />
+        <CompanyDetailsForm companyId={company?.id} hideSaveButton />
         <hr className="my-5 border-t border-[#FF8C48]" />
-        <SocialLinksTab hideSaveButton />
+        <SocialLinksForm hideSaveButton />
         <button type="submit" disabled={saving} className="rounded bg-[#FF8C42] px-6 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60">
           {saving ? 'Saving...' : 'Complete Profile'}
         </button>
