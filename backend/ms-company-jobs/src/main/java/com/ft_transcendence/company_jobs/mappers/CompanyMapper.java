@@ -1,9 +1,7 @@
 package com.ft_transcendence.company_jobs.mappers;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
-import com.ft_transcendence.company_jobs.Dtos.MemberResponseDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Member;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -32,16 +30,4 @@ public class CompanyMapper {
                 .build();
     }
 
-    public static MemberResponseDto toMemberDto(Member member) {
-        if (member == null) {
-            return null;
-        }
-        return MemberResponseDto.builder()
-                .id(member.getId())
-                .userId(member.getUserId())
-                .companyId(member.getCompany() != null ? member.getCompany().getId() : null)
-                .createdAt(member.getCreatedAt())
-                .updatedAt(member.getUpdatedAt())
-                .build();
-    }
 }

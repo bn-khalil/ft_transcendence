@@ -14,7 +14,9 @@ export function CategorySection () {
             </div>
             <div className="grid grid-cols-2 max-md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-15 max-md:mt-10">
                 {
-                    categoryItems.map((category)=> <CategoryCard category={category.name} Icon={category.icon}/>)
+                    categoryItems.map((category) => (
+                        <CategoryCard key={category.name} category={category.name} Icon={category.icon} />
+                    ))
                 }
             </div>
         </div>
