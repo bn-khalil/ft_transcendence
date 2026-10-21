@@ -1,8 +1,7 @@
 import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
-import type { AppaySectionProps, Application, FormErrors } from "../../Services/Types";
+import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
-import { useState } from "react";
 import useDataStore from "../../Pages/AuthPages/store";
 import { useMessage } from "../../context/MessageContext";
 import { useForm } from "react-hook-form";
@@ -76,7 +75,7 @@ export interface ApplicationFormInputs {
 
 function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
-  const user = useDataStore((state)=>state)
+  const user = useDataStore((state)=>state.user)
 	const {showMessage} = useMessage();
 
     const {register, handleSubmit, watch, reset, formState: { errors, isSubmitting }} = useForm<ApplicationFormInputs>({
@@ -112,6 +111,8 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
       if (data.githubUrl.trim()) 
         urls.push(data.githubUrl.trim());
 
+      console.log(company);
+      
       const applicationPayload: Application = {
         offerId: offer.id,
         userId: user.id,
