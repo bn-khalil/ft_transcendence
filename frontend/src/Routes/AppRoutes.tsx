@@ -29,65 +29,16 @@ import CompanySettings from '../Pages/CompanyPages/CompanySettings.tsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.tsx';
 
 
+
+
 interface RoleRouteProps {
     allowedRoles: string[];
-}
-
-function ProtectedRoute() {
-    // const role = useDataStore((state) => state.role)
-    const user = useUserStore((state) => state.user)
-
-    if (!user.role) {
-        return <Navigate to="/accounts/login" replace />;
-    }
-
-    return <Outlet />;
-}
-
-function FormRoute() {
-    // const role = useDataStore((state) => state.role)
-    // const isComplete = useDataStore((state) => state.isComplete)
-    const user = useUserStore((state) => state.user)
-
-    if (!user.role) {
-        return <Navigate to="/accounts/login" replace />;
-    }
-
-    if (user.isComplete)
-        return <Navigate to="/dashboard" replace />;
-
-    return <Outlet />;
-}
-
-function GAuthRoute() {
-    // const role = useDataStore((state) => state.role)
-    // const GAuth = useDataStore((state) => state.gauth)
-    const user = useUserStore((state) => state.user)
-
-    if (!user.role) {
-        return <Navigate to="/accounts/login" replace />;
-    }
-
-    if (user.GAuth)
-        return <Navigate to="/settings" replace />;
-
-    return <Outlet />;
 }
 
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
     const user = useUserStore((state) => state.user)
 
-    if (!user.role) {
-        return <Navigate to="/accounts/login" replace />;
-    }
-
-    if (!user.isComplete && user.role == "COMPANY")
-        return <Navigate to="/cform" replace />;
-
-    if (!user.isComplete && user.role == "USER")
-        return <Navigate to="/form" replace />;
-
-    if (!allowedRoles.includes(user.role)) {
+    if (!user.isComplete || !allowedRoles.includes(user.role)) {
         return <Navigate to="/unauthorized" replace />;
     }
 
@@ -126,7 +77,7 @@ function RoleRoute1() {
 
 
 function ProtectedSignin() {
-    // const role = useDataStore((state) => state.role)
+
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
@@ -139,6 +90,7 @@ function ProtectedSignin() {
 
     return <Outlet />;
 }
+
 
 function AppRoutes() {
     return (
@@ -183,14 +135,6 @@ function AppRoutes() {
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter />} />
                             <Route path='/job/:id' element={<OfferPage />} />
-                        </Route>
-                    </Route>
-
-                    <Route element={<RoleRoute allowedRoles={["USER"]} />}>
-                        <Route element={<GAuthRoute/>}>
-                            <Route element={<UserLayout />}>
-                                <Route path="/LoginSettings" element={<LoginSettings />} />
-                            </Route>
                         </Route>
                     </Route>
 
