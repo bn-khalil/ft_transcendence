@@ -71,7 +71,7 @@ services:
       SERVER_PORT: 9001
       MINIO_URL: ${MINIO_URL}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
-      MINnginxIO_USER: ${MINIO_USER}
+      MINIO_USER: ${MINIO_USER}
       MINIO_PASS: ${MINIO_PASS}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
     restart: unless-stopped
