@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import type { Application } from '../../Services/Types';
 
 export function HiredStage({handlEditStatus, application}: {handlEditStatus: any, application:Application}) {
-  const [decision, setDecision] = useState<'hired' | 'rejected'>();
+  const [decision, setDecision] = useState<'hired' | 'rejected' | undefined>(undefined);
   useEffect(()=>{
+    console.log(application)
     if (application.isHired)
       setDecision('hired');
-    else(application.isRejected)
+    else if(application.isRejected)
       setDecision('rejected');
   }, [application])
   return (

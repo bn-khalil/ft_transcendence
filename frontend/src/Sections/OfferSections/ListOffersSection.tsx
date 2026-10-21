@@ -28,8 +28,6 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
 	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
 
-	// should add filter with user interestes
-
     const fetchOfferPage = async (search: searchQueries )=>{
       try {
         const response = await offersList(search);
