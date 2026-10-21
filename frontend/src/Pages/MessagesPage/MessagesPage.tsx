@@ -43,7 +43,6 @@ export default function MessagesPage() {
     const targetUserId = location.state?.targetUserId;
     console.log(targetUserId)
     
-    // ---- Load the connection list ----
     async function loadConnections() {
         if (!profileId){
             setLoadingConnections(false);
@@ -53,11 +52,8 @@ export default function MessagesPage() {
         setError("");
 
         try {
-            // const response = await fetch(ENDPOINTS.conversations(profileId));
-            // if (!response.ok) throw new Error(`Failed to load conversations (${response.status})`);
             const connectionIds = (await axiosClient.get("chat/conversations")).data;
 
-            // 1. Map over the IDs to create concurrent tasks
             const connectionPromises = connectionIds.map(async (id) => {
                 const targetId = String(id);
                 const conversation = {
@@ -73,7 +69,6 @@ export default function MessagesPage() {
                 };
 
                 try {
-                    // Fetch profile and messages simultaneously for maximum speed
                     const [profileRes, msgRes] = await Promise.all([
                         getUserProfileWithID({ id: targetId }),
                         axiosClient.get(`/chat/messages/${targetId}?limit=1`)
@@ -109,7 +104,6 @@ export default function MessagesPage() {
                 return conversation;
             });
 
-            // Wait for all users to finish loading at once
             const formattedConnections = await Promise.all(connectionPromises);
 
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
@@ -122,7 +116,6 @@ export default function MessagesPage() {
         }
     }
 
-    // Load the message history for whichever conversation is open
     async function loadMessages(receiverId) {
         if (!profileId || !receiverId) return;
 
@@ -130,9 +123,6 @@ export default function MessagesPage() {
         setLoadingMessages(true);
         setMessages([]);
         try {
-            // const response = await fetch(ENDPOINTS.messages(profileId, receiverId));
-            // if (!response.ok) throw new Error(`Failed to load messages (${response.status})`);
-
             const data = (await axiosClient.get(`/chat/messages/${receiverId}`)).data;
             const normalized = data.map(normalizeMessage).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
             if (requestId !== messagesRequestRef.current) return;
@@ -159,8 +149,6 @@ export default function MessagesPage() {
         }
     }
 
-
-    // Load the connection list once i know who's logged in
     useEffect(() => {
         if (profileId)
             loadConnections();
@@ -180,7 +168,6 @@ export default function MessagesPage() {
             });
             return;
         }
-        // If the target user isn't in the list, create a temporary conversation
         getUserProfileWithID({ id: userId })
             .then((res) => {
                 const conversation = {
@@ -208,7 +195,6 @@ export default function MessagesPage() {
             .catch((err) => setError("Unable to open this conversation."));
     }, [loadingConnections, targetUserId]);
 
-    // Load messages whenever a different conversation is opened
     useEffect(() => {
         activeConversationRef.current = activeConversation;
         if (activeConversation?.userId) {
@@ -221,7 +207,6 @@ export default function MessagesPage() {
         handleCancelFile();
     }, [activeConversation?.userId]);
 
-    // WebSocket: connect once and listen for incoming messages
     useEffect(() => {
         if (!profileId) return;
 
@@ -242,7 +227,6 @@ export default function MessagesPage() {
                             displayContent = incoming.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
                         }
 
-                        // Update the conversations list with the new message
                         setConversations((prev) =>{
                             const existing = prev.find(
                                 (conv) => conv.userId === conversationUserId
@@ -289,14 +273,12 @@ export default function MessagesPage() {
         if (filePreview) URL.revokeObjectURL(filePreview);
     }, [filePreview]);
 
-    // Auto-scroll to the newest message
     useEffect(() => {
         if (messagesContainerRef.current) {
             messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
         }
     }, [messages]);
 
-    // File attach handlers
     function handleFileSelect(event) {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -319,7 +301,6 @@ export default function MessagesPage() {
         if (fileInputRef.current) fileInputRef.current.value = "";
     }
 
-    // Send a message (text and/or a file)
     async function handleSend() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
@@ -340,9 +321,6 @@ export default function MessagesPage() {
             formData.append("file", selectedFile);
 
             try {
-                // const response = await fetch(ENDPOINTS.upload, { method: "POST", body: formData });
-                // if (!response.ok) throw new Error("Upload failed");
-
                 const upload = (await axiosClient.post("chat/upload", formData)).data;
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
@@ -382,7 +360,6 @@ export default function MessagesPage() {
         setConversations((prev) => prev.map((c) => (c.userId === conv.userId ? { ...c, unread: false } : c)));
     }
 
-    // Simple search filter
     const query = searchQuery.trim().toLowerCase();
     const filteredConversations = query
         ? conversations.filter((c) => c.name.toLowerCase().includes(query))
