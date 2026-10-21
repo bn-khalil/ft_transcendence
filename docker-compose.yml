@@ -348,12 +348,12 @@ services:
       ports:
       - "9000:9000"
       - "9999:9999"
-    networks:
-      - tranceNet
-    volumes:
-      - minioVol:/data
+      networks:
+        - tranceNet
+      volumes:
+        - minioVol:/data
       entrypoint: >
-        /bin/sh -c "
-        mkdir -p /data/resumes && 
-        exec silo server /data --console-address :9999
-        "
+            /bin/sh -c "
+            mkdir -p /data/resumes && 
+            exec silo server /data --console-address :9999
+            "
