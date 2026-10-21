@@ -33,5 +33,5 @@ export function normalizeMessage(message) {
 export function resolveImageUrl(imagePath) {
     if (!imagePath) return null;
     if (imagePath.includes("http")) return imagePath;
-    return `http://127.0.0.1/public/${imagePath}`;
+    return `https://localhost/public/${imagePath}`;
 }

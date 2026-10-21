@@ -225,7 +225,7 @@ export default function UserProfilePage() {
 
     const image = profile.image.includes("http")
         ? profile.image
-        : `https://127.0.0.1/public/${profile.image}`;
+        : `https://localhost/public/${profile.image}`;
 
     const fields = {
         about: [
