@@ -1,5 +1,5 @@
 export const ENDPOINTS = {
-    websocket: `https://127.0.0.1:443/ws`,
+    websocket: `https://localhost:443/ws`,
 };
 
 export const STOMP_DESTINATIONS = {
