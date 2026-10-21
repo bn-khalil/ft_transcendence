@@ -31,12 +31,12 @@ const  CompanySection = ({offer, company}: CompanySection) => {
             <div className="flex gap-4">
               <div className="w-12 h-12 bg-global/50 text-white font-bold flex items-center justify-center text-lg">
                       {
-                          company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name.charAt(0).toUpperCase() || 'C'
+                          company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name?.charAt(0).toUpperCase() || 'C'
                       }
                 </div>
                 
                 <a href="#" className="flex items-center gap-2 text-global hover:text-orange-600 text-sm transition-colors" >
-                  Read more about {company?.name.charAt(0).toUpperCase()} 
+                  Read more about {company?.name?.charAt(0).toUpperCase()} 
                   <span className="text-lg">→</span>
                 </a>
             </div>

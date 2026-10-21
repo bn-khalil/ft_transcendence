@@ -123,24 +123,35 @@ public class ApplicationServiceImpl implements ApplicationService {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
-        if (applicationDto.reviewProcess() != null){
+        if (applicationDto.reviewProcess() != null) {
             application.setReviewProcess(applicationDto.reviewProcess());
+
+            application.setInReview(false);
+            application.setInShortList(false);
+            application.setInInterview(false);
+            application.setHired(false);
+            application.setRejected(false);
+
             switch (applicationDto.reviewProcess()) {
-                case HIRED:
-                    application.setHired(true);
-                case INTERVIEW:
-                    application.setInInterview(true);
-                case SHORTLISTED:
-                    application.setInShortList(true);
                 case IN_REVIEW:
                     application.setInReview(true);
-                    application.setRejected(false);
+                    break;
+                case SHORTLISTED:
+                    application.setInReview(true);
+                    application.setInShortList(true);
+                    break;
+                case INTERVIEW:
+                    application.setInReview(true);
+                    application.setInShortList(true);
+                    application.setInInterview(true);
+                    break;
+                case HIRED:
+                    application.setInReview(true);
+                    application.setInShortList(true);
+                    application.setInInterview(true);
+                    application.setHired(true);
                     break;
                 case REJECTED:
-                    application.setHired(false);
-                    application.setInInterview(false);
-                    application.setInShortList(false);
-                    application.setInReview(false);
                     application.setRejected(true);
                     break;
             }

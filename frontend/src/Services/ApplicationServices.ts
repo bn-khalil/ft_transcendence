@@ -77,3 +77,11 @@ export const getApply = async(offerId: string, userId: string) => {
 }
 
 
+export const getResume = async(applicationId: string) => {
+    try {
+        const response = await apiClient.get(`/applications/${applicationId}/resume-url`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}

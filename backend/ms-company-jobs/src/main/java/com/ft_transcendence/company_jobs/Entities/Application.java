@@ -12,7 +12,7 @@ import java.util.UUID;
 @Builder
 @Entity
 @Table(name = "applications")
-@AllArgsConstructor
+@AllArgsConstructor 
 @NoArgsConstructor
 public class Application extends BaseEntity {
 
@@ -22,6 +22,9 @@ public class Application extends BaseEntity {
 
     @Column(nullable = false)
     private UUID userId;
+
+    @OneToOne(mappedBy = "application", cascade = CascadeType.REMOVE)
+    private Interview interview;
 
     @ManyToOne
 //    @JoinColumn(nullable = false, name = "company_id")

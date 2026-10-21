@@ -11,14 +11,22 @@ import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 
+export const formatLabel = (str: string) => {
+  if (!str) 
+    return "";
+  return str
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+};
+
 function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [offers, setOffers] = useState<OfferDto[] | undefined>();
     const [page, setPage] = useState<Page>();
 	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
-
-	// should add filter with user interestes
 
     const fetchOfferPage = async (search: searchQueries )=>{
       try {
@@ -80,18 +88,18 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
             </button>
           </div>
             <FilterSection title="Type of Employment">
-				{
-					jobTypes.map((jobtype)=>(
-						<Checkbox checked={categories.includes(jobtype)} onChange={handleJobTypesChange} key={jobtype} >{jobtype}</Checkbox>
-					))
-				}
+              {
+                jobTypes.map((jobtype)=>(
+                  <Checkbox checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
+                ))
+              }
             </FilterSection>
             <FilterSection title="Categories">
-				{
-					listCategories.map((category)=>(
-						<Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} key={category}>{category}</Checkbox>
-					))
-				}
+              {
+                listCategories.map((category)=>(
+                  <Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
+                ))
+              }
             </FilterSection>
           </div>
           <main className="w-full col-span-10 pl-7 max-md:px-4 max-md:col-span-12 ">

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 
-function Checkbox({children, checked = false, onChange}:{children:ReactNode, checked?:boolean, onChange:any}) {
+function Checkbox({children, checked = false, onChange, word}:{children:ReactNode, checked?:boolean, onChange:any, word:string}) {
   
   return (
     <label className="flex items-center justify-between text-sm cursor-pointer select-none">
@@ -8,7 +8,7 @@ function Checkbox({children, checked = false, onChange}:{children:ReactNode, che
         <input
           type="checkbox"
           defaultChecked={checked}
-          onChange={()=>onChange(children)}
+          onChange={()=>onChange(word)}
           className="peer appearance-none w-5 h-5 border border-gray-200 rounded bg-white checked:bg-[#FF7A1A] checked:border-[#FF7A1A] cursor-pointer transition-colors"
         />
         <svg

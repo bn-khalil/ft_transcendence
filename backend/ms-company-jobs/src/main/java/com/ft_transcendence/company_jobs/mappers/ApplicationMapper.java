@@ -25,6 +25,7 @@ public class ApplicationMapper {
                 .isInShortList(entity.isInShortList())
                 .isInInterview(entity.isInInterview())
                 .isRejected(entity.isRejected())
+                .createdAt(entity.getCreatedAt())
                 .resumeStoragePath(entity.getResumeStoragePath())
                 .build();
     }
