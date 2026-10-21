@@ -1,23 +1,41 @@
-import { Briefcase, Calendar, ChevronsUpDown, MoreHorizontal, Plus, SearchX, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Briefcase, Calendar, ChevronsUpDown, MoreHorizontal, Plus, SearchX, Trash2, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { OfferList, Page } from '../../Services/Types';
 import { HttpStatusCode } from 'axios';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
-import { getOffersByCompany } from '../../Services/OfferServices';
+import { deleteOffer, getOffersByCompany } from '../../Services/OfferServices';
 import { format } from 'date-fns';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import useDataStore from '../AuthPages/store';
+import { formatLabel } from '../../Sections/OfferSections/ListOffersSection';
 
 function ListCompanyPage() {
     const [offers, setOffers] = useState<OfferList[]>([]);
+    const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
     const [page, setPage] = useState<Page>();
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
-  
+    const company = useDataStore(state=>state.user)
+
+    console.log(offers)
+
+
+    const handleDelete = async (e: React.MouseEvent, offerId: string) => {
+        e.stopPropagation();
+
+        try {
+            const response = await deleteOffer(offerId);
+            if (response && response.status == HttpStatusCode.NoContent) {
+                setOffers(offers.filter((o) => o.offerId !== offerId));
+                setOpenMenuIndex(null);
+            }
+        } catch (error: any) {}
+    }
+
 
     const listAllOffers= async (pageNumber = 0) => {
-        console.log("hello this")
         try {
-            const response = await getOffersByCompany("a30d01d7-b0d7-4ff9-9804-ca410ef7905d", {
+            const response = await getOffersByCompany(company.id, {
                 page: pageNumber,
                 size: 7
             });
@@ -40,7 +58,6 @@ function ListCompanyPage() {
     }
   return (
 <div className="w-full h-full bg-global/1 p-4 sm:p-6 md:p-8 xl:p-10 2xl:p-12 flex justify-center">
-      {/* Max Container for Ultra-Wide / iMac Screens */}
       <div className="w-full 2xl:max-w-[70%] 3xl:max-w-[80%] h-full flex flex-col gap-10">
         
         {/* Header */}
@@ -53,13 +70,6 @@ function ListCompanyPage() {
               Manage your published positions and view live candidate applications.
             </p>
           </div>
-          <Link
-            to="/company/offer/create"
-            className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 2xl:px-6 2xl:py-3 bg-global text-white text-xs sm:text-sm font-semibold rounded-md shadow-xs hover:bg-[#ea6a0f] transition-all"
-          >
-            <Plus className="w-4 h-4 2xl:w-5 2xl:h-5" />
-            <span>Post a job</span>
-          </Link>
         </div>
 
         <div className="flex flex-col gap-4">
@@ -103,12 +113,11 @@ function ListCompanyPage() {
               </Link>
             </div>
           ) : (
-            /* Card List */
             offers.map((offer, idx) => (
               <div
                 key={idx}
                 onClick={()=>navigate("")}
-                className="group w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="group cursor-pointer w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 hover:shadow-md transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 {/* Left Section: Role & Details */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1">
@@ -118,16 +127,9 @@ function ListCompanyPage() {
 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm sm:text-base 2xl:text-lg font-bold text-slate-800 group-hover:text-global transition-colors">
+                      <h2 className="text-sm sm:text-base 2xl:text-lg font-bold text-slate-800  transition-colors">
                         {offer.offerTitle}
                       </h2>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
-                        <span className="relative flex h-1.5 w-1.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                        </span>
-                        Live
-                      </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs 2xl:text-sm text-slate-500">
@@ -135,7 +137,7 @@ function ListCompanyPage() {
                         <Calendar className="w-3.5 h-3.5 text-slate-400" />
                         Posted: {offer.datePosted ? format(new Date(offer.datePosted), 'dd MMM yyyy') : '20 May 2026'}
                       </span>
-                      <span>•</span>
+                      <ArrowRight className='w-4'/>
                       <span>Due: {offer.dueDate ? format(new Date(offer.dueDate), 'dd MMM yyyy') : '24 Jun 2026'}</span>
                     </div>
                   </div>
@@ -143,8 +145,8 @@ function ListCompanyPage() {
 
                 {/* Right Section: Badges, Stats & Actions */}
                 <div className="flex items-center justify-between lg:justify-end gap-3 sm:gap-6 pt-3 lg:pt-0 border-t border-slate-100 lg:border-t-0">
-                  <span className="px-3 py-1 rounded-full border border-slate-200 text-slate-700 bg-slate-50 text-xs 2xl:text-sm font-medium">
-                    {offer.jobType || 'Fulltime'}
+                  <span className="px-3 py-1 rounded-full text-global bg-global/5 text-xs 2xl:text-sm font-medium">
+                    {formatLabel(offer.jobType) || 'Fulltime'}
                   </span>
 
                   <div className="inline-flex items-center gap-1.5 text-slate-700 text-xs 2xl:text-sm font-semibold bg-slate-100/70 px-3 py-1 rounded-md">
@@ -152,13 +154,31 @@ function ListCompanyPage() {
                     <span>{offer.applications ?? 0}</span>
                     <span className="text-slate-500 font-normal hidden sm:inline">applicants</span>
                   </div>
+                  <div className="relative cursor-pointer">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setOpenMenuIndex(openMenuIndex === idx ? null : idx);
+                      }}
+                      className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg cursor-pointer"
+                    >
+                      <MoreHorizontal className="w-5 h-5" />
+                    </button>
 
-                  <button 
-                    aria-label="Actions"
-                    className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <MoreHorizontal className="w-5 h-5" />
-                  </button>
+                    {openMenuIndex === idx && (
+                      <div className="absolute right-0 -top-[140%] z-10">
+                        <button
+                          onClick={(e) => handleDelete(e, offer.offerId)}
+                          className="flex items-center gap-2 px-4 py-2 cursor-pointer hover:bg-rose-50 hover:border-rose-300 transition-all bg-white border border-slate-200 rounded-lg -shadow-lg text-red-500 text-sm whitespace-nowrap"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Delete offer
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+
                 </div>
               </div>
             ))

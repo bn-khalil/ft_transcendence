@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import type { Offer, OfferDto } from "../../Services/Types";
 import { Briefcase } from "lucide-react";
+import OfferCard from "../../Components/Common/OfferCard";
 
 export interface similarJobsProps {
     similarJobs?: OfferDto[]
@@ -34,35 +35,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
           {
             !similarJobs || similarJobs.length != 0 ? (
               similarJobs?.map((job) => (
-                <a href={`/job/${job.id}`} key={job.id} className="bg-white py-4 px-4 flex items-start gap-4 border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-global/5 rounded-sm shadow-sm text-center flex items-center justify-center">
-                  <Briefcase className='text-global'/>
-                </div>
-  
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-base md:text-sm text-slate-900">
-                    {job.offerTitle}
-                    </h3>
-                    <p className="text-xs text-gray-400 tracking-wider">
-                    {job.companyName} <span className="mx-1">•</span> {job.offerCityName}
-                    </p>
-  
-                    <div className="flex flex-wrap items-center gap-1 pt-1">
-                      <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px]  rounded-full">
-                        {job.offerJobType}
-                      </span>
-                      <div className="h-4 bg-slate-200 mx-1 hidden sm:block" />
-                      {job?.offerCategories?.map((cat, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-1 bg-global/5 text-global text-[9px] font-medium rounded-full"
-                        >
-                          {cat}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </a>
+                  <OfferCard onClick={`/job/${job.id}`} key={job.id} offer={job}/>
               ))
             ):(
               [...Array(8)].map((_, idx) => (

@@ -30,10 +30,9 @@ function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
-  const state = useDataStore(state=>state);
+  const state = useDataStore(state=>state.user);
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
-    console.log(state.id)
     try {
       const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
@@ -41,7 +40,6 @@ function UserApplicationPage() {
       }, category);
       if (response && response.status == HttpStatusCode.Ok){
         setApplications(response.data.content)
-        console.log(response.data.content)
         setPage(response.data)
       }
     } catch (error: any) {}
@@ -100,7 +98,7 @@ function UserApplicationPage() {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 bg-white">
       <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, {state.firstname}</h1>
       <p className=" tracking-widest mt-2 px-8">Here is job applications status</p>
       <div className="">
@@ -115,18 +113,6 @@ function UserApplicationPage() {
         </nav>
         <div className="p-8">
           <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Applications History</h1>
-
-
-          {/* <div className="">
-            <div className=" grid grid-rows-3">
-              <span>#</span>
-              <span>Company Names</span>
-              <span>Roles</span>
-              <span>Date Applied</span>
-              <span>Status</span>
-            </div>
-          </div> */}
-
 
       <div className="w-full mt-5 h-[62vh] flex flex-col justify-between">
         <table className="w-full text-left text-xs">
@@ -146,10 +132,7 @@ function UserApplicationPage() {
             {
               applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
-                  <tr 
-                    // key={item.id}
-                    className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
-                  >
+                  <tr className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}>
                     <td className="py-4 px-4 text-slate-500">{idx}</td>
   
                     <td className="py-4 px-4">

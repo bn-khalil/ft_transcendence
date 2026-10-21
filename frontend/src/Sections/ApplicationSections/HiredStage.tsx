@@ -1,9 +1,17 @@
+import { format } from 'date-fns';
 import { Clock } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Application } from '../../Services/Types';
 
-export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
-  const [decision, setDecision] = useState<'hired' | 'rejected'>();
-
+export function HiredStage({handlEditStatus, application}: {handlEditStatus: any, application:Application}) {
+  const [decision, setDecision] = useState<'hired' | 'rejected' | undefined>(undefined);
+  useEffect(()=>{
+    console.log(application)
+    if (application.isHired)
+      setDecision('hired');
+    else if(application.isRejected)
+      setDecision('rejected');
+  }, [application])
   return (
     <div className="space-y-6 ">
     <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
@@ -42,12 +50,11 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
         </button>
       </div>
 
-      {/* Dynamic details based on selection */}
       {decision === 'hired' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border border-emerald-100 bg-emerald-50/30 rounded-xs">
           <div>
             <p className="text-xs text-gray-400">Decision Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">20 Aug, 2026</p>
+            <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Final Outcome</p>
@@ -55,20 +62,12 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
               Offer Accepted
             </span>
           </div>
-          <div>
-            <p className="text-xs text-gray-400">Starting Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">01 Sept, 2026</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-400">Employment Type</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">Full-Time</p>
-          </div>
         </div>
-      ) : (
+      ) : decision === 'rejected' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border border-rose-100 bg-rose-50/30 rounded-xs">
           <div>
             <p className="text-xs text-gray-400">Decision Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">20 Aug, 2026</p>
+            <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Final Outcome</p>
@@ -79,11 +78,11 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
           <div className="col-span-full">
             <p className="text-xs text-gray-400">Reason for Rejection</p>
             <p className="text-sm font-medium text-gray-700 mt-1">
-              Skills did not fully match the requirements for this specific senior position.
+              Skills did not fully match the requirements for this specific position.
             </p>
           </div>
         </div>
-      )}
+      ):(<></>)}
     </div>
   );
 }

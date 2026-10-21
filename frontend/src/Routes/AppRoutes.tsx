@@ -30,7 +30,7 @@ import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.tsx';
 
 
 interface RoleRouteProps {
-  allowedRoles: string[];
+    allowedRoles: string[];
 }
 
 function ProtectedRoute() {
@@ -74,9 +74,7 @@ function GAuthRoute() {
     return <Outlet />;
 }
 
-function RoleRoute({ allowedRoles } : RoleRouteProps) {
-    // const role = useDataStore((state) => state.role)
-    // const isComplete = useDataStore((state) => state.isComplete)
+function RoleRoute({ allowedRoles }: RoleRouteProps) {
     const user = useUserStore((state) => state.user)
 
     if (!user.role) {
@@ -96,12 +94,47 @@ function RoleRoute({ allowedRoles } : RoleRouteProps) {
     return <Outlet />;
 }
 
+function FormRoute() {
+    const user = useUserStore((state) => state.user)
+
+    if (user.isComplete) {
+        if (user.role === "COMPANY") {
+            return <Navigate to="/company/dashboard" replace />;
+        }
+
+        if (user.role === "USER") {
+            return <Navigate to="/dashboard" replace />;
+        }
+    }
+
+    return <Outlet />;
+}
+
+function RoleRoute1() {
+    const user = useUserStore((state) => state.user)
+
+    if (user.role === "COMPANY") {
+        return <Navigate to="/company/dashboard" replace />;
+    }
+
+    if (user.role === "USER") {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    return <Outlet />;
+}
+
+
 function ProtectedSignin() {
     // const role = useDataStore((state) => state.role)
     const user = useUserStore((state) => state.user)
 
-    if (user.role === "COMPANY" || user.role === "USER") {
-        return <Navigate to="/" replace />;
+    if (user.role === "COMPANY") {
+        return <Navigate to="/company/dashboard" replace />;
+    }
+
+    if (user.role === "USER") {
+        return <Navigate to="/dashboard" replace />;
     }
 
     return <Outlet />;
@@ -112,28 +145,30 @@ function AppRoutes() {
         <MessageProvider>
             <BrowserRouter>
                 <Routes>
+
                     <Route element={<ProtectedSignin />}>
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
+                        <Route path="/gettoken" element={<Gettoken />} />
+                        
+                        <Route element={<MainLayoutNavbar />}>
+                            <Route index element={<LandingPage />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
+                            <Route path='/offer/:id' element={<OfferPage />} />
+                            {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                        </Route>
+
                     </Route>
-                    
-                    <Route element={<MainLayoutNavbar />}>
-                        <Route index element={<LandingPage />} />
-                        <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
-                        <Route path='/offer/:id' element={<OfferPage />} />
-                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
-                    </Route>
+
 
                     {/* this routes here should be visible to user only */}
 
-                    <Route path="/gettoken" element={<Gettoken />} />
-                    <Route path="/role" element={<Role />} />
-                    
                     <Route element={<FormRoute />}>
-                        {/* <Route element={<UserLayout />}> */}
                         <Route path="/form" element={<Form />} />
-                        {/* <Route path='/settings' element={<ProfileSettings />} /> */}
-                        {/* </Route> */}
+                    </Route>
+
+                    <Route element={<RoleRoute1 />}>
+                        <Route path="/role" element={<Role />} />
                     </Route>
 
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
@@ -167,7 +202,6 @@ function AppRoutes() {
                             <Route path='/company/offers' element={<ListCompanyPage />} />
                             <Route path='/company/dashboard' element={<CompanyDashboard />} />
                             <Route path='/company/chats' />
-                            {/*<Route path='/company/settings' element={<CompanySettings/>} />*/}
                             <Route path='/company/settings' element={<CompanySettings />} />
                             <Route path='/company/help-center' element={<HelpCenter />} />
                             <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
