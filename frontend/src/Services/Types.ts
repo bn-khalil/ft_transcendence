@@ -123,7 +123,8 @@ export interface Application {
   isInInterview: boolean,
   isRejected: boolean,
   isHired: boolean,
-  companyId: string
+  companyId: string,
+  createdAt?: Date
 }
 
 export interface ApplicationsList {
@@ -258,6 +259,7 @@ export interface User {
 
 export interface UserObject {
   id: string;
+  email: string,
   firstname: string;
   lastname: string;
   image: string;

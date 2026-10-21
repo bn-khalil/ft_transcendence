@@ -84,27 +84,9 @@ function CompanyApplicationPage() {
       </div>
       {
         applications ?
-          applications.length === 0 ? 
-            <div className="border border-slate-200 flex flex-col items-center justify-center p-8 text-center shadow-xs">
-              <div className="w-16 h-16 2xl:w-20 2xl:h-20 bg-orange-50 text-global rounded-full flex items-center justify-center mb-4">
-                <SearchX className="w-8 h-8 2xl:w-10 2xl:h-10" />
-              </div>
-              <h3 className="text-base sm:text-lg 2xl:text-xl font-bold text-slate-800">
-                No job applications found
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-sm mt-1 mb-6">
-                You haven't apply for any jobs yet. Create your first opening to start receiving candidates.
-              </p>
-              <Link
-                to="/company/offer/create"
-                className="px-5 py-2.5 bg-global text-white text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create New Job</span>
-              </Link>
-            </div>
-          :
-          <div className="flex flex-col gap-3">
+    
+          applications.length > 0 ? 
+            <div className="flex flex-col gap-3">
             {
               applications.map((applicant) => (
                 <div
@@ -161,7 +143,26 @@ function CompanyApplicationPage() {
               ))
             }
           </div>
+          :
           
+            <div className="border border-slate-200 flex flex-col items-center justify-center p-8 text-center shadow-xs">
+              <div className="w-16 h-16 2xl:w-20 2xl:h-20 bg-orange-50 text-global rounded-full flex items-center justify-center mb-4">
+                <SearchX className="w-8 h-8 2xl:w-10 2xl:h-10" />
+              </div>
+              <h3 className="text-base sm:text-lg 2xl:text-xl font-bold text-slate-800">
+                No job applications found
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 max-w-sm mt-1 mb-6">
+                You haven't apply for any jobs yet. Create your first opening to start receiving candidates.
+              </p>
+              <Link
+                to="/company/offer/create"
+                className="px-5 py-2.5 bg-global text-white text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create New Job</span>
+              </Link>
+            </div>
 
           :(
             <div className="flex flex-col w-full items-center justify-between gap-3">
