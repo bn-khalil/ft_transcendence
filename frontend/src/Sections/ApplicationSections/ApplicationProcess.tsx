@@ -114,13 +114,15 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     if (currentStageIndex < STAGES.length - 1) {
       if (currentStageIndex + 1 == 3) {
         const isSuccess = await handleInterview();
-        console.log(isSuccess)
         if (!isSuccess)
           return;
+        setCurrentStageIndex(currentStageIndex + 1);
+        setStage(currentStageIndex + 1);
+      } else{
+        setCurrentStageIndex(currentStageIndex + 1);
+        handlEditStatus(currentStageIndex + 1);
+        setStage(currentStageIndex + 1);
       }
-      setCurrentStageIndex(currentStageIndex + 1);
-      handlEditStatus(currentStageIndex + 1);
-      setStage(currentStageIndex + 1);
     }
   };
 
@@ -142,7 +144,6 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
       }
     }
   }, [interview]);
-
 
 
   return (

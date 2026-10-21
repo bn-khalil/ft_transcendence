@@ -45,10 +45,6 @@ function UserApplicationPage() {
     } catch (error: any) {}
   }
 
-  console.log("hello");
-  console.log(applications.at(0));
-  console.log("hello");
-
   useEffect(()=>{
     listAllApplications(0);
   },[])
@@ -136,10 +132,7 @@ function UserApplicationPage() {
             {
               applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
-                  <tr 
-                    // key={item.id}
-                    className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
-                  >
+                  <tr className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}>
                     <td className="py-4 px-4 text-slate-500">{idx}</td>
   
                     <td className="py-4 px-4">

@@ -150,6 +150,7 @@ export interface ApplicationsCompany {
 }
 
 export interface OfferList {
+  id: string
   offerTitle: string,
   datePosted: Date,
   dueDate: Date,

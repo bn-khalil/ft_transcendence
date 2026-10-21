@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto, Offer, User, UserObject } from "../../Services/Types";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import type { Application, InterviewDto, Offer, UserObject } from "../../Services/Types";
+import { useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
-import { ArrowLeft, Globe, Mail, MessageSquareText, Smartphone, Star } from "lucide-react";
-import { FaInstagram, FaTwitter } from "react-icons/fa";
+import { ArrowLeft, Mail, MessageSquareText, Smartphone } from "lucide-react";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
