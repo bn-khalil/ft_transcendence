@@ -4,6 +4,7 @@ import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,6 +45,7 @@ public record ApplicationDto(
         Boolean isInReview,
         Boolean isInShortList,
         Boolean isInInterview,
-        Boolean isRejected
+        Boolean isRejected,
+        LocalDateTime createdAt
 ) {
 }

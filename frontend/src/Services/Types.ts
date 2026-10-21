@@ -60,7 +60,7 @@ export interface Offer {
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities?: string[];
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
 }
@@ -80,7 +80,7 @@ export interface CreateOffer {
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities: string;
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
 }
@@ -123,7 +123,8 @@ export interface Application {
   isInInterview: boolean,
   isRejected: boolean,
   isHired: boolean,
-  companyId: string
+  companyId: string,
+  createdAt?: Date
 }
 
 export interface ApplicationsList {
@@ -142,13 +143,14 @@ export interface ApplicationsCompany {
   userPhoto :string,
   offerTitle :string,
   appliedDate :Date,
-  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" ,
   offerId :String,
   companyId :String,
   applicationId :String
 }
 
 export interface OfferList {
+  id: string
   offerTitle: string,
   datePosted: Date,
   dueDate: Date,
@@ -235,7 +237,7 @@ export interface ToastState {
 
 export interface CompanyData {
   id?: string;
-  name: string;
+  name?: string;
   description: string;
   logoUrl: string;
   url: string;
@@ -255,6 +257,22 @@ export interface User {
   email: string;
   avatar: string;
 }
+
+export interface UserObject {
+  id: string;
+  email: string,
+  firstname: string;
+  lastname: string;
+  image: string;
+  number: string;
+  date: Date;
+  gender: string;
+  headline: string;
+  location: string;
+  about: string;
+  isComplete: boolean;
+}
+
 
 export interface SelectOption {
   value: string;

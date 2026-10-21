@@ -34,6 +34,7 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
   const {showMessage} = useMessage();
   const [note, setNote] = useState("");
 
+
   
   if (!application)
       return;
@@ -62,6 +63,8 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
             );
           }
         }
+        if (!application.id)
+            return;
         const response = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
         if (response && response.status == HttpStatusCode.Ok){
             showMessage(
@@ -81,8 +84,6 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
 
   const handleInterview = async (): Promise<boolean> => {
     try {
-          if (!interview)
-              return false;
           const interviewData : InterviewDto = {
             location: location,
             interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
@@ -90,8 +91,7 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
             status: "SCHEDULED",
             notes: note
           }
-          console.log(interviewData)
-          const response =  await createOrEditInterview(interview.id || '00000000-0000-0000-0000-000000000000', interviewData);
+          const response =  await createOrEditInterview(interview?.id || '00000000-0000-0000-0000-000000000000', interviewData);
           console.log(response)
           if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)){
               setInterview(response.data)
@@ -114,11 +114,15 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     if (currentStageIndex < STAGES.length - 1) {
       if (currentStageIndex + 1 == 3) {
         const isSuccess = await handleInterview();
-        if (!isSuccess) return;
+        if (!isSuccess)
+          return;
+        setCurrentStageIndex(currentStageIndex + 1);
+        setStage(currentStageIndex + 1);
+      } else{
+        setCurrentStageIndex(currentStageIndex + 1);
+        handlEditStatus(currentStageIndex + 1);
+        setStage(currentStageIndex + 1);
       }
-      setCurrentStageIndex(currentStageIndex + 1);
-      handlEditStatus(currentStageIndex + 1);
-      setStage(currentStageIndex + 1);
     }
   };
 
@@ -140,6 +144,7 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
       }
     }
   }, [interview]);
+
 
   return (
     <div className="px-6 md:px-8 mt-4 h-full">
@@ -172,7 +177,7 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
         {currentStageIndex === 0 && <InReviewStage  />}
         {currentStageIndex === 1 && <ShortlistedStage  />}
         {currentStageIndex === 2 && <InterviewStage note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
-        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus}/>}
+        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus} application={application}/>}
 
         <div className="pt-2  flex justify-between items-center mt-5">
           {
