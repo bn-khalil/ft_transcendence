@@ -1,18 +1,15 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
-import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
-import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
-import com.ft_transcendence.company_jobs.Dtos.InitCompanyDto;
-import com.ft_transcendence.company_jobs.Dtos.MemberResponseDto;
+import com.ft_transcendence.company_jobs.Dtos.*;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.services.CompanyService;
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,23 +23,16 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
-    @GetMapping("/current")
-    public ResponseEntity<CompanyResponseDto> getCurrentCompany(UUID userId) {
-        Company company = companyService.getCurrentCompany(userId);
-        return ResponseEntity.ok(CompanyMapper.toDto(company));
-    }
     @PostMapping("/init")
-    public ResponseEntity<CompanyResponseDto> initializeCompany(@RequestBody InitCompanyDto dto) {
-        UUID uuid;
-        uuid = UUID.fromString(dto.authId().trim());
-        Company company = companyService.initializeCompany(uuid);
-        return ResponseEntity.ok(CompanyMapper.toDto(company));
+    public CompanyResponseDto initializeCompany(@RequestBody InitCompanyDto dto) {
+        Company company = companyService.initializeCompany(UUID.fromString(dto.authId().trim()));
+        return CompanyMapper.toDto(company);
     }
 
     @GetMapping("/owner/{ownerId}")
-    public ResponseEntity<CompanyResponseDto> getCompanyByOwner(@PathVariable UUID ownerId) {
+    public CompanyResponseDto getCompanyByOwner(@PathVariable UUID ownerId) {
         Company company = companyService.getCurrentCompany(ownerId);
-        return ResponseEntity.ok(CompanyMapper.toDto(company));
+        return CompanyMapper.toDto(company);
     }
 
     @GetMapping("/{id}")
@@ -54,26 +44,26 @@ public class CompanyController {
         return ResponseEntity.ok(CompanyMapper.toDto(company));
     }
 
-    @PostMapping
-    public ResponseEntity<CompanyResponseDto> createNewCompany(UUID userId, CompanyUpdateDto companyDto) {
-        Company company = companyService.createCompany(companyDto, userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(CompanyMapper.toDto(company));
-    }
-
     @PutMapping("/{id}")
-    public ResponseEntity<CompanyResponseDto> updateCompany(
-            @PathVariable UUID id,
-            UUID userId,
-            @RequestBody CompanyUpdateDto updateDto) {
-        Company company = companyService.updateCompanyProfile(id, updateDto, userId);
-        return ResponseEntity.ok(CompanyMapper.toDto(company));
+    public CompanyResponseDto updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto dto) {
+        Company company = companyService.updateCompanyProfile(id, dto);
+        return CompanyMapper.toDto(company);
     }
 
     @PostMapping("/{id}/upload-image")
-    public ResponseEntity<Map<String, String>> uploadImage(
-            @PathVariable UUID id,
-            @RequestParam("file") MultipartFile file) {
-        String url = companyService.uploadImage(id, file);
-        return ResponseEntity.ok(Map.of("url", url));
+    public Map<String, String> uploadImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+        String filename = companyService.uploadImage(id, file);
+        String url = ServletUriComponentsBuilder
+                .fromCurrentRequest().path("/{filename}").buildAndExpand(filename).toUriString();
+        return Map.of("url", url);
+    }
+
+    @GetMapping("/{id}/upload-image/{filename}")
+    public ResponseEntity<byte[]> getImage(@PathVariable UUID id, @PathVariable String filename) {
+        byte[] image = companyService.getImage(id, filename);
+        var type = filename.endsWith(".png")
+                ? MediaType.IMAGE_PNG
+                : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).body(image);
     }
 }
