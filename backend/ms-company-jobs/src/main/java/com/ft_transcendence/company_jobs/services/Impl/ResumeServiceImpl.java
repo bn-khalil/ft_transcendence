@@ -9,6 +9,8 @@ import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,10 +19,17 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Service
-@RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
 
     private final MinioClient minioClient;
+    private final MinioClient minioClientPublic;
+
+    public ResumeServiceImpl(
+            MinioClient minioClient,
+            @Qualifier("minioClientPublic") MinioClient minioClientPublic) {
+        this.minioClient = minioClient;
+        this.minioClientPublic = minioClientPublic;
+    }
 
     @Value("${minio.bucket-name}")
     private String bucketName;
@@ -55,7 +64,7 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     public String getFileUrl(String objectKey) {
         try {
-            return minioClient.getPresignedObjectUrl(
+            return minioClientPublic.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Http.Method.GET)
                             .bucket(bucketName)
@@ -65,6 +74,6 @@ public class ResumeServiceImpl implements ResumeService {
             );
         } catch (Exception e) {
             throw new StorageException("Failed to generate file preview URL: " + e.getMessage());
-        }
+        } 
     }
 }
