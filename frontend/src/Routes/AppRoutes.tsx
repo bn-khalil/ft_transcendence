@@ -98,15 +98,17 @@ function AppRoutes() {
                     <Route element={<ProtectedSignin />}>
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
-                        <Route index element={<LandingPage />} />
                         <Route path="/gettoken" element={<Gettoken />} />
+                        
+                        <Route element={<MainLayoutNavbar />}>
+                            <Route index element={<LandingPage />} />
+                            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
+                            <Route path='/offer/:id' element={<OfferPage />} />
+                            {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
+                        </Route>
+
                     </Route>
 
-                    <Route element={<MainLayoutNavbar />}>
-                        <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
-                        <Route path='/offer/:id' element={<OfferPage />} />
-                        {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
-                    </Route>
 
                     {/* this routes here should be visible to user only */}
 
