@@ -340,17 +340,20 @@ services:
   #     - minioVol:/data
   #     command: server /data
   minio:
-    image: quay.io/minio/aistor/minio:RELEASE.2026-03-26T21-24-40Z
-    container_name: minio_storage
-    environment:
-      MINIO_ROOT_USER: ${MINIO_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_PASS}
-    ports:
+      image: pgsty/silo:latest
+      container_name: minio_storage
+      environment:
+        MINIO_ROOT_USER: ${MINIO_USER}
+        MINIO_ROOT_PASSWORD: ${MINIO_PASS}
+      ports:
       - "9000:9000"
       - "9999:9999"
     networks:
       - tranceNet
     volumes:
       - minioVol:/data
-      - ./minio.license:/minio.license:ro
-    command: server /data --console-address ":9999" --license /minio.license
+      entrypoint: >
+        /bin/sh -c "
+        mkdir -p /data/resumes && 
+        exec silo server /data --console-address :9999
+        "
