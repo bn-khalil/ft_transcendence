@@ -4,6 +4,7 @@ import com.ft_transcendence.company_jobs.Dtos.AppledDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationCompanyDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationResDto;
+import com.ft_transcendence.company_jobs.Dtos.ApplicationsInterviewDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
@@ -110,11 +111,12 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    public ApplicationDto getApplicationById(UUID applicationId) {
+    public ApplicationsInterviewDto getApplicationById(UUID applicationId) {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
-        return ApplicationMapper.toDto(application);
+
+        return ApplicationMapper.toApplicationsInterviewDto(application);
     }
 
     @Override

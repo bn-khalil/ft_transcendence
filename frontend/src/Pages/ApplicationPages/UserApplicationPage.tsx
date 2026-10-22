@@ -8,29 +8,18 @@ import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
 import useDataStore from "../AuthPages/store";
+import { Navigate, useNavigate } from "react-router";
+import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
 
-const getStatusStyle = (status: Application['reviewProcess']) => {
-      switch (status) {
-      case 'IN_REVIEW':
-        return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
-      case 'SHORTLISTED':
-        return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
-      case 'REJECTED':
-        return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
-      case 'HIRED':
-        return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
-      case 'INTERVIEW':
-        return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
-      default:
-        return 'border-gray-200 text-gray-600 bg-gray-50';
-    }
-};
 
 function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
   const state = useDataStore(state=>state.user);
+  const navigate =  useNavigate();
+
+  console.log(applications)
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {
@@ -132,7 +121,7 @@ function UserApplicationPage() {
             {
               applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
-                  <tr className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}>
+                  <tr className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'} onClick={()=>navigate(`/@me/applications/${item.applicationId}/details`)}>
                     <td className="py-4 px-4 text-slate-500">{idx}</td>
   
                     <td className="py-4 px-4">
@@ -192,8 +181,8 @@ function UserApplicationPage() {
   
                     <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
                     <td className="py-4 px-4">
-                      <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
-                        {item.status}
+                      <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-medium ${getStatusStyle(item.status)}`}>
+                        {formatLabel(item.status)}
                       </span>
                     </td>
                     <td className="py-4 px-4 text-right">

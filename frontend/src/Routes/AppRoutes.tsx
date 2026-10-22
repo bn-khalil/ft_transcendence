@@ -27,6 +27,7 @@ import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.tsx';
 import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.tsx';
 import CompanySettings from '../Pages/CompanyPages/CompanySettings.tsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.tsx';
+import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 
 
 
@@ -135,6 +136,8 @@ function AppRoutes() {
                             <Route path='/settings' element={<ProfileSettings />} />
                             <Route path='/help-center' element={<HelpCenter />} />
                             <Route path='/job/:id' element={<OfferPage />} />
+                            <Route path="/LoginSettings" element={<LoginSettings />} />
+                            <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
                         </Route>
                     </Route>
 

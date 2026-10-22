@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Application } from '../../Services/Types';
+import { deleteInterview } from '../../Services/InterviewService';
 
 export function HiredStage({handlEditStatus, application}: {handlEditStatus: any, application:Application}) {
   const [decision, setDecision] = useState<'hired' | 'rejected' | undefined>(undefined);
@@ -12,6 +13,7 @@ export function HiredStage({handlEditStatus, application}: {handlEditStatus: any
     else if(application.isRejected)
       setDecision('rejected');
   }, [application])
+
   return (
     <div className="space-y-6 ">
     <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">

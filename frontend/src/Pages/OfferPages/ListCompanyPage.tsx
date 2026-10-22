@@ -44,7 +44,7 @@ function ListCompanyPage() {
                 setPage(response.data)
                 setLoading(false)
             }
-            console.log(response);
+
         } catch (error: any) {}
     }
     
