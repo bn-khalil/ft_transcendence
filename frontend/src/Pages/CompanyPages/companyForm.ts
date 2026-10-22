@@ -85,13 +85,15 @@ const foundedDate = requiredText('Founded Date')
   }, 'Founded Date must be a real calendar date');
 
 export const companySchema = z.object({
-  name: requiredText('Company name'),
+  name: z.string().trim()
+    .min(3, 'Company name must be at least 3 characters')
+    .max(20, 'Company name must be at most 20 characters'),
   url: z.union([httpsUrl('Website URL'), z.literal('')]),
   logoUrl: requiredText('Company logo'),
   industry: z.string().trim(),
   employees: z.string().trim(),
   foundedDate: z.union([foundedDate, z.literal('')]),
-  description: z.string().trim(),
+  description: z.string().trim().max(500, 'Description must be at most 500 characters'),
   photoUrls: z.array(z.string().trim()).max(3, 'At most three workplace photos are allowed'),
   socialLinks: z.array(z.union([httpsUrl('Social link'), z.literal('')])).max(5, 'At most five social links are allowed'),
 });
@@ -115,5 +117,6 @@ export function createCompanyProfileValues(company: CompanyProfileSource = {}): 
 }
 
 export function isCompanyProfileComplete(company: CompanyProfileSource | null | undefined) {
-  return Boolean(company?.name?.trim() && company?.logoUrl?.trim());
+  return companySchema.shape.name.safeParse(company?.name).success
+    && companySchema.shape.logoUrl.safeParse(company?.logoUrl).success;
 }
