@@ -21,12 +21,15 @@ import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 import Form from '../Pages/AuthPages/Form.tsx';
 import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
+import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
 import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.tsx';
 import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.tsx';
 import CompanySettings from '../Pages/CompanyPages/CompanySettings.tsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.tsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
+
+
 
 
 interface RoleRouteProps {
@@ -89,8 +92,8 @@ function ProtectedSignin() {
     return <Outlet />;
 }
 
-function AppRoutes() {
 
+function AppRoutes() {
     return (
         <MessageProvider>
             <BrowserRouter>
@@ -126,7 +129,7 @@ function AppRoutes() {
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
                             <Route path='/companies' />
-                            <Route path='/@me/chats' />
+                            <Route path='/@me/chats' element={<MessagesPage/>} />
                             <Route path='/@me/profile' element={<UserProfilePage />} />
                             <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/dashboard' />

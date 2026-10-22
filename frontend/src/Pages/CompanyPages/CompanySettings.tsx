@@ -60,7 +60,7 @@ function CompanySettings() {
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className="max-w-5xl px-7 py-9">
-        <div className="mb-2 flex gap-4 border-b pb-3 sm:gap-8">
+        <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
           {(['Overview', 'Social Links'] as const).map((tab) => (
             <button
               key={tab}

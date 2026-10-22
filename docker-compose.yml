@@ -139,7 +139,7 @@ services:
   auth_database:
     container_name: auth_database
     image: postgres:18-alpine3.22
-    env_file: .env
+    env_file: .env.example
     networks:
       - tranceNet
     volumes:
@@ -155,7 +155,7 @@ services:
   user_database:
     container_name: user_database
     image: postgres:18-alpine3.22
-    env_file: .env
+    env_file: .env.example
     networks:
       - tranceNet
     volumes:
@@ -171,7 +171,7 @@ services:
   ms-gateway:
     container_name: ms-gateway
     image: ms-gateway
-    env_file: .env
+    env_file: .env.example
     build:  backend/ms-gateway/.
     depends_on:
       ms-auth:
@@ -194,7 +194,7 @@ services:
   ms-auth:
     container_name: ms-auth
     image: ms-auth
-    env_file: .env
+    env_file: .env.example
     build:  backend/ms-auth/.
     depends_on:
       auth_database:
@@ -213,7 +213,7 @@ services:
   ms-user:
     container_name: ms-user
     image: ms-user
-    env_file: .env
+    env_file: .env.example
     build:  backend/ms-user/.
     depends_on:
       user_database:
@@ -278,21 +278,43 @@ services:
   #     - "5432:5432"
   #   restart: unless-stopped
 
-  # db-chat:
-  #   image: postgres:15-alpine
-  #   container_name: db-chat
-  #   environment:
-  #     POSTGRES_DB: ${DB_CHAT_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - tranceChatDbVol:/var/lib/postgresql/data
-  #   networks:
-  #     - tranceNet
-  #   ports:
-  #     - "5433:5432"
-  #   restart: unless-stopped
+  db-chat:
+     image: postgres:15-alpine
+     container_name: db-chat
+     environment:
+       POSTGRES_DB: ${DB_CHAT_NAME}
+       POSTGRES_USER: ${DB_USER}
+       POSTGRES_PASSWORD: ${DB_PASSWORD}
+     volumes:
+       - tranceChatDbVol:/var/lib/postgresql/data
+     networks:
+       - tranceNet
+     healthcheck:
+       test: ["CMD-SHELL", "pg_isready -U $DB_USER -d $DB_CHAT_NAME"]
+     restart: unless-stopped
 
+  ms-chat:
+     container_name: chat-service
+     image: chat-service:1.0
+     depends_on:
+       db-chat:
+         condition: service_healthy
+       minio:
+         condition: service_started
+     build:
+       context: ./backend/ms-chat
+     networks:
+       - tranceNet
+     environment:
+       DB_HOST: $DB_CHAT_HOST
+       DB_PORT: 5432
+       DB_NAME: ${DB_CHAT_NAME}
+       DB_USER: ${DB_USER}
+       DB_PASSWORD: ${DB_PASSWORD}
+       MINIO_URL: ${MINIO_URL}
+       MINIO_USER: ${MINIO_USER}
+       MINIO_PASS: ${MINIO_PASS}
+     restart: unless-stopped
   # pgadmin:
   #   image: dpage/pgadmin4
   #   container_name: pgadmin-web
@@ -327,11 +349,11 @@ services:
       - "9000:9000"
       - "9999:9999"
       networks:
-      - tranceNet
+        - tranceNet
       volumes:
-      - minioVol:/data
+        - minioVol:/data
       entrypoint: >
-        /bin/sh -c "
-        mkdir -p /data/resumes && 
-        exec silo server /data --console-address :9999
-        "
+            /bin/sh -c "
+            mkdir -p /data/resumes && 
+            exec silo server /data --console-address :9999
+            "
