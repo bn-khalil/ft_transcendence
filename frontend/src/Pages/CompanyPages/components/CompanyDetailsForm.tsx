@@ -21,13 +21,14 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 type CompanyDetailsFormProps = {
   companyId?: string;
   hideSaveButton?: boolean;
+  logoBesideUpload?: boolean;
   onLogout?: () => void;
   saving?: boolean;
 };
 
 type DatePart = 'day' | 'month' | 'year';
 
-export function CompanyDetailsForm({ companyId, hideSaveButton = false, onLogout, saving = false }: CompanyDetailsFormProps) {
+export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesideUpload = false, onLogout, saving = false }: CompanyDetailsFormProps) {
   const {
     control,
     getValues,
@@ -101,25 +102,27 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, onLogout
       <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
         <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as your company logo." />
         <div className="flex-1">
-          <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className="mb-4 h-20 w-20 rounded-xl border object-cover" />
-          <label className="flex cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6">
-            <Icon.Image />
-            <span className="mt-2 text-sm text-[#FF8C42]">Click to replace logo</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) {
-                  void uploadImage(file, 'logo', (url) => {
-                    setValue('logoUrl', url, { shouldDirty: true, shouldValidate: Boolean(errors.logoUrl) });
-                  });
-                }
-                event.target.value = '';
-              }}
-            />
-          </label>
+          <div className={`flex gap-4 ${logoBesideUpload ? 'items-center' : 'flex-col'}`}>
+            <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className={`h-20 w-20 shrink-0 border object-cover ${logoBesideUpload ? 'rounded-none' : 'rounded-xl'}`} />
+            <label className="flex min-w-0 flex-1 cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6">
+              <Icon.Image />
+              <span className="mt-2 text-sm text-[#FF8C42]">Click to replace logo</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) {
+                    void uploadImage(file, 'logo', (url) => {
+                      setValue('logoUrl', url, { shouldDirty: true, shouldValidate: Boolean(errors.logoUrl) });
+                    });
+                  }
+                  event.target.value = '';
+                }}
+              />
+            </label>
+          </div>
           {(errors.logoUrl?.message || uploadErrors.logo) && (
             <p className="mt-1 text-xs text-red-500">{errors.logoUrl?.message || uploadErrors.logo}</p>
           )}
@@ -239,15 +242,23 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, onLogout
         </div>
       </section>
 
-      {!hideSaveButton && (
-        <button type="submit" disabled={saving} className="bg-[#FF8C42] px-9 py-5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
-      )}
-      {onLogout && (
-        <button type="button" onClick={onLogout} className="ml-4 bg-red-600 px-8 py-3 text-sm font-semibold text-white">
-          Logout
-        </button>
+      {(!hideSaveButton || onLogout) && (
+        <div className="flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          {!hideSaveButton && (
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-[#FF8C42] px-8 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
+          )}
+          {onLogout && (
+            <button type="button" onClick={onLogout} className="bg-red-600 px-8 py-3 text-sm font-semibold text-white">
+              Logout
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
