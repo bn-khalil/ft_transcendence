@@ -54,10 +54,10 @@ function CompanyOnboarding() {
         <h1 className="mb-2 text-3xl font-bold">Complete Profile</h1>
         <p className="mb-6 text-gray-600">Only your company name and logo are required. You can add the other details later.</p>
         {saveError && <p role="alert" className="mb-4 text-red-600">{saveError}</p>}
-        <CompanyDetailsForm companyId={company?.id} hideSaveButton />
-        <hr className="my-5 border-t border-[#FF8C48]" />
+        <CompanyDetailsForm companyId={company?.id} hideSaveButton logoBesideUpload />
+        <hr className="my-5 border-t border-gray-200" />
         <SocialLinksForm hideSaveButton />
-        <button type="submit" disabled={saving} className="rounded bg-[#FF8C42] px-6 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={saving} className="rounded-none bg-[#FF8C42] px-6 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60">
           {saving ? 'Saving...' : 'Complete Profile'}
         </button>
       </form>

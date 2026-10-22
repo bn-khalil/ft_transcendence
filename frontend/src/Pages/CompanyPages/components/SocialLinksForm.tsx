@@ -47,22 +47,23 @@ export function SocialLinksForm({ hideSaveButton = false, onLogout, saving = fal
         </div>
       </div>
 
-      {!hideSaveButton && (
-        <div className="flex justify-end gap-4 border-t border-gray-200 pb-8 pt-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full min-w-[160px] cursor-pointer bg-[#FF8C42] px-8 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#e67d3a] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+      {(!hideSaveButton || onLogout) && (
+        <div className="flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          {!hideSaveButton && (
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-[#FF8C42] px-8 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
+          )}
+          {onLogout && (
+            <button type="button" onClick={onLogout} className="bg-red-600 px-8 py-3 text-sm font-semibold text-white">
+              Logout
+            </button>
+          )}
         </div>
-      )}
-
-      {onLogout && (
-        <button type="button" onClick={onLogout} className="bg-red-600 px-8 py-3 text-sm font-semibold text-white">
-          Logout
-        </button>
       )}
     </div>
   );
