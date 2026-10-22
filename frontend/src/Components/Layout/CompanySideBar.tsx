@@ -6,7 +6,7 @@ import useDataStore from '../../Pages/AuthPages/store';
 import { useState } from 'react';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
-    const user = useDataStore((state) => state);
+    const user = useDataStore((state) => state.user);
 
     
     return (
@@ -15,8 +15,6 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
             ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
     >
-      <div className="absolute max-md:hidden border-4 border-global/40 z-50 w-150 h-150 -right-5 bottom-[-22%] max-2xl:bottom-[-60%] bg-[#FFE8D4] -skew-y-30"></div>
-      <div className="absolute max-md:hidden border-4 border-global/40 z-40 w-150 h-150 right-0 translate-x-120 -translate-y-100 max-2xl:-translate-y-20 bottom-[-20%] -skew-y-30"></div>
         <div className='z-50'>
             <div className="px-3 py-6">
             <div className="px-3 flex items-center justify-between">
@@ -63,14 +61,15 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
             </div>
         </div>
 
-        <div className="p-4 border-t border-gray-300 flex items-center gap-3 z-50">
+        <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
+        
           <img
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
             alt="Jake Gyll"
-            className="w-9 h-9 rounded-full object-cover"
+            className="w-10 h-10 rounded-full object-cover border border-white"
           />
             <div className="overflow-hidden text-gray-700">
-                <h4 className="text-sm font-bold">{user.username} </h4>
+                <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
                 <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
           </div>
         </div>

@@ -29,8 +29,10 @@ function ApplicationDetails() {
 
     const applicationDetails = async () => {
         try {
-            if (!id)
-                return; 
+            if (!id){
+                navigate("/applications");
+                return;
+            }
             const response = await getApplication(id);
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
@@ -38,8 +40,11 @@ function ApplicationDetails() {
                 setLoading(false)
                 getUser(response?.data?.userId)
                 handleStage(response?.data?.reviewProcess);
-            }
-        } catch (error: any) {}
+            }else
+                navigate("/applications");
+        } catch (error: any) {
+                navigate("/applications");
+        }
     }
 
     const getInterview = async(applicationId: string)=> {

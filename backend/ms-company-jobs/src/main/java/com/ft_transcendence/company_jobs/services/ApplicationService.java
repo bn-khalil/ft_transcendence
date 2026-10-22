@@ -16,7 +16,7 @@ public interface ApplicationService {
     ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, ApplicationStatus category, Pageable pageable);
     ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable);
     ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume);
-    ApplicationDto getApplicationById(UUID applicationId);
+    ApplicationsInterviewDto getApplicationById(UUID applicationId);
     ApplicationDto editOffer(UUID applicationId, ApplicationDto applicationDto);
     AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId);
     String getResumePathForApplication(UUID applicationId);
