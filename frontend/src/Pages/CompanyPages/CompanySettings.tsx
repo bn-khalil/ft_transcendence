@@ -76,7 +76,7 @@ function CompanySettings() {
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
         {activeTab === 'Overview' ? (
-          <CompanyDetailsForm companyId={company?.id} onLogout={handleLogout} saving={saving} />
+          <CompanyDetailsForm companyId={company?.id} logoBesideUpload onLogout={handleLogout} saving={saving} />
         ) : (
           <SocialLinksForm onLogout={handleLogout} saving={saving} />
         )}
