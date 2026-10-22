@@ -30,6 +30,7 @@ type DatePart = 'day' | 'month' | 'year';
 
 export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesideUpload = false, onLogout, saving = false }: CompanyDetailsFormProps) {
   const {
+    clearErrors,
     control,
     getValues,
     formState: { errors },
@@ -49,12 +50,20 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesi
 
   const updateFoundedDate = (part: DatePart, value: string) => {
     const next = { year, month: month === '00' ? '' : month, day: day === '00' ? '' : day, [part]: value };
-    let date = '';
-    if (next.year || next.month || next.day) {
-      const monthValue = next.month ? next.month.padStart(2, '0') : '';
-      const dayValue = next.day ? next.day.padStart(2, '0') : '';
-      date = `${next.year}-${monthValue}-${dayValue}`;
+    const isEmpty = !next.year && !next.month && !next.day;
+
+    if (isEmpty) {
+      setValue('foundedDate', '', {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      clearErrors('foundedDate');
+      return;
     }
+
+    const monthValue = next.month ? next.month.padStart(2, '0') : '';
+    const dayValue = next.day ? next.day.padStart(2, '0') : '';
+    const date = `${next.year}-${monthValue}-${dayValue}`;
 
     setValue('foundedDate', date, {
       shouldDirty: true,
@@ -219,20 +228,6 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesi
                     }}
                   />
                 </label>
-                {photoUrls[index] && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={`Remove workplace photo ${index + 1}`}
-                    onClick={() => {
-                      changePhoto(index, '');
-                      setUploadError(uploadErrorKey);
-                    }}
-                    className="mt-2 text-sm font-semibold text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    Remove photo
-                  </button>
-                )}
                 {(errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]) && (
                   <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]}</p>
                 )}
