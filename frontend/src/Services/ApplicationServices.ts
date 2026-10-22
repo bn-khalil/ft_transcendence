@@ -85,3 +85,24 @@ export const getResume = async(applicationId: string) => {
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+export const getFullApplicationDetails = async(applicationId: string) => {
+    try {
+        const response = await apiClient.get(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
+export const deleteApplication = async(applicationId: string) => {
+    try {
+        const response = await apiClient.delete(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+

@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.InterviewDto;
+import com.ft_transcendence.company_jobs.repositories.InterviewRepository;
 import com.ft_transcendence.company_jobs.services.InterviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class InterviewController {
 
     private final InterviewService interviewService;
+    private final InterviewRepository interviewRepository;
 
     @GetMapping("/interview/{applicationId}")
     ResponseEntity<InterviewDto> getInterview(
@@ -46,4 +48,16 @@ public class InterviewController {
                 .status(HttpStatus.CREATED)
                 .body(this.interviewService.editInterview(interviewId, interviewDto));
     }
+
+        @DeleteMapping("/interview/{interviewId}")
+    ResponseEntity<InterviewDto> deleteInterview(
+            @PathVariable UUID interviewId
+    ){
+        this.interviewRepository.deleteById(interviewId);
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .build();
+    }
+
+
 }

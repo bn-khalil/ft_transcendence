@@ -124,7 +124,10 @@ export interface Application {
   isRejected: boolean,
   isHired: boolean,
   companyId: string,
-  createdAt?: Date
+  createdAt?: Date,
+  interviewDto?: InterviewDto,
+  CompanyName?: string,
+  CompanyPhoto?: string,
 }
 
 export interface ApplicationsList {
@@ -135,7 +138,7 @@ export interface ApplicationsList {
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   offerId :String,
   companyId :String,
-  applicationI :String
+  applicationId :String
 }
 
 export interface ApplicationsCompany {

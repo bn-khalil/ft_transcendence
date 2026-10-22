@@ -17,20 +17,20 @@ export const formatLabel = (value?: string): string => {
     .join(' ');
 };
 
-const getStatusStyle = (status: ApplicationsList['status']) => {
+export const getStatusStyle = (status: ApplicationsList['status']) => {
   switch (status) {
     case 'IN_REVIEW':
-      return 'border-amber-400 text-amber-600 bg-amber-50';
+      return 'text-amber-600 bg-amber-50';
     case 'SHORTLISTED':
-      return 'border-global text-global bg-global/10';
+      return 'text-global bg-global/10';
     case 'REJECTED':
-      return 'border-red-400 text-red-600 bg-red-50';
+      return 'text-red-600 bg-red-50';
     case 'HIRED':
-      return 'border-green-400 text-green-600 bg-green-50';
+      return 'text-green-600 bg-green-50';
     case 'INTERVIEW':
-      return 'border-sky-400 text-sky-600 bg-sky-50';
+      return 'text-sky-600 bg-sky-50';
     default:
-      return 'border-gray-200 text-gray-600 bg-gray-50';
+      return 'text-gray-600 bg-gray-50';
   }
 };
 
@@ -127,7 +127,7 @@ function CompanyApplicationPage() {
                     </span>
                   </div>
                   <span
-                    className={`px-4 py-2 rounded-full border text-xs font-bold opacity-80 ${getStatusStyle(
+                    className={`px-4 py-2 rounded-full text-xs font-bold opacity-80 ${getStatusStyle(
                       applicant.status
                     )}`}
                   >
@@ -135,7 +135,7 @@ function CompanyApplicationPage() {
                   </span>
                   <Link
                     to={`/company/application/${applicant.applicationId}/details`}
-                    className="px-4 py-2 border rounded-md border-global/30 text-global bg-global/10 font-semibold hover:bg-global hover:text-white transition-color transition-all"
+                    className="px-4 py-2 rounded-md text-global bg-global/10 font-semibold"
                   >
                     See Application
                   </Link>

@@ -19,3 +19,12 @@ export const getInterviewWithApplicationId = async(applicationId: string) => {
         throw error.response?.data || "Internal Server Error"
     }
 }
+
+export const deleteInterview = async(interviewId: string) => {
+    try {
+        const response = await apiClient.delete(`/interview/${interviewId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
