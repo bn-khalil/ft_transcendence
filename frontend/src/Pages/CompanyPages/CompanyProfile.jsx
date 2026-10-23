@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import { Settings, Flame, Users, Factory } from 'lucide-react';
 import { defaultWorkplacePhoto, showDefaultWorkplacePhoto } from './companyForm';
