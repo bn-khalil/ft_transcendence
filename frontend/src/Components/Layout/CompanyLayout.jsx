@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import type { CompanyData } from '../../Pages/Compnay_Pages/company-settings/types';
 import TopBarCompany from './TopBarCompany';
 import CompanySideBar from './CompanySideBar';
 import { isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
@@ -9,7 +8,7 @@ import useUserStore from '../../Pages/AuthPages/store';
 
 function CompanyLayout() {
   const [loading, setLoading] = useState(true);
-  const [company, setCompany] = useState<CompanyData | null>(null);
+  const [company, setCompany] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
