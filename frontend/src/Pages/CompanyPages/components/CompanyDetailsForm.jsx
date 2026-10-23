@@ -10,7 +10,6 @@ import {
   INDUSTRY_OPTIONS,
   MONTH_OPTIONS,
   YEAR_OPTIONS,
-  type CompanyProfileValues,
 } from '../companyForm';
 import { SelectField, TextField, SectionHeader } from './FormFields';
 import { uploadCompanyImage } from '../../../network/lib/company';
@@ -18,17 +17,7 @@ import { uploadCompanyImage } from '../../../network/lib/company';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
-type CompanyDetailsFormProps = {
-  companyId?: string;
-  hideSaveButton?: boolean;
-  logoBesideUpload?: boolean;
-  onLogout?: () => void;
-  saving?: boolean;
-};
-
-type DatePart = 'day' | 'month' | 'year';
-
-export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesideUpload = false, onLogout, saving = false }: CompanyDetailsFormProps) {
+export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesideUpload = false, onLogout, saving = false }) {
   const {
     clearErrors,
     control,
@@ -36,19 +25,19 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesi
     formState: { errors },
     register,
     setValue,
-  } = useFormContext<CompanyProfileValues>();
-  const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
+  } = useFormContext();
+  const [uploadErrors, setUploadErrors] = useState({});
 
   const logoUrl = useWatch({ control, name: 'logoUrl' });
   const photoUrls = useWatch({ control, name: 'photoUrls' }) ?? [];
   const foundedDate = useWatch({ control, name: 'foundedDate' });
   const [year = '', month = '', day = ''] = (foundedDate || '--').split('-');
 
-  const setUploadError = (field: string, message = '') => {
+  const setUploadError = (field, message = '') => {
     setUploadErrors((current) => ({ ...current, [field]: message }));
   };
 
-  const updateFoundedDate = (part: DatePart, value: string) => {
+  const updateFoundedDate = (part, value) => {
     const next = { year, month: month === '00' ? '' : month, day: day === '00' ? '' : day, [part]: value };
     const isEmpty = !next.year && !next.month && !next.day;
 
@@ -71,7 +60,7 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesi
     });
   };
 
-  const uploadImage = async (file: File, errorField: string, onUpload: (url: string) => void) => {
+  const uploadImage = async (file, errorField, onUpload) => {
     setUploadError(errorField);
 
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
@@ -97,7 +86,7 @@ export function CompanyDetailsForm({ companyId, hideSaveButton = false, logoBesi
     }
   };
 
-  const changePhoto = (index: number, url: string) => {
+  const changePhoto = (index, url) => {
     const photos = [...getValues('photoUrls')];
     photos[index] = url;
     setValue('photoUrls', photos, {
