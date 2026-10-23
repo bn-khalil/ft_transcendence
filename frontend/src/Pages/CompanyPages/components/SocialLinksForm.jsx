@@ -1,23 +1,17 @@
 import { useFormContext, useWatch } from 'react-hook-form';
-import { SOCIAL_PLATFORMS, type CompanyProfileValues } from '../companyForm';
+import { SOCIAL_PLATFORMS } from '../companyForm';
 import { TextField, SectionHeader } from './FormFields';
 
-type SocialLinksFormProps = {
-  hideSaveButton?: boolean;
-  onLogout?: () => void;
-  saving?: boolean;
-};
-
-export function SocialLinksForm({ hideSaveButton = false, onLogout, saving = false }: SocialLinksFormProps) {
+export function SocialLinksForm({ hideSaveButton = false, onLogout, saving = false }) {
   const {
     control,
     getValues,
     formState: { errors },
     setValue,
-  } = useFormContext<CompanyProfileValues>();
+  } = useFormContext();
   const socialLinks = useWatch({ control, name: 'socialLinks' }) ?? [];
 
-  const updateLink = (index: number, value: string) => {
+  const updateLink = (index, value) => {
     const links = [...getValues('socialLinks')];
     links[index] = value;
     setValue('socialLinks', links, {
