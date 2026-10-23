@@ -4,12 +4,10 @@ import { useForm } from 'react-hook-form';
 import {
   companySchema,
   createCompanyProfileValues,
-  type CompanyProfileValues,
-  type CompanyProfileSource,
 } from './companyForm';
 
-export function useCompanyForm(company: CompanyProfileSource | null | undefined) {
-  const form = useForm<CompanyProfileValues>({
+export function useCompanyForm(company) {
+  const form = useForm({
     defaultValues: createCompanyProfileValues(company ?? {}),
     mode: 'onBlur',
     resolver: zodResolver(companySchema),
