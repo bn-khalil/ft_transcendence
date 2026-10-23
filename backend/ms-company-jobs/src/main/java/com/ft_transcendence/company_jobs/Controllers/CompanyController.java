@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.*;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import jakarta.validation.Valid;
@@ -10,7 +11,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -36,26 +36,27 @@ public class CompanyController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CompanyResponseDto> getCompany(@PathVariable UUID id) {
+    public CompanyResponseDto getCompany(@PathVariable UUID id) {
         Company company = companyService.getCompanyById(id);
-        if (company == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(CompanyMapper.toDto(company));
-    }
 
-    @PutMapping("/{id}")
-    public CompanyResponseDto updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto dto) {
-        Company company = companyService.updateCompanyProfile(id, dto);
+        if (company == null) {
+            throw new NotFoundException("Company not found");
+        }
         return CompanyMapper.toDto(company);
     }
+    @PutMapping("/{id}")
+    public CompanyResponseDto updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto dto) {
+        return CompanyMapper.toDto(companyService.updateCompanyProfile(id, dto));
+    }
+
 
     @PostMapping("/{id}/upload-image")
-    public Map<String, String> uploadImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+    public ImageUploadResponseDto uploadImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+
         String filename = companyService.uploadImage(id, file);
-        String url = ServletUriComponentsBuilder
-                .fromCurrentRequest().path("/{filename}").buildAndExpand(filename).toUriString();
-        return Map.of("url", url);
+        String url = ServletUriComponentsBuilder.fromCurrentRequest().path("/{filename}").buildAndExpand(filename).toUriString();
+
+        return new ImageUploadResponseDto(url);
     }
 
     @GetMapping("/{id}/upload-image/{filename}")
