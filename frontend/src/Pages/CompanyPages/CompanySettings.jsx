@@ -1,29 +1,21 @@
 import useUserStore from '../AuthPages/store';
 import { useState } from 'react';
-import { FormProvider, type FieldErrors } from 'react-hook-form';
+import { FormProvider } from 'react-hook-form';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { updateCompanyProfile } from '../../network/lib/company';
-import { type CompanyProfileValues, type CompanyProfileSource } from './companyForm';
 import CompanyDetailsForm from './components/CompanyDetailsForm';
 import { SocialLinksForm } from './components/SocialLinksForm';
 import { useCompanyForm } from './useCompanyForm';
 
-type CompanyLayoutContext = {
-  company: CompanyProfileSource | null;
-  setCompany: (company: CompanyProfileSource) => void;
-};
-
-type SettingsTab = 'Overview' | 'Social Links';
-
 function CompanySettings() {
   const navigate = useNavigate();
-  const { company, setCompany } = useOutletContext<CompanyLayoutContext>();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('Overview');
+  const { company, setCompany } = useOutletContext();
+  const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
   const form = useCompanyForm(company);
 
-  const saveProfile = async (values: CompanyProfileValues) => {
+  const saveProfile = async (values) => {
     if (!company?.id) {
       setSaveError('Could not find your company profile. Please refresh and try again.');
       return;
@@ -43,7 +35,7 @@ function CompanySettings() {
     }
   };
 
-  const showInvalidSection = (errors: FieldErrors<CompanyProfileValues>) => {
+  const showInvalidSection = (errors) => {
     if (errors.socialLinks) {
       setActiveTab('Social Links');
     } else {
@@ -61,7 +53,7 @@ function CompanySettings() {
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className="max-w-5xl px-7 py-9">
         <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
-          {(['Overview', 'Social Links'] as const).map((tab) => (
+          {['Overview', 'Social Links'].map((tab) => (
             <button
               key={tab}
               type="button"
