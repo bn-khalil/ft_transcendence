@@ -3,7 +3,6 @@ import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { getCompanyProfile, updateCompanyProfile } from '../../network/lib/company';
 import useUserStore from '../AuthPages/store';
-import { type CompanyProfileValues, type CompanyProfileSource } from './companyForm';
 import CompanyDetailsForm from './components/CompanyDetailsForm';
 import { SocialLinksForm } from './components/SocialLinksForm';
 import { useCompanyForm } from './useCompanyForm';
@@ -11,7 +10,7 @@ import { useCompanyForm } from './useCompanyForm';
 function CompanyOnboarding() {
   const navigate = useNavigate();
   const setUserValue = useUserStore((state) => state.setUserValue);
-  const [company, setCompany] = useState<CompanyProfileSource | null>(null);
+  const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -24,7 +23,7 @@ function CompanyOnboarding() {
       .finally(() => setLoading(false));
   }, []);
 
-  const completeProfile = async (values: CompanyProfileValues) => {
+  const completeProfile = async (values) => {
     if (!company?.id) {
       setSaveError('Could not find your company profile. Please refresh and try again.');
       return;
