@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { BarChart, Card } from '@tremor/react';
