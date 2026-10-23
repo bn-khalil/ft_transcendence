@@ -11,7 +11,7 @@ import ProfileSettings from '../Pages/AuthPages/ProfileSettings.tsx';
 import LoginSettings from '../Pages/AuthPages/LoginSettings.tsx';
 import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.tsx';
 import UserLayout from '../Components/Layout/UserLayout.tsx';
-import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
+import CompanyLayout from '../Components/Layout/CompanyLayout.jsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
 import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
 import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx';
@@ -23,10 +23,10 @@ import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
-import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.tsx';
-import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.tsx';
-import CompanySettings from '../Pages/CompanyPages/CompanySettings.tsx';
-import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.tsx';
+import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.jsx';
+import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.jsx';
+import CompanySettings from '../Pages/CompanyPages/CompanySettings.jsx';
+import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 
 
