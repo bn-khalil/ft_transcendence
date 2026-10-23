@@ -1,10 +1,9 @@
 import { z } from 'zod';
-import type { SyntheticEvent } from 'react';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
 
 export { defaultWorkplacePhoto };
 
-export function showDefaultWorkplacePhoto(event: SyntheticEvent<HTMLImageElement>) {
+export function showDefaultWorkplacePhoto(event) {
   if (event.currentTarget.getAttribute('src') !== defaultWorkplacePhoto) {
     event.currentTarget.src = defaultWorkplacePhoto;
   }
@@ -65,9 +64,9 @@ export const SOCIAL_PLATFORMS = [
   { key: 'youtube', label: 'YouTube', placeholder: 'https://www.youtube.com/@company/', index: 4 },
 ];
 
-const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
+const requiredText = (label) => z.string().trim().min(1, `${label} is required`);
 
-const httpsUrl = (label: string) => requiredText(label)
+const httpsUrl = (label) => requiredText(label)
   .url(`${label} must be a valid URL`)
   .refine((value) => value.startsWith('https://'), `${label} must start with https://`);
   
@@ -98,11 +97,7 @@ export const companySchema = z.object({
   socialLinks: z.array(z.union([httpsUrl('Social link'), z.literal('')])).max(5, 'At most five social links are allowed'),
 });
 
-export type CompanyProfileValues = z.infer<typeof companySchema>;
-
-export type CompanyProfileSource = Partial<CompanyProfileValues> & { id?: string };
-
-export function createCompanyProfileValues(company: CompanyProfileSource = {}): CompanyProfileValues {
+export function createCompanyProfileValues(company = {}) {
   return {
     name: company.name ?? '',
     url: company.url ?? '',
@@ -116,7 +111,7 @@ export function createCompanyProfileValues(company: CompanyProfileSource = {}): 
   };
 }
 
-export function isCompanyProfileComplete(company: CompanyProfileSource | null | undefined) {
+export function isCompanyProfileComplete(company) {
   return companySchema.shape.name.safeParse(company?.name).success
     && companySchema.shape.logoUrl.safeParse(company?.logoUrl).success;
 }
