@@ -1,42 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import TopBarCompany from './TopBarCompany';
 import CompanySideBar from './CompanySideBar';
-import { isCompanyProfileComplete } from '../../Pages/Compnay_Pages/company-settings/constants';
-import { getCompanyProfile } from '../../network/lib/company';
-import useUserStore from '../../Pages/AuthPages/store';
 
 function CompanyLayout() {
-  const [loading, setLoading] = useState(true);
-  const [company, setCompany] = useState(null);
-  const [loadError, setLoadError] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-
-useEffect(() => {
-  getCompanyProfile()
-    .then((res) => {
-      const data = res?.data;
-      setCompany(data);
-      if (data?.isComplete || isCompanyProfileComplete(data)) {
-        useUserStore.getState().setUserValue('isComplete', true);
-      }
-    })
-    .catch(() => setLoadError(true))
-    .finally(() => setLoading(false));
-}, []);
-
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#FF8C42]" />
-      </div>
-    );
-  }
-
-  if (loadError || !company) {
-    return <div role="alert" className="p-6">Could not load your company profile. <button onClick={() => window.location.reload()}>Try again</button></div>;
-  }
 
   return (
     <div className="text-gray-500 h-screen overflow-hidden text-sm font-sans flex">
@@ -47,7 +15,7 @@ useEffect(() => {
 
         <TopBarCompany onToggle={() => setIsOpen(!isOpen)} />
         <div className="flex-1 w-full overflow-y-auto">
-          <Outlet context={{ company, setCompany }} />
+          <Outlet />
         </div>
       </main>
     </div>
