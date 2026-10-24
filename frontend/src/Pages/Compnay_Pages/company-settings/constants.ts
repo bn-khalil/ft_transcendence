@@ -1,1 +1,1 @@
-export * from '../../CompanyPages/companyForm';
+export * from '../../CompanyPages/CompanySettings';
