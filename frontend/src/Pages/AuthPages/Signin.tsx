@@ -12,7 +12,7 @@ import { BACK_URL } from "./global";
 
 const schema = z.object({
 	email: z.string().email("Invalid email"),
-	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 cahr"),
+	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
 });
 
 export default function Signin() {
