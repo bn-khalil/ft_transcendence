@@ -3,7 +3,7 @@ import type { Application, InterviewDto, Offer, UserObject } from "../../Service
 import { useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
-import { ArrowLeft, Mail, MessageSquareText, Smartphone } from "lucide-react";
+import { ArrowLeft, CircleUser, Mail, MessageSquareText, Smartphone, User, UserCircle } from "lucide-react";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
@@ -98,6 +98,8 @@ function ApplicationDetails() {
         }
     }
 
+    console.log(user)
+
   return (
     <div className='p-8 h-[93vh] w-full grid grid-rows-15'>
         <div className=" row-span-1 flex items-center justify-between gap-4 mb-6">
@@ -110,11 +112,17 @@ function ApplicationDetails() {
         <div className="grid row-span-14 grid-cols-1  w-full h-full lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-4 xl:col-span-3.5 border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
-                        <img
-                        src={user?.image}
-                        alt="Jerome Bell"
-                        className="w-16 h-16 rounded-full object-cover shrink-0"
-                        />
+                    {
+                        user?.image ? (
+                            <img
+                            src={ `https://localhost/public/d` + user?.image}
+                            className="w-16 h-16 rounded-full object-cover"
+                            />
+                        ):(
+                            <CircleUser className="w-16 h-16 text-gray-300"/>
+                        )
+                    }
+   
                     <div>
                     <h2 className="text-lg font-bold text-slate-900 tracking-wider capitalize">
                         {user ? `${user.firstname} ${user.lastname}` : ''}
