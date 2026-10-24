@@ -1,6 +1,5 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
