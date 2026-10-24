@@ -15,20 +15,6 @@ function CreateOfferPage() {
     const navigate = useNavigate();
     const [currentStep, setCurrentStep] = useState<number>(1);
     const [offer, setOffer] = useState<CreateOffer>();
-    // const [offer, setOffer] = useState<CreateOffer>({
-    //     offerTitle: "",
-    //     offerBio: "",
-    //     jobType: "",
-    //     offerCityName: "",
-    //     offerEndsAt: new Date(),
-    //     offerCategories: [],
-    //     offerAdditions: [],
-    //     latitude: 0.00,
-    //     longitude: 0.00,
-    //     offerResponsibilities: [],
-    //     offerRequirements: [],
-    //     companyId: "",
-    // });
     const [errors, setErrors] = useState<BasicInfoErrors>({});
     const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
     const [lon, setLon] = useState<number>(0);
@@ -63,19 +49,24 @@ function CreateOfferPage() {
     };
 
     const validateOfferDetails = (): boolean => {
-        const result = offerDetailSchema.safeParse(offer);
+        const result = offerDetailSchema.safeParse({
+            offerBio: offer?.offerBio ?? "",
+            offerResponsibilities: offer?.offerResponsibilities ?? [],
+            offerRequirements: offer?.offerRequirements ?? [],
+        });
+
         if (!result.success) {
             const formatted = result.error.flatten().fieldErrors;
             setErrorsDetails({
-              offerBio: formatted.offerBio?.[0],
-              offerResponsibilities: formatted.offerResponsibilities?.[0],
-              offerRequirements: formatted.offerRequirements?.[0],
+                offerBio: formatted.offerBio?.[0],
+                offerResponsibilities: formatted.offerResponsibilities?.[0],
+                offerRequirements: formatted.offerRequirements?.[0],
             });
             return false;
         }
 
         setErrorsDetails({});
-            return true;
+        return true;
     };
 
     const checkLocation = async (cityName: string): Promise<boolean> => {

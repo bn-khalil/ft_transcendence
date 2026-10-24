@@ -6,7 +6,6 @@ import { DatePicker } from '../../Components/Common/DatePicker';
 import { format } from 'date-fns';
 import Checkbox from '../../Components/Common/Checkbox';
 import { formatLabel } from './ListOffersSection';
-import { basicInfoSchema } from '../../Services/Schemas';
 
 
 function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
