@@ -1,45 +1,34 @@
 import { ArrowLeft, ChevronLeft } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
-import Backdrop from '@mui/material/Backdrop';
-import type { BasicInfoErrors, CreateOffer, MessageProps, Offer, OfferDtailErrors } from '../../Services/Types';
+import type { BasicInfoErrors, CreateOffer, OfferDtailErrors } from '../../Services/Types';
 import BasicInfo from '../../Sections/OfferSections/BasicInfo';
 import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
-import {
-  fromAddress,
-  setKey
-} from "react-geocode";
 import { HttpStatusCode } from 'axios';
 import { createOffer } from '../../Services/OfferServices';
-import Message from '../../Components/Common/Message';
 import { useMessage } from '../../context/MessageContext';
 import useDataStore from '../AuthPages/store';
-import * as z from 'zod';
-
-const basicInfoSchema = z.object({
-  offerTitle: z.string().trim().min(1, 'Job title is required'),
-  offerCityName: z.string().trim().min(1, 'Job city is required'),
-  jobType: z.string().trim().min(1, 'Please select a job type'),
-  offerCategories: z.array(z.string()).min(1, 'Please select at least one category'),
-});
-
-const offerDetailSchema = z.object({
-  offerBio: z.string().trim().min(1, 'Job description is required'),
-  offerResponsibilities: z.array(z.string()).refine(
-    (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
-    'Please provide at least one responsibilities'
-  ),
-  offerRequirements: z.array(z.string()).refine(
-    (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
-    'Please provide at least one requirement'
-  ),
-});
+import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
 
 function CreateOfferPage() {
     const navigate = useNavigate();
     const [currentStep, setCurrentStep] = useState<number>(1);
     const [offer, setOffer] = useState<CreateOffer>();
+    // const [offer, setOffer] = useState<CreateOffer>({
+    //     offerTitle: "",
+    //     offerBio: "",
+    //     jobType: "",
+    //     offerCityName: "",
+    //     offerEndsAt: new Date(),
+    //     offerCategories: [],
+    //     offerAdditions: [],
+    //     latitude: 0.00,
+    //     longitude: 0.00,
+    //     offerResponsibilities: [],
+    //     offerRequirements: [],
+    //     companyId: "",
+    // });
     const [errors, setErrors] = useState<BasicInfoErrors>({});
     const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
     const [lon, setLon] = useState<number>(0);
@@ -47,16 +36,16 @@ function CreateOfferPage() {
     const {showMessage} = useMessage();
     const company = useDataStore(state=>state.user)
 
-
     const validateBasicInfo = (): boolean => {
-        const result = basicInfoSchema.safeParse(offer);
+          const result = basicInfoSchema.safeParse({
+            offerTitle: offer?.offerTitle ?? "",
+            offerCityName: offer?.offerCityName ?? "",
+            jobType: offer?.jobType ?? "",
+            offerCategories: offer?.offerCategories ?? [],
+          });
 
         if (!result.success) {
-            // 1. Zod turns its errors into a simple key-value object:
-            // { offerTitle: ["Job title is required"], offerCityName: ["Job city is required"] }
             const formatted = result.error.flatten().fieldErrors;
-
-            // 2. Pick the first message for each field
             setErrors({
                 offerTitle: formatted.offerTitle?.[0],
                 offerCityName: formatted.offerCityName?.[0],
@@ -75,14 +64,12 @@ function CreateOfferPage() {
 
     const validateOfferDetails = (): boolean => {
         const result = offerDetailSchema.safeParse(offer);
-
         if (!result.success) {
             const formatted = result.error.flatten().fieldErrors;
-
             setErrorsDetails({
-            offerBio: formatted.offerBio?.[0],
-            offerResponsibilities: formatted.offerResponsibilities?.[0],
-            offerRequirements: formatted.offerRequirements?.[0],
+              offerBio: formatted.offerBio?.[0],
+              offerResponsibilities: formatted.offerResponsibilities?.[0],
+              offerRequirements: formatted.offerRequirements?.[0],
             });
             return false;
         }
@@ -92,24 +79,24 @@ function CreateOfferPage() {
     };
 
     const checkLocation = async (cityName: string): Promise<boolean> => {
-    try {
-        const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
-        );
-        const results = await res.json();
+      try {
+          const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
+          );
+          const results = await res.json();
 
-        if (!results || results.length === 0) {
-            setErrors((prev) => ({ ...prev, offerCityName: "The city name does not exist" }));
-            return false;
-        }
+          if (!results || results.length === 0) {
+              setErrors((prev) => ({ ...prev, offerCityName: "The city name does not exist" }));
+              return false;
+          }
 
-        setLat(parseFloat(results[0].lat));
-        setLon(parseFloat(results[0].lon));
-        return true;
-    } catch (error) {
-        setErrors((prev) => ({ ...prev, offerCityName: "Could not verify city location" }));
-        return false;
-    }
+          setLat(parseFloat(results[0].lat));
+          setLon(parseFloat(results[0].lon));
+          return true;
+      } catch (error) {
+          setErrors((prev) => ({ ...prev, offerCityName: "Could not verify city location" }));
+          return false;
+      }
     };
 
     const handleNext = async () => {
@@ -121,7 +108,6 @@ function CreateOfferPage() {
             const isCityValid = await checkLocation(offer?.offerCityName || "");
             if (isCityValid == true)
                 setCurrentStep(2);
-
         }
     };
 
@@ -148,7 +134,7 @@ function CreateOfferPage() {
                 longitude: 0,
                 offerResponsibilities: offer?.offerResponsibilities ?? [],
                 offerRequirements: offer?.offerRequirements ?? [],
-                companyId: company.id, // you should change in backend the from id == uuid
+                companyId: company.id,
             };
             if (!validateOfferDetails())
               return;
@@ -194,15 +180,16 @@ function CreateOfferPage() {
                 onClick={() => handleBack()}
                 className="text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1"
                 >
-                <ChevronLeft className="w-4 h-4" /> Back
+                  <ChevronLeft className="w-4 h-4" /> Back
                 </button>
+
                 <button
                     onClick={(e) => handleCrateNewOffer(e)}
                     type="submit"
                     className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
                 >
-                Submit
-            </button>
+                  Submit
+                </button>
             </>
           ) : (
             <button
@@ -215,8 +202,6 @@ function CreateOfferPage() {
           )}
         </div>
       </div>
-      
-
     </div>
   )
 }
