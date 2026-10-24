@@ -1,4 +1,4 @@
-package com.ft_transcendence.company_jobs.services.Impl;
+   package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
@@ -15,10 +15,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.awt.image.BufferedImage;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
@@ -57,7 +55,6 @@ public class CompanyServiceImpl implements CompanyService {
         company.setIndustry("");
         company.setPhotoUrls(new ArrayList<>());
         company.setSocialLinks(new ArrayList<>());
-        company.setComplete(false);
         return companyRepository.save(company);
     }
 
@@ -88,23 +85,24 @@ public class CompanyServiceImpl implements CompanyService {
         if (file.getSize() > 5 * 1024 * 1024) {
             throw new IllegalArgumentException("Image must be 5 MB or smaller");
         }
-        if (!List.of("image/jpeg", "image/png").contains(file.getContentType())) {
+        String contentType = file.getContentType();
+        if (!"image/jpeg".equals(contentType) && !"image/png".equals(contentType)) {
             throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
         }
         try {
-            BufferedImage image = ImageIO.read(file.getInputStream());
-            if (image == null) {
+            if (ImageIO.read(file.getInputStream()) == null) {
                 throw new IllegalArgumentException("Uploaded file is not a valid image");
             }
-            String extension = "image/png".equals(file.getContentType()) ? ".png" : ".jpg";
-            String objectKey = "company-images/" + companyId + "/" + UUID.randomUUID() + extension;
+            String extension = "image/png".equals(contentType) ? ".png" : ".jpg";
+            String filename = UUID.randomUUID() + extension;
+            String objectKey = "company-images/" + companyId + "/" + filename;
 
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucketName).object(objectKey)
                     .stream(file.getInputStream(), file.getSize(), -1L)
-                    .contentType(file.getContentType()).build());
+                    .contentType(contentType).build());
 
-            return objectKey.substring(objectKey.lastIndexOf('/') + 1);
+            return filename;
         } catch (Exception e) {
             throw new RuntimeException("Upload failed: " + e.getMessage());
         }
@@ -113,8 +111,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company getCurrentCompany(UUID ownerId) {
         if (ownerId != null) {
-            return companyRepository.findFirstByOwnerId(ownerId)
-                    .orElseGet(() -> initializeCompany(ownerId));
+            return initializeCompany(ownerId);
         }
 
         return null;
@@ -130,8 +127,7 @@ public class CompanyServiceImpl implements CompanyService {
                 .bucket(bucketName).object(objectKey).build())) {
             return stream.readAllBytes();
         } catch (Exception e) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.NOT_FOUND, "Image not found", e);
+            throw new NotFoundException("Image not found");
         }
     }
 }
