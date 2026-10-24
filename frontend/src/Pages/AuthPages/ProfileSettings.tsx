@@ -9,10 +9,10 @@ import { BACK_URL } from "./global";
 
 
 const schema = z.object({
-	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 cahr"),
-	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 cahr"),
-	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 cahr"),
-	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 cahr"),
+	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
 	gender: z.enum(["male", "female"]),
 	date: z.string().date(),
 	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number"),
