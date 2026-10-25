@@ -1,14 +1,12 @@
 import { useCompany } from './CompanyProvider';
 import { useNavigate } from 'react-router-dom';
 import { Settings, Flame, Users, Factory } from 'lucide-react';
-import { defaultWorkplacePhoto, showDefaultWorkplacePhoto } from './CompanySettings';
+import { DEFAULT_LOGO, defaultWorkplacePhoto, showDefaultWorkplacePhoto } from './SharedCompanyForm';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 
 export default function CompanyProfile() {
   const navigate = useNavigate();
   const { company } = useCompany();
-
-  if (!company) return null;
 
   const photos = Array.from({ length: 3 }, (_, index) =>
     company.photoUrls?.[index]?.trim() || defaultWorkplacePhoto
@@ -29,7 +27,7 @@ export default function CompanyProfile() {
         <div className="flex flex-col md:flex-row justify-between items-start gap-6">
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 w-full">
             <div className="w-24 h-24 sm:w-28 sm:h-28 bg-[#E8F3F1] border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
-              <img src={company.logoUrl} alt={company.name} className="w-full h-full object-cover" />
+              <img src={company.logoUrl || DEFAULT_LOGO} onError={showDefaultWorkplacePhoto} alt={company.name} className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col justify-center w-full">
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a2e]">{company.name}</h1>
