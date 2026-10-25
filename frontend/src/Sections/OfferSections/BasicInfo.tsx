@@ -1,24 +1,16 @@
-
-
 import  { useState } from 'react'
 import type { BasicIntoProps, CreateOffer } from '../../Services/Types'
 
-import CheckBoxJob from '../../Components/Common/CheckBoxJob'
-import { listCategories } from '../../constants/Filters'
+import { jobTypes, listCategories } from '../../constants/Filters'
 import { DatePicker } from '../../Components/Common/DatePicker';
 import { format } from 'date-fns';
+import Checkbox from '../../Components/Common/Checkbox';
+import { formatLabel } from './ListOffersSection';
 
 
 function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
 
-    const jobTypesLabel = [
-        { label: 'Full-Time', value: 'FULL_TIME' },
-        { label: 'Part-Time', value: 'PART_TIME' },
-        { label: 'Remote', value: 'REMOTE' },
-        { label: 'Internship', value: 'INTERNSHIP' },
-    ];
     const [categories, setCategories] = useState<string[]>([]);
-    
 
     const handleJobTypeCheck = (jobType: string) => {
         setOffer((prev: CreateOffer) => ({
@@ -125,14 +117,15 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                         
                         <div className="space-y-2 pt-1">
                             <div className={`space-y-4 ${errors?.jobType ? 'p-2 rounded-xs' : ''}`}>
-                                {jobTypesLabel.map((type) => (
-                                    <CheckBoxJob
-                                        key={type.value}
-                                        checked={offer?.jobType === type.value}
-                                        onChange={() => handleJobTypeCheck(type.value)}
+                                {jobTypes.map((type) => (
+                                    <Checkbox
+                                        key={type}
+                                        checked={offer?.jobType === type}
+                                        onChange={handleJobTypeCheck}
+                                        word={type}
                                     >
-                                        {type.label}
-                                    </CheckBoxJob>
+                                        {formatLabel(type)}
+                                    </Checkbox>
                                 ))}
                             </div>
                             {errors?.jobType && (
@@ -154,13 +147,14 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             </label>
                             <div className={`space-y-4 pt-1 ${errors?.offerCategories ? 'p-2 rounded-xs' : ''}`}>
                                 {listCategories.map((category) => (
-                                    <CheckBoxJob
+                                    <Checkbox
                                         checked={offer?.offerCategories?.includes(category)}
                                         onChange={handleCategoryChange}
                                         key={category}
+                                        word={category}
                                     >
-                                        {category}
-                                    </CheckBoxJob>
+                                        {formatLabel(category)}
+                                    </Checkbox>
                                 ))}
                             </div>
                             {errors?.offerCategories && (

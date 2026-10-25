@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 function CheckBoxJob({children, checked = false, onChange}:{children:ReactNode, checked?:boolean, onChange:any}) {
   
