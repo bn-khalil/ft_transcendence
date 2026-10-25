@@ -1,19 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { z } from 'zod';
 import useUserStore from '../AuthPages/store';
 import { getCompanyProfile } from '../../network/lib/company';
-
-export const companyRequiredFields = z.object({
-  name: z.string().trim()
-    .min(3, 'Company name must be at least 3 characters')
-    .max(20, 'Company name must be at most 20 characters'),
-  logoUrl: z.string().trim().min(1, 'Company logo is required'),
-});
-
-export function isCompanyProfileComplete(company) {
-  return companyRequiredFields.safeParse(company).success;
-}
 
 const CompanyContext = createContext(null);
 
@@ -24,7 +12,7 @@ export function useCompany() {
 export function CompanyProvider() {
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -32,12 +20,10 @@ export function CompanyProvider() {
       .then(({ data }) => {
         if (!active) return;
         setCompany(data);
-        if (data.isComplete || isCompanyProfileComplete(data)) {
-          useUserStore.getState().setUserValue('isComplete', true);
-        }
+        useUserStore.getState().setUserValue('isComplete', data.isComplete);
       })
       .catch(() => {
-        if (active) setError('Could not load your company profile.');
+        if (active) setError(true);
       })
       .finally(() => {
         if (active) setLoading(false);
