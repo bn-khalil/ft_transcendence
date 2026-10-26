@@ -14,29 +14,34 @@ export function CompanyProvider() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    getCompanyProfile()
-      .then(({ data }) => {
-        if (!active) return;
-        setCompany(data);
-        useUserStore.getState().setUserValue('isComplete', data.isComplete);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
-  }, []);
+  async function fetchCompany() {
+    try {
+      const { data } = await getCompanyProfile();
+      setCompany(data);
+      useUserStore.getState().setUserValue('isComplete', data.isComplete);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function loadCompany() {
+    fetchCompany();
+  }
+
+  function reloadPage() {
+    window.location.reload();
+  }
+
+  useEffect(loadCompany, []);
 
   if (loading) return <div className="p-6">Loading your company profile...</div>;
-  if (error || !company) {
+  if (error) {
     return (
       <div role="alert" className="p-6">
         Could not load your company profile.
-        <button onClick={() => window.location.reload()}>Try again</button>
+        <button onClick={reloadPage}>Try again</button>
       </div>
     );
   }
