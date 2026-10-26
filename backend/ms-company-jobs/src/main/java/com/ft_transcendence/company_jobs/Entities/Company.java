@@ -36,12 +36,4 @@ public class Company extends BaseEntity {
 
     @Column(nullable = false)
     private boolean isComplete = false;
-
-    public boolean isComplete() {
-        return isComplete;
-    }
-
-    public void setComplete(boolean isComplete) {
-        this.isComplete = isComplete;
-    }
 }
