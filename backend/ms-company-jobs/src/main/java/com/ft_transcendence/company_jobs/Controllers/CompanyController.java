@@ -8,6 +8,8 @@ import com.ft_transcendence.company_jobs.services.CompanyService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +35,13 @@ public class CompanyController {
     public CompanyResponseDto getCompanyByOwner(@PathVariable UUID ownerId) {
         Company company = companyService.getCurrentCompany(ownerId);
         return CompanyMapper.toDto(company);
+    }
+
+    @GetMapping
+    public ResponsePage<CompanyResponseDto> getCompanies(
+            @PageableDefault(size = 10) Pageable pageable
+    ) {
+        return companyService.getAllCompleteCompanies(pageable);
     }
 
     @GetMapping("/{id}")
