@@ -8,15 +8,35 @@ import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCom
 
 function CompanyOnboarding() {
   const navigate = useNavigate();
-  const setUserValue = useUserStore((state) => state.setUserValue);
+
+
+  // const setUserValue = useUserStore((state) => state.setUserValue);
+
+
+  function set_value(state) {
+    return state.setUserValue;
+  }
+
+  const setUserValue = useUserStore(set_value);
+
+
+
+
   const { company, setCompany } = useCompany();
+
+
   const [saveError, setSaveError] = useState('');
+
+
   const form = useCompanyForm(company);
+
+
   const saving = form.formState.isSubmitting;
 
-  const completeProfile = async (values) => {
-    if (form.uploadLock.current) return;
 
+
+
+  async function completeProfile(values) {
     setSaveError('');
 
     try {
@@ -27,7 +47,19 @@ function CompanyOnboarding() {
     } catch {
       setSaveError('Could not save your company profile. Please try again.');
     }
-  };
+  }
+
+  function getSubmitButtonText() {
+    if (form.uploading) {
+      return 'Uploading image...';
+    }
+
+    if (saving) {
+      return 'Saving...';
+    }
+
+    return 'Complete Profile';
+  }
 
   return (
     <FormProvider {...form}>
@@ -35,11 +67,11 @@ function CompanyOnboarding() {
         <h1 className="mb-2 text-3xl font-bold">Complete Profile</h1>
         <p className="mb-6 text-gray-600">Only your company name and logo are required. You can add the other details later.</p>
         {saveError && <p role="alert" className="mb-4 text-red-600">{saveError}</p>}
-        <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} uploadLock={form.uploadLock} />
+        <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />
         <hr className="my-5 border-t border-gray-200" />
         <SocialLinksForm />
         <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-6 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60">
-          {form.uploading ? 'Uploading image...' : saving ? 'Saving...' : 'Complete Profile'}
+          {getSubmitButtonText()}
         </button>
       </form>
     </FormProvider>
