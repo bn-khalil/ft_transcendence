@@ -1,8 +1,11 @@
    package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
+import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
+import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
@@ -10,11 +13,14 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,6 +40,26 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Company getCompanyById(UUID id) {
         return companyRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(Pageable pageable) {
+        Page<Company> companies = companyRepository.findAllComplete(pageable);
+        List<CompanyResponseDto> companyDtos = new ArrayList<>();
+
+        for (Company company : companies.getContent()) {
+            companyDtos.add(CompanyMapper.toDto(company));
+        }
+
+        return new ResponsePage<>(
+                companyDtos,
+                companies.getNumber(),
+                companies.getTotalPages(),
+                companies.getTotalElements(),
+                companies.getSize(),
+                companies.hasNext(),
+                companies.hasPrevious()
+        );
     }
 
     @Override
