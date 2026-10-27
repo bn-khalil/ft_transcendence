@@ -3,17 +3,16 @@ import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useDataStore from '../../Pages/AuthPages/store';
-import { useState } from 'react';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const user = useDataStore((state) => state.user);
 
-    
+    console.log(user);
     return (
     <div
       className={`
         w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
-            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
+            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-orange-50' : 'max-lg:hidden'}`}
     >
         <div className='z-50'>
             <div className="px-3 py-6">
@@ -64,7 +63,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
         
           <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
+            src={user.image}
             alt="Jake Gyll"
             className="w-10 h-10 rounded-full object-cover border border-white"
           />
