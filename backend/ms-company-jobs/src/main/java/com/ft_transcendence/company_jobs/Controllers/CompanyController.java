@@ -1,5 +1,4 @@
 package com.ft_transcendence.company_jobs.Controllers;
-
 import com.ft_transcendence.company_jobs.Dtos.*;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
@@ -38,9 +37,7 @@ public class CompanyController {
     }
 
     @GetMapping
-    public ResponsePage<CompanyResponseDto> getCompanies(
-            @PageableDefault(size = 10) Pageable pageable
-    ) {
+    public ResponsePage<CompanyResponseDto> getCompanies(@PageableDefault(size = 10) Pageable pageable) {
         return companyService.getAllCompleteCompanies(pageable);
     }
 
@@ -71,9 +68,7 @@ public class CompanyController {
     @GetMapping("/{id}/upload-image/{filename}")
     public ResponseEntity<byte[]> getImage(@PathVariable UUID id, @PathVariable String filename) {
         byte[] image = companyService.getImage(id, filename);
-        var type = filename.endsWith(".png")
-                ? MediaType.IMAGE_PNG
-                : MediaType.IMAGE_JPEG;
+        var type = filename.endsWith(".png")? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
         return ResponseEntity.ok().contentType(type).body(image);
     }
 }
