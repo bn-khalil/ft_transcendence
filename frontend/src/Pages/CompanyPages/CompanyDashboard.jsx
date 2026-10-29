@@ -5,81 +5,43 @@ import { useCompany } from './CompanyProvider';
 import { getOffersByCompany } from '../../Services/OfferServices';
 import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 
-// const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-// const formatDate = (value) => value ? new Date(value).toLocaleDateString() : 'No date';
-
-function formatDate(value) {
-  
-  if (value != null) {
-    return new Date(value).toLocaleDateString();
-  }
-  return 'No date';
-}
-
-
-
 export default function CompanyDashboard() {
   const { company } = useCompany();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  
   const [offers, setOffers] = useState({
     content: [],
     totalItems: 0,
   });
-
-
+  
   const [applications, setApplications] = useState({
     content: [],
     totalItems: 0,
   });
-
-  // const [loading, setLoading] = useState(true);
-
-  // useEffect(() => {
-  //   const loadDashboard = async () => {
-  //     setLoading(true);
-  //     const offersResponse = await getOffersByCompany(company.id, {});
-  //     setOffers(offersResponse.data);
-  //     const applicationsResponse = await getApplicationsByCompany(company.id, {});
-  //     setApplications(applicationsResponse.data);
-  //     setLoading(false);
-  //   };
-  //   loadDashboard();
-  // }, [company.id]);
-
-  async function fetchData() {
-    const offersResponse = await getOffersByCompany(company.id, {});
-    setOffers(offersResponse.data);
-
-    const applicationsResponse = await getApplicationsByCompany(company.id, {});
-    setApplications(applicationsResponse.data);
+  
+  async function fetchOffers_Application(){
+    setLoading(true);
+    setError(false);
+    try {
+      var Offer = await getOffersByCompany(company.id, {});
+      setOffers(Offer.data);
+      var Application = await getApplicationsByCompany(company.id, {});
+      setApplications(Application.data);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function loadDashboard() {
-    fetchData();
-  }
-
-  // useEffect(
-  //   function loadDashboard() {
-  //     fetchData();
-  //   }, [company.id]
-  // );
-
-  useEffect(loadDashboard, [company.id]);
-
-  // if (loading) return <div className="p-6">Loading dashboard...</div>;
-
-  // const chartData = DAYS.map((day) => ({
-  //   day,
-  //   applicants: applications.content.filter((application) =>
-  //     application.appliedDate
-  //     && new Date(application.appliedDate).toLocaleDateString('en-US', { weekday: 'short' }) === day
-  //   ).length,
-  // }));
-
-  // let apply_date = application.appliedDate.toLocaleDateString('en-US', { weekday: 'short' });
-
+  useEffect(()=> {
+    fetchOffers_Application();
+    },[company.id]);
+  
   function getDayData(day) {
     let applicants = 0;
-
+    
     for (let index = 0; index < applications.content.length; index++) {
       const application = applications.content[index];
       const applicationDay = new Date(application.appliedDate).toLocaleDateString('en-US', { weekday: 'short' });
@@ -87,13 +49,13 @@ export default function CompanyDashboard() {
         applicants++;
       }
     }
-
+    
     return {
       day: day,
       applicants: applicants,
     };
   }
-
+  
   const chartData = [
     getDayData('Mon'),
     getDayData('Tue'),
@@ -109,9 +71,11 @@ export default function CompanyDashboard() {
       <div key={offer.offerId} className="border-b border-gray-100 pb-3 last:border-0">
         <p className="font-semibold text-gray-800">{offer.offerTitle}</p>
         <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
-          <span>{offer.jobType}</span>
-          <span>{offer.applications} applications</span>
-          <span>Due {formatDate(offer.dueDate)}</span>
+          <p>{offer.jobType}</p>
+          <p>{offer.applications} applications</p>
+          {/* <p>Due {formatDate(offer.dueDate)}</p> */}
+          <p>{offer.dueDate? new Date(offer.dueDate).toLocaleDateString() : 'No Date' }</p>
+
         </div>
       </div>
     );
@@ -125,8 +89,28 @@ export default function CompanyDashboard() {
     return offers.content.slice(0, 4).map(get_Offers);
   }
 
+  if (loading) {
+    return (
+      <div role="status" className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8">
+        <span aria-hidden="true" className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-[#FF8C42]" />
+        <p className="text-sm text-gray-600">Loading your dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="text-sm text-gray-600">Could not load dashboard data. Please try again.</p>
+        <button type="button" onClick={fetchOffers_Application} className="bg-[#FF8C42] px-5 py-2 text-sm font-bold text-white">
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-5xl space-y-6 p-6">
+    <div className="w-full space-y-6 p-8">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold">Welcome back, {company.name}</h1>
