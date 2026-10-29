@@ -1,6 +1,5 @@
 package com.ft_transcendence.company_jobs.Entities;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
