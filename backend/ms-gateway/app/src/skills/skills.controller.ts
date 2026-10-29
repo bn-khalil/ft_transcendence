@@ -4,17 +4,21 @@ import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
+import { Role } from 'src/authorization/role.enum';
+import { Roles } from 'src/authorization/roles.decorator';
+import { RolesGuard } from 'src/authorization/roles.guard';
 
 @Controller('skills')
 export class SkillsController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post()
   create(@Body() Data: CreateSkillDto, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, {id, ...Data}));
+      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -50,6 +54,8 @@ export class SkillsController {
   }
 
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
   update(@Body() Data: UpdateSkillDto) {
     try {
@@ -59,6 +65,8 @@ export class SkillsController {
     }
   }
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Delete()
   async remove(@Body() Data: any) {
     try {
