@@ -9,6 +9,7 @@ import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCom
 function CompanySettings() {
   const navigate = useNavigate();
   const { company, setCompany } = useCompany();
+  const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
   const form = useCompanyForm(company);
@@ -20,14 +21,15 @@ function CompanySettings() {
     try {
       const { data } = await updateCompanyProfile({ ...values, id: company.id });
       setCompany(data);
-      navigate('/company/profile');
+      useUserStore.getState().setUserValue('isComplete', data.isComplete);
+      navigate('/company/profile', { replace: isOnboarding });
     } catch {
       setSaveError('Could not save your company profile. Please try again.');
     }
   }
 
   function showInvalidSection(errors) {
-    if (errors.socialLinks) {
+    if (!isOnboarding && errors.socialLinks) {
       setActiveTab('Social Links');
     } else {
       setActiveTab('Overview');
@@ -67,7 +69,7 @@ function CompanySettings() {
   }
 
   function renderActiveForm() {
-    if (activeTab === 'Overview') {
+    if (isOnboarding || activeTab === 'Overview') {
       return <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />;
     }
 
@@ -83,15 +85,28 @@ function CompanySettings() {
       return 'Saving...';
     }
 
+    if (isOnboarding) {
+      return 'Complete Profile';
+    }
+
     return 'Save Changes';
   }
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className="max-w-5xl px-7 py-9">
-        <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
-          {['Overview', 'Social Links'].map(renderTab)}
-        </div>
+      <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className={`max-w-5xl px-7 py-9 ${isOnboarding ? 'mx-auto' : ''}`}>
+        {isOnboarding && (
+          <>
+            <h1 className="mb-2 text-3xl font-bold">Complete Profile</h1>
+            <p className="mb-6 text-gray-600">Your company name, logo, and description are required. You can add the other details later.</p>
+          </>
+        )}
+
+        {!isOnboarding && (
+          <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
+            {['Overview', 'Social Links'].map(renderTab)}
+          </div>
+        )}
 
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
@@ -101,9 +116,11 @@ function CompanySettings() {
           <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60">
             {getSaveButtonText()}
           </button>
-          <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
-            Logout
-          </button>
+          {!isOnboarding && (
+            <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
+              Logout
+            </button>
+          )}
         </div>
       </form>
     </FormProvider>
