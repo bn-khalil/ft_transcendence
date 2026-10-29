@@ -50,22 +50,9 @@ function optionalHttpsUrl(label) {
   );
 }
 
-function isRealFoundedDate(value) {
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
 function isValidLogoUrl(value) {
   return /^(https?:\/\/|\/(?!\/))/.test(value);
 }
-
-const foundedDate = requiredText('Founded Date')
-  .regex(
-    /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
-    'Founded Date must include a valid day, month, and year'
-  )
-  .refine(isRealFoundedDate, 'Founded Date must be a real calendar date');
-
 const companySchema = z.object({
   name: z.string().trim()
     .min(3, 'Company name must be at least 3 characters')
@@ -75,7 +62,7 @@ const companySchema = z.object({
   industry: z.string().trim(),
   employees: z.string().trim(),
   foundedDate: z.union([foundedDate, z.literal('')]),
-  description: z.string().trim().max(500, 'Description must be at most 500 characters'),
+  description: requiredText('Description').max(500, 'Description must be at most 500 characters'),
   photoUrls: z.array(z.string().trim()).max(3, 'At most three workplace photos are allowed'),
   socialLinks: z.array(optionalHttpsUrl('Social link')).max(5, 'At most five social links are allowed'),
 });
@@ -329,9 +316,10 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
       <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
         <SectionHeader title="About Company" subtitle="Briefly describe your company." />
         <div className="flex-1">
-          <label className="mb-2 block text-sm font-semibold text-gray-700" htmlFor="company-description">Description</label>
+          <label className="mb-2 block text-sm font-semibold text-gray-700" htmlFor="company-description">Description (required)</label>
           <textarea
             id="company-description"
+            aria-required="true"
             {...register('description')}
             rows={5}
             maxLength={500}
