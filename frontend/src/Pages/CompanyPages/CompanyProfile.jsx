@@ -4,7 +4,7 @@ import { Settings, Flame, Users, Factory, MessageCircle, UserPlus } from 'lucide
 import { DEFAULT_LOGO, defaultWorkplacePhoto } from './SharedCompanyForm';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 
-export function CompanyProfileView({ company, viewer }) {
+export function  CompanyProfileView({ company, viewer }) {
   const navigate = useNavigate();
 
   function getPhotos() {
@@ -85,8 +85,8 @@ export function CompanyProfileView({ company, viewer }) {
     }
 
     return (
-      <div key={index} className="flex-1 bg-gray-100 overflow-hidden">
-        <img src={photo} alt={photoDescription} className="w-full h-full object-cover" />
+      <div key={index} className="group min-h-0 min-w-0 flex-1 rounded-lg bg-gray-100 overflow-hidden">
+        <img src={photo} alt={photoDescription} className="w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
       </div>
     );
   }
@@ -108,7 +108,7 @@ export function CompanyProfileView({ company, viewer }) {
 
   return (
     <div className="min-h-screen bg-white pb-16">
-      <div className="max-w-5xl px-4 sm:px-6 pt-8 md:pt-12">
+      <div className="max-w-7xl px-4 sm:px-6 pt-8 md:pt-12">
 
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start gap-6">
@@ -142,7 +142,9 @@ export function CompanyProfileView({ company, viewer }) {
         <section>
           <h2 className="text-xl font-bold text-[#1a1a2e] mb-4">Contact</h2>
           <div className="flex flex-wrap gap-4">
-            {socials.map(renderSocialLink)}
+            {socials.length === 0 ? (
+              <p className="text-sm text-gray-500">No contact set</p>
+            ) : socials.map(renderSocialLink)}
           </div>
         </section>
 
@@ -151,17 +153,17 @@ export function CompanyProfileView({ company, viewer }) {
         {/* Gallery */}
         <section>
           <h2 className="text-xl font-bold text-[#1a1a2e] mb-6">Working at {company.name}</h2>
-          <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:h-[320px]">
-            <div className="h-56 md:h-full bg-gray-100 overflow-hidden">
-              <img src={photos[0]} alt={photos[0] === defaultWorkplacePhoto ? "Default workplace illustration" : "Workplace photo 1"} className="w-full h-full object-cover" />
+          <div className="flex w-[800px] max-w-full flex-col gap-4 md:grid md:grid-cols-2 md:h-[320px]">
+            <div className="group min-w-0 h-56 w-full md:h-full rounded-lg bg-gray-100 overflow-hidden">
+              <img src={photos[0]} alt={photos[0] === defaultWorkplacePhoto ? "Default workplace illustration" : "Workplace photo 1"} className="w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
             </div>
-            <div className="flex flex-col gap-4 h-[320px] md:h-full">
+            <div className="min-w-0 flex flex-col gap-4 h-[320px] md:h-full">
               {photos.slice(1, 3).map(renderWorkplacePhoto)}
             </div>
           </div>
         </section>
-
       </div>
+
     </div>
   );
 }
