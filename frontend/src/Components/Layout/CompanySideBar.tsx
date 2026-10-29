@@ -4,9 +4,11 @@ import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useDataStore from '../../Pages/AuthPages/store';
 import { useState } from 'react';
+import { useCompany } from '../../Pages/CompanyPages/CompanyProvider';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const user = useDataStore((state) => state.user);
+    const { company } = useCompany();
 
     
     return (
@@ -64,8 +66,8 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
         
           <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
-            alt="Jake Gyll"
+            src={company.logoUrl}
+            alt={company.name}
             className="w-10 h-10 rounded-full object-cover border border-white"
           />
             <div className="overflow-hidden text-gray-700">
