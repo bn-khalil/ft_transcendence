@@ -23,7 +23,6 @@ import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
-import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.jsx';
 import CompaniesPage from '../Pages/CompanyPages/CompaniesPage.jsx';
 import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.jsx';
 import PublicCompanyProfile from '../Pages/CompanyPages/PublicCompanyProfile.jsx';
@@ -146,7 +145,7 @@ function AppRoutes() {
                     </Route>
 
                     <Route element={<CompanyProvider />}>
-                        <Route path='/company/onboarding' element={<CompanyOnboarding />} />
+                        <Route path='/company/onboarding' element={<CompanySettings />} />
                         {/* and the once here for company  */}
                         <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
                             <Route element={<CompanyLayout />}>
