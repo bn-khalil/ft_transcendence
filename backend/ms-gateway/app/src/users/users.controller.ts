@@ -34,7 +34,8 @@ export class UsersController {
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
   update(@Body() Data: CreateUserDto, @Req() req) {
     try {
@@ -45,7 +46,8 @@ export class UsersController {
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
   uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
@@ -57,7 +59,8 @@ export class UsersController {
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post('updateAbout')
   async updateAbout(@Req() req, @Body() body: AboutDto) {
 
