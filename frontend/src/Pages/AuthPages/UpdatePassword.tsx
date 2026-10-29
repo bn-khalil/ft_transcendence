@@ -4,8 +4,8 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const schema = z.object({
-  newPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
-  oldPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
+  newPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+  oldPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
 });
 
 export default function UpdatePassword() {

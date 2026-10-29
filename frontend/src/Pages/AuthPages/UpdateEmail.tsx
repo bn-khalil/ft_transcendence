@@ -6,7 +6,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const schema = z.object({
-  email: z.string().email("Invalid email"),
+  email: z.string().email("Invalid email").trim(),
 });
 
 export default function UpdateEmail() {
