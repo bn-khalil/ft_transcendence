@@ -30,7 +30,8 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final MinioClient minioClient;
 
-    @Value("${minio.bucket-name}") private String bucketName;
+    @Value("${minio.bucket-name}") 
+    private String bucketName;
 
     public CompanyServiceImpl(CompanyRepository companyRepository, MinioClient minioClient) {
         this.companyRepository = companyRepository;
@@ -145,9 +146,6 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public byte[] getImage(UUID companyId, String filename) {
-        if (!filename.matches("[a-f0-9-]{36}\\.(png|jpg)")) {
-            throw new IllegalArgumentException("Invalid image filename");
-        }
         String objectKey = "company-images/" + companyId + "/" + filename;
         try (var stream = minioClient.getObject(GetObjectArgs.builder()
                 .bucket(bucketName).object(objectKey).build())) {
