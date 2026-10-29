@@ -10,6 +10,8 @@ export function useCompany() {
 }
 
 export function CompanyProvider() {
+
+  
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
