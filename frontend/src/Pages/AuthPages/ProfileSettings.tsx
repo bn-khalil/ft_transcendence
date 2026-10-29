@@ -9,13 +9,13 @@ import { BACK_URL } from "./global";
 
 
 const schema = z.object({
-	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
-	date: z.string().date(),
-	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number"),
+	date: z.string().date().trim(),
+	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number").trim(),
 	file: z
 		.instanceof(FileList)
 		.refine(
