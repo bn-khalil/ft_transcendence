@@ -12,7 +12,7 @@ export class Auth {
   @Column({ unique: true })
   email: string;
 
-  @Column({ default: 'pass' })
+  @Column({ default: null })
   password: string;
 
   @Column(
