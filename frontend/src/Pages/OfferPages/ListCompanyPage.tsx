@@ -59,8 +59,6 @@ function ListCompanyPage() {
   return (
 <div className="w-full h-full bg-global/1 p-4 sm:p-6 md:p-8 xl:p-10 2xl:p-12 flex justify-center">
       <div className="w-full 2xl:max-w-[70%] 3xl:max-w-[80%] h-full flex flex-col gap-10">
-        
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl 2xl:text-3xl font-bold tracking-wider text-slate-900">
