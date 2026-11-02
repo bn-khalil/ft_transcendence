@@ -4,6 +4,7 @@ import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
 import { CgDanger } from "react-icons/cg";
 import { useState } from "react";
+import UpdateUserName from "./UpdateUserName";
 
 
 export default function LoginSettings() {
@@ -62,6 +63,9 @@ export default function LoginSettings() {
 						This is login information that you can update anytime.
 					</p>
 				</section>
+
+				{/* username */}
+				<UpdateUserName />
 
 				{/* Email */}
 				<UpdateEmail />
