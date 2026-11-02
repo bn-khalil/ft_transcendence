@@ -136,14 +136,6 @@ export default function Signin() {
 							)}
 						</div>
 
-						<label className="flex items-center gap-3 text-sm text-gray-500 cursor-pointer">
-							<input
-								type="checkbox"
-								className="w-6 h-6 accent-orange-400"
-							/>
-							Remember me
-						</label>
-
 						<input
 							type="submit"
 							value="Login"
