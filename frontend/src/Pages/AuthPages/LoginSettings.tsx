@@ -12,15 +12,24 @@ export default function LoginSettings() {
 
 	const [show, setShow] = useState(false);
 
-	function removeUser () {
+	function removeUser() {
 		deleteUser()
 			.then(() => {
 				localStorage.removeItem("token");
 				localStorage.removeItem("user-storage");
-				navigate("/accounts/register");
+				window.location.href = "/accounts/register";
+
 			})
 			.catch(() => {
 			})
+	}
+
+
+	function logout() {
+		localStorage.removeItem("token");
+		localStorage.removeItem("user-storage");
+		window.location.href = "/accounts/register";
+
 	}
 
 	return (
@@ -61,7 +70,35 @@ export default function LoginSettings() {
 				<UpdatePassword />
 
 				{/* Close Account */}
-				{
+				<div className="flex justify-between items-center">
+					<div className="border-gray-200 py-4">
+						<button type="button" onClick={() => logout()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+							Logout
+						</button>
+					</div>
+
+					<div className="border-t border-gray-200 py-4">
+						{
+							show
+								? <div className="py-4 gap-2 flex">
+									<button type="button" onClick={() => removeUser()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+										Confirme To Close Account
+									</button>
+									or
+									<button type="button" onClick={() => setShow(false)} className="text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
+										Cancel
+									</button>
+								</div>
+								: <div className="py-4">
+									<button type="button" onClick={() => setShow(true)} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+										Close Account
+										<CgDanger />
+									</button>
+								</div>
+						}
+					</div>
+				</div>
+				{/* {
 					show
 						? <div className="flex justify-end border-t border-gray-200 py-4 gap-2">
 							<button type="button" onClick={() => removeUser()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
@@ -78,7 +115,7 @@ export default function LoginSettings() {
 								<CgDanger />
 							</button>
 						</div>
-				}
+				} */}
 
 			</div>
 		</div>
