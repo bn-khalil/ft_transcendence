@@ -73,7 +73,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
           <p className="text-xs text-gray-400">Interview Location</p>
           <div className="flex items-start gap-2 mt-1">
             <MapPin className="w-4 h-4 text-global shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold text-gray-700 break-words">
+            <p className="text-sm font-semibold text-gray-700">
               {location?.trim() ? location : "Location not specified yet"}
             </p>
           </div>

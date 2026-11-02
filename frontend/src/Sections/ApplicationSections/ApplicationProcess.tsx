@@ -19,7 +19,6 @@ const STAGES = [
 ];
 
 export interface ApplicationProcessProps {
-  setStage: any,
   application?: Application,
   currentStageIndex: number,
   setCurrentStageIndex: any,
@@ -27,15 +26,13 @@ export interface ApplicationProcessProps {
   setInterview: any;
 }
 
-function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
+function ApplicationProcess({application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
 
   const [interviewDate, setIntervivewDate] = useState<Date>()
   const [location, setLocation] = useState('')
   const {showMessage} = useMessage();
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(interview?.notes);
 
-
-  
   if (!application)
       return;
   const handlEditStatus = async(stage: number) => {
@@ -117,11 +114,9 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
         if (!isSuccess)
           return;
         setCurrentStageIndex(currentStageIndex + 1);
-        setStage(currentStageIndex + 1);
       } else{
         setCurrentStageIndex(currentStageIndex + 1);
         handlEditStatus(currentStageIndex + 1);
-        setStage(currentStageIndex + 1);
       }
     }
   };
@@ -130,7 +125,6 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     if (currentStageIndex > 0) {
       setCurrentStageIndex(currentStageIndex - 1);
       handlEditStatus(currentStageIndex - 1);
-      setStage(currentStageIndex - 1);
     }
   }
 
@@ -145,7 +139,6 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     }
   }, [interview]);
 
-
   return (
     <div className="px-6 md:px-8 mt-4 h-full">
       <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
@@ -158,7 +151,6 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
             <button
               key={stage.label}
               type="button"
-              // onClick={() =>( setCurrentStageIndex(index), setStage(index))}
               className={`cursor-pointer transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
                 isPassedOrActive
                   ? 'bg-global text-white'
