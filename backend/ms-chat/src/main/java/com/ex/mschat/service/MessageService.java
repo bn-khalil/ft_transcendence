@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.security.Principal;
 import java.time.Instant;
 
 @Service
@@ -57,5 +58,13 @@ public class MessageService {
         }).orElse(new ArrayList<>());
         Collections.reverse(messages);
         return messages;
+    }
+    @Transactional
+    public Message markDelivered(String messageId, Principal principal){
+        Message message = repository.findById(messageId).orElseThrow();
+        if (!message.getReciverId().equals(principal.getName()))
+            throw new SecurityException("Only the recipient can confirm delivery");
+        message.setDelivered(true);
+        return message;
     }
 }
