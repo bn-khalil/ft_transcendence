@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { getAuthProfile, updateUserRole } from '../../network/lib/auth';
-import useUserStore from './store';
 import { useNavigate } from 'react-router-dom';
 import { getCompanyProfile } from '../../network/lib/company';
 import { getUserProfile } from '../../network/lib/user';
+import useUserStore from './userStore';
 
 
 export default function Role() {
@@ -53,7 +53,7 @@ export default function Role() {
 					type="button"
 					value="USER"
 					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-					className={`px-6 py-4 ${role === "USER"
+					className={`cursor-pointer px-6 py-4 ${role === "USER"
 						? "bg-orange-400 text-white"
 						: "text-orange-400"
 						}`}
@@ -65,7 +65,7 @@ export default function Role() {
 					type="button"
 					value="COMPANY"
 					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-					className={`px-6 py-4 ${role === "COMPANY"
+					className={`cursor-pointer px-6 py-4 ${role === "COMPANY"
 						? "bg-orange-400 text-white"
 						: "text-orange-400"
 						}`}

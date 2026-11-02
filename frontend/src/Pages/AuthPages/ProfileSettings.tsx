@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { Link } from "react-router-dom";
-import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BACK_URL } from "./global";
+import useUserStore from "./userStore";
 
 
 const schema = z.object({

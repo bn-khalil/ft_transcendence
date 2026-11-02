@@ -1,9 +1,9 @@
 import { useForm } from "react-hook-form";
 import { getAuthProfile, updateUserName } from "../../network/lib/auth";
 import { useEffect } from "react";
-import useUserStore from "./store";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useUserStore from "./userStore";
 
 const schema = z.object({
   username: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
@@ -75,7 +75,7 @@ export default function UpdateUserName() {
 		  <input
 			type="submit"
 			value="Update Username"
-			className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition cursor-pointer"
+			className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
 		  />
 
 		</form>

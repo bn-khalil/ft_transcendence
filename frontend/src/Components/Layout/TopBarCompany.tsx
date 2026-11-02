@@ -1,10 +1,11 @@
 import { Bell, Briefcase, Menu, Plus } from 'lucide-react'
 import React from 'react'
 import { Link } from 'react-router-dom'
-import useDataStore from '../../Pages/AuthPages/store'
+import useUserStore from '../../Pages/AuthPages/userStore'
 
 function TopBarCompany({ onToggle }: { onToggle: any }) {
-  const company = useDataStore((state)=>state)
+   const Company = useUserStore((state) => state.user)
+
   return (
 <header className="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between">
     <div className="flex items-center space-x-2.5 sm:space-x-4 md:space-x-5">

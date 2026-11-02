@@ -2,14 +2,14 @@
 import { useNavigate } from 'react-router-dom'
 import type {OfferCardProps } from '../../Services/Types'
 import Button from './Button'
-import useDataStore from '../../Pages/AuthPages/store'
 import { Briefcase, Users } from 'lucide-react'
 import { formatLabel } from '../../Sections/OfferSections/ListOffersSection'
+import useUserStore from '../../Pages/AuthPages/userStore'
 
 
 
 function OfferCard({offer}:OfferCardProps) {
-  const user = useDataStore(state=>state)
+ const user = useUserStore((state) => state.user)
   const navigate = useNavigate();
 
   return (
