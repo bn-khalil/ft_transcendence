@@ -82,6 +82,11 @@ function ProtectedSignin() {
 
     const user = useUserStore((state) => state.user)
 
+    const token = localStorage.getItem('token');
+
+    if (!token)
+        return <Outlet />;
+
     if (user.role === "COMPANY") {
         return <Navigate to="/company/dashboard" replace />;
     }

@@ -54,6 +54,17 @@ export class RoleDto
 	role: UserRole;
 }
 
+
+export class UserNameDto 
+{
+	@IsNotEmpty()
+	id: string;
+
+	@IsNotEmpty()
+	@Length(4, 20)
+	username: string;
+}
+
 export class PasswordDto 
 {
 	@IsNotEmpty()
