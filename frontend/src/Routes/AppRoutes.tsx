@@ -161,7 +161,7 @@ function AppRoutes() {
                     </Route>
 
                     <Route path="*" element={<PageNotFound />} />
-                </Routes>
+                </Routes>)
             </BrowserRouter>
         </MessageProvider>
     );

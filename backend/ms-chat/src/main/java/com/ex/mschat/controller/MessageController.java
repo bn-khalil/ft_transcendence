@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -27,9 +29,12 @@ public class MessageController {
     private final SimpMessagingTemplate messagingTemplate;
 
     @MessageMapping("/chat")
-    public void processMessage(@Valid @Payload MessageRequestDto messageDto) {
+    public void processMessage(@Valid @Payload MessageRequestDto messageDto, Principal principal) {
+        
+        if (principal == null)
+                throw new SecurityException("Authentication required");
         Message chatMessage = new Message();
-        chatMessage.setSenderId(messageDto.getSenderId());
+        chatMessage.setSenderId(principal.getName());
         chatMessage.setReciverId(messageDto.getReciverId());
         chatMessage.setContent(messageDto.getContent());
         chatMessage.setFileUrl(messageDto.getFileUrl());
@@ -74,11 +79,22 @@ public class MessageController {
                         .content(msg.getContent())
                         .fileUrl(msg.getFileUrl())
                         .fileType(msg.getFileType())
+                        .delivered(msg.isDelivered())
                         .createdAt(msg.getCreatedAt())
                         .build()
         ).toList();
 
         return ResponseEntity.ok(responseDtos);
+    }
+
+    public record DeliveryAck(String messageId) {}
+    @MessageMapping("/chat.delivered")
+    public void delivered(@Payload DeliveryAck ack, Principal principal){
+        if (principal == null)
+                throw new SecurityException("Authentication required");
+        Message msg = messageService.markDelivered(ack.messageId(), principal);
+        messagingTemplate.convertAndSend("/topic/messages." + msg.getSenderId(),
+                                                (Object)Map.of("type", "DELIVERED", "id", msg.getId()));
     }
 
 }
