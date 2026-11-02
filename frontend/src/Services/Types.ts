@@ -56,6 +56,7 @@ export interface Offer {
   jobType: string;
   offerCityName: string;
   offerEndsAt: Date;
+  offerStartAt: Date;
   offerCategories: string[];
   offerAdditions: string[];
   latitude: number;

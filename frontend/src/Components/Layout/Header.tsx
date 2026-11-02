@@ -63,10 +63,10 @@ function Header() {
                     <hr className="border-gray-100 my-2" />
 
                     <div className="flex flex-col gap-2 pt-1">
-                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={(e)=>navigate('/signin')}>
+                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={(e)=>navigate('/accounts/login')}>
                             Log In
                         </button>
-                        <Button value='Sign Up' onClick={()=>navigate('signup')}/>
+                        <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
                     </div>
                 </div>
             ): "" }

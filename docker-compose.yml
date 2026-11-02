@@ -58,8 +58,6 @@ services:
         condition: service_healthy
     build:
       context: ./backend/ms-company-jobs
-    ports:
-      - "9001:9001"
     networks:
       - tranceNet
     environment:
@@ -74,6 +72,7 @@ services:
       MINIO_USER: ${MINIO_USER}
       MINIO_PASS: ${MINIO_PASS}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+      MS_COMPANY_JOBS_URL: ${MS_COMPANY_JOBS_URL}
     restart: unless-stopped
 
   db-company-jobs:
@@ -116,9 +115,9 @@ services:
   nginx:
     container_name: nginx
     image: nginx
-    depends_on:
-      ms-gateway:
-        condition: service_healthy
+    # depends_on:
+    #   ms-gateway:
+    #     condition: service_healthy
     # env_file: .env
     build:  backend/gateway/.
     ports:
@@ -173,11 +172,11 @@ services:
     image: ms-gateway
     env_file: .env.example
     build:  backend/ms-gateway/.
-    depends_on:
-      ms-auth:
-        condition: service_healthy
-      ms-user:
-        condition: service_healthy
+    # depends_on:
+    #   ms-auth:
+    #     condition: service_healthy
+    #   ms-user:
+    #     condition: service_healthy
     # ports:
     #   - 3000:3000
     networks:
@@ -234,9 +233,9 @@ services:
     image: frontend
     env_file: .env
     build:  frontend/.
-    depends_on:
-      nginx:
-        condition: service_healthy
+    # depends_on:
+    #   nginx:
+    #     condition: service_healthy
     ports:
       - 5173:5173
     networks:
