@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import useDataStore from "../AuthPages/store.ts";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
 import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../../utils/chatUtils.ts";
@@ -11,7 +10,7 @@ import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 import { getAuthProfile } from "../../network/lib/auth.ts";
-import useUserStore from "../AuthPages/store.ts";
+import useUserStore from "./../AuthPages/userStore.ts";
 
 export default function MessagesPage() {
     // const [profileId, setProfileId] = useState(null);

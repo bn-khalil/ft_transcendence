@@ -171,7 +171,7 @@ export default function Signup() {
 						<input
 							type="submit"
 							value="Continue"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition cursor-pointer"
+							className="w-full h-12 bg-orange-400 text-white font-bold  hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>

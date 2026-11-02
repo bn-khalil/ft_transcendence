@@ -19,7 +19,6 @@ import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 import { MessageProvider } from '../context/MessageContext.tsx';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 import Form from '../Pages/AuthPages/Form.tsx';
-import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
@@ -29,6 +28,7 @@ import CompanySettings from '../Pages/CompanyPages/CompanySettings.jsx';
 import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
+import useUserStore from '../Pages/AuthPages/userStore.ts';
 
 
 

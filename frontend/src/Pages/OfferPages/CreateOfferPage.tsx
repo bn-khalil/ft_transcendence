@@ -8,8 +8,8 @@ import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
 import { HttpStatusCode } from 'axios';
 import { createOffer } from '../../Services/OfferServices';
 import { useMessage } from '../../context/MessageContext';
-import useDataStore from '../AuthPages/store';
 import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
+import useUserStore from '../AuthPages/userStore';
 
 function CreateOfferPage() {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ function CreateOfferPage() {
     const [lon, setLon] = useState<number>(0);
     const [lat, setLat] = useState<number>(0);
     const {showMessage} = useMessage();
-    const company = useDataStore(state=>state.user)
+    const company = useUserStore((state) => state.user)
 
     const validateBasicInfo = (): boolean => {
           const result = basicInfoSchema.safeParse({

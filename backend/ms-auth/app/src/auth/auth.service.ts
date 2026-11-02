@@ -85,6 +85,10 @@ export class AuthService {
   }
 
   async updateEmail(emailDto: EmailDto) {
+    const existingUser = await this.authRepository.findOne({ where: { email: emailDto.email } });
+    if (existingUser) {
+      throw new RpcException({ statusCode: 400, message: 'Email already in use' });
+    }
     const user = await this.authRepository.findOneBy({ id: emailDto.id });
     if (user && user.gAuth)
       throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
@@ -119,7 +123,10 @@ export class AuthService {
   }
 
   async updateUserName(userNameDto: UserNameDto) {
-    const user = await this.authRepository.findOneBy({ id: userNameDto.id });
+    const existingUser1 = await this.authRepository.findOne({ where: { username: userNameDto.username } });
+    if (existingUser1) {
+      throw new RpcException({ statusCode: 400, message: 'username already in use' });
+    }
     await this.authRepository.update(userNameDto.id, { username: userNameDto.username });
     const user1 = await this.authRepository.findOneBy({ id: userNameDto.id });
     if (!user1)

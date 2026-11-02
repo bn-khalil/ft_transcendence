@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import useUserStore from '../AuthPages/store';
 import { getCompanyProfile } from '../../network/lib/company';
+import useUserStore from "./../AuthPages/userStore.ts";
 
 const CompanyContext = createContext(null);
 

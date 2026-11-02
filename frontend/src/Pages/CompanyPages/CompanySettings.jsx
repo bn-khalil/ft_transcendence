@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import useUserStore from '../AuthPages/store';
 import { updateCompanyProfile } from '../../network/lib/company';
 import { useCompany } from './CompanyProvider';
+import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
 
 function CompanySettings() {

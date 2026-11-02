@@ -1,9 +1,9 @@
 import { useForm } from "react-hook-form";
 import { getAuthProfile, updateUserEmail } from "../../network/lib/auth";
 import { useEffect } from "react";
-import useUserStore from "./store";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useUserStore from "./userStore";
 
 const schema = z.object({
   email: z.string().email("Invalid email").trim(),
@@ -75,7 +75,7 @@ export default function UpdateEmail() {
           <input
             type="submit"
             value="Update Email"
-            className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition cursor-pointer"
+            className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
           />
 
         </form>
