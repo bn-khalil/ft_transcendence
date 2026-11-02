@@ -4,17 +4,21 @@ import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
 import { CreateExperienceDto } from './dto/create-experience.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
+import { Role } from 'src/authorization/role.enum';
+import { Roles } from 'src/authorization/roles.decorator';
+import { RolesGuard } from 'src/authorization/roles.guard';
 
 @Controller('experiences')
 export class ExperiencesController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post()
   create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, {id, ...Data}));
+      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -50,6 +54,8 @@ export class ExperiencesController {
   }
 
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
   update(@Body() Data: UpdateExperienceDto) {
     try {
@@ -59,6 +65,8 @@ export class ExperiencesController {
     }
   }
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Delete()
   async remove(@Body() Data: any) {
     try {

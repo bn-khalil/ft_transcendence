@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto, Offer, UserObject } from "../../Services/Types";
+import type { Application, InterviewDto, UserObject } from "../../Services/Types";
 import { useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
-import { ArrowLeft, CircleUser, Mail, MessageSquareText, Smartphone, User, UserCircle } from "lucide-react";
+import { ArrowLeft, CircleUser, Mail, MessageSquareText, Smartphone } from "lucide-react";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
@@ -16,16 +16,12 @@ import { formatDistanceToNow } from 'date-fns';
 function ApplicationDetails() {
 
     const [application, setApplication] = useState<Application>();
-    const [loading, setLoading] = useState(true);
-    const [userLoadoing, setUserLoading] = useState(true);
     const {id} = useParams();
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
-    const [stage, setStage] = useState<number>(0);
     const [user, setUser] = useState<UserObject>();
     const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
     const [interview, setInterview] = useState<InterviewDto>();
-    const [offer, setOffer] = useState<Offer>();
 
     const applicationDetails = async () => {
         try {
@@ -37,7 +33,6 @@ function ApplicationDetails() {
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
                 getInterview(response?.data?.id);
-                setLoading(false)
                 getUser(response?.data?.userId)
                 handleStage(response?.data?.reviewProcess);
             }else
@@ -74,7 +69,6 @@ function ApplicationDetails() {
         statues.map((status, idx)=>{
         if (status === reviewProcess)
             setCurrentStageIndex(idx);
-            setStage(idx)
         })
     }
 
@@ -92,13 +86,11 @@ function ApplicationDetails() {
             case 'resume':
                 return <ApplicationResumeSection application={application}/>
             case 'progress':
-                return <ApplicationProcess interview={interview} setInterview={setInterview} setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
+                return <ApplicationProcess interview={interview} setInterview={setInterview} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default :
                 return <ApplicationInfoSection user={user}/>
         }
     }
-
-    console.log(user)
 
   return (
     <div className='p-8 h-[93vh] w-full grid grid-rows-15'>

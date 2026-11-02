@@ -14,6 +14,7 @@ export class AuthNestGuard implements CanActivate {
 	async canActivate(context: ExecutionContext): Promise<boolean> {
 		const request = context.switchToHttp().getRequest();
 		const token = this.extractTokenFromHeader(request);
+		console.log(token);
 		if (!token) {
 			throw new UnauthorizedException();
 		}

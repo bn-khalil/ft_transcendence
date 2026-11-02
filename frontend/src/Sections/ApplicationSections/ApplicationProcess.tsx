@@ -19,7 +19,6 @@ const STAGES = [
 ];
 
 export interface ApplicationProcessProps {
-  setStage: any,
   application?: Application,
   currentStageIndex: number,
   setCurrentStageIndex: any,
@@ -27,7 +26,7 @@ export interface ApplicationProcessProps {
   setInterview: any;
 }
 
-function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
+function ApplicationProcess({application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
 
   const [interviewDate, setIntervivewDate] = useState<Date>()
   const [location, setLocation] = useState('')

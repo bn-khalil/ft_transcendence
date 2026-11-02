@@ -4,17 +4,21 @@ import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
 import { CreateEducationDto } from './dto/create-education.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
+import { Role } from 'src/authorization/role.enum';
+import { Roles } from 'src/authorization/roles.decorator';
+import { RolesGuard } from 'src/authorization/roles.guard';
 
 @Controller('educations')
 export class EducationsController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post()
   async create(@Body() Data: CreateEducationDto, @Req() req) {
     try {
       const id = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'createEducation' },{id, ...Data}));
+      return await firstValueFrom(this.client.send({ cmd: 'createEducation' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -49,15 +53,19 @@ export class EducationsController {
     }
   }
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
   async update(@Body() Data: UpdateEducationDto) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, Data ));
+      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Delete()
   async remove(@Body() Data: any) {
     try {
