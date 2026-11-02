@@ -15,7 +15,7 @@ const schema = z.object({
 	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
 	date: z.string().date().trim(),
-	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number").trim(),
+	number: z.string().regex(/^\+?[0-9]+$/, "Invalid phone number").trim(),
 	file: z
 		.instanceof(FileList)
 		.refine(
@@ -329,7 +329,7 @@ export default function Form() {
 				<div className="flex justify-end py-4">
 					<button
 						onClick={handleSubmit(onSubmit)}
-						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
 					>
 						Continue
 					</button>

@@ -15,32 +15,32 @@ export default function Role() {
 		updateUserRole({ role: role })
 			.then((response) => {
 				localStorage.setItem("token", response.data.token);
-			})
-			.catch(() => {
-			})
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				response.data.role == "USER"
-					? getUserProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							console.log(response.data.isComplete);
-							if (response.data.isComplete == false)
-								navigate("/form")
-							else
-								navigate("/dashboard")
-						})
-						.catch(() => {
-						})
-					: getCompanyProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							if (response.data.isComplete == false)
-								navigate("/company/onboarding")
-							else
-								navigate("/company/dashboard")
-						})
+				getAuthProfile()
+					.then((response) => {
+						setUserValue('role', response.data.role)
+						response.data.role == "USER"
+							? getUserProfile()
+								.then((response) => {
+									setUserValue('isComplete', response.data.isComplete)
+									console.log(response.data.isComplete);
+									if (response.data.isComplete == false)
+										navigate("/form")
+									else
+										navigate("/dashboard")
+								})
+								.catch(() => {
+								})
+							: getCompanyProfile()
+								.then((response) => {
+									setUserValue('isComplete', response.data.isComplete)
+									if (response.data.isComplete == false)
+										navigate("/company/onboarding")
+									else
+										navigate("/company/dashboard")
+								})
+					})
+					.catch(() => {
+					})
 			})
 			.catch(() => {
 			})
@@ -76,7 +76,7 @@ export default function Role() {
 			<div className="flex justify-end py-4">
 				<button
 					onClick={() => handleSubmit()}
-					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
 				>
 					Save
 				</button>

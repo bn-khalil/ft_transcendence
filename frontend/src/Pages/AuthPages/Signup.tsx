@@ -86,7 +86,7 @@ export default function Signup() {
 					{/* Google */}
 					<button
 						onClick={handleClick}
-						className="w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
+						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
 					>
 						<FcGoogle />
 						Sign Up with Google
@@ -171,7 +171,7 @@ export default function Signup() {
 						<input
 							type="submit"
 							value="Continue"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition"
+							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>

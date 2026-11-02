@@ -64,7 +64,6 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         
           <img
             src={user.image}
-            alt="Jake Gyll"
             className="w-10 h-10 rounded-full object-cover border border-white"
           />
             <div className="overflow-hidden text-gray-700">

@@ -32,15 +32,12 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
       try {
         const response = await offersList(search);
         if (response && response.status == HttpStatusCode.Ok){
-          console.log("hello")
-          console.log(response.data)
           setOffers(response.data.content);
           setPage(response.data);
         }
         console.log(response)
       } catch (error: any){
         setOffers(undefined);
-        // i need to set message later here
       }
     } 
 

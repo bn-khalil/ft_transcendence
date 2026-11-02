@@ -82,7 +82,7 @@ export default function Signin() {
 
 					<button
 						onClick={handleClick}
-						className="w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3 hover:bg-orange-50 transition"
+						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3 hover:bg-orange-50 transition"
 					>
 						<FcGoogle />
 						Login with Google
@@ -136,18 +136,10 @@ export default function Signin() {
 							)}
 						</div>
 
-						<label className="flex items-center gap-3 text-sm text-gray-500 cursor-pointer">
-							<input
-								type="checkbox"
-								className="w-6 h-6 accent-orange-400"
-							/>
-							Remember me
-						</label>
-
 						<input
 							type="submit"
 							value="Login"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition"
+							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>
