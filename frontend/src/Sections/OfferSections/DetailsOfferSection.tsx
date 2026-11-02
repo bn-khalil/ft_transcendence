@@ -57,7 +57,7 @@ function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
                             <div className="flex justify-between items-center">
                                 <span className="text-slate-500">Job Posted On</span>
                                 <span className="font-bold text-slate-900 text-xs">
-                                    {offer?.offerEndsAt ? format(offer.offerEndsAt, 'MMMM d, yyyy') : 'N/A'}
+                                    {offer?.offerStartAt ? format(offer.offerStartAt, 'MMMM d, yyyy') : 'N/A'}
                                 </span>
                             </div>
                             <div className="flex justify-between items-center">

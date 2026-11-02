@@ -115,7 +115,7 @@ function ApplicationDetails() {
                     {
                         user?.image ? (
                             <img
-                            src={ `https://localhost/public/d` + user?.image}
+                            src={ `https://localhost/public/` + user?.image}
                             className="w-16 h-16 rounded-full object-cover"
                             />
                         ):(
@@ -127,7 +127,7 @@ function ApplicationDetails() {
                     <h2 className="text-lg font-bold text-slate-900 tracking-wider capitalize">
                         {user ? `${user.firstname} ${user.lastname}` : ''}
                     </h2>                        
-                        <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5 lowercase capitalize">{application?.reviewProcess}</p>
+                        <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5 capitalize">{application?.reviewProcess}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
                     </div>
