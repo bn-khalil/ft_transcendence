@@ -75,7 +75,7 @@ export default function UpdateUserName() {
 		  <input
 			type="submit"
 			value="Update Username"
-			className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition"
+			className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition cursor-pointer"
 		  />
 
 		</form>

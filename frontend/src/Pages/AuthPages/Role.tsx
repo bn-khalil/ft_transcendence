@@ -76,7 +76,7 @@ export default function Role() {
 			<div className="flex justify-end py-4">
 				<button
 					onClick={() => handleSubmit()}
-					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
 				>
 					Save
 				</button>
