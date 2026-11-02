@@ -7,6 +7,8 @@ import { useMessage } from "../../context/MessageContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { applicationSchema } from "../../Services/Schemas";
+import { useNavigate } from "react-router";
 
 
 export interface ApplicationFormInputs {
@@ -20,60 +22,9 @@ export interface ApplicationFormInputs {
   resumeFile: FileList;
 }
 
-  const applicationSchema = z.object({
-    fullName: z
-      .string()
-      .trim()
-      .min(3, "Full name must be at least 3 characters")
-      .max(50, "Full name is too long"),
-
-    email: z
-      .string()
-      .trim()
-      .email("Please enter a valid email address"),
-
-    phone: z
-      .string()
-      .trim()
-      .min(8, "Phone number must be at least 8 digits")
-      .regex(/^[0-9+\s\-()]+$/, "Please enter a valid phone number"),
-
-    linkedInUrl: z
-      .string()
-      .trim()
-      .url("Please enter a valid LinkedIn URL")
-      .or(z.literal("")),
-      
-    portfolioUrl: z
-      .string()
-      .trim()
-      .url("Please enter a valid portfolio URL")
-      .or(z.literal("")),
-      
-    githubUrl: z
-      .string()
-      .trim()
-      .url("Please enter a valid GitHub URL")
-      .or(z.literal("")),
-
-    additionalInfo: z
-      .string()
-      .max(500, "Maximum 500 characters allowed"),
-
-    resumeFile: z
-      .custom<FileList>()
-      .refine((files) => files && files.length > 0, "Resume PDF file is required")
-      .refine(
-        (files) => files && files[0]?.type === "application/pdf",
-        "Only PDF files are allowed"
-      )
-      .refine(
-        (files) => files && files[0]?.size <= 5 * 1024 * 1024,
-        "File size must not exceed 5MB"
-      ),
-  });
-
 function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
+
+  const navigate = useNavigate();
 
   const user = useDataStore((state)=>state.user)
 	const {showMessage} = useMessage();
@@ -140,6 +91,7 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
           "Send Application"
         );
         onClose && onClose();
+        navigate('/jobs')
       }
     } catch (error: any) {
       console.error(error);

@@ -2,12 +2,10 @@ import { format } from 'date-fns';
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Application } from '../../Services/Types';
-import { deleteInterview } from '../../Services/InterviewService';
 
-export function HiredStage({handlEditStatus, application}: {handlEditStatus: any, application:Application}) {
+export function HiredStage({handlEditStatus, application, handleEditInterview}: {handlEditStatus: any, application:Application, handleEditInterview:any}) {
   const [decision, setDecision] = useState<'hired' | 'rejected' | undefined>(undefined);
   useEffect(()=>{
-    console.log(application)
     if (application.isHired)
       setDecision('hired');
     else if(application.isRejected)
@@ -30,7 +28,7 @@ export function HiredStage({handlEditStatus, application}: {handlEditStatus: any
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => (setDecision('hired'), handlEditStatus(3))}
+          onClick={() => (setDecision('hired'), handleEditInterview(3), handlEditStatus(3))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer  ${
             decision === 'hired'
               ? 'bg-emerald-500 text-white shadow-xs'
@@ -41,7 +39,7 @@ export function HiredStage({handlEditStatus, application}: {handlEditStatus: any
         </button>
         <button
           type="button"
-          onClick={() => (setDecision('rejected'), handlEditStatus(4))}
+          onClick={() => (setDecision('rejected'), handleEditInterview(4), handlEditStatus(4))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer rounded-xs ${
             decision === 'rejected'
               ? 'bg-rose-500 text-white shadow-xs'
