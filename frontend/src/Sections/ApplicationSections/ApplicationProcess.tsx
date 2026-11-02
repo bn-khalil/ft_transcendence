@@ -129,7 +129,6 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
       if (currentStageIndex + 1 < 2) 
         handlEditStatus(currentStageIndex + 1);
       setCurrentStageIndex(currentStageIndex + 1);
-      setStage(currentStageIndex + 1);
     }
   };
 
@@ -138,7 +137,6 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
       if (currentStageIndex - 1 < 2) 
         handlEditStatus(currentStageIndex - 1);
       setCurrentStageIndex(currentStageIndex - 1);
-      setStage(currentStageIndex - 1);
     }
   }
 
