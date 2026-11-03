@@ -19,7 +19,6 @@ export class SkillsService {
   }
 
   async findAll() {
-    // return this.skillsRepository.find();
     return await this.skillsRepository.find({ relations: { user: true }, });
   }
 
@@ -51,7 +50,7 @@ export class SkillsService {
     const user = await this.usersService.profile(updateSkillDto.userId);
     if (skill?.user.id !== user?.id)
       return;
-    const Data1 = await this.skillsRepository.update({ id: updateSkillDto.id }, { name: updateSkillDto.name });
+    await this.skillsRepository.update({ id: updateSkillDto.id }, { name: updateSkillDto.name });
     return await this.findOne(updateSkillDto.id);
   }
 

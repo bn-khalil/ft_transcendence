@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
@@ -32,15 +32,6 @@ export class SkillsController {
       throw new BadRequestException(error.message);
     }
   }
-
-  // @Get(':id')
-  // async findOne(@Param('id') id: string) {
-  //   try {
-  //     return await firstValueFrom(this.client.send({ cmd: 'findOneSkill' }, id));
-  //   } catch (error) {
-  //     throw new BadRequestException(error.message);
-  //   }
-  // }
 
   @UseGuards(AuthNestGuard)
   @Get('findByUser')

@@ -115,17 +115,14 @@ services:
   nginx:
     container_name: nginx
     image: nginx
-    # depends_on:
-    #   ms-gateway:
-    #     condition: service_healthy
-    # env_file: .env
+    depends_on:
+      ms-gateway:
+        condition: service_healthy
     build:  backend/gateway/.
     ports:
       - 443:443
     networks:
       - tranceNet
-    # volumes:
-    #   - wp:/var/www/html
     healthcheck:
       test:
         ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/nginx-health || exit 1"]
@@ -172,13 +169,11 @@ services:
     image: ms-gateway
     env_file: .env.example
     build:  backend/ms-gateway/.
-    # depends_on:
-    #   ms-auth:
-    #     condition: service_healthy
-    #   ms-user:
-    #     condition: service_healthy
-    # ports:
-    #   - 3000:3000
+    depends_on:
+      ms-auth:
+        condition: service_healthy
+      ms-user:
+        condition: service_healthy
     networks:
       - tranceNet
     volumes:
@@ -233,9 +228,9 @@ services:
     image: frontend
     env_file: .env
     build:  frontend/.
-    # depends_on:
-    #   nginx:
-    #     condition: service_healthy
+    depends_on:
+      nginx:
+        condition: service_healthy
     ports:
       - 5173:5173
     networks:

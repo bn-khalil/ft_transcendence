@@ -1,4 +1,4 @@
-import { IsNotEmpty, Length, IsDate, IsEnum, Matches, IsDateString } from "class-validator";
+import { IsNotEmpty, Length, IsEnum, Matches, IsDateString } from "class-validator";
 import { UserGender } from "../gender.enum";
 
 export class CreateUserDto {

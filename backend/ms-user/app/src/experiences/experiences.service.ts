@@ -20,7 +20,6 @@ export class ExperiencesService {
   }
 
   async findAll() {
-    // return this.experiencesRepository.find({ relations: { user: true }, });
     return await this.experiencesRepository.find({ relations: { user: true }, });
   }
 
@@ -55,8 +54,7 @@ export class ExperiencesService {
     if (experience?.user.id !== user?.id)
       return;
     const { userId, id, ...data } = updateExperienceDto;
-    // const user = await this.usersService.profile(id);
-    const Data1 = await this.experiencesRepository.update(id, { ...data });
+    await this.experiencesRepository.update(id, { ...data });
     return await this.findOne(id);
   }
 
