@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateExperienceDto } from './dto/create-experience.dto';
+import { CreateExperienceDto, RemoveExperienceDto } from './dto/create-experience.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -13,8 +13,8 @@ export class ExperiencesService {
   }
 
   async create(createExperienceDto: CreateExperienceDto) {
-    const { id, ...data } = createExperienceDto;
-    const user = await this.usersService.profile(id);
+    const { userId, ...data } = createExperienceDto;
+    const user = await this.usersService.profile(userId);
     const Data = await this.experiencesRepository.create({ ...data, user: { id: user?.id } });
     return await this.experiencesRepository.save(Data);
   }
@@ -25,7 +25,12 @@ export class ExperiencesService {
   }
 
   async findOne(id: string) {
-    return await this.experiencesRepository.findOneBy({ id });
+    return await this.experiencesRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+      },
+    });
   }
 
   async findByUser(userId: string) {
@@ -43,13 +48,25 @@ export class ExperiencesService {
   }
 
   async update(updateExperienceDto: UpdateExperienceDto) {
-    const { id, ...data } = updateExperienceDto;
+    const experience = await this.findOne(updateExperienceDto.id)
+    if (!updateExperienceDto.userId)
+      return;
+    const user = await this.usersService.profile(updateExperienceDto.userId);
+    if (experience?.user.id !== user?.id)
+      return;
+    const { userId, id, ...data } = updateExperienceDto;
     // const user = await this.usersService.profile(id);
-    const Data1 = await this.experiencesRepository.update(id, { ...data});
+    const Data1 = await this.experiencesRepository.update(id, { ...data });
     return await this.findOne(id);
   }
 
-  async remove(id: string) {
-    return await this.experiencesRepository.delete({ id });
+  async remove(Data: RemoveExperienceDto) {
+    const experience = await this.findOne(Data.id)
+    if (!Data.userId)
+      return;
+    const user = await this.usersService.profile(Data.userId);
+    if (experience?.user.id !== user?.id)
+      return;
+    return await this.experiencesRepository.delete({id : Data.id });
   }
 }

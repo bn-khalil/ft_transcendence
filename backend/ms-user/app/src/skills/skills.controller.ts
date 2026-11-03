@@ -1,7 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { SkillsService } from './skills.service';
-import { CreateSkillDto } from './dto/create-skill.dto';
+import { CreateSkillDto, RemoveSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
 
 @Controller()
@@ -34,7 +34,7 @@ export class SkillsController {
   }
 
   @MessagePattern({ cmd: 'removeSkill' })
-  remove(@Payload() id: string) {
-    return this.skillsService.remove(id);
+  remove(@Payload() Data: RemoveSkillDto) {
+    return this.skillsService.remove(Data);
   }
 }

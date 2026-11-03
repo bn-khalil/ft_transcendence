@@ -26,5 +26,16 @@ export class CreateExperienceDto {
 
 	@IsNotEmpty()
 	@IsUUID()
+	userId: string;
+}
+
+
+export class RemoveExperienceDto {
+	@IsNotEmpty()
+	@IsUUID()
 	id: string;
+
+	@IsNotEmpty()
+	@IsUUID()
+	userId: string;
 }
