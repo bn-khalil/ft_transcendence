@@ -14,17 +14,17 @@ export class SkillsService {
 
   async create(createSkillDto: CreateSkillDto) {
     const user = await this.usersService.profile(createSkillDto.id);
-    const Data = this.skillsRepository.create({ name : createSkillDto.name , user: { id: user?.id } });
-    return this.skillsRepository.save(Data);
+    const Data = await this.skillsRepository.create({ name : createSkillDto.name , user: { id: user?.id } });
+    return await this.skillsRepository.save(Data);
   }
 
-  findAll() {
+  async findAll() {
     // return this.skillsRepository.find();
-    return this.skillsRepository.find({ relations: { user: true }, });
+    return await this.skillsRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: string) {
-    return this.skillsRepository.findOneBy({ id });
+  async findOne(id: string) {
+    return await this.skillsRepository.findOneBy({ id });
   }
 
   async findByUser(userId: string) {
@@ -41,10 +41,10 @@ export class SkillsService {
 
   async update(updateSkillDto: UpdateSkillDto) {
     const Data1 = await this.skillsRepository.update({id : updateSkillDto.id}, { name: updateSkillDto.name });
-    return this.findOne(updateSkillDto.id);
+    return await this.findOne(updateSkillDto.id);
   }
 
-  remove(id: string) {
-    return this.skillsRepository.delete({ id });
+  async remove(id: string) {
+    return await this.skillsRepository.delete({ id });
   }
 }

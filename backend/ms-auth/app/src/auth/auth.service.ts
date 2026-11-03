@@ -42,7 +42,7 @@ export class AuthService {
 
     const user = await this.authRepository.save(signUpDto);
     if (user.role == "USER")
-      firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+      await firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
     else {
       const response = await firstValueFrom(
         this.httpService.post(
@@ -65,7 +65,7 @@ export class AuthService {
   }
 
   async remove(id: string) {
-    firstValueFrom(this.client.send({ cmd: 'remove' }, id));
+    await firstValueFrom(this.client.send({ cmd: 'remove' }, id));
     return await this.authRepository.delete({ id });
   }
 
@@ -74,7 +74,7 @@ export class AuthService {
 
     if (!user) {
       const usr = await this.authRepository.save({ email: googleDto.email, username: googleDto.username, gAuth: true });
-      firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
+      await firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
     }
 
     const user1 = await this.authRepository.findOne({ where: { email: googleDto.email } });

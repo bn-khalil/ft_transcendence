@@ -15,10 +15,10 @@ export class ExperiencesController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Post()
-  create(@Body() Data: CreateExperienceDto, @Req() req) {
+  async create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -57,9 +57,9 @@ export class ExperiencesController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Patch()
-  update(@Body() Data: UpdateExperienceDto) {
+  async update(@Body() Data: UpdateExperienceDto) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
+      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
