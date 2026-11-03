@@ -15,10 +15,10 @@ export class SkillsController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Post()
-  create(@Body() Data: CreateSkillDto, @Req() req) {
+  async create(@Body() Data: CreateSkillDto, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createSkill' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'createSkill' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -57,9 +57,9 @@ export class SkillsController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Patch()
-  update(@Body() Data: UpdateSkillDto) {
+  async update(@Body() Data: UpdateSkillDto) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'updateSkill' }, Data));
+      return await firstValueFrom(this.client.send({ cmd: 'updateSkill' }, Data));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

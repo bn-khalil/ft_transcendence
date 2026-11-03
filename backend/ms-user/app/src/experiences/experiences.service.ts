@@ -15,22 +15,22 @@ export class ExperiencesService {
   async create(createExperienceDto: CreateExperienceDto) {
     const { id, ...data } = createExperienceDto;
     const user = await this.usersService.profile(id);
-    const Data = this.experiencesRepository.create({ ...data, user: { id: user?.id } });
-    return this.experiencesRepository.save(Data);
+    const Data = await this.experiencesRepository.create({ ...data, user: { id: user?.id } });
+    return await this.experiencesRepository.save(Data);
   }
 
-  findAll() {
+  async findAll() {
     // return this.experiencesRepository.find({ relations: { user: true }, });
-    return this.experiencesRepository.find({ relations: { user: true }, });
+    return await this.experiencesRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: string) {
-    return this.experiencesRepository.findOneBy({ id });
+  async findOne(id: string) {
+    return await this.experiencesRepository.findOneBy({ id });
   }
 
   async findByUser(userId: string) {
     const user = await this.usersService.profile(userId);
-    return this.experiencesRepository.find({
+    return await this.experiencesRepository.find({
       where: {
         user: {
           id: user?.id,
@@ -46,10 +46,10 @@ export class ExperiencesService {
     const { id, ...data } = updateExperienceDto;
     // const user = await this.usersService.profile(id);
     const Data1 = await this.experiencesRepository.update(id, { ...data});
-    return this.findOne(id);
+    return await this.findOne(id);
   }
 
-  remove(id: string) {
-    return this.experiencesRepository.delete({ id });
+  async remove(id: string) {
+    return await this.experiencesRepository.delete({ id });
   }
 }

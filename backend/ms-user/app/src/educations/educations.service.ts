@@ -25,13 +25,13 @@ export class EducationsService {
     return await this.educationsRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: string) {
-    return this.educationsRepository.findOneBy({ id });
+  async findOne(id: string) {
+    return await this.educationsRepository.findOneBy({ id });
   }
 
   async findByUser(userId: string) {
     const user = await this.usersService.profile(userId);
-    return this.educationsRepository.find({
+    return await this.educationsRepository.find({
       where: {
         user: {
           id: user?.id,
@@ -47,10 +47,10 @@ export class EducationsService {
     const { id, ...data } = updateEducationDto;
     // const user = await this.usersService.profile(id);
     const Data1 = await this.educationsRepository.update(id, { ...data});
-    return this.findOne(id);
+    return await this.findOne(id);
   }
 
-  remove(id: string) {
-    return this.educationsRepository.delete({ id });
+  async remove(id: string) {
+    return await this.educationsRepository.delete({ id });
   }
 }
