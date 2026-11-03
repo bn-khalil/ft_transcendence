@@ -17,8 +17,8 @@ export class ExperiencesController {
   @Post()
   async create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
-      const id = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, { id, ...Data }));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, {userId, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -57,9 +57,10 @@ export class ExperiencesController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Patch()
-  async update(@Body() Data: UpdateExperienceDto) {
+  async update(@Body() Data: UpdateExperienceDto, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, {...Data, userId}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -68,9 +69,10 @@ export class ExperiencesController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Delete()
-  async remove(@Body() Data: any) {
+  async remove(@Body() Data: any, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, Data.id));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, {...Data, userId}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

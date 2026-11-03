@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateSkillDto } from './dto/create-skill.dto';
+import { CreateSkillDto, RemoveSkillDto } from './dto/create-skill.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -13,8 +13,8 @@ export class SkillsService {
   }
 
   async create(createSkillDto: CreateSkillDto) {
-    const user = await this.usersService.profile(createSkillDto.id);
-    const Data = await this.skillsRepository.create({ name : createSkillDto.name , user: { id: user?.id } });
+    const user = await this.usersService.profile(createSkillDto.userId);
+    const Data = await this.skillsRepository.create({ name: createSkillDto.name, user: { id: user?.id } });
     return await this.skillsRepository.save(Data);
   }
 
@@ -24,7 +24,12 @@ export class SkillsService {
   }
 
   async findOne(id: string) {
-    return await this.skillsRepository.findOneBy({ id });
+    return await this.skillsRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+      },
+    });
   }
 
   async findByUser(userId: string) {
@@ -40,11 +45,21 @@ export class SkillsService {
   }
 
   async update(updateSkillDto: UpdateSkillDto) {
-    const Data1 = await this.skillsRepository.update({id : updateSkillDto.id}, { name: updateSkillDto.name });
+    const skill = await this.findOne(updateSkillDto.id)
+    if (!updateSkillDto.userId)
+      return;
+    const user = await this.usersService.profile(updateSkillDto.userId);
+    if (skill?.user.id !== user?.id)
+      return;
+    const Data1 = await this.skillsRepository.update({ id: updateSkillDto.id }, { name: updateSkillDto.name });
     return await this.findOne(updateSkillDto.id);
   }
 
-  async remove(id: string) {
-    return await this.skillsRepository.delete({ id });
+  async remove(Data: RemoveSkillDto) {
+    const skill = await this.findOne(Data.id)
+    const user = await this.usersService.profile(Data.userId);
+    if (skill?.user.id !== user?.id)
+      return;
+    return await this.skillsRepository.delete({ id: Data.id });
   }
 }

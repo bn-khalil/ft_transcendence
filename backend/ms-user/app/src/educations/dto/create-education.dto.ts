@@ -21,6 +21,15 @@ export class CreateEducationDto {
 
 	@IsNotEmpty()
 	@IsUUID()
+	userId: string;
+}
+
+export class RemoveEducationDto {
+	@IsNotEmpty()
+	@IsUUID()
 	id: string;
 
+	@IsNotEmpty()
+	@IsUUID()
+	userId: string;
 }
