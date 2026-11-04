@@ -61,7 +61,7 @@ const companySchema = z.object({
   url: optionalHttpsUrl('Website URL'),
   industry: z.string().trim(),
   employees: z.string().trim(),
-  foundedDate: z.union([foundedDate, z.literal('')]),
+  foundedDate: z.union([z.iso.date(), z.literal('')]),
   description: requiredText('Description').max(500, 'Description must be at most 500 characters'),
   photoUrls: z.array(z.string().trim()).max(3, 'At most three workplace photos are allowed'),
   socialLinks: z.array(optionalHttpsUrl('Social link')).max(5, 'At most five social links are allowed'),
