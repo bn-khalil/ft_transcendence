@@ -22,8 +22,9 @@ import Form from '../Pages/AuthPages/Form.tsx';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
-import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.jsx';
+import CompaniesPage from '../Pages/CompanyPages/CompaniesPage.jsx';
 import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.jsx';
+import PublicCompanyProfile from '../Pages/CompanyPages/PublicCompanyProfile.jsx';
 import CompanySettings from '../Pages/CompanyPages/CompanySettings.jsx';
 import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
@@ -70,6 +71,9 @@ function RoleRoute1() {
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
+        if (!user.isComplete) {
+            return <Navigate to="/company/onboarding" replace />;
+        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
@@ -91,6 +95,9 @@ function ProtectedSignin() {
         return <Outlet />;
 
     if (user.role === "COMPANY") {
+        if (!user.isComplete) {
+            return <Navigate to="/company/onboarding" replace />;
+        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
@@ -137,7 +144,8 @@ function AppRoutes() {
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
-                            <Route path='/companies' />
+                            <Route path='/companies' element={<CompaniesPage />} />
+                            <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
                             <Route path='/@me/chats' element={<MessagesPage/>} />
                             <Route path='/@me/profile' element={<UserProfilePage />} />
                             <Route path="/users/:id/profile" element={<UserProfilePage />} />
@@ -150,9 +158,10 @@ function AppRoutes() {
                         </Route>
                     </Route>
 
-                    <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
-                        <Route element={<CompanyProvider />}>
-                        <Route path='/company/onboarding' element={<CompanyOnboarding />} />
+
+                    <Route element={<CompanyProvider />}>
+                        <Route path='/company/onboarding' element={<CompanySettings />} />
+                        <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
                         {/* and the once here for company  */}
                             <Route element={<CompanyLayout />}>
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
