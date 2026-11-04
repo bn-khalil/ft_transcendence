@@ -2,7 +2,7 @@ import { HelpCircle, Settings, X } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
-import useDataStore from '../../Pages/AuthPages/store';
+import useDataStore from '../../Pages/AuthPages/userStore';
 import { useCompany } from '../../Pages/CompanyPages/CompanyProvider';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {

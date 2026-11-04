@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
 import { getCompanyProfile } from "../../network/lib/company";
 import { getUserProfile } from "../../network/lib/user";
-import useUserStore from "./store";
+import useUserStore from "./userStore";
 import Logo from "../../Components/Common/Logo";
 
 const roleOptions = [

@@ -10,9 +10,9 @@ import authPersonImage from "../../assets/auth-person.png";
 
 
 const schema = z.object({
-	username: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	email: z.string().email("Invalid email"),
-	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
+	username: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	email: z.string().email("Invalid email").trim(),
+	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
 });
 
 
@@ -88,7 +88,7 @@ export default function Signup() {
 					{/* Google */}
 					<button
 						onClick={handleClick}
-						className="w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
+						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
 					>
 						<FcGoogle />
 						Sign Up with Google
@@ -173,7 +173,7 @@ export default function Signup() {
 						<input
 							type="submit"
 							value="Continue"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition"
+							className="w-full h-12 bg-orange-400 text-white font-bold  hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>

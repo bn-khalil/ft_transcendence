@@ -76,6 +76,7 @@ services:
       MINIO_USER: ${MINIO_USER}
       MINIO_PASS: ${MINIO_PASS}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+      MS_COMPANY_JOBS_URL: ${MS_COMPANY_JOBS_URL}
     restart: unless-stopped
 
   db-company-jobs:
@@ -183,8 +184,6 @@ services:
         condition: service_healthy
       ms-user:
         condition: service_healthy
-    # ports:
-    #   - 3000:3000
     networks:
       - tranceNet
     volumes:

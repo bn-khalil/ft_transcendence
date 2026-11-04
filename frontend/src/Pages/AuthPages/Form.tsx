@@ -2,20 +2,20 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { useNavigate } from "react-router-dom";
-import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BACK_URL } from "./global";
+import useUserStore from "./userStore";
 
 
 const schema = z.object({
-	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
-	date: z.string().date(),
-	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number"),
+	date: z.string().date().trim(),
+	number: z.string().regex(/^\+?[0-9]+$/, "Invalid phone number").trim(),
 	file: z
 		.instanceof(FileList)
 		.refine(
@@ -329,7 +329,7 @@ export default function Form() {
 				<div className="flex justify-end py-4">
 					<button
 						onClick={handleSubmit(onSubmit)}
-						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
 					>
 						Continue
 					</button>

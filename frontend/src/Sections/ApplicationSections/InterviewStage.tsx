@@ -1,17 +1,21 @@
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Clock, MapPin } from "lucide-react";
 import { DatePicker } from "../../Components/Common/DatePicker";
+import Button from "../../Components/Common/Button";
+import type { InterviewDto } from "../../Services/Types";
 
 export interface InterviewStageProps{
+  onClick: any,
   setIntervivewDate: any, 
   setLocation:any,
   location?: string,
   interviewDate?: Date,
   note?: string,
   setNote?: any,
+  interview: InterviewDto | undefined
 }
 
-export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote}: InterviewStageProps) {
+export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview}: InterviewStageProps) {
 
   const handleDayChange = (day?: Date) => {
     if (!day) {
@@ -73,7 +77,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
           <p className="text-xs text-gray-400">Interview Location</p>
           <div className="flex items-start gap-2 mt-1">
             <MapPin className="w-4 h-4 text-global shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold text-gray-700 break-words">
+            <p className="text-sm font-semibold text-gray-700">
               {location?.trim() ? location : "Location not specified yet"}
             </p>
           </div>
@@ -122,13 +126,16 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
             value={interviewDate ? format(interviewDate, "HH:mm") : ""}
             onChange={handleTimeChange}
             className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 focus:outline-none focus:border-global disabled:bg-gray-50 disabled:cursor-not-allowed"
-          />
+            />
           {!interviewDate && (
             <p className="text-xs text-gray-400 mt-1">Please pick a date first.</p>
           )}
         </div>
       </div>
 
+          {
+            <Button value={!interview ? `Book Interview` : `Edit Interview`} className="mt-5" onClick={onClick} />
+          }
     </div>
   );
 }

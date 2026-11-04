@@ -1,20 +1,24 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
 import { CreateExperienceDto } from './dto/create-experience.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
+import { Role } from 'src/authorization/role.enum';
+import { Roles } from 'src/authorization/roles.decorator';
+import { RolesGuard } from 'src/authorization/roles.guard';
 
 @Controller('experiences')
 export class ExperiencesController {
   constructor(@Inject('USER_SERVICE') private readonly client: ClientProxy) { }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post()
-  create(@Body() Data: CreateExperienceDto, @Req() req) {
+  async create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
-      const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'createExperience' }, {id, ...Data}));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, {userId, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -29,15 +33,6 @@ export class ExperiencesController {
     }
   }
 
-  // @Get(':id')
-  // async findOne(@Param('id') id: string) {
-  //   try {
-  //     return await firstValueFrom(this.client.send({ cmd: 'findOneExperienc' }, id));
-  //   } catch (error) {
-  //     throw new BadRequestException(error.message);
-  //   }
-  // }
-
   @UseGuards(AuthNestGuard)
   @Get('findByUser')
   async findByUser(@Req() req) {
@@ -50,19 +45,25 @@ export class ExperiencesController {
   }
 
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
-  update(@Body() Data: UpdateExperienceDto) {
+  async update(@Body() Data: UpdateExperienceDto, @Req() req) {
     try {
-      return firstValueFrom(this.client.send({ cmd: 'updateExperience' }, Data));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, {...Data, userId}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Delete()
-  async remove(@Body() Data: any) {
+  async remove(@Body() Data: any, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, Data.id));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, {...Data, userId}));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
