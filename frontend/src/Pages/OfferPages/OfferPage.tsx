@@ -15,7 +15,7 @@ import useUserStore from '../AuthPages/userStore';
 function OfferPage() {
 
 	const {id} = useParams();
-    const state = useUserStore((state) => state.user)
+    const user = useUserStore((state) => state.user)
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<OfferDto[]>();
@@ -72,7 +72,7 @@ function OfferPage() {
         try {
             if (!offer)
                 return ;
-            const response = await getApply(offer.id, state.user.id);
+            const response = await getApply(offer.id, user.id);
 
             if (response && response.status == HttpStatusCode.Ok){
                 setIsApplyed(response.data.isApplyed);
