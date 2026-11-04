@@ -42,7 +42,7 @@ export class AuthService {
 
     const user = await this.authRepository.save(signUpDto);
     if (user.role == "USER")
-      firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
+      await firstValueFrom(this.client.send({ cmd: 'link' }, user.id));
     else {
       const response = await firstValueFrom(
         this.httpService.post(
@@ -65,7 +65,7 @@ export class AuthService {
   }
 
   async remove(id: string) {
-    firstValueFrom(this.client.send({ cmd: 'remove' }, id));
+    await firstValueFrom(this.client.send({ cmd: 'remove' }, id));
     return await this.authRepository.delete({ id });
   }
 
@@ -74,7 +74,7 @@ export class AuthService {
 
     if (!user) {
       const usr = await this.authRepository.save({ email: googleDto.email, username: googleDto.username, gAuth: true });
-      firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
+      await firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
     }
 
     const user1 = await this.authRepository.findOne({ where: { email: googleDto.email } });
@@ -85,6 +85,10 @@ export class AuthService {
   }
 
   async updateEmail(emailDto: EmailDto) {
+    const existingUser = await this.authRepository.findOne({ where: { email: emailDto.email } });
+    if (existingUser) {
+      throw new RpcException({ statusCode: 400, message: 'Email already in use' });
+    }
     const user = await this.authRepository.findOneBy({ id: emailDto.id });
     if (user && user.gAuth)
       throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
@@ -119,7 +123,10 @@ export class AuthService {
   }
 
   async updateUserName(userNameDto: UserNameDto) {
-    const user = await this.authRepository.findOneBy({ id: userNameDto.id });
+    const existingUser1 = await this.authRepository.findOne({ where: { username: userNameDto.username } });
+    if (existingUser1) {
+      throw new RpcException({ statusCode: 400, message: 'username already in use' });
+    }
     await this.authRepository.update(userNameDto.id, { username: userNameDto.username });
     const user1 = await this.authRepository.findOneBy({ id: userNameDto.id });
     if (!user1)

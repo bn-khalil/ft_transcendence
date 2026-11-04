@@ -2,10 +2,10 @@ import { HelpCircle, Settings, X } from 'lucide-react';
 import { sidebarItems } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
-import useDataStore from '../../Pages/AuthPages/store';
+import useUserStore from '../../Pages/AuthPages/userStore';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
-  const user = useDataStore((state) => state.user);
+  const user = useUserStore((state) => state.user)
 
   return (
     <div

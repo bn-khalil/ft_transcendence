@@ -6,8 +6,8 @@ import PaginationComponent from '../../Components/Common/PaginationComponent';
 import { deleteOffer, getOffersByCompany } from '../../Services/OfferServices';
 import { format } from 'date-fns';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import useDataStore from '../AuthPages/store';
 import { formatLabel } from '../../Sections/OfferSections/ListOffersSection';
+import useCompanyStore from '../AuthPages/Companystore';
 
 function ListCompanyPage() {
     const [offers, setOffers] = useState<OfferList[]>([]);
@@ -15,7 +15,7 @@ function ListCompanyPage() {
     const [page, setPage] = useState<Page>();
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
-    const company = useDataStore(state=>state.user)
+   const company = useCompanyStore((state) => state.company)
 
     console.log(offers)
 
