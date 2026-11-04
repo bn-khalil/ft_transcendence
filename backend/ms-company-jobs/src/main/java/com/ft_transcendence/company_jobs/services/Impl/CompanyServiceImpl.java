@@ -9,12 +9,15 @@ import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
+import io.minio.errors.ErrorResponseException;
+import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -82,7 +85,12 @@ public class CompanyServiceImpl implements CompanyService {
         company.setIndustry("");
         company.setPhotoUrls(new ArrayList<>());
         company.setSocialLinks(new ArrayList<>());
-        return companyRepository.save(company);
+        try {
+            return companyRepository.save(company);
+        } catch (DataIntegrityViolationException exception) {
+            // Another request may have created this owner's company first.
+            return companyRepository.findFirstByOwnerId(ownerId).orElseThrow(() -> exception);
+        }
     }
 
     @Override
@@ -130,8 +138,10 @@ public class CompanyServiceImpl implements CompanyService {
                     .contentType(contentType).build());
 
             return filename;
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Upload failed: " + e.getMessage());
+            throw new CompanyStorageException(e);
         }
     }
 
@@ -150,8 +160,13 @@ public class CompanyServiceImpl implements CompanyService {
         try (var stream = minioClient.getObject(GetObjectArgs.builder()
                 .bucket(bucketName).object(objectKey).build())) {
             return stream.readAllBytes();
+        } catch (ErrorResponseException e) {
+            if ("NoSuchKey".equals(e.errorResponse().code())) {
+                throw new NotFoundException("Image not found");
+            }
+            throw new CompanyStorageException(e);
         } catch (Exception e) {
-            throw new NotFoundException("Image not found");
+            throw new CompanyStorageException(e);
         }
     }
 }
