@@ -11,7 +11,7 @@ import java.util.UUID;
 @Setter
 public class Company extends BaseEntity {
 
-    @Column(name = "owner_id")
+    @Column(name = "owner_id", unique = true)
     private UUID ownerId;
 
     private String name;
