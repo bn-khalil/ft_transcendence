@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.ErrorResponse;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -60,6 +61,16 @@ public class GlobalExceptionHandler {
                 .path(request.getDescription(false).replace("uri=", ""))
                 .build();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+    @ExceptionHandler(CompanyStorageException.class)
+    public ResponseEntity<ErrorResponse> handleCompanyStorage(CompanyStorageException ex) {
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class)
+                .error("Company image storage request failed", ex);
+        ErrorResponse response = ErrorResponse.builder()
+                .statusCode(503).message(ex.getMessage()).errorCode("STORAGE_UNAVAILABLE")
+                .timestamp(LocalDateTime.now()).build();
+        return ResponseEntity.status(503).body(response);
     }
 
     @ExceptionHandler(Exception.class)

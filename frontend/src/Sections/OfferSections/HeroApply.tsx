@@ -19,7 +19,7 @@ function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
                 <div className="flex items-start gap-4 w-full md:w-auto">
                 <div className="w-12 h-12 bg-global text-white font-bold flex items-center justify-center text-sm rounded">
                     {
-                        company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover'/>) : company?.name?.charAt(0)?.toUpperCase() || 'C'
+                        company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover rounded'/>) : company?.name?.charAt(0)?.toUpperCase() || 'C'
                     }
                 </div>
 

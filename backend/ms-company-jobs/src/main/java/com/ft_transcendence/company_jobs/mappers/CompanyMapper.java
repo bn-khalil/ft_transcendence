@@ -2,9 +2,7 @@ package com.ft_transcendence.company_jobs.mappers;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import org.springframework.stereotype.Component;
 
-@Component
 public class CompanyMapper {
 
     public static CompanyResponseDto toDto(Company company) {
