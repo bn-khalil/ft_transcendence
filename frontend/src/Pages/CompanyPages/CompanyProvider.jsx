@@ -3,10 +3,15 @@ import { Outlet } from 'react-router-dom';
 import useUserStore from '../AuthPages/store';
 import { getCompanyProfile } from '../../network/lib/company';
 
+/** @typedef {import('../../Services/Types').CompanyData & { id: string, ownerId: string, isComplete: boolean }} CompanyProfile */
+/** @typedef {{ company: CompanyProfile, setCompany: (company: CompanyProfile) => void }} CompanyContextValue */
+/** @type {import('react').Context<CompanyContextValue | null>} */
 const CompanyContext = createContext(null);
 
 export function useCompany() {
-  return useContext(CompanyContext);
+  const context = useContext(CompanyContext);
+  if (!context) throw new Error('useCompany must be used inside CompanyProvider');
+  return context;
 }
 
 export function CompanyProvider() {
@@ -39,7 +44,7 @@ export function CompanyProvider() {
   useEffect(loadCompany, []);
 
   if (loading) return <div className="p-6">Loading your company profile...</div>;
-  if (error) {
+  if (error || !company) {
     return (
       <div role="alert" className="p-6">
         Could not load your company profile.
