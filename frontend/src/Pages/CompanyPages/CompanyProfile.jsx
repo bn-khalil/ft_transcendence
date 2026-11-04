@@ -45,11 +45,11 @@ export function  CompanyProfileView({ company, viewer }) {
 
     return (
       <div className="flex w-full flex-wrap gap-3 md:w-auto md:justify-end">
-        <button type="button" onClick={openMessages} className="flex flex-1 items-center justify-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm font-bold text-[#FF8C42] hover:bg-orange-50 md:flex-none">
-          <MessageCircle size={16} /> Message
+        <button className="flex flex-1 items-center justify-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm font-bold text-[#FF8C42] hover:bg-orange-50 md:flex-none">
+          <MessageCircle size={19} /> Message
         </button>
-        <button type="button" disabled title="Company follow is not connected yet" className="flex flex-1 items-center justify-center gap-2 bg-[#FF8C42] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 md:flex-none">
-          <UserPlus size={16} /> Follow
+        <button className="flex flex-1 items-center justify-center gap-2 bg-[#FF8C42] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 md:flex-none">
+          <UserPlus size={20} /> Follow
         </button>
       </div>
     );
