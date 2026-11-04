@@ -2,8 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart } from '@tremor/react';
 import { useCompany } from './CompanyProvider';
-import { getOffersByCompany } from '../../Services/OfferServices';
-import { getApplicationsByCompany } from '../../Services/ApplicationServices';
+import { getCompanyOffers, getCompanyApplications } from '../../network/lib/company';
+
+async function fetchAllCompanyPages(getPage, companyId) {
+  const response = await getPage(companyId, { page: 0, size: 100 });
+  const content = [...response.data.content];
+
+  for (let page = 1; page < response.data.totalPages; page++) {
+    const nextResponse = await getPage(companyId, { page, size: 100 });
+    content.push(...nextResponse.data.content);
+  }
+
+  return { ...response.data, content };
+}
 
 export default function CompanyDashboard() {
   const { company } = useCompany();
@@ -24,10 +35,12 @@ export default function CompanyDashboard() {
     setLoading(true);
     setError(false);
     try {
-      var Offer = await getOffersByCompany(company.id, {});
-      setOffers(Offer.data);
-      var Application = await getApplicationsByCompany(company.id, {});
-      setApplications(Application.data);
+      const [offerData, applicationData] = await Promise.all([
+        fetchAllCompanyPages(getCompanyOffers, company.id),
+        fetchAllCompanyPages(getCompanyApplications, company.id),
+      ]);
+      setOffers(offerData);
+      setApplications(applicationData);
     } catch {
       setError(true);
     } finally {
@@ -91,7 +104,7 @@ export default function CompanyDashboard() {
 
   if (loading) {
     return (
-      <div role="status" className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8">
+      <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8">
         <span aria-hidden="true" className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-[#FF8C42]" />
         <p className="text-sm text-gray-600">Loading your dashboard...</p>
       </div>
