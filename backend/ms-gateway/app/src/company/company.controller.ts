@@ -1,10 +1,7 @@
 import {
-  BadGatewayException,
-  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
-  GatewayTimeoutException,
   Get,
   HttpCode,
   HttpException,
@@ -18,155 +15,135 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  BadGatewayException,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { isAxiosError } from 'axios';
-import type { AxiosResponse } from 'axios';
-import { firstValueFrom } from 'rxjs';
-import type { Observable } from 'rxjs';
+import type { Request } from 'express';
 import { AuthNestGuard } from '../auth/auth.guard';
-import { Role } from '../authorization/role.enum';
-import { Roles } from '../authorization/roles.decorator';
 import { RolesGuard } from '../authorization/roles.guard';
+import { Roles } from '../authorization/roles.decorator';
+import { Role } from '../authorization/role.enum';
 
-const COMPANY_API_URL = 'http://company-jobs-service:9001/api/v1/companies';
-const IMAGE_FILENAME =
-  /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(png|jpg)$/;
+interface CompanyRequest extends Request {
+  user: { id: string };
+}
 
 @Controller('company')
+@Roles(Role.COMPANY)
 export class CompanyController {
-  constructor(private readonly httpService: HttpService) {}
+  private api: HttpService['axiosRef'];
 
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
-  @Get('profile')
-  async getProfile(@Req() req) {
-    const id = req.user.id;
-    const response = await this.companyRequest(
-      this.httpService.get(`${COMPANY_API_URL}/owner/${id}`),
-    );
-    return this.companyWithGatewayImages(response.data, req);
+  constructor(http: HttpService) {
+    this.api = http.axiosRef;
+    // Preserve the backend's error status and message.
+    this.api.interceptors.response.use(undefined, function (error: unknown) {
+      if (!isAxiosError<string | Record<string, unknown>>(error)) throw error;
+      if (!error.response)
+        throw new BadGatewayException('Company service is unavailable');
+      let message = error.response.data;
+      if (Buffer.isBuffer(message)) message = message.toString('utf8');
+      throw new HttpException(message, error.response.status);
+    });
   }
 
+  @Get('profile')
   @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
+  async getProfile(@Req() request: CompanyRequest) {
+    const response = await this.api.get<unknown>(
+      '/companies/owner/' + request.user.id,
+    );
+    return response.data;
+  }
+
   @Post('init')
   @HttpCode(200)
-  async initializeProfile(@Req() req) {
-    const response = await this.companyRequest(
-      this.httpService.post(`${COMPANY_API_URL}/init`, { authId: req.user.id }),
-    );
-    return this.companyWithGatewayImages(response.data, req);
+  @UseGuards(AuthNestGuard, RolesGuard)
+  async initializeProfile(@Req() request: CompanyRequest) {
+    const response = await this.api.post<unknown>('/companies/init', {
+      authId: request.user.id,
+    });
+    return response.data;
   }
 
   @Get()
-  async getCompanies(@Query() query, @Req() req) {
-    const response = await this.companyRequest(
-      this.httpService.get(COMPANY_API_URL, {
-        params: query,
-        paramsSerializer: { indexes: null },
-      }),
-    );
-    return {
-      ...response.data,
-      content: response.data.content.map((company) =>
-        this.companyWithGatewayImages(company, req),
-      ),
-    };
+  async getCompanies(@Query() query: object) {
+    const response = await this.api.get<unknown>('/companies', {
+      params: query,
+    });
+    return response.data;
   }
 
   @Get(':id')
-  async getCompany(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
-    const response = await this.companyRequest(
-      this.httpService.get(`${COMPANY_API_URL}/${id}`),
-    );
-    return this.companyWithGatewayImages(response.data, req);
+  async getCompany(@Param('id', ParseUUIDPipe) id: string) {
+    const response = await this.api.get<unknown>('/companies/' + id);
+    return response.data;
   }
 
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
   @Put(':id')
+  @UseGuards(AuthNestGuard, RolesGuard)
   async updateProfile(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() company,
-    @Req() req,
+    @Body() company: unknown,
+    @Req() request: CompanyRequest,
   ) {
-    await this.checkOwner(id, req.user.id);
-    const response = await this.companyRequest(
-      this.httpService.put(`${COMPANY_API_URL}/${id}`, company),
-    );
-    return this.companyWithGatewayImages(response.data, req);
+    await this.checkOwner(id, request.user.id);
+    const response = await this.api.put<unknown>('/companies/' + id, company);
+    return response.data;
   }
 
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
   @Get(':id/offers')
-  async getCompanyOffers(
+  @UseGuards(AuthNestGuard, RolesGuard)
+  async getOffers(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query() query,
-    @Req() req,
+    @Query() query: object,
+    @Req() request: CompanyRequest,
   ) {
-    await this.checkOwner(id, req.user.id);
-    const response = await this.companyRequest(
-      this.httpService.get(
-        `http://company-jobs-service:9001/api/v1/company/${id}/offers`,
-        {
-          params: query,
-          paramsSerializer: { indexes: null },
-        },
-      ),
-    );
+    await this.checkOwner(id, request.user.id);
+    const response = await this.api.get<unknown>('/company/' + id + '/offers', {
+      params: query,
+    });
     return response.data;
   }
 
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
   @Get(':id/applications')
-  async getCompanyApplications(
+  @UseGuards(AuthNestGuard, RolesGuard)
+  async getApplications(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query() query,
-    @Req() req,
+    @Query() query: object,
+    @Req() request: CompanyRequest,
   ) {
-    await this.checkOwner(id, req.user.id);
-    const response = await this.companyRequest(
-      this.httpService.get(
-        `http://company-jobs-service:9001/api/v1/company/${id}/applications`,
-        {
-          params: query,
-          paramsSerializer: { indexes: null },
-        },
-      ),
+    await this.checkOwner(id, request.user.id);
+    const response = await this.api.get<unknown>(
+      '/company/' + id + '/applications',
+      { params: query },
     );
     return response.data;
   }
 
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
   @Post(':id/upload-image')
   @HttpCode(200)
+  @UseGuards(AuthNestGuard, RolesGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadImage(
     @Param('id', ParseUUIDPipe) id: string,
-    @UploadedFile() file: Express.Multer.File,
-    @Req() req,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() request: CompanyRequest,
   ) {
-    if (!file) throw new BadRequestException('An image file is required');
-    await this.checkOwner(id, req.user.id);
-
+    await this.checkOwner(id, request.user.id);
     const form = new FormData();
-    form.append(
-      'file',
-      new Blob([Uint8Array.from(file.buffer)], { type: file.mimetype }),
-      file.originalname,
+    if (file) {
+      const image = new Blob([Uint8Array.from(file.buffer)], {
+        type: file.mimetype,
+      });
+      form.append('file', image, file.originalname);
+    }
+    const response = await this.api.post<unknown>(
+      '/companies/' + id + '/upload-image',
+      form,
     );
-    const response = await this.companyRequest(
-      this.httpService.post(`${COMPANY_API_URL}/${id}/upload-image`, form),
-    );
-
-    return {
-      url: this.gatewayImageUrl(response.data.url, req),
-    };
+    return response.data;
   }
 
   @Get(':id/upload-image/:filename')
@@ -174,75 +151,21 @@ export class CompanyController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('filename') filename: string,
   ) {
-    if (!IMAGE_FILENAME.test(filename)) {
-      throw new BadRequestException('Invalid company image filename');
-    }
-    const response = await this.companyRequest(
-      this.httpService.get(
-        `${COMPANY_API_URL}/${id}/upload-image/${filename}`,
-        {
-          responseType: 'arraybuffer',
-        },
-      ),
+    const response = await this.api.get<Buffer>(
+      '/companies/' + id + '/upload-image/' + encodeURIComponent(filename),
+      { responseType: 'arraybuffer' },
     );
-    return new StreamableFile(Buffer.from(response.data), {
+    return new StreamableFile(response.data, {
       type: response.headers['content-type'] as string,
     });
   }
 
-  private gatewayImageUrl(url: string, req) {
-    const protocol = req.get('x-forwarded-proto') || req.protocol;
-    const origin = `${protocol}://${req.get('host')}`;
-    return url?.replace(
-      /^(?:https?:\/\/[^/]+)?\/(?:api\/v1\/companies|company)\/([^/]+)\/upload-image\//,
-      `${origin}/company/$1/upload-image/`,
-    );
-  }
-
-  private companyWithGatewayImages(company, req) {
-    return {
-      ...company,
-      logoUrl: this.gatewayImageUrl(company.logoUrl, req),
-      photoUrls:
-        company.photoUrls?.map((url) => this.gatewayImageUrl(url, req)) ??
-        company.photoUrls,
-    };
-  }
-
-  private async checkOwner(companyId: string, ownerId: string) {
-    const response = await this.companyRequest(
-      this.httpService.get(`${COMPANY_API_URL}/${companyId}`),
+  private async checkOwner(id: string, ownerId: string) {
+    const response = await this.api.get<{ ownerId: string }>(
+      '/companies/' + id,
     );
     if (response.data.ownerId !== ownerId) {
-      throw new ForbiddenException(
-        'You can only change your own company profile',
-      );
-    }
-  }
-
-  private async companyRequest(request: Observable<AxiosResponse>) {
-    try {
-      return await firstValueFrom(request);
-    } catch (error) {
-      if (!isAxiosError(error)) throw error;
-      if (error.response) {
-        let body = error.response.data;
-        if (Buffer.isBuffer(body)) {
-          const text = body.toString('utf8');
-          try {
-            body = JSON.parse(text);
-          } catch {
-            body = text;
-          }
-        }
-        throw new HttpException(body, error.response.status);
-      }
-      if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-        throw new GatewayTimeoutException(
-          'Company service did not respond in time',
-        );
-      }
-      throw new BadGatewayException('Company service is unavailable');
+      throw new ForbiddenException('This company belongs to another user');
     }
   }
 }
