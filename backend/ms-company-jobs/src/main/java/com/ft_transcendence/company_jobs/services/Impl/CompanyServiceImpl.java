@@ -1,4 +1,4 @@
-   package com.ft_transcendence.company_jobs.services.Impl;
+package com.ft_transcendence.company_jobs.services.Impl;
 
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
