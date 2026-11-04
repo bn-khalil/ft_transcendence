@@ -33,9 +33,15 @@ export class ChatController {
     }
 
     @Get('conversations')
-    async conversatios(@Req() req) {
+    async conversations(@Req() req) {
         const userId = await this.getUser(req.user.id);
         const response = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/conversations/${userId}`));
+        return response.data;
+    }
+    @Get('pending')
+    async pending(@Req() req){
+        const userId = await this.getUser(req.user.id);
+        const response = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/pending/${userId}`));
         return response.data;
     }
 
