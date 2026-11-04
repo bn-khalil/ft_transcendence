@@ -4,7 +4,7 @@ import { CompanyController } from './company.controller';
 import { HttpModule } from '@nestjs/axios';
 
 @Module({
-  imports: [ HttpModule,],
+  imports: [HttpModule.register({ timeout: 10_000 })],
   controllers: [CompanyController],
   providers: [CompanyService],
 })
