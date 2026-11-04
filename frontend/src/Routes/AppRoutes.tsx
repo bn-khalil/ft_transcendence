@@ -39,9 +39,12 @@ interface RoleRouteProps {
 
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
     const user = useUserStore((state) => state.user)
+    if (!user || user && user.id == "")
+        return <Navigate to="/accounts/login" replace />;
 
+    console.log(user)
     if (!user.isComplete || !allowedRoles.includes(user.role)) {
-        return <Navigate to="/unauthorized" replace />;
+        return <Navigate to="/dashboard" replace />;
     }
 
     return <Outlet />;
@@ -147,10 +150,10 @@ function AppRoutes() {
                         </Route>
                     </Route>
 
-                    <Route element={<CompanyProvider />}>
+                    <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                        <Route element={<CompanyProvider />}>
                         <Route path='/company/onboarding' element={<CompanyOnboarding />} />
                         {/* and the once here for company  */}
-                        <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
                             <Route element={<CompanyLayout />}>
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
                                 <Route path='/company/offers' element={<ListCompanyPage />} />
