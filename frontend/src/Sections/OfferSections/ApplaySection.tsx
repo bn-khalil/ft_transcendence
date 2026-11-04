@@ -2,13 +2,13 @@ import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
 import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
-import useDataStore from "../../Pages/AuthPages/store";
 import { useMessage } from "../../context/MessageContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { applicationSchema } from "../../Services/Schemas";
 import { useNavigate } from "react-router";
+import useUserStore from "../../Pages/AuthPages/userStore";
 
 
 export interface ApplicationFormInputs {
@@ -26,7 +26,7 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
   const navigate = useNavigate();
 
-  const user = useDataStore((state)=>state.user)
+  const user = useUserStore((state) => state.user)
 	const {showMessage} = useMessage();
 
     const {register, handleSubmit, watch, reset, formState: { errors, isSubmitting }} = useForm<ApplicationFormInputs>({

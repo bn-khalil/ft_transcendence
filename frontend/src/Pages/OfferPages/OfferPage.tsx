@@ -9,13 +9,13 @@ import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
-import useDataStore from '../AuthPages/store';
 import { getApply } from '../../Services/ApplicationServices';
+import useUserStore from '../AuthPages/userStore';
 
 function OfferPage() {
 
 	const {id} = useParams();
-    const state = useDataStore(state=> state);
+    const state = useUserStore((state) => state.user)
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<OfferDto[]>();

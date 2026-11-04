@@ -18,6 +18,8 @@ interface User {
   headline: string;
   location: string;
   isComplete: boolean
+  logo: string
+  name: string
 }
 
 interface UserStore {
@@ -39,26 +41,28 @@ const initialUser: User = {
   image: "",
   headline: "",
   location: "",
-  isComplete: false
+  isComplete: false,
+  logo: "",
+  name: "",
 };
 
 const useUserStore = create<UserStore>()(
   persist(
-    (set) => ({
-      user: initialUser,
+	(set) => ({
+	  user: initialUser,
 
-      setUserValue: (key, value) =>
-        set((state) => ({
-          user: {
-            ...state.user,
-            [key]: value,
-          },
-        })),
+	  setUserValue: (key, value) =>
+		set((state) => ({
+		  user: {
+			...state.user,
+			[key]: value,
+		  },
+		})),
 
-    }),
-    {
-      name: "user-storage",
-    }
+	}),
+	{
+	  name: "user-storage",
+	}
   )
 );
 
