@@ -87,6 +87,25 @@ public class MessageController {
         return ResponseEntity.ok(responseDtos);
     }
 
+    @GetMapping("/pending/{userId}")
+    public ResponseEntity<List<MessageResponseDto>> pendingMessages(@PathVariable String userId)
+    {
+        List<Message> messages = messageService.getPendingMessages(userId);
+        List<MessageResponseDto> mResponseDtos = messages.stream().map(msg ->
+                MessageResponseDto.builder()
+                                .id(msg.getId())
+                                .senderId(msg.getSenderId())
+                                .reciverId(msg.getReciverId())
+                                .content(msg.getContent())
+                                .fileUrl(msg.getFileUrl())
+                                .fileType(msg.getFileType())
+                                .delivered(msg.isDelivered())
+                                .createdAt(msg.getCreatedAt())
+                                .build()
+        ).toList();
+        return ResponseEntity.ok(mResponseDtos);
+    }
+
     public record DeliveryAck(String messageId) {}
     @MessageMapping("/chat.delivered")
     public void delivered(@Payload DeliveryAck ack, Principal principal){
