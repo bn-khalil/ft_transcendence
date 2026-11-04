@@ -8,6 +8,7 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCompanyProfile } from "../../network/lib/company";
 import { BACK_URL } from "./global";
+import authPersonImage from "../../assets/auth-person.png";
 
 
 const schema = z.object({
@@ -69,7 +70,8 @@ export default function Signin() {
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
 			{/* Left */}
-			<div className="hidden lg:flex relative min-h-screen bg-[#fff5eb] items-center justify-center overflow-hidden">
+			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
+				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
 			</div>
 
 			{/* Right */}
