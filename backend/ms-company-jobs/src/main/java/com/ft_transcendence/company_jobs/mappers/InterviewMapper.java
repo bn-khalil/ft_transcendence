@@ -11,7 +11,7 @@ public class InterviewMapper {
 
         return InterviewDto.builder()
                 .id(interview.getId())
-                .applicationId(interview.getId())
+                .applicationId(interview.getApplication().getId())
                 .interviewDate(interview.getInterviewDate())
                 .location(interview.getLocation())
                 .notes(interview.getNotes())
