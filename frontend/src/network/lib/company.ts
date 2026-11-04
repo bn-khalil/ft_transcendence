@@ -29,7 +29,8 @@ export async function uploadCompanyImage(companyId: string, file: File) {
 	const form = new FormData();
 	form.append('file', file);
 	const { data } = await axiosClient.post(`${url}/${companyId}/upload-image`, form);
-	return data.url;
+	const filename = data.url.split("/").pop();
+	return `${axiosClient.defaults.baseURL}${url}/${companyId}/upload-image/${filename}`;
 }
 
 export async function getCompanyOffers(companyId: string, query = {}) {
