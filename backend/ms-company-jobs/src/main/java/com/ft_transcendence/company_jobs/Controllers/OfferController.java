@@ -71,7 +71,7 @@ public class OfferController {
     @PatchMapping("/offers/{offerId}")
     public ResponseEntity<OfferDto> editAnOffer(
             @PathVariable UUID offerId,
-            @RequestBody OfferDto offerDto
+            @RequestBody @Valid OfferDto offerDto
     ){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(this.offerService.editOffer(offerId, offerDto));
