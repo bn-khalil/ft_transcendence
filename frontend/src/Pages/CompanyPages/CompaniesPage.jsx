@@ -6,14 +6,38 @@ import defaultCompanyImage from '../../assets/default-workplace.svg';
 
 export default function CompaniesPage() {
 
-
-
-
+  /*
+  we pass empty array to usestate because we want to store 
+  array of companies records and the default is empty
+  */
   const [companies, setCompanies] = useState([]);
+
+
+
+  /*
+  we need this component to store the page data 
+  because we need to know how many pages are there 
+  and what is the current page and what is the total number of 
+  companies and also to show the pagination component
+  */
   const [page, setPage] = useState(null);
+
+
   const [loading, setLoading] = useState(true);
+
+
   const [error, setError] = useState(false);
 
+
+  /*
+  
+  we add number 0 to the pageNumber 
+  parameter because we want to fetch the first page of 
+  companies when the component is mounted and we can change it later 
+  when we click on the pagination component
+  
+  */
+ 
   async function fetchCompanies(pageNumber = 0) {
     setLoading(true);
     setError(false);
@@ -23,8 +47,13 @@ export default function CompaniesPage() {
         page: pageNumber,
         size: 10,
       });
+
+      /*
+          store the companies data in the state and also store the page data in the state to show the pagination component
+      */
       setCompanies(response.data.content);
       setPage(response.data);
+
     } catch {
       setError(true);
     } finally {
@@ -68,33 +97,39 @@ export default function CompaniesPage() {
   useEffect(loadCompanies, []);
 
   if (loading) {
-    return <div className="p-6">Loading companies...</div>;
+    return (
+      <div className="p-6">
+        Loading companies...
+      </div>
+    );
   }
 
   if (error) {
-    return <div role="alert" className="p-6">Could not load companies.</div>;
+    return (
+      <div className="p-6">
+        Could not load companies.
+      </div>
+    );
   }
 
   return (
     <main className="max-w-6xl p-6">
       <header className="mb-8">
-        {/* <h1 className="text-3xl font-bold text-[#1a1a2e]">Browse Companies</h1> */}
+        <h1 className="text-3xl font-bold text-[#1a1a2e]">Browse Companies</h1>
         <p className="mt-2 text-sm text-gray-500">Discover companies and view their profiles.</p>
       </header>
 
-      {companies.length === 0 ? (
-        <p className="text-gray-500">No companies are available yet.</p>
-      ) : (
-        <>
-          <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {companies.map(renderCompany)}
-          </section>
+      {companies.length === 0 ?
+        (<p className="text-gray-500">No companies are available yet.</p>) :
+        (<> <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {companies.map(renderCompany)}
+        </section>
 
           <div className="mt-8 flex justify-center">
             {page && <PaginationComponent page={page} onSearch={changePage} />}
           </div>
         </>
-      )}
+        )}
     </main>
   );
 }
