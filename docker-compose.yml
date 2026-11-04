@@ -58,8 +58,8 @@ services:
         condition: service_healthy
     build:
       context: ./backend/ms-company-jobs
-    ports:
-      - "9001:9001"
+    expose:
+      - "9001"
     networks:
       - tranceNet
     environment:
@@ -119,14 +119,17 @@ services:
     depends_on:
       ms-gateway:
         condition: service_healthy
+      ms-company-jobs:
+        condition: service_started
     # env_file: .env
     build:  backend/gateway/.
     ports:
       - 443:443
+      - "127.0.0.1:9001:9001"
     networks:
       - tranceNet
-    # volumes:
-    #   - wp:/var/www/html
+    volumes:
+      - ./backend/gateway/default:/etc/nginx/sites-available/default:ro
     healthcheck:
       test:
         ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/nginx-health || exit 1"]
