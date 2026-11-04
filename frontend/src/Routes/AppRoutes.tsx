@@ -68,6 +68,9 @@ function RoleRoute1() {
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
+        if (!user.isComplete) {
+            return <Navigate to="/company/onboarding" replace />;
+        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
@@ -84,6 +87,9 @@ function ProtectedSignin() {
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
+        if (!user.isComplete) {
+            return <Navigate to="/company/onboarding" replace />;
+        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
