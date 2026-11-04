@@ -1,7 +1,5 @@
 // @ts-nocheck
 import { useEffect, useRef, useState } from "react";
-import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
 import { formatConversationTime, normalizeMessage, resolveImageUrl, getMessagePreview } from "../../utils/chatUtils.ts";
@@ -9,33 +7,31 @@ import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
-import useUserStore from "../AuthPages/store.ts";
+import useUserStore from "../AuthPages/userStore.ts";
+import { useChat } from "../../context/ChatProvider.tsx";
 
 export default function MessagesPage() {
     const profileId = useUserStore((state) => state.user.id);
-    const stompClientRef = useRef(null);
+    const {client, socketConnected} = useChat();
+    // const stompClientRef = useRef(null);
     const activeConversationRef = useRef(null);
     const messagesRequestRef = useRef(0);
     const messagesContainerRef = useRef(null);
     const fileInputRef = useRef(null);
-    
     const [selectedFile, setSelectedFile] = useState(null);
     const [filePreview, setFilePreview] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
-
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
     const [messages, setMessages] = useState([]);
     const [inputValue, setInputValue] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
-
     const [loadingConnections, setLoadingConnections] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [error, setError] = useState("");
-    const [socketConnected, setSocketConnected] = useState(false);
+    // const [socketConnected, setSocketConnected] = useState(false);
     const navigate = useNavigate();
     const deliveredIds = useRef(new Set());
-
     const location = useLocation();
     const targetUserId = location.state?.targetUserId;
     const profiles = useRef(new Map());
@@ -118,7 +114,6 @@ export default function MessagesPage() {
         return message;
     }
     function acknowledge(message){
-        const client = stompClientRef.current;
         if (client?.connected && message.reciverId === String(profileId) && !message.delivered){
             client.publish(
                 {
@@ -222,87 +217,69 @@ export default function MessagesPage() {
     }, [loadingConnections, targetUserId]);
 
     useEffect(() => {
-        if (!profileId) return;
-
-        const client = new Client({
-            webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
-            beforeConnect: ()=>{
-                const token = localStorage.getItem("token");
-                client.connectHeaders = token ? {Authorization: `Bearer ${token}`}
-                                            : {};
-            },
-            reconnectDelay: 5000,
-            debug: () => {},
-            onConnect: () => {
-                setSocketConnected(true);
-                client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
-                    try {
-                        const event = JSON.parse(frame.body);
-                        if (event.type === "ERROR")
-                        {
-                            setError(event.message);
-                            return ;
-                        }
-                        if (event.type === "DELIVERED"){
-                            deliveredIds.current.add(event.id);
-                            setMessages(prev => prev.map((message) => 
-                                message.id === event.id
-                                ? {...message, delivered: true}
-                                : message));
-                            return;
-                        }
-                        const incoming = normalizeWithDelivery(event);
-                        acknowledge(incoming);
-                        const conversationUserId = incoming.senderId === String(profileId)
-                            ? incoming.reciverId
-                            : incoming.senderId;
-                        const displayContent = getMessagePreview(incoming);
-                        const id = conversationUserId;
-                        if (!profiles.current.has(id))
-                            profiles.current.set(id, getUserProfileWithID({id}));
-                        profiles.current.get(id).then(({data}) => setConversations((conv)=>{
-                            const timestamp = new Date(incoming.createdAt).getTime();
-                            if (conv.find(c=> c.userId === id)?.timestamp > timestamp)
-                                return conv;
-                            return [{
-                                userId: id,
-                                name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
-                                avatar: resolveImageUrl(data.image),
-                                title: data.headline,
-                                preview: displayContent,
-                                time: formatConversationTime(incoming.createdAt),
-                                timestamp,
-                                unread: activeConversationRef.current?.userId !== id,
-                            }, ...conv.filter(c => c.userId !== id)
-                        ].sort((a, b)=> b.timestamp - a.timestamp);
-                        })).catch(()=> {
-                            profiles.current.delete(id);
-                            setError("Unable to load profile");
-                        });
-                        if (activeConversationRef.current?.userId === conversationUserId) {
-                            setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
-                        }
-                    } catch (err) {
-                        console.error("WebSocket message error:", err);
+        if (!client || !socketConnected || !profileId)
+            return;
+        const subscription = client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId),
+            (frame) => {
+                try {
+                    const event = JSON.parse(frame.body);
+                    if (event.type === "ERROR")
+                    {
+                        setError(event.message);
+                        return ;
                     }
-                });
-                const active = activeConversationRef.current;
-                if (active?.userId)
-                    loadMessages(active.userId);
-            },
-            onDisconnect: () => setSocketConnected(false),
-            onStompError: () => setSocketConnected(false),
-            onWebSocketError: () => setSocketConnected(false),
-        });
-
-        stompClientRef.current = client;
-        client.activate();
-
-        return () => {
-            setSocketConnected(false);
-            if (stompClientRef.current) stompClientRef.current.deactivate();
-        };
-    }, [profileId]);
+                    if (event.type === "DELIVERED"){
+                        deliveredIds.current.add(event.id);
+                        setMessages(prev => prev.map((message) => 
+                            message.id === event.id
+                            ? {...message, delivered: true}
+                            : message));
+                        return;
+                    }
+                    const incoming = normalizeWithDelivery(event);
+                    // acknowledge(incoming);
+                    const conversationUserId = incoming.senderId === String(profileId)
+                        ? incoming.reciverId
+                        : incoming.senderId;
+                    const displayContent = getMessagePreview(incoming);
+                    const id = conversationUserId;
+                    if (!profiles.current.has(id))
+                        profiles.current.set(id, getUserProfileWithID({id}));
+                    profiles.current.get(id).then(({data}) => setConversations((conv)=>{
+                        const timestamp = new Date(incoming.createdAt).getTime();
+                        if (conv.find(c=> c.userId === id)?.timestamp > timestamp)
+                            return conv;
+                        return [{
+                            userId: id,
+                            name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
+                            avatar: resolveImageUrl(data.image),
+                            title: data.headline,
+                            preview: displayContent,
+                            time: formatConversationTime(incoming.createdAt),
+                            timestamp,
+                            unread: activeConversationRef.current?.userId !== id,
+                        }, ...conv.filter(c => c.userId !== id)
+                    ].sort((a, b)=> b.timestamp - a.timestamp);
+                    })).catch(()=> {
+                        profiles.current.delete(id);
+                        setError("Unable to load profile");
+                    });
+                    if (activeConversationRef.current?.userId === conversationUserId) {
+                        setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+                    }
+                } catch (err) {
+                    console.error("WebSocket message error:", err);
+                }
+            }
+        );
+        const active = activeConversationRef.current;
+        if(active?.userId)
+            loadMessages(active.userId);
+        return ()=>{
+            if (client.connected)
+                subscription.unsubscribe();
+        }
+    }, [client, socketConnected, profileId]);
 
     useEffect(() => {
         if (!filePreview)
@@ -342,7 +319,6 @@ export default function MessagesPage() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
 
-        const client = stompClientRef.current;
         if (!client || !client.connected) {
             setError("Chat service is currently disconnected.");
             return;
