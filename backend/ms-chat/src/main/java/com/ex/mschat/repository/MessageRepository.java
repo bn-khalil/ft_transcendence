@@ -39,4 +39,11 @@ public interface MessageRepository extends JpaRepository<Message, String> {
      )
      boolean canAccessAttachment(@Param("fileName") String filename,
                                    @Param ("callerId") String callerId);
+     
+     @Query ("""
+               SELECT m from Message m
+               WHERE m.reciverId = :recipient
+                    AND m.delivered = false 
+          """)
+     List<Message> findAllPendingMessages(@Param("recipient") String recipient);
 }

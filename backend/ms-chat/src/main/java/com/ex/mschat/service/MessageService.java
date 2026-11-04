@@ -87,6 +87,10 @@ public class MessageService {
         return messages;
     }
     @Transactional
+    public List<Message> getPendingMessages(String userId){
+        return repository.findAllPendingMessages(userId);
+    }
+    @Transactional
     public Message markDelivered(String messageId, Principal principal){
         Message message = repository.findById(messageId).orElseThrow();
         if (!message.getReciverId().equals(principal.getName()))
