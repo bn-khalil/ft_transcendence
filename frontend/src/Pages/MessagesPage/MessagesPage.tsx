@@ -94,9 +94,16 @@ export default function MessagesPage() {
             });
 
             const formattedConnections = await Promise.all(connectionPromises);
-
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
-            setConversations(formattedConnections);
+            setConversations((prev)=>{
+                const activeId = activeConversationRef.current?.userId;
+                const temp = prev.find((conv) => 
+                                        conv.userId === activeId &&
+                                        !formattedConnections.some((saved) => saved.userId === conv.userId)
+                            );
+                return temp ? [temp, ...formattedConnections]
+                            : formattedConnections;
+            });
         } catch (err) {
             console.error("Error loading conversations:", err);
             setError(err.message || "Unable to load conversations.");
@@ -231,6 +238,11 @@ export default function MessagesPage() {
                 client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
                     try {
                         const event = JSON.parse(frame.body);
+                        if (event.type === "ERROR")
+                        {
+                            setError(event.message);
+                            return ;
+                        }
                         if (event.type === "DELIVERED"){
                             deliveredIds.current.add(event.id);
                             setMessages(prev => prev.map((message) => 

@@ -29,4 +29,14 @@ public interface MessageRepository extends JpaRepository<Message, String> {
                                     @Param("beforeCreatedAt") Instant beforeCreatedAt,
                                     @Param("beforeId") String beforeId,
                                     Pageable pageable);
+
+     @Query("""
+               SELECT COUNT(m) > 0
+               FROM Message m
+               WHERE m.fileUrl = :fileName
+                    AND (m.senderId = :callerId OR m.reciverId = :callerId)
+          """
+     )
+     boolean canAccessAttachment(@Param("fileName") String filename,
+                                   @Param ("callerId") String callerId);
 }
