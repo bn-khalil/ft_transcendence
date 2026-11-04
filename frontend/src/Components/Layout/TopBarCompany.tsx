@@ -1,6 +1,6 @@
 import { Bell, Briefcase, Menu, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import useDataStore from '../../Pages/AuthPages/store'
+import useDataStore from '../../Pages/AuthPages/userStore'
 
 function TopBarCompany({ onToggle }: { onToggle: any }) {
   const user = useDataStore((state) => state.user)

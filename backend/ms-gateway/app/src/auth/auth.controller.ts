@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthNestGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
-import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
+import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } from './dto/create-auth.dto';
 
 
 @Controller('auth')
@@ -43,8 +43,8 @@ export class AuthController {
   async googleAuthRedirect(@Req() req, @Res() res) {
     try {
       const user = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
-      const token = this.jwtService.sign({ id: user.id, role: user.role });
-      return res.redirect(`http://localhost:5173/gettoken?token=${token}`);
+      const token = await this.jwtService.sign({ id: user.id, role: user.role });
+      return await res.redirect(`http://localhost:5173/gettoken?token=${token}`);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -101,6 +101,19 @@ export class AuthController {
       const user = await firstValueFrom(this.client.send({ cmd: 'updateRole' }, { id, role }));
       const token = await this.jwtService.sign({ id: user.id, role: user.role });
       return { token };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Post('updateUserName')
+  async updateUserName(@Req() req, @Body() body: UserNameDto) {
+    try {
+      const id = req.user.id;
+      const username = body.username;
+      const user = await firstValueFrom(this.client.send({ cmd: 'updateUserName' }, { id, username }));
+      return user;
     } catch (error) {
       throw new BadRequestException(error.message);
     }

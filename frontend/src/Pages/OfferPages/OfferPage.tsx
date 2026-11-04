@@ -1,7 +1,7 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Application, CompanyData, Offer, OfferDto, searchQueries } from '../../Services/Types';
+import type { CompanyData, Offer, OfferDto, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
@@ -9,13 +9,13 @@ import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
-import useDataStore from '../AuthPages/store';
 import { getApply } from '../../Services/ApplicationServices';
+import useUserStore from '../AuthPages/userStore';
 
 function OfferPage() {
 
 	const {id} = useParams();
-    const state = useDataStore(state=> state);
+    const state = useUserStore((state) => state.user)
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<OfferDto[]>();
@@ -89,6 +89,7 @@ function OfferPage() {
         fetchCompany();
         fetchApplication();
     },[offer])
+
 
 
 	return (

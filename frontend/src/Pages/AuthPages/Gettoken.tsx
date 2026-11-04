@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAuthProfile } from "../../network/lib/auth";
 import { getUserProfile } from "../../network/lib/user";
-import useUserStore from "./store";
 import { getCompanyProfile } from "../../network/lib/company";
+import useUserStore from "./userStore";
 
 export default function Gettoken() {
 	let navigate = useNavigate();

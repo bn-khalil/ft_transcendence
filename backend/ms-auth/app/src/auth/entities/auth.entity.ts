@@ -6,13 +6,13 @@ export class Auth {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ unique: true })
   username: string;
 
   @Column({ unique: true })
   email: string;
 
-  @Column({ default: 'pass' })
+  @Column({ default: null })
   password: string;
 
   @Column(

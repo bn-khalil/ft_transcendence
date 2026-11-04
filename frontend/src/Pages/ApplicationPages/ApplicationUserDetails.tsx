@@ -130,7 +130,7 @@ function ApplicationUserDetails() {
             <div className="flex flex-col gap-3 text-xs 2xl:text-sm text-slate-600">
               <span className="inline-flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                {format(new Date(), "dd MMM yyyy, HH:mm")}
+                {application.interviewDto.interviewDate}
               </span>
               <span className="inline-flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-slate-400" />

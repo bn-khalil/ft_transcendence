@@ -4,8 +4,8 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const schema = z.object({
-  newPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
-  oldPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
+  newPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+  oldPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
 });
 
 export default function UpdatePassword() {
@@ -92,7 +92,7 @@ export default function UpdatePassword() {
 					<input
 						type="submit"
 						value="Change Password"
-						className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition"
+						className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
 					/>
 
 				</form>

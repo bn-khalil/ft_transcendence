@@ -1,18 +1,18 @@
 import { useForm } from "react-hook-form";
 import { getAuthProfile, updateUserEmail } from "../../network/lib/auth";
 import { useEffect } from "react";
-import useUserStore from "./store";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useUserStore from "./userStore";
 
 const schema = z.object({
-  email: z.string().email("Invalid email"),
+  email: z.string().email("Invalid email").trim(),
 });
 
 export default function UpdateEmail() {
   const setUserValue = useUserStore((state) => state.setUserValue)
   const user = useUserStore((state) => state.user)
-  const { register, formState: { errors }, handleSubmit } = useForm({ resolver: zodResolver(schema), })
+  const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 
   useEffect(() => {
     getAuthProfile()
@@ -28,7 +28,8 @@ export default function UpdateEmail() {
       .then((response) => {
         setUserValue('email', response.data.email)
       })
-      .catch(() => {
+      .catch((error) => {
+        setError("email", { message: error.response.data.message });
       })
   }
 
@@ -75,7 +76,7 @@ export default function UpdateEmail() {
           <input
             type="submit"
             value="Update Email"
-            className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition"
+            className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
           />
 
         </form>

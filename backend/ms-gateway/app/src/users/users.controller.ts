@@ -34,30 +34,33 @@ export class UsersController {
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Patch()
-  update(@Body() Data: CreateUserDto, @Req() req) {
+  async update(@Body() Data: CreateUserDto, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'update' }, { id, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'update' }, { id, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
-  uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
+  async uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
     try {
       const id = req.user.id;
-      return firstValueFrom(this.client.send({ cmd: 'uploadFile' }, { id, file }));
+      return await firstValueFrom(this.client.send({ cmd: 'uploadFile' }, { id, file }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
   }
 
-  @UseGuards(AuthNestGuard)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.USER)
   @Post('updateAbout')
   async updateAbout(@Req() req, @Body() body: AboutDto) {
 

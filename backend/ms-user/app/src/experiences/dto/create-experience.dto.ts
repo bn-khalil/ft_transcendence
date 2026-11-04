@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsDate, IsUUID, IsDateString } from "class-validator";
+import { IsNotEmpty, IsUUID, IsDateString } from "class-validator";
 
 export class CreateExperienceDto {
 	@IsNotEmpty()
@@ -26,5 +26,16 @@ export class CreateExperienceDto {
 
 	@IsNotEmpty()
 	@IsUUID()
+	userId: string;
+}
+
+
+export class RemoveExperienceDto {
+	@IsNotEmpty()
+	@IsUUID()
 	id: string;
+
+	@IsNotEmpty()
+	@IsUUID()
+	userId: string;
 }

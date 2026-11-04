@@ -39,11 +39,11 @@ import {
     updateExperience,
     updateSkill,
 } from "../../network/lib/user.ts";
-import useUserStore from "../AuthPages/store.ts";
 import { FaLess } from "react-icons/fa";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import useUserStore from "./../AuthPages/userStore.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";

@@ -150,7 +150,7 @@ test('company header reads the account username from the user store', () => {
   const { default: Header } = loadComponent('Components/Layout/TopBarCompany.tsx', {
     'react-router-dom': { Link: ({ children }) => React.createElement('a', null, children) },
     'lucide-react': { Bell: () => null, Briefcase: () => null, Menu: () => null, Plus: () => null },
-    '../../Pages/AuthPages/store': { __esModule: true, default: (select) => select({ user: { username: 'CompanyOwner' } }) },
+    '../../Pages/AuthPages/userStore': { __esModule: true, default: (select) => select({ user: { username: 'CompanyOwner' } }) },
   });
   assert.match(renderToStaticMarkup(Header({ onToggle: () => {} })), /CompanyOwner/);
 });
