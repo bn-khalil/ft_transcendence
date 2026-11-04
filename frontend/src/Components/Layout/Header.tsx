@@ -4,13 +4,13 @@ import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
 import { navItems } from '../../constants/NavItems';
 import { useNavigate } from 'react-router-dom';
-import useDataStore from '../../Pages/AuthPages/store';
+import useUserStore from '../../Pages/AuthPages/userStore';
 
 
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
-    const user = useDataStore(state=>state)
+    const user = useUserStore((state) => state.user)
 
     return (
         <header className={`w-full fixed z-100 border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>

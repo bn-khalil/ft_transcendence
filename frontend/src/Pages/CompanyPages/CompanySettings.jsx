@@ -1,79 +1,126 @@
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import useUserStore from '../AuthPages/store';
 import { updateCompanyProfile } from '../../network/lib/company';
 import { useCompany } from './CompanyProvider';
+import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
 
 function CompanySettings() {
   const navigate = useNavigate();
   const { company, setCompany } = useCompany();
+  const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
   const form = useCompanyForm(company);
   const saving = form.formState.isSubmitting;
 
-  const saveProfile = async (values) => {
-    if (form.uploadLock.current) return;
-
+  async function saveProfile(values) {
     setSaveError('');
 
     try {
       const { data } = await updateCompanyProfile({ ...values, id: company.id });
       setCompany(data);
-      navigate('/company/profile');
+      useUserStore.getState().setUserValue('isComplete', data.isComplete);
+      navigate('/company/profile', { replace: isOnboarding });
     } catch {
       setSaveError('Could not save your company profile. Please try again.');
     }
-  };
+  }
 
-  const showInvalidSection = (errors) => {
-    if (errors.socialLinks) {
+  function showInvalidSection(errors) {
+    if (!isOnboarding && errors.socialLinks) {
       setActiveTab('Social Links');
     } else {
       setActiveTab('Overview');
     }
-  };
+  }
 
-  const handleLogout = () => {
+  function handleLogout() {
     localStorage.removeItem('token');
     useUserStore.persist.clearStorage();
     window.location.replace('/');
-  };
+  }
+
+  function getTabClassName(tab) {
+    if (activeTab === tab) {
+      return 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]';
+    }
+
+    return 'text-gray-500';
+  }
+
+  function renderTab(tab) {
+    function selectTab() {
+      setActiveTab(tab);
+    }
+
+    return (
+      <button
+        key={tab}
+        type="button"
+        disabled={form.uploading || saving}
+        onClick={selectTab}
+        className={getTabClassName(tab)}
+      >
+        {tab}
+      </button>
+    );
+  }
+
+  function renderActiveForm() {
+    if (isOnboarding || activeTab === 'Overview') {
+      return <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />;
+    }
+
+    return <SocialLinksForm />;
+  }
+
+  function getSaveButtonText() {
+    if (form.uploading) {
+      return 'Uploading image...';
+    }
+
+    if (saving) {
+      return 'Saving...';
+    }
+
+    if (isOnboarding) {
+      return 'Complete Profile';
+    }
+
+    return 'Save Changes';
+  }
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className="max-w-5xl px-7 py-9">
-        <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
-          {['Overview', 'Social Links'].map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              disabled={form.uploading || saving}
-              onClick={() => setActiveTab(tab)}
-              className={activeTab === tab ? 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]' : 'text-gray-500'}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+      <form onSubmit={form.handleSubmit(saveProfile, showInvalidSection)} className={`max-w-5xl px-7 py-9 ${isOnboarding ? 'mx-auto' : ''}`}>
+        {isOnboarding && (
+          <>
+            <h1 className="mb-2 text-3xl font-bold">Complete Profile</h1>
+            <p className="mb-6 text-gray-600">Your company name, logo, and description are required. You can add the other details later.</p>
+          </>
+        )}
+
+        {!isOnboarding && (
+          <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
+            {['Overview', 'Social Links'].map(renderTab)}
+          </div>
+        )}
 
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
-        {activeTab === 'Overview' ? (
-          <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} uploadLock={form.uploadLock} />
-        ) : (
-          <SocialLinksForm />
-        )}
+        {renderActiveForm()}
 
         <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between">
           <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60">
-            {form.uploading ? 'Uploading image...' : saving ? 'Saving...' : 'Save Changes'}
+            {getSaveButtonText()}
           </button>
-          <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
-            Logout
-          </button>
+          {!isOnboarding && (
+            <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
+              Logout
+            </button>
+          )}
         </div>
       </form>
     </FormProvider>
