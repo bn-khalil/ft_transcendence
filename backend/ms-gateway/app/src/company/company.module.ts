@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
-import { CompanyService } from './company.service';
-import { CompanyController } from './company.controller';
 import { HttpModule } from '@nestjs/axios';
+import { CompanyController } from './company.controller';
 
 @Module({
-  imports: [HttpModule.register({ timeout: 10_000 })],
+  imports: [
+    HttpModule.register({
+      baseURL: 'http://company-jobs-service:9001/api/v1',
+      paramsSerializer: { indexes: null },
+    }),
+  ],
   controllers: [CompanyController],
-  providers: [CompanyService],
 })
 export class CompanyModule {}
