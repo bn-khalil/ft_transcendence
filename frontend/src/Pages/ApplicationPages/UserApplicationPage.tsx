@@ -3,11 +3,11 @@ import { FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
-import type { Application, ApplicationsList, Page } from "../../Services/Types";
+import type { ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
-import { Navigate, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
 import useUserStore from "../AuthPages/userStore";
 

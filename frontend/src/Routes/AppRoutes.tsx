@@ -140,7 +140,7 @@ function AppRoutes() {
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
                             <Route path='/companies' element={<CompaniesPage />} />
                             <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
                             <Route path='/@me/chats' element={<MessagesPage/>} />
