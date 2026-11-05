@@ -5,7 +5,6 @@ import { createApplication } from "../../Services/ApplicationServices";
 import { useMessage } from "../../context/MessageContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { applicationSchema } from "../../Services/Schemas";
 import { useNavigate } from "react-router";
 import useUserStore from "../../Pages/AuthPages/userStore";

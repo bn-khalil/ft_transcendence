@@ -137,8 +137,7 @@ function CreateOfferPage() {
             	showMessage('success', "New offer created seccussful", "Create Offer")
             }
         } catch (error: any) {
-			console.log(error)
-			const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
+			      const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
             showMessage('error', errorMsg, "Failed Create Process")
         }
     }
