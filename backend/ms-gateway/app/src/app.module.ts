@@ -12,9 +12,10 @@ import { FriendSystemController } from './friendSystem/friendSystem.controller';
 import { JobsModule } from './jobs/jobs.module';
 import { ApplicationModule } from './applications/applications.module';
 import { InterviewModule } from './interviews/interview.module';
+import { PostsModule } from './posts/posts.module';
 
 @Module({
-  imports: [AuthModule, UsersModule, ExperiencesModule, SkillsModule, EducationsModule, CompanyModule, JobsModule, ApplicationModule, InterviewModule],
+  imports: [AuthModule, UsersModule, ExperiencesModule, SkillsModule, EducationsModule, CompanyModule, JobsModule, ApplicationModule, InterviewModule, PostsModule],
   controllers: [AppController, ChatController, FriendSystemController],
   providers: [AppService],
 })
