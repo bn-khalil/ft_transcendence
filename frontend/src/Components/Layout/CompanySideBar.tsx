@@ -2,8 +2,6 @@ import { HelpCircle, Settings, X } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
-import useDataStore from '../../Pages/AuthPages/userStore';
-import { useCompany } from '../../Pages/CompanyPages/CompanyProvider';
 import useCompanyStore from '../../Pages/AuthPages/Companystore';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
@@ -15,7 +13,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
             ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
     >
-        <div className='z-50'>
+        <div className='z-50 bg-global/5 h-full'>
             <div className="px-3 py-6">
             <div className="px-3 flex items-center justify-between">
                 <Logo className="text-black" />
