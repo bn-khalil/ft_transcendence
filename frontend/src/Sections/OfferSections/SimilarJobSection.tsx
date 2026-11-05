@@ -1,22 +1,27 @@
-import { Link, useNavigate } from "react-router-dom";
-import type { Offer, OfferDto } from "../../Services/Types";
-import { Briefcase } from "lucide-react";
+import { Link } from "react-router-dom";
+import type { OfferDto } from "../../Services/Types";
 import OfferCard from "../../Components/Common/OfferCard";
 
 export interface similarJobsProps {
-    similarJobs?: OfferDto[]
+    similarJobs?: any[],
+    effectDisplay?: boolean
 }
 
 
 
-export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
+export default function SimilarJobsSection({similarJobs, effectDisplay = false}:similarJobsProps) {
 
   return (
     <section className="relative overflow-hidden w-full py-16 max-md:p-4">
+      {
+        effectDisplay?
+          <>
+            <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>
+            <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 right-0 bottom-0 translate-y-130  -translate-x-60  bottom -skew-y-30"></div>
+          </>
+        :<></>
 
-        {/* <div className="absolute border-3 -z-50 border-global/12 w-150 h-150 right-0 -top-90 -translate-y-90 -skew-y-40"></div> */}
-        <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>
-        <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 right-0 bottom-0 translate-y-130  -translate-x-60  bottom -skew-y-30"></div>
+      }
 
         <div className="md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto space-y-8">
             <div className="flex items-center justify-between">
@@ -31,7 +36,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
                 </Link>
             </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6">
           {
             !similarJobs || similarJobs.length != 0 ? (
               similarJobs?.map((job) => (
@@ -60,10 +65,7 @@ export default function SimilarJobsSection({similarJobs}:similarJobsProps) {
               ))
             )
           }
-
-
         </div>
-
       </div>
     </section>
   );

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isValidPhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js";
+
 
 export const basicInfoSchema = z.object({
   offerTitle: z.string().trim().min(1, 'Job title is required'),
@@ -34,15 +36,16 @@ export  const applicationSchema = z.object({
     phone: z
       .string()
       .trim()
-      .min(8, "Phone number must be at least 8 digits")
-      .regex(/^[0-9+\s\-()]+$/, "Please enter a valid phone number"),
+      .refine((val) => isValidPhoneNumber(val), {
+          message: "Please enter a valid phone number with country code (e.g. +1...)",
+        }),
 
     linkedInUrl: z
       .string()
       .trim()
       .url("Please enter a valid LinkedIn URL")
       .or(z.literal("")),
-      
+
     portfolioUrl: z
       .string()
       .trim()
