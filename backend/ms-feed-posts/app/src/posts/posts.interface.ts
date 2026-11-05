@@ -1,8 +1,14 @@
-// import {uuid} from 'uuidv4'
+
 
 export interface PostRecord {
-    // id: uuid;
+    id: string;
+    authorId?: string;
     title: string;
     content: string;
+    commentsCount?: number;
+    likesCount?: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+
 }
 
