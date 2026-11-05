@@ -27,7 +27,7 @@ public record ApplicationDto(
 
         @NotBlank(message = "phone cannot be empty or blank")
         @Pattern(
-                regexp = "^\\+?[1-9]\\d{1,14}$",
+                regexp = "^\\+?\\d{7,15}$",
                 message = "Phone number must be a valid international format (e.g. +212612345678)"
         )
         String applicationPhone,

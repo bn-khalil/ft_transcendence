@@ -28,7 +28,7 @@ export class InterviewController {
         const response = await firstValueFrom(
             this.httpService.patch(`${process.env.MS_COMPANY_JOBS_URL}interview/${applicationId}/edit`, body),
         );
-        return response.data;
+        return response;
     }
 
     @Get("interview/:applicationId")
@@ -44,9 +44,8 @@ export class InterviewController {
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.COMPANY)
     async deleteInterview(@Param("interviewId") interviewId: string) {
-        const response = await firstValueFrom(
+        await firstValueFrom(
             this.httpService.delete(`${process.env.MS_COMPANY_JOBS_URL}interview/${interviewId}`),
         );
-        return response.data;
     }
 }
