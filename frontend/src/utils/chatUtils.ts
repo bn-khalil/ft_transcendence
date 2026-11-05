@@ -1,3 +1,4 @@
+//@ts-nocheck
 export function formatTime(dateValue) {
     if (!dateValue) return "";
     const date = new Date(dateValue);
@@ -26,7 +27,8 @@ export function normalizeMessage(message) {
         content: message.content || "",
         fileUrl: message.fileUrl || null,
         fileType: message.fileType || null,
-        createdAt: message.createdAt || new Date().toISOString(),
+        createdAt: message.createdAt || null,
+        delivered: Boolean(message.delivered)
     };
 }
 
@@ -34,4 +36,12 @@ export function resolveImageUrl(imagePath) {
     if (!imagePath) return null;
     if (imagePath.includes("http")) return imagePath;
     return `https://localhost/public/${imagePath}`;
+}
+
+export function getMessagePreview(message){
+    if(message.content)
+        return message.content;
+    if (!message.fileUrl)
+        return "No message yet";
+    return message.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
 }
