@@ -1,10 +1,8 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
-import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
 
 import lombok.Builder;
