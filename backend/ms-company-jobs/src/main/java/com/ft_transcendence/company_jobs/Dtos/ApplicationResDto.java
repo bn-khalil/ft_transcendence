@@ -9,8 +9,6 @@ import java.util.UUID;
 
 @Builder
 public record ApplicationResDto(
-        String username,
-        String userPhoto,
         String offerTitle,
         LocalDateTime appliedDate,
         ApplicationStatus status,
