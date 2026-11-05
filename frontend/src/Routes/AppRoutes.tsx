@@ -150,29 +150,28 @@ function AppRoutes() {
                     </Route>
 
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
-                        <Route element={<ChatProvider />}>
-                            <Route element={<UserLayout />}>
-                                <Route path='/@me/applications' element={<UserApplicationPage />} />
-                                <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
-                                <Route path='/companies' element={<CompaniesPage />} />
-                                <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
-                                <Route path='/@me/chats' element={<MessagesPage />} />
-                                <Route path='/@me/profile' element={<UserProfilePage />} />
-                                <Route path="/users/:id/profile" element={<UserProfilePage />} />
-                                <Route path='/dashboard' />
-                                <Route path='/settings' element={<ProfileSettings />} />
-                                <Route path='/help-center' element={<HelpCenter />} />
-                                <Route path='/job/:id' element={<OfferPage />} />
-                                <Route path="/LoginSettings" element={<LoginSettings />} />
-                                <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
-                            </Route>
-                        </Route >
+                        <Route element={<UserLayout />}>
+                            <Route path='/@me/applications' element={<UserApplicationPage />} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
+                            <Route path='/companies' element={<CompaniesPage />} />
+                            <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
+                            <Route path='/@me/chats' element={<MessagesPage/>} />
+                            <Route path='/@me/profile' element={<UserProfilePage />} />
+                            <Route path="/users/:id/profile" element={<UserProfilePage />} />
+                            <Route path='/dashboard' />
+                            <Route path='/settings' element={<ProfileSettings />} />
+                            <Route path='/help-center' element={<HelpCenter />} />
+                            <Route path='/job/:id' element={<OfferPage />} />
+                            <Route path="/LoginSettings" element={<LoginSettings />} />
+                            <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
+                        </Route>
                     </Route>
+
 
                     <Route element={<CompanyProvider />}>
                         <Route path='/company/onboarding' element={<CompanySettings />} />
-                        {/* and the once here for company  */}
                         <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                        {/* and the once here for company  */}
                             <Route element={<CompanyLayout />}>
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
                                 <Route path='/company/offers' element={<ListCompanyPage />} />

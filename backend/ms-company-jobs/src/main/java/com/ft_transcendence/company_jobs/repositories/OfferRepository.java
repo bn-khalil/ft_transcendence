@@ -13,7 +13,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -68,13 +67,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             @Param("userLon") Double longitude,
             @Param("userLat") Double latitude,
             Pageable pageable);
-
-//    String offerTitle,
-//    LocalDateTime datePosted,
-//    LocalDateTime dueDate,
-//    JobTypes jobType,
-//    long applications,
-//    UUID offerId
 
     @Query("""
     SELECT new com.ft_transcendence.company_jobs.Dtos.OfferListDto(

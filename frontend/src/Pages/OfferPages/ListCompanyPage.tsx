@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { formatLabel } from '../../Sections/OfferSections/ListOffersSection';
 import useCompanyStore from '../AuthPages/Companystore';
+import { useMessage } from '../../context/MessageContext';
 
 function ListCompanyPage() {
     const [offers, setOffers] = useState<OfferList[]>([]);
@@ -15,21 +16,24 @@ function ListCompanyPage() {
     const [page, setPage] = useState<Page>();
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
-   const company = useCompanyStore((state) => state.company)
-
-    console.log(offers)
-
+    const company = useCompanyStore((state) => state.company)
+    const message = useMessage();
+    
 
     const handleDelete = async (e: React.MouseEvent, offerId: string) => {
         e.stopPropagation();
 
         try {
             const response = await deleteOffer(offerId);
-            if (response && response.status == HttpStatusCode.NoContent) {
+            if (response && response.status == HttpStatusCode.Ok) {
                 setOffers(offers.filter((o) => o.offerId !== offerId));
                 setOpenMenuIndex(null);
+                navigate("/company/offers");
             }
-        } catch (error: any) {}
+        } catch (error: any) {
+          const errorMsg: string = error?.message || 'Failed to Delete offer. Please try again.'
+          message.showMessage("error", errorMsg, "Delete Failed")
+        }
     }
 
 
@@ -45,7 +49,10 @@ function ListCompanyPage() {
                 setLoading(false)
             }
 
-        } catch (error: any) {}
+        } catch (error: any) {
+          const errorMsg: string = error?.message || 'Failed to load offers. Please try again.'
+          message.showMessage("error", errorMsg, "Loading Failed")
+        }
     }
     
     useEffect(()=>{
@@ -115,7 +122,7 @@ function ListCompanyPage() {
               <div
                 key={idx}
                 onClick={()=>navigate("")}
-                className="group cursor-pointer w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 hover:shadow-md transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="group cursor-pointer w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 hover:shadow-xs hover:bg-global/1 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 {/* Left Section: Role & Details */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1">

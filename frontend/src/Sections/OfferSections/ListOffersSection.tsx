@@ -42,8 +42,8 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
     } 
 
     useEffect(()=>{
+      console.log(search)
       fetchOfferPage(search);
-      console.log("hello")
     },[search])
 
 	const handleCategoryChange = (category: string) => {
@@ -73,8 +73,8 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
 	}
 
   return (
-      <section className="w-full grid grid-cols-12 relative mb-10  py-5 h-320">
-          <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-2 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
+      <section className="w-full grid grid-cols-15 relative   py-5 h-320">
+          <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-3 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
           <div className="md:hidden flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="font-bold text-gray-900 text-sm">Filters</span>
             <button 
@@ -99,7 +99,7 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
               }
             </FilterSection>
           </div>
-          <main className="w-full col-span-10 pl-7 max-md:px-4 max-md:col-span-12 ">
+          <main className="w-full col-span-12 pl-7 max-md:px-4 max-md:col-span-15">
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>

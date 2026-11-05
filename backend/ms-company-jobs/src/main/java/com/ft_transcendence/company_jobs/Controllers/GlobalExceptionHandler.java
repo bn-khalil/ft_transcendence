@@ -11,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -72,6 +73,24 @@ public class GlobalExceptionHandler {
                 .timestamp(LocalDateTime.now()).build();
         return ResponseEntity.status(503).body(response);
     }
+
+
+    @ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<ErrorResponse> handleResponseStatusException(
+			ResponseStatusException ex,
+			WebRequest request){
+	HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+	ErrorResponse errorResponse = ErrorResponse.builder()
+			.statusCode(status.value())
+			.message(ex.getReason())
+			.errorCode(status.name())
+			.timestamp(LocalDateTime.now())
+			.path(request.getDescription(false).replace("uri=", ""))
+			.build();
+	return ResponseEntity.status(status).body(errorResponse);
+	}
+
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalExceptions(
