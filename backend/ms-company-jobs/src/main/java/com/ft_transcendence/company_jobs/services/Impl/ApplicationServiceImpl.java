@@ -77,7 +77,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Override
     @Transactional
     public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable) {
-        if (this.companyRepository.existsById(companyId))
+        if (!this.companyRepository.existsById(companyId))
                 throw new NotFoundException("Company Not Found!");
         Page<ApplicationResDto> dtoPage = this.applicationRepository.findAllByCompanyId(companyId, pageable);
         return new ResponsePage<>(
