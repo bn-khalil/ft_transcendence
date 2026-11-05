@@ -28,6 +28,7 @@ function ListCompanyPage() {
             if (response && response.status == HttpStatusCode.NoContent) {
                 setOffers(offers.filter((o) => o.offerId !== offerId));
                 setOpenMenuIndex(null);
+                navigate("/company/offers");
             }
         } catch (error: any) {}
     }

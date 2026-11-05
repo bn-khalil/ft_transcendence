@@ -1,6 +1,5 @@
 package com.ft_transcendence.company_jobs.Entities;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +11,7 @@ import java.util.UUID;
 @Setter
 public class Company extends BaseEntity {
 
-    @Column(name = "owner_id")
+    @Column(name = "owner_id", unique = true)
     private UUID ownerId;
 
     private String name;
@@ -36,12 +35,4 @@ public class Company extends BaseEntity {
 
     @Column(nullable = false)
     private boolean isComplete = false;
-
-    public boolean isComplete() {
-        return isComplete;
-    }
-
-    public void setComplete(boolean isComplete) {
-        this.isComplete = isComplete;
-    }
 }
