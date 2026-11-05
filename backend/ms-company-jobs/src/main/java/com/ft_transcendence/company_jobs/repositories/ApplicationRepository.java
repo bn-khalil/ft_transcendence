@@ -41,8 +41,6 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
 
     @Query("""
         SELECT new com.ft_transcendence.company_jobs.Dtos.ApplicationResDto(
-                "",
-                "",
                 of.offerTitle,
                 ap.createdAt,
                 ap.reviewProcess,
