@@ -32,4 +32,5 @@ public class Message {
     private String fileUrl;
     @Column(name = "file_type")
     private String fileType;
+    private boolean delivered;
 }

@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MessageRequestDto {
-    @NotBlank(message = "the senderId required")
-    private String senderId;
     @NotBlank(message = "the receiverId required")
     private String reciverId;
     @Size(max = 4000, message = "the message content can't be more than 4000 char")

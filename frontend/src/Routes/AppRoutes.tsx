@@ -30,7 +30,7 @@ import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
-
+import ChatProvider from '../context/ChatProvider.tsx';
 
 
 
@@ -39,16 +39,31 @@ interface RoleRouteProps {
 }
 
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
+    const token = localStorage.getItem('token');
     const user = useUserStore((state) => state.user)
 
-    if (!user.isComplete || !allowedRoles.includes(user.role)) {
-        return <Navigate to="/unauthorized" replace />;
+    if (!token || !allowedRoles.includes(user.role)) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (!user.isComplete) {
+        if (user.role === "COMPANY") {
+            return <Navigate to="/company/onboarding" replace />;
+        }
+
+        if (user.role === "USER") {
+            return <Navigate to="/form" replace />;
+        }
     }
 
     return <Outlet />;
 }
 
 function FormRoute() {
+    const token = localStorage.getItem('token');
+    if (!token)
+        return <Navigate to="/accounts/login" replace />;
+
     const user = useUserStore((state) => state.user)
 
     if (user.isComplete) {
@@ -65,12 +80,12 @@ function FormRoute() {
 }
 
 function RoleRoute1() {
+    const token = localStorage.getItem('token');
+    if (!token)
+        return <Navigate to="/accounts/login" replace />;
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
-        if (!user.isComplete) {
-            return <Navigate to="/company/onboarding" replace />;
-        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
@@ -92,9 +107,6 @@ function ProtectedSignin() {
         return <Outlet />;
 
     if (user.role === "COMPANY") {
-        if (!user.isComplete) {
-            return <Navigate to="/company/onboarding" replace />;
-        }
         return <Navigate to="/company/dashboard" replace />;
     }
 
@@ -116,7 +128,7 @@ function AppRoutes() {
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
                         <Route path="/gettoken" element={<Gettoken />} />
-                        
+
                         <Route element={<MainLayoutNavbar />}>
                             <Route index element={<LandingPage />} />
                             <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
@@ -175,7 +187,7 @@ function AppRoutes() {
                     </Route>
 
                     <Route path="*" element={<PageNotFound />} />
-                </Routes>
+                </Routes>)
             </BrowserRouter>
         </MessageProvider>
     );

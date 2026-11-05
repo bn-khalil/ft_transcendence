@@ -2,7 +2,14 @@ package com.ex.mschat.service;
 
 import com.ex.mschat.entity.Message;
 import com.ex.mschat.repository.MessageRepository;
+
+import io.minio.MinioClient;
+import io.minio.StatObjectArgs;
+import io.minio.StatObjectResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -11,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.security.Principal;
 import java.time.Instant;
 
 @Service
@@ -20,6 +29,10 @@ public class MessageService {
     private final MessageRepository repository;
     private final ChatRoomService chatRoomService;
     private final FriendSystemService friendSystemService;
+    private final MinioClient minioClient;
+
+    @Value("${minio.bucket-name}")
+    private String bucketName;
 
     @Transactional
     public Message save(Message message){
@@ -34,6 +47,21 @@ public class MessageService {
             throw new IllegalArgumentException("the message must have a content or file");
         if (friendSystemService.checkBlockCase(message.getSenderId(), message.getReciverId()))
             throw new SecurityException("Messaging is not allowed between these users");
+        if(hasFile){
+            StatObjectResponse stat;
+            try{
+                 stat = minioClient.statObject(
+                            StatObjectArgs.builder()
+                                    .bucket(bucketName)
+                                    .object(message.getFileUrl())
+                                    .build());
+            }catch(Exception e){
+                throw new NoSuchElementException("File not found: " + message.getFileUrl());
+            }
+            if(!message.getSenderId().equals(stat.userMetadata().getFirst("owner-id")))
+                throw new SecurityException("You don't own this file");
+        }
+
         String chatId = chatRoomService.getOrCreateChatRoomId(message.getSenderId(), message.getReciverId());
         message.setChatId(chatId);
         message.setCreatedAt(Instant.now());
@@ -57,5 +85,22 @@ public class MessageService {
         }).orElse(new ArrayList<>());
         Collections.reverse(messages);
         return messages;
+    }
+    @Transactional
+    public List<Message> getPendingMessages(String userId){
+        return repository.findAllPendingMessages(userId);
+    }
+    @Transactional
+    public Message markDelivered(String messageId, Principal principal){
+        Message message = repository.findById(messageId).orElseThrow();
+        if (!message.getReciverId().equals(principal.getName()))
+            throw new SecurityException("Only the recipient can confirm delivery");
+        message.setDelivered(true);
+        return message;
+    }
+    public void checkAttachmentAccess(String fileName, String callerId){
+        if (!repository.canAccessAttachment(fileName, callerId)){
+            throw new SecurityException("Attachment Access Denied");
+        }
     }
 }
