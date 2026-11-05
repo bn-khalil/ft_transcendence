@@ -4,6 +4,7 @@ import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.ApplicationsInterviewDto;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 
 public class ApplicationMapper {
     public static ApplicationDto toDto(Application entity) {
@@ -39,18 +40,18 @@ public class ApplicationMapper {
         return Application.builder()
                 .userId(dto.userId())
                 .company(company)
-                .reviewProcess(dto.reviewProcess())
+                .reviewProcess(ApplicationStatus.INIT_REVIEW)
                 .applicationEmail(dto.applicationEmail())
                 .applicationPhone(dto.applicationPhone())
                 .applicationUrls(dto.applicationUrls())
-                .isHired(dto.isHired())
                 .fullName(dto.fullName())
                 .description(dto.description())
-                .isInReview(dto.isInReview())
-                .isInShortList(dto.isInShortList())
-                .isInInterview(dto.isInInterview())
-                .isRejected(dto.isRejected())
                 .resumeStoragePath(dto.resumeStoragePath())
+                .isHired(false)
+                .isInReview(false)
+                .isInShortList(false)
+                .isInInterview(false)
+                .isRejected(false)
                 .build();
     }
 
