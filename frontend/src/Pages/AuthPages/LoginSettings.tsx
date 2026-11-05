@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
@@ -8,6 +8,7 @@ import UpdateUserName from "./UpdateUserName";
 
 
 export default function LoginSettings() {
+	let navigate = useNavigate();
 
 	const [show, setShow] = useState(false);
 
@@ -16,7 +17,7 @@ export default function LoginSettings() {
 			.then(() => {
 				localStorage.removeItem("token");
 				localStorage.removeItem("user-storage");
-				window.location.href = "/accounts/register";
+				navigate("/accounts/register");
 
 			})
 			.catch(() => {
@@ -27,7 +28,7 @@ export default function LoginSettings() {
 	function logout() {
 		localStorage.removeItem("token");
 		localStorage.removeItem("user-storage");
-		window.location.href = "/accounts/register";
+		navigate("/accounts/register");
 	}
 
 	return (
