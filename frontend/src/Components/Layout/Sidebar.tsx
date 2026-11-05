@@ -10,11 +10,11 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
   return (
     <div
       className={`
-        w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
-            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-orange-50' : 'max-lg:hidden'}`}
+        w-64 h-full bg-white border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
+            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50' : 'max-lg:hidden'}`}
     >
 
-      <div className="z-50">
+      <div className="z-50 bg-global/5 h-full">
         <div className="px-3 py-6">
           <div className="px-3 flex items-center justify-between">
             <Logo className="text-black" />
@@ -65,17 +65,17 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
         </div>
       </div>
 
-        <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
-        
-          <img
-            src={user.image}
-            className="w-10 h-10 rounded-full object-cover border border-white"
-          />
-            <div className="overflow-hidden text-gray-700">
-                <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
-                <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
-          </div>
+      <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
+      
+        <img
+          src={user.image}
+          className="w-10 h-10 rounded-full object-cover border border-white"
+        />
+          <div className="overflow-hidden text-gray-700">
+              <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
+              <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
         </div>
+      </div>
     </div>
   );
 }
