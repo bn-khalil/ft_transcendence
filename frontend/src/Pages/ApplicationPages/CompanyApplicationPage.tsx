@@ -42,6 +42,7 @@ function CompanyApplicationPage() {
 
   const listAllApplications = async (pageNumber = 0) => {
     try {
+      console.log(company)
       const response = await getApplicationsByCompany(company.id, {
         page: pageNumber,
         size: 7,
