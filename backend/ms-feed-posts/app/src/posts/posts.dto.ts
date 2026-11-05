@@ -1,13 +1,16 @@
-import {IsNotEmpty, IsString, MaxLength} from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 
+export class CreatePostDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  title: string;
 
-export class CreatePostDto{
-    @IsString()
-    @IsNotEmpty()
-    @MaxLength(20)
-    title: string;
-
-    @IsString()
-    @IsNotEmpty()
-    content: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  content: string;
 }
