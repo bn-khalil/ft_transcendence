@@ -8,7 +8,7 @@ import { HttpStatusCode } from 'axios';
 import { editApplicationStatus } from '../../Services/ApplicationServices';
 import { statues } from '../../constants/Filters';
 import { useMessage } from '../../context/MessageContext';
-import { createInterView, createOrEditInterview } from '../../Services/InterviewService';
+import { createInterView, EditInterview } from '../../Services/InterviewService';
 import { format } from 'date-fns';
 
 const STAGES = [
@@ -72,9 +72,9 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
             notes: note
           };
 
-          const response = await createOrEditInterview(interview.id, updateData);
+          const response = await EditInterview(interview.id, updateData);
 
-          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)){
+          if (response && response.status === HttpStatusCode.Ok){
             setInterview(response.data);
             showMessage(
               "success",
@@ -86,7 +86,7 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
       } catch (error: any) {
             const backendMessage =
               error?.response ||
-              "Could not update the application stage. Please try again.";
+              "Could not update the interview. Please try again.";
 
             showMessage("error", backendMessage, "Update Failed");
       }
@@ -106,7 +106,7 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
               setInterview(response.data)
               if (!application.id)
                   return false;
-              const res = await editApplicationStatus(application.id, {reviewProcess: "SCHEDULED"});
+              const res = await editApplicationStatus(application.id, {reviewProcess: "INTERVIEW"});
               if (res && res.status == HttpStatusCode.Ok){
                 showMessage(
                   "success",
@@ -152,7 +152,8 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
   }, [interview]);
 
   const interviewSwetcher = () => {
-    if (!application)
+    console.log(application)
+    if (!application.interviewDto)
         handleInterview();
     else
         handleEditInterview(3);
@@ -171,10 +172,10 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
             <button
               key={stage.label}
               type="button"
-              className={`cursor-pointer transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
+              className={`transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
                 isPassedOrActive
                   ? 'bg-global text-white'
-                  : 'bg-global/5 text-global hover:bg-global/10'
+                  : 'bg-global/5 text-global'
               }`}
             >
               {stage.label}
