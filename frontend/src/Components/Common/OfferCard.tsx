@@ -14,7 +14,7 @@ function OfferCard({offer}:OfferCardProps) {
 
   return (
   <div
-    className="cursor-pointer w-full border bg-white border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 hover:shadow-md hover:bg-[#fffbf9] hover:border-global/35 duration-300 transition-all"
+    className="cursor-pointer w-full border bg-white border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 hover:shadow-sm hover:bg-[#fffbf9] hover:border-global/35 duration-300 transition-all"
     onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}
   >
 

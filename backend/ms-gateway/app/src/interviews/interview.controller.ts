@@ -28,7 +28,7 @@ export class InterviewController {
         const response = await firstValueFrom(
             this.httpService.patch(`${process.env.MS_COMPANY_JOBS_URL}interview/${applicationId}/edit`, body),
         );
-        return response;
+        return response.data;
     }
 
     @Get("interview/:applicationId")

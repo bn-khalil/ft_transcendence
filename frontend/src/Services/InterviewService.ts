@@ -12,7 +12,7 @@ export const createInterView = async(interview: InterviewDto) => {
     }
 }
 
-export const createOrEditInterview = async(applicationId: string, interview: InterviewDto) => {
+export const EditInterview = async(applicationId: string, interview: InterviewDto) => {
     try {
         const response = await apiClient.patch(`/interview/${applicationId}/edit`, interview);
         return response;

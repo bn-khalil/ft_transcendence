@@ -10,7 +10,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
     return (
     <div
       className={`
-        w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
+        w-64 bg-global/2 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
             ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
     >
         <div className='z-50 bg-global/5 h-full'>
