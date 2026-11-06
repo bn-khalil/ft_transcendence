@@ -1,4 +1,4 @@
-import { IsNotEmpty, Length, IsDate, IsEnum, Matches, IsDateString } from "class-validator";
+import { IsNotEmpty, Length, IsDate, IsEnum, Matches, IsDateString, MaxDate, MinDate } from "class-validator";
 import { UserGender } from "../gender.enum";
 
 export class CreateUserDto {
@@ -11,14 +11,12 @@ export class CreateUserDto {
 	lastname: string;
 
 	@IsNotEmpty()
-	@Matches(/^\+?[0-9]+$/, {
-		message: 'Phone number must contain only numbers',
-	})
+	@Matches(/^\+[0-9]+$/, { message: 'Invalid phone number. Example: +212612345678' })
 	number: string;
 
 	@IsNotEmpty()
 	@IsDateString()
-	date: Date;
+	date: string;
 
 	@IsNotEmpty()
 	@IsEnum(UserGender, { message: 'role must be MALE or FEMALE', })
@@ -46,13 +44,13 @@ export class UpdateDto {
 	lastname: string;
 
 	@IsNotEmpty()
-	@Matches(/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/, { message: 'Phone number must contain only numbers' })
+	@Matches(/^\+[0-9]+$/, { message: 'Invalid phone number. Example: +212612345678' })
 	number: string;
 
 	@IsNotEmpty()
 	@IsDateString()
-	date: Date;
-
+	date: string;
+	
 	@IsNotEmpty()
 	@IsEnum(UserGender, { message: 'role must be MALE or FEMALE', })
 	gender: UserGender;
