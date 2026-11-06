@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
 import PageNotFound from '../Pages/PublicPages/PageNotFound.tsx';
@@ -31,6 +31,7 @@ import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
 import ChatProvider from '../context/ChatProvider.tsx';
+import { getAuthProfile } from '../network/lib/auth.ts';
 
 
 
@@ -38,7 +39,19 @@ interface RoleRouteProps {
     allowedRoles: string[];
 }
 
+
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
+    let navigate = useNavigate();
+    getAuthProfile()
+        .then(() => {
+        })
+        .catch(() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user-storage");
+            localStorage.removeItem("company-storage");
+            navigate("/accounts/login");
+        })
+
     const token = localStorage.getItem('token');
     const user = useUserStore((state) => state.user)
 
@@ -155,7 +168,7 @@ function AppRoutes() {
                             <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
                             <Route path='/companies' element={<CompaniesPage />} />
                             <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
-                            <Route path='/@me/chats' element={<MessagesPage/>} />
+                            <Route path='/@me/chats' element={<MessagesPage />} />
                             <Route path='/@me/profile' element={<UserProfilePage />} />
                             <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/dashboard' />
@@ -171,7 +184,7 @@ function AppRoutes() {
                     <Route element={<CompanyProvider />}>
                         <Route path='/company/onboarding' element={<CompanySettings />} />
                         <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
-                        {/* and the once here for company  */}
+                            {/* and the once here for company  */}
                             <Route element={<CompanyLayout />}>
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
                                 <Route path='/company/offers' element={<ListCompanyPage />} />
