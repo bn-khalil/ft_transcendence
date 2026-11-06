@@ -17,7 +17,7 @@ export default function LoginSettings() {
 			.then(() => {
 				localStorage.removeItem("token");
 				localStorage.removeItem("user-storage");
-				navigate("/accounts/register");
+				navigate("/accounts/login");
 
 			})
 			.catch(() => {
@@ -28,7 +28,7 @@ export default function LoginSettings() {
 	function logout() {
 		localStorage.removeItem("token");
 		localStorage.removeItem("user-storage");
-		navigate("/accounts/register");
+		navigate("/accounts/login");
 	}
 
 	return (
