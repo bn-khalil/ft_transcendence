@@ -14,8 +14,11 @@ const schema = z.object({
 	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
-	date: z.string().date().trim(),
-	number: z.string().regex(/^\+?[0-9]+$/, "Invalid phone number").trim(),
+	date: z.string().date().trim().refine((date) => {
+		const age = new Date().getFullYear() - new Date(date).getFullYear();
+		return age >= 18 && age <= 60;
+	}, "Age must be between 18 and 60 years"),
+	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").trim(),
 	file: z
 		.instanceof(FileList)
 		.refine(
