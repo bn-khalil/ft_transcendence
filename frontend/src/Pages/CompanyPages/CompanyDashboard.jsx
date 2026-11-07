@@ -4,12 +4,12 @@ import { BarChart } from '@tremor/react';
 import { useCompany } from './CompanyProvider';
 import { getCompanyOffers, getCompanyApplications } from '../../network/lib/company';
 
-async function fetchAllCompanyPages(getPage, companyId) {
-  const response = await getPage(companyId, { page: 0, size: 100 });
+async function fetchAllApplications(companyId) {
+  const response = await getCompanyApplications(companyId, { page: 0, size: 100 });
   const content = [...response.data.content];
 
   for (let page = 1; page < response.data.totalPages; page++) {
-    const nextResponse = await getPage(companyId, { page, size: 100 });
+    const nextResponse = await getCompanyApplications(companyId, { page, size: 100 });
     content.push(...nextResponse.data.content);
   }
 
@@ -35,11 +35,11 @@ export default function CompanyDashboard() {
     setLoading(true);
     setError(false);
     try {
-      const [offerData, applicationData] = await Promise.all([
-        fetchAllCompanyPages(getCompanyOffers, company.id),
-        fetchAllCompanyPages(getCompanyApplications, company.id),
+      const [offerResponse, applicationData] = await Promise.all([
+        getCompanyOffers(company.id, { page: 0, size: 4 }),
+        fetchAllApplications(company.id),
       ]);
-      setOffers(offerData);
+      setOffers(offerResponse.data);
       setApplications(applicationData);
     } catch {
       setError(true);
@@ -99,7 +99,7 @@ export default function CompanyDashboard() {
       return <p className="text-sm text-gray-500">No offers yet.</p>;
     }
 
-    return offers.content.slice(0, 4).map(get_Offers);
+    return offers.content.map(get_Offers);
   }
 
   if (loading) {
