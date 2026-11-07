@@ -18,6 +18,7 @@ HTTP API reference for creating and retrieving text posts. All example content, 
 | GET | `/posts` | Retrieve all stored posts | 200 |
 | POST | `/posts` | Create a text post | 201 |
 | GET | `/posts/:id` | Retrieve one post by UUID | 200 |
+| PATCH | `/posts/:id` | Edit your own post | 200 |
 
 ## Post response fields
 
@@ -113,3 +114,24 @@ A valid UUID without a matching post returns **404 Not Found**:
   "statusCode": 404
 }
 ```
+
+## PATCH /posts/:id
+
+Requires a bearer token for the post author. Send `title`, `content`, or both. Omitted fields remain unchanged. Text is trimmed; title has a 20-character limit and content a 2,000-character limit.
+
+```sh
+curl -ki -X PATCH https://localhost/posts/POST_ID \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"Updated post content."}'
+```
+
+Returns **200** with the saved post, including its updated timestamp. The ID, author, and creation timestamp remain unchanged.
+
+| Status | Meaning |
+|---|---|
+| 400 | Invalid UUID, empty body, unknown fields, null values, blank text, or invalid field lengths/types |
+| 401 | Missing or invalid token |
+| 403 | The account does not own the post or has an unsupported role |
+| 404 | Post not found |
+| 502 | Feed service unavailable |

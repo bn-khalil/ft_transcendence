@@ -1,7 +1,8 @@
-import {Injectable, NotFoundException} from '@nestjs/common';
+import {Injectable, NotFoundException, ForbiddenException, BadRequestException} from '@nestjs/common';
 import {InjectRepository} from "@nestjs/typeorm";
 import { Repository } from 'typeorm';
 import { PostEntity } from './posts.entity';
+import { UpdatePostDto } from './posts.dto';
 
 
 
@@ -30,4 +31,25 @@ export class PostsService {
         }
         return post;
     }
+
+    async deletePostById(id: string, authorId:string): Promise<void> {
+        const post = await this.getPostById(id);
+        if (post.authorId !== authorId)
+            throw new ForbiddenException('you cannot delete this post')
+        await this.postRepository.remove(post);
+    }
+
+    async updatePostById(id: string, updatePostDto: UpdatePostDto, authorId: string): Promise<PostEntity> {
+        if (updatePostDto.title === undefined && updatePostDto.content === undefined) {
+            throw new BadRequestException('Provide title or content');
+        }
+        const post = await this.getPostById(id);
+        if (post.authorId !== authorId) {
+            throw new ForbiddenException('you cannot update this post');
+        }
+        if (updatePostDto.title !== undefined) post.title = updatePostDto.title;
+        if (updatePostDto.content !== undefined) post.content = updatePostDto.content;
+        return this.postRepository.save(post);
+    }
+
 }
