@@ -53,6 +53,14 @@ function optionalHttpsUrl(label) {
 function isValidLogoUrl(value) {
   return /^(https?:\/\/|\/(?!\/))/.test(value);
 }
+function todayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const companySchema = z.object({
   name: z.string().trim()
     .min(3, 'Company name must be at least 3 characters')
@@ -61,7 +69,10 @@ const companySchema = z.object({
   url: optionalHttpsUrl('Website URL'),
   industry: z.string().trim(),
   employees: z.string().trim(),
-  foundedDate: z.union([z.iso.date(), z.literal('')]),
+  foundedDate: z.union([z.iso.date(), z.literal('')]).refine(
+    (date) => date === '' || date <= todayDate(),
+    'Date founded cannot be in the future',
+  ),
   description: requiredText('Description').max(500, 'Description must be at most 500 characters'),
   photoUrls: z.array(z.string().trim()).max(3, 'At most three workplace photos are allowed'),
   socialLinks: z.array(optionalHttpsUrl('Social link')).max(5, 'At most five social links are allowed'),
@@ -102,13 +113,14 @@ function SectionHeader({ title, subtitle }) {
   );
 }
 
-function TextField({ label, field, placeholder, type = 'text', error }) {
+function TextField({ label, field, placeholder, type = 'text', max, error }) {
   return (
     <div className="mb-6">
       <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-gray-700">{label}</label>
       <input
         id={field.name}
         type={type}
+        max={max}
         {...field}
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
@@ -309,7 +321,7 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             <SelectField label="Company Size" field={register('employees')} options={EMPLOYEE_OPTIONS} error={errors.employees?.message} />
             <SelectField label="Industry" field={register('industry')} options={INDUSTRY_OPTIONS} error={errors.industry?.message} />
           </div>
-          <TextField label="Date Founded" type="date" field={register('foundedDate')} error={errors.foundedDate?.message} />
+          <TextField label="Date Founded" type="date" max={todayDate()} field={register('foundedDate')} error={errors.foundedDate?.message} />
         </div>
       </section>
 
