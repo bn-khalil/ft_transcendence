@@ -47,8 +47,8 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(Pageable pageable) {
-        Page<Company> companies = companyRepository.findAllComplete(pageable);
+    public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(String name, Pageable pageable) {
+        Page<Company> companies = companyRepository.findAllComplete(name, pageable);
         List<CompanyResponseDto> companyDtos = new ArrayList<>();
 
         for (Company company : companies.getContent()) {
