@@ -5,11 +5,14 @@ import {
   Param,
   ParseUUIDPipe,
   UnauthorizedException,
+  Delete,
+  Patch,
+  HttpCode
 } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { PostsService } from './posts.service';
 import { Post, Body } from '@nestjs/common';
-import { CreatePostDto } from './posts.dto';
+import { CreatePostDto, UpdatePostDto } from './posts.dto';
 import { PostEntity } from './posts.entity';
 
 @Controller('posts')
@@ -27,7 +30,7 @@ export class postsController {
     @Headers('x-user-id') authorId: string,
   ): Promise<PostEntity> {
     if (!isUUID(authorId)) {
-      throw new UnauthorizedException('Verified author identity is required');
+      throw new UnauthorizedException('author identity is required');
     }
     return this.postsService.createPost(
       createPostDto.title,
@@ -41,5 +44,28 @@ export class postsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<PostEntity> {
     return this.postsService.getPostById(id);
+  }
+  
+  @HttpCode(204)
+  @Delete(':id')
+  deletePostById(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Headers('x-user-id') authorId: string) 
+  {
+    if (!isUUID(authorId))
+        throw new UnauthorizedException('author identity is required')
+    return this.postsService.deletePostById(id, authorId);
+  }
+
+  @Patch(':id')
+  updatePostById(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() updatePostDto: UpdatePostDto,
+    @Headers('x-user-id') authorId: string,
+  ): Promise<PostEntity> {
+    if (!isUUID(authorId)) {
+      throw new UnauthorizedException('author identity is required');
+    }
+    return this.postsService.updatePostById(id, updatePostDto, authorId);
   }
 }
