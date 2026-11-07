@@ -3,6 +3,7 @@ import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { updateCompanyProfile } from '../../network/lib/company';
 import { useCompany } from './CompanyProvider';
+import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
 
@@ -19,7 +20,7 @@ function CompanySettings() {
     setSaveError('');
 
     try {
-      const { data } = await updateCompanyProfile({ ...values, id: company.id });
+      const { data } = await updateCompanyProfile({ ...values, id: company.id});
       setCompany(data);
       useUserStore.getState().setUserValue('isComplete', data.isComplete);
       navigate('/company/profile', { replace: isOnboarding });
@@ -39,6 +40,7 @@ function CompanySettings() {
   function handleLogout() {
     localStorage.removeItem('token');
     useUserStore.persist.clearStorage();
+    useCompanyStore.persist.clearStorage();
     window.location.replace('/');
   }
 
@@ -116,11 +118,9 @@ function CompanySettings() {
           <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60">
             {getSaveButtonText()}
           </button>
-          {!isOnboarding && (
-            <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
-              Logout
-            </button>
-          )}
+          <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
+            Logout
+          </button>
         </div>
       </form>
     </FormProvider>
