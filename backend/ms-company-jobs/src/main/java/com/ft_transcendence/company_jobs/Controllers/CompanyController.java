@@ -37,8 +37,10 @@ public class CompanyController {
     }
 
     @GetMapping
-    public ResponsePage<CompanyResponseDto> getCompanies(@PageableDefault(size = 10) Pageable pageable) {
-        return companyService.getAllCompleteCompanies(pageable);
+    public ResponsePage<CompanyResponseDto> getCompanies(
+            @RequestParam(defaultValue = "") String name,
+            @PageableDefault(size = 10) Pageable pageable) {
+        return companyService.getAllCompleteCompanies(name.trim(), pageable);
     }
 
     @GetMapping("/{id}")
