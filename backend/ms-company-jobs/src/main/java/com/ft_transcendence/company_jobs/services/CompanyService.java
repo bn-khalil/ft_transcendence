@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface CompanyService {
     
     Company getCompanyById(UUID id);
-    ResponsePage<CompanyResponseDto> getAllCompleteCompanies(Pageable pageable);
+    ResponsePage<CompanyResponseDto> getAllCompleteCompanies(String name, Pageable pageable);
     Company initializeCompany(UUID ownerId);
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
     String uploadImage(UUID companyId, MultipartFile file);
