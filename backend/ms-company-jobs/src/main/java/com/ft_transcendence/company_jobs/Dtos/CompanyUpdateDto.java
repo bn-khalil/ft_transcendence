@@ -1,6 +1,9 @@
 package com.ft_transcendence.company_jobs.Dtos;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.AssertTrue;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -35,6 +38,18 @@ public record CompanyUpdateDto(
         industry = trim(industry);
         employees = trim(employees);
         foundedDate = trim(foundedDate);
+    }
+
+    @AssertTrue(message = "Date founded must be a valid date today or in the past")
+    public boolean isFoundedDateValid() {
+        if (foundedDate == null || foundedDate.isEmpty()) {
+            return true;
+        }
+        try {
+            return !LocalDate.parse(foundedDate).isAfter(LocalDate.now());
+        } catch (DateTimeParseException exception) {
+            return false;
+        }
     }
 
     private static String trim(String value) {
