@@ -27,6 +27,8 @@ export default function CompaniesPage() {
 
 
   const [error, setError] = useState(false);
+  const [input, setInput] = useState('');
+  const [activeName, setActiveName] = useState('');
 
 
   /*
@@ -38,7 +40,7 @@ export default function CompaniesPage() {
   
   */
  
-  async function fetchCompanies(pageNumber = 0) {
+  async function fetchCompanies(pageNumber = 0, name = '') {
     setLoading(true);
     setError(false);
 
@@ -46,6 +48,7 @@ export default function CompaniesPage() {
       const response = await getAllCompanies({
         page: pageNumber,
         size: 10,
+        name,
       });
 
       /*
@@ -65,8 +68,15 @@ export default function CompaniesPage() {
     fetchCompanies(0);
   }
 
-  function changePage(search) {
-    fetchCompanies(search.page);
+  function handleSearch(event) {
+    event.preventDefault();
+    const name = input.trim();
+    setActiveName(name);
+    fetchCompanies(0, name);
+  }
+
+  function changePage({ page }) {
+    fetchCompanies(page, activeName);
   }
 
   function renderCompany(company) {
@@ -96,31 +106,25 @@ export default function CompaniesPage() {
 
   useEffect(loadCompanies, []);
 
-  if (loading) {
-    return (
-      <div className="p-6">
-        Loading companies...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6">
-        Could not load companies.
-      </div>
-    );
-  }
-
   return (
     <main className="max-w-6xl p-6">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-[#1a1a2e]">Browse Companies</h1>
         <p className="mt-2 text-sm text-gray-500">Discover companies and view their profiles.</p>
+        <form onSubmit={handleSearch} className="mt-4 flex gap-2">
+          <input type="search" aria-label="Company name" placeholder="Search by company name"
+            value={input} onChange={(event) => setInput(event.target.value)}
+            className="min-w-0 flex-1 border border-gray-300 px-3 py-2" />
+          <button type="submit" disabled={loading} className="bg-[#FF8C42] px-5 py-2 font-bold text-white">
+            Search
+          </button>
+        </form>
       </header>
 
-      {companies.length === 0 ?
-        (<p className="text-gray-500">No companies are available yet.</p>) :
+      {loading && <p>Loading companies...</p>}
+      {error && <p>Could not load companies.</p>}
+      {!loading && !error && (companies.length === 0 ?
+        (<p className="text-gray-500">{activeName ? 'No matching companies.' : 'No companies are available yet.'}</p>) :
         (<> <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {companies.map(renderCompany)}
         </section>
@@ -129,7 +133,7 @@ export default function CompaniesPage() {
             {page && <PaginationComponent page={page} onSearch={changePage} />}
           </div>
         </>
-        )}
+        ))}
     </main>
   );
 }
