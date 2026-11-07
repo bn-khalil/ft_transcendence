@@ -1,8 +1,8 @@
 import * as companyApi from "../network/lib/company";
 
-export async function getAllCompanies({page, size}: any) {
+export async function getAllCompanies({ page, size, name = "" }: { page: number; size: number; name?: string }) {
     try {
-        const response = await companyApi.getAllCompanies({ page, size });
+        const response = await companyApi.getAllCompanies({ page, size, name });
         return response;
     } catch (error: any) {
         throw error.response?.data || "Internal Server Error";
