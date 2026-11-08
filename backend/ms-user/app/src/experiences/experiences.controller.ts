@@ -28,6 +28,12 @@ export class ExperiencesController {
     return this.experiencesService.findByUser(id);
   }
 
+  @MessagePattern({ cmd: 'findByUserIdExperience' })
+  findByUserId(@Payload() id: string) {
+    return this.experiencesService.findByUserId(id);
+  }
+
+
   @MessagePattern({ cmd: 'updateExperience' })
   update(@Payload() Data: UpdateExperienceDto) {
     return this.experiencesService.update(Data);

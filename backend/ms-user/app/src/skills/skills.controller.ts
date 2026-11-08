@@ -28,6 +28,12 @@ export class SkillsController {
     return this.skillsService.findByUser(id);
   }
 
+  @MessagePattern({ cmd: 'findByUserIdSkill' })
+  findByUserId(id: string) {
+    return this.skillsService.findByUserId(id);
+  }
+
+
   @MessagePattern({ cmd: 'updateSkill' })
   update(@Payload() Data: UpdateSkillDto) {
     return this.skillsService.update(Data);
