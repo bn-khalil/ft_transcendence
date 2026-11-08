@@ -44,6 +44,16 @@ export class SkillsController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
+  @Get('findByUserId')
+  async findByUserId(@Body() Data) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserIdSkill' }, Data.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
 
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
@@ -51,7 +61,7 @@ export class SkillsController {
   async update(@Body() Data: UpdateSkillDto, @Req() req) {
     try {
       const userId = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'updateSkill' }, {...Data, userId}));
+      return await firstValueFrom(this.client.send({ cmd: 'updateSkill' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -63,7 +73,7 @@ export class SkillsController {
   async remove(@Body() Data: any, @Req() req) {
     try {
       const userId = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'removeSkill' }, {...Data, userId}));
+      return await firstValueFrom(this.client.send({ cmd: 'removeSkill' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

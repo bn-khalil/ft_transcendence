@@ -43,6 +43,17 @@ export class SkillsService {
     return skills;
   }
 
+  async findByUserId(userId: string) {
+    const skills = await this.skillsRepository.find({
+      where: {
+        user: {
+          id: userId,
+        },
+      },
+    });
+    return skills;
+  }
+
   async update(updateSkillDto: UpdateSkillDto) {
     const skill = await this.findOne(updateSkillDto.id)
     if (!updateSkillDto.userId)

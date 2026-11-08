@@ -47,6 +47,19 @@ export class EducationsService {
     });
   }
 
+  async findByUserId(userId: string) {
+    return await this.educationsRepository.find({
+      where: {
+        user: {
+          id: userId,
+        },
+      },
+      order: {
+        from: 'DESC',
+      },
+    });
+  }
+
   async update(updateEducationDto: UpdateEducationDto) {
     const education = await this.findOne(updateEducationDto.id)
     if (!updateEducationDto.userId)
@@ -54,7 +67,7 @@ export class EducationsService {
     const user = await this.usersService.profile(updateEducationDto.userId);
     if (education?.user.id !== user?.id)
       return;
-    const {userId,  id, ...data } = updateEducationDto;
+    const { userId, id, ...data } = updateEducationDto;
     await this.educationsRepository.update(id, { ...data });
     return await this.findOne(id);
   }
@@ -64,6 +77,6 @@ export class EducationsService {
     const user = await this.usersService.profile(Data.userId);
     if (education?.user.id !== user?.id)
       return;
-    return await this.educationsRepository.delete({ id : Data.id });
+    return await this.educationsRepository.delete({ id: Data.id });
   }
 }

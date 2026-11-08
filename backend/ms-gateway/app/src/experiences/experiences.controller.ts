@@ -18,7 +18,7 @@ export class ExperiencesController {
   async create(@Body() Data: CreateExperienceDto, @Req() req) {
     try {
       const userId = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, {userId, ...Data }));
+      return await firstValueFrom(this.client.send({ cmd: 'createExperience' }, { userId, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -44,6 +44,16 @@ export class ExperiencesController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
+  @Get('findByUserId')
+  async findByUserId(@Body() Data) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserIdExperience' }, Data.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
 
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
@@ -51,7 +61,7 @@ export class ExperiencesController {
   async update(@Body() Data: UpdateExperienceDto, @Req() req) {
     try {
       const userId = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, {...Data, userId}));
+      return await firstValueFrom(this.client.send({ cmd: 'updateExperience' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -63,7 +73,7 @@ export class ExperiencesController {
   async remove(@Body() Data: any, @Req() req) {
     try {
       const userId = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, {...Data, userId}));
+      return await firstValueFrom(this.client.send({ cmd: 'removeExperience' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

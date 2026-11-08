@@ -28,6 +28,11 @@ export class EducationsController {
     return this.educationsService.findByUser(id);
   }
 
+  @MessagePattern({ cmd: 'findByUserIdEducation' })
+  findByUserId(@Payload() id: string) {
+    return this.educationsService.findByUserId(id);
+  }
+
   @MessagePattern({ cmd: 'updateEducation' })
   update(@Payload() Data: UpdateEducationDto) {
     return this.educationsService.update(Data);
