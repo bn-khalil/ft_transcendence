@@ -46,6 +46,19 @@ export class ExperiencesService {
     });
   }
 
+  async findByUserId(userId: string) {
+    return await this.experiencesRepository.find({
+      where: {
+        user: {
+          id: userId,
+        },
+      },
+      order: {
+        from: 'DESC',
+      },
+    });
+  }
+
   async update(updateExperienceDto: UpdateExperienceDto) {
     const experience = await this.findOne(updateExperienceDto.id)
     if (!updateExperienceDto.userId)
@@ -65,6 +78,6 @@ export class ExperiencesService {
     const user = await this.usersService.profile(Data.userId);
     if (experience?.user.id !== user?.id)
       return;
-    return await this.experiencesRepository.delete({id : Data.id });
+    return await this.experiencesRepository.delete({ id: Data.id });
   }
 }
