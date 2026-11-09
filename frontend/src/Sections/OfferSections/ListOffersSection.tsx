@@ -5,7 +5,7 @@ import OfferCard from "../../Components/Common/OfferCard";
 import { ListFilter, X } from "lucide-react";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
-import { type ListOfferProps, type Offer, type OfferDto, type Page, type searchQueries } from "../../Services/Types";
+import { type ListOfferProps, type OfferDto, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
