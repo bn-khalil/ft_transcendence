@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, Briefcase, Calendar, ChevronsUpDown, MoreHorizontal, Plus, SearchX, Trash2, Users } from 'lucide-react'
+import { ArrowRight, Briefcase, Calendar, MoreHorizontal, Plus, SearchX, Trash2, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { OfferList, Page } from '../../Services/Types';
 import { HttpStatusCode } from 'axios';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
 import { deleteOffer, getOffersByCompany } from '../../Services/OfferServices';
 import { format } from 'date-fns';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { formatLabel } from '../../Sections/OfferSections/ListOffersSection';
 import useCompanyStore from '../AuthPages/Companystore';
 import { useMessage } from '../../context/MessageContext';
@@ -63,7 +63,7 @@ function ListCompanyPage() {
         listAllOffers(page);
     }
   return (
-<div className="w-full h-full bg-global/1 p-4 sm:p-6 md:p-8 xl:p-10 2xl:p-12 flex justify-center">
+    <div className="w-full h-full bg-global/1 p-4 sm:p-6 md:p-8 xl:p-10 2xl:p-12 flex justify-center">
       <div className="w-full 2xl:max-w-[70%] 3xl:max-w-[80%] h-full flex flex-col gap-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -98,7 +98,7 @@ function ListCompanyPage() {
               </div>
             ))
           ) : offers.length === 0 ? (
-            <div className="flex-1 min-h-[380px] bg-white border border-dashed border-slate-300  flex flex-col items-center justify-center p-8 text-center shadow-xs">
+            <div className="flex-1 min-h-95 bg-white border border-dashed border-slate-300  flex flex-col items-center justify-center p-8 text-center shadow-xs">
               <div className="w-16 h-16 2xl:w-20 2xl:h-20 bg-orange-50 text-global rounded-full flex items-center justify-center mb-4">
                 <SearchX className="w-8 h-8 2xl:w-10 2xl:h-10" />
               </div>
@@ -123,7 +123,6 @@ function ListCompanyPage() {
                 onClick={()=>navigate("")}
                 className="group cursor-pointer w-full bg-white hover:border-global/40 border border-slate-200/80 p-4 sm:p-5 2xl:p-6 hover:shadow-xs hover:bg-global/1 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
-                {/* Left Section: Role & Details */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1">
                   <div className="w-10 h-10 2xl:w-12 2xl:h-12 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-global shrink-0">
                     <Briefcase className="w-5 h-5 2xl:w-6 2xl:h-6" />
