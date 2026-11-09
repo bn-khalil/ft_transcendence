@@ -10,7 +10,7 @@ export interface searchOfferPageProps {
     exetantions?: boolean
 }
 
-function SearchOfferPage({className, exetantions = false}:searchOfferPageProps) {
+function SearchOfferPage({className}:searchOfferPageProps) {
 
     const user = useUserStore(state=> state.user)
 
@@ -23,17 +23,28 @@ function SearchOfferPage({className, exetantions = false}:searchOfferPageProps) 
 
 
     useEffect(()=> {
+        if (!user || !user.id || user.id == '')
+            return;
         const checkLocation = async (cityName: string) => {
+            console.log(user)
             try {
                 const res = await fetch(
                 `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
                 );
+                if (!res.ok) 
+                    return;
                 const results = await res.json();
-                setSearch({...search, userLon: results[0].lon, userLat: results[0].lat})
+                if (results && results.length > 0) {
+                    setSearch((prev) => ({
+                        ...prev,
+                        userLon: results[0].lon,
+                        userLat: results[0].lat,
+                    }));
+                }
             } catch (error) {}
         };
         checkLocation(user.location);
-    },[])
+    },[user.location])
 
     const handleSearchChange = (newQueries: searchQueries) => {
         setSearch((prev) => ({

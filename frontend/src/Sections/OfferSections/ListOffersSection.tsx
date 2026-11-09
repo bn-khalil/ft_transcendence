@@ -85,14 +85,14 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
             <FilterSection title="Type of Employment">
               {
                 jobTypes.map((jobtype)=>(
-                  <Checkbox checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
+                  <Checkbox key={jobtype} checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
                 ))
               }
             </FilterSection>
             <FilterSection title="Categories">
               {
                 listCategories.map((category)=>(
-                  <Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
+                  <Checkbox key={category} checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
                 ))
               }
             </FilterSection>
