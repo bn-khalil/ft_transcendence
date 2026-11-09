@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { AttachmentsEntity } from '../attachments/attachment.entity';
 
 @Entity('posts')
 export class PostEntity {
@@ -25,4 +27,7 @@ export class PostEntity {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => AttachmentsEntity, attachment => attachment.post)
+  attachments: AttachmentsEntity[];
 }
