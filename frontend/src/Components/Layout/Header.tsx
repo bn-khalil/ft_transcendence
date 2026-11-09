@@ -30,7 +30,7 @@ function Header() {
                 </div>
 
                 <div className="hidden md:flex items-center gap-4">
-                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={(e)=>navigate('/accounts/login')}>
+                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={()=>navigate('/accounts/login')}>
                         Log In
                     </button>
                     <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
@@ -63,7 +63,7 @@ function Header() {
                     <hr className="border-gray-100 my-2" />
 
                     <div className="flex flex-col gap-2 pt-1">
-                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={(e)=>navigate('/accounts/login')}>
+                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={()=>navigate('/accounts/login')}>
                             Log In
                         </button>
                         <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
