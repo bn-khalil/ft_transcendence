@@ -13,6 +13,7 @@ import {
     UserPlus,
     UserRound,
     UserSearch,
+    X
 } from "lucide-react";
 import {
     accept,
@@ -44,6 +45,8 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./../AuthPages/userStore.ts";
+import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
+import { Title } from "@tremor/react";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -131,12 +134,14 @@ export default function UserProfilePage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
     const navigate = useNavigate();
+    const [confirmatioC, setConfirmationC] = useState(null);
 
     const logedInUserId = useUserStore((state) => state.user.id);
     const owner = !id;
     
     async function loadPage() {
         try {
+
             setLoading(true);
             setError("");
 
@@ -149,11 +154,11 @@ export default function UserProfilePage() {
 
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
-                : getExperiences())
+                : getExperiences({id}))
 
             const skillsResponse = await (owner
                 ? getSkillsByUser()
-                : getSkills())
+                : getSkills({id}))
             
             if (!owner) {
                 try {
@@ -167,17 +172,17 @@ export default function UserProfilePage() {
 
             const educationsResponse = await (owner
                 ? getEducationsByUser()
-                : getEducations())
+                : getEducations({id}))
 
             setExperiences(owner
                 ? experiencesResponse.data
-                : experiencesResponse.data.filter((item) => item.user?.id === user.id));
+                : experiencesResponse.data);
             setSkills(owner
                 ? skillsResponse.data
-                : skillsResponse.data.filter((item) => item.user?.id === user.id));
+                : skillsResponse.data);
             setEducations(owner
                 ? educationsResponse.data
-                : educationsResponse.data.filter((item) => item.user?.id === user.id));
+                : educationsResponse.data);
             
 
         } catch (error) {
@@ -385,8 +390,8 @@ export default function UserProfilePage() {
     async function removeData() {
         if (!dialogData.id)
             return;
-        const confim = window.confirm("Are you sure to remove this Item ?");
-        if (!confim) return;
+        // const confim = window.confirm("Are you sure to remove this Item ?");
+        // if (!confim) return;
 
         try {
             setRemoving(true);
@@ -430,7 +435,7 @@ export default function UserProfilePage() {
         }
     }
     async function cancelFollow(){
-        if (!window.confirm("Cancel your follow request ?"))return;
+        // if (!window.confirm("Cancel your follow request ?"))return;
 
         setActionLoading(true);
         try{
@@ -462,7 +467,7 @@ export default function UserProfilePage() {
         }
     }
     async function blockFriend(){
-        if (!window.confirm("Are you sure about blocking ?"))return;
+        // if (!window.confirm("Are you sure about blocking ?"))return;
 
         setActionLoading(true);
         try{
@@ -572,7 +577,11 @@ export default function UserProfilePage() {
                                             {friendShip === "PENDING" && (
                                                 <button
                                                     type="button"
-                                                    onClick={cancelFollow}
+                                                    onClick={()=>setConfirmationC({
+                                                        title: `Cancel follow request?`,
+                                                        message: `Cancel your follow request to ${profile.firstname}?`,
+                                                        action: cancelFollow,
+                                                    })}
                                                     disabled={actionLoading}
                                                     className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
                                                 >
@@ -614,7 +623,11 @@ export default function UserProfilePage() {
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                onClick={blockFriend}
+                                                                onClick={()=> setConfirmationC({
+                                                                    title: `Block User`,
+                                                                    message: `Are you sure you want to block ${profile.firstname}?`,
+                                                                    action: blockFriend,
+                                                                })}
                                                                 disabled={actionLoading}
                                                                 className="block w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50"
                                                             >
@@ -825,7 +838,7 @@ export default function UserProfilePage() {
                     </Card>
                 </div>
             </div>
-            {dialog && (
+            {dialog && !confirmatioC && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
                     onClick={closeDialog}
@@ -840,7 +853,7 @@ export default function UserProfilePage() {
                             </h2>
 
                             <button type="button" onClick={closeDialog}>
-                                ×
+                                <X/>
                             </button>
                         </div>
 
@@ -891,7 +904,11 @@ export default function UserProfilePage() {
                                 {dialogData.id && dialog !== "about" && (
                                     <button
                                         type="button"
-                                        onClick={removeData}
+                                        onClick={()=> setConfirmationC({
+                                            title: `Remove ${dialog}`,
+                                            message: `This ${dialog} will be renoved from you profile.`,
+                                            action: removeData,
+                                        })}
                                         disabled={removing}
                                         className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
                                     >
@@ -906,6 +923,15 @@ export default function UserProfilePage() {
                     </div>
                 </div>
             )}
+            {confirmatioC && 
+                <ConfirmationDialog title={confirmatioC.title}
+                                    message={confirmatioC.message}
+                                    onCancel={()=>setConfirmationC(null)}
+                                    onConfirm={()=>{const action = confirmatioC.action;
+                                                    setConfirmationC(null);
+                                                    action();
+                                    }} >
+                </ConfirmationDialog>}
         </div>
     );
 }
