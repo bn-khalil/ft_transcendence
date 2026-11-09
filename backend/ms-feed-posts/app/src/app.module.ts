@@ -3,6 +3,7 @@ import {postsModule} from "./posts/posts.module";
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { PostEntity } from './posts/posts.entity';
+import { AttachmentsEntity } from './attachments/attachment.entity';
 
 
 
@@ -15,7 +16,7 @@ import { PostEntity } from './posts/posts.entity';
     username: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
     database: 'feed_posts',
-    entities: [PostEntity],
+    entities: [PostEntity, AttachmentsEntity],
     synchronize: true,
   })],
 
