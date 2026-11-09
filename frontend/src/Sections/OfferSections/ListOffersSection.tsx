@@ -35,14 +35,12 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
           setOffers(response.data.content);
           setPage(response.data);
         }
-        console.log(response)
       } catch (error: any){
         setOffers(undefined);
       }
     } 
 
     useEffect(()=>{
-      console.log(search)
       fetchOfferPage(search);
     },[search])
 

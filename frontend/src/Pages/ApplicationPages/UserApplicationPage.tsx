@@ -19,8 +19,6 @@ function UserApplicationPage() {
   const state = useUserStore((state) => state.user)
   const navigate =  useNavigate();
 
-  console.log(applications)
-
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {
       const response = await getApplicationsByUser(state.id, {
