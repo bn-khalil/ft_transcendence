@@ -52,9 +52,7 @@ function OfferPage() {
             const response = await offersList(searchObject);
             if (response && response.status == HttpStatusCode.Ok)
                 setOffers(response.data.content);
-        } catch (error) {
-            // display here
-        }
+        } catch (error) {}
     }
 
     const fetchCompany = async () => {
