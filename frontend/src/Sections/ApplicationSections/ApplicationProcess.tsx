@@ -152,7 +152,6 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
   }, [interview]);
 
   const interviewSwetcher = () => {
-    console.log(application)
     if (!application.interviewDto)
         handleInterview();
     else
