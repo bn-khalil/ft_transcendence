@@ -165,7 +165,6 @@ export default function UserProfilePage() {
                     const response = await getFriendShip(user.id);
                     setFriendShip(response.data);
                 } catch(e) {
-                    console.log(e.response?.data?.message)
                     setFriendShip("ERROR");
                 }
             }
