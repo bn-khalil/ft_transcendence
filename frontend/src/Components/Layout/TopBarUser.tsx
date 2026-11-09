@@ -1,17 +1,9 @@
 import { Bell, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { titles } from "../../constants/NavItems";
 
 function TopBarUser({ onToggle }: { onToggle: any }) {
   const location = useLocation();
-
-  const titles: Record<string, string> = {
-    "/dashboard": "Dashboard",
-    "/@me/chats": "Messages",
-    "/@me/applications": "My Applications",
-    "/jobs": "Find Jobs",
-    "/companies": "Browse Companies",
-    "/@me/profile": "Profile",
-  };
 
   return (
     <header className="h-20 bg-white border-b border-slate-200 px-4 md:px-8 flex items-center justify-between">
