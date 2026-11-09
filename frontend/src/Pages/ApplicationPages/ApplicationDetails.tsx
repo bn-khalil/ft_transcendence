@@ -58,7 +58,6 @@ function ApplicationDetails() {
                 return;
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
-                console.log(response)
                 setUser(response?.data);
             }
             

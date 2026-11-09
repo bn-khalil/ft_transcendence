@@ -21,7 +21,6 @@ function SearchOfferPage({className, exetantions = false}:searchOfferPageProps) 
             page: 0,
     });
 
-    console.log(user)
 
     useEffect(()=> {
         const checkLocation = async (cityName: string) => {
