@@ -43,7 +43,6 @@ function ApplicationUserDetails() {
       return;
     try {
       const response = await deleteApplication(id);
-      console.log(response)
       if (response && response.status == HttpStatusCode.Ok)
         navigate("/@me/applications");
     } catch (error: any) {

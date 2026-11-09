@@ -1,4 +1,3 @@
-import LandingPageEffect from "../../Components/Layout/LandingPageEffect";
 import {ArrowRight} from "lucide-react";
 import user1 from "../../assets/user1.png"
 import { CategorySection } from "../../Sections/PublicSections/CategorySection";
@@ -12,7 +11,7 @@ const LandingPage = () => {
   const navigate = useNavigate()
   return (
     <div className="h-full">
-      <LandingPageEffect>
+      <div className="relative h-screen 2xl:h-[82vh] w-full bg-black overflow-hidden z-10">
         <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
           <div className="mb-8 font-jakarta">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-xs font-semibold text-orange-400 mb-6 transition-all hover:bg-orange-500/15">
@@ -85,7 +84,7 @@ const LandingPage = () => {
           <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
         </div>
         </div>
-      </LandingPageEffect>
+      </div>
 
         <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-sans my-10 xl:my-20">
           <Sponsors/>
