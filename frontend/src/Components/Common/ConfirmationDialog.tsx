@@ -1,6 +1,5 @@
 //@ts-nocheck
-import { useEffect, useId, useRef, useState } from "react";
-import { AlertTriangle, LoaderCircle, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 
 export default function ConfirmationDialog({
     title,
@@ -16,6 +15,9 @@ export default function ConfirmationDialog({
                 aria-describedby="confirmation-message"
                 className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
                 >
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-orange-500">
+                    <AlertTriangle size={24} />
+                </div>
                 <h2 id="confirmation-title"
                     className="text-lg font-semibold text-gray-900">
                     {title}
