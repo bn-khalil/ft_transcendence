@@ -60,8 +60,6 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
         urls.push(data.portfolioUrl.trim());
       if (data.githubUrl.trim()) 
         urls.push(data.githubUrl.trim());
-
-      console.log(company);
       
       const applicationPayload: Application = {
         offerId: offer.id,
