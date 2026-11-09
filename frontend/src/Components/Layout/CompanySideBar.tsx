@@ -3,6 +3,7 @@ import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useCompanyStore from '../../Pages/AuthPages/Companystore';
+import { DEFAULT_LOGO } from '../../Pages/CompanyPages/SharedCompanyForm';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const { company } = useCompanyStore();
@@ -62,7 +63,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
         
           <img
-            src={company.logoUrl}
+            src={company.logoUrl || DEFAULT_LOGO}
             className="w-10 h-10 rounded-full object-cover border border-white"
           />
             <div className="overflow-hidden text-gray-700">
