@@ -6,7 +6,6 @@ import useUserStore from '../../Pages/AuthPages/userStore';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
   const user = useUserStore((state) => state.user)
-  console.log(user)
   return (
     <div
       className={`
