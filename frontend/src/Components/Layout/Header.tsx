@@ -3,7 +3,7 @@ import Logo from '../Common/Logo'
 import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
 import { navItems } from '../../constants/NavItems';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useUserStore from '../../Pages/AuthPages/userStore';
 
 
@@ -21,9 +21,9 @@ function Header() {
                     <ul className="hidden md:flex items-center pl-8">
                         {navItems.map((ele, idx) => (
                             <li key={idx} className="px-3">
-                                <a href={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
+                                <Link to={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
                                     {ele.name}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>
@@ -49,13 +49,13 @@ function Header() {
                     <ul>
                         {navItems.map((ele, idx) => (
                             <li key={idx}>
-                                <a
-                                    href={ele.path}
+                                <Link
+                                    to={ele.path}
                                     className="block py-2 hover:text-global transition-colors"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     {ele.name}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>
