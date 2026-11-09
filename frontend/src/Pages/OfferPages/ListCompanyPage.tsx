@@ -57,7 +57,6 @@ function ListCompanyPage() {
     
     useEffect(()=>{
         listAllOffers(0);
-        console.log(loading)
     },[])
 
     const handleNavigatePages = ({page}: {page: number})=> {
