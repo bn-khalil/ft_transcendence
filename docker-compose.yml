@@ -120,6 +120,12 @@ services:
       FEED_DB_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_USE_SSL: "false"
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASS: ${MINIO_PASS}
+      FEED_ATTACHMENTS_BUCKET: feed-attachments
     restart: unless-stopped
 
   db-company-jobs:

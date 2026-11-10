@@ -135,3 +135,35 @@ Returns **200** with the saved post, including its updated timestamp. The ID, au
 | 403 | The account does not own the post or has an unsupported role |
 | 404 | Post not found |
 | 502 | Feed service unavailable |
+
+## POST /posts/:id/attachments
+
+Requires the post author's bearer token. Send `multipart/form-data` with one or more file parts named `files`. Let the HTTP client generate the multipart boundary.
+
+```sh
+curl -ki -X POST https://localhost/posts/POST_ID/attachments \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -F 'files=@project.png' \
+  -F 'files=@portfolio.pdf'
+```
+
+Returns **201** with an array of saved attachment records. Each record includes its ID, storage key, original filename, detected MIME type, byte size, creation timestamp, and post relationship.
+
+| Media | Formats | Per-file limit |
+|---|---|---|
+| Images | JPEG, PNG, WebP | 5 MiB |
+| Video | MP4 | 50 MiB |
+| Documents | PDF | 10 MiB |
+
+A post supports up to 10 images, 2 videos, and 100 MiB of attachments combined. Existing attachments count toward these limits. Standalone audio is rejected. File types are detected from their contents.
+
+The full multipart request is limited to 101 MiB, including headers; file contents are independently limited to 100 MiB. Multipart data streams through the gateway. Upload requests use a longer timeout than ordinary post requests.
+
+| Status | Meaning |
+|---|---|
+| 400 | Missing files, unsupported type, invalid metadata, or exceeded post limits |
+| 401 | Missing or invalid login token |
+| 403 | The account does not own the post or has an unsupported role |
+| 404 | Post not found |
+| 413 | Multipart request or an individual file exceeds the reception limit |
+| 502 | Feed service unavailable |

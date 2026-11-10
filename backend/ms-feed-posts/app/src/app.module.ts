@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { PostEntity } from './posts/posts.entity';
 import { AttachmentsEntity } from './attachments/attachment.entity';
+import { AttachmentsModule } from './attachments/attachments.module';
 
 
 
@@ -18,7 +19,7 @@ import { AttachmentsEntity } from './attachments/attachment.entity';
     database: 'feed_posts',
     entities: [PostEntity, AttachmentsEntity],
     synchronize: true,
-  })],
+  }), AttachmentsModule],
 
   providers: [],
   controllers: [],

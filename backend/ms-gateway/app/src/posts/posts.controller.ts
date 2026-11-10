@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   ParseUUIDPipe,
+  PayloadTooLargeException,
   Post,
   Req,
   UseGuards,
@@ -18,6 +19,7 @@ import {
 import { HttpService } from '@nestjs/axios';
 import { isAxiosError } from 'axios';
 import type { AxiosResponse } from 'axios';
+import type { Request } from 'express';
 import { firstValueFrom, Observable } from 'rxjs';
 import { AuthNestGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../authorization/roles.guard';
@@ -25,6 +27,7 @@ import { Roles } from '../authorization/roles.decorator';
 import { Role } from '../authorization/role.enum';
 import { CreatePostDto } from './create-post.dto';
 import { UpdatePostDto } from './update-post.dto';
+import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.stream';
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
 
@@ -95,6 +98,46 @@ export class PostsController {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
+  }
+
+  @Post(':id/attachments')
+  async uploadAttachments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request & { user: { id: string } },
+  ) {
+    const contentType = req.headers['content-type'];
+    if (!contentType || !/^multipart\/form-data\s*;/i.test(contentType)) {
+      throw new BadRequestException('Use multipart/form-data with the files field');
+    }
+    if (Number(req.headers['content-length']) > MAX_UPLOAD_REQUEST_BYTES) {
+      throw new PayloadTooLargeException('Upload request exceeds the size limit');
+    }
+
+    const upload = new UploadRequestStream();
+    let streamError: Error | undefined;
+    upload.on('error', error => { streamError = error; });
+    const onAborted = () => upload.destroy(new BadRequestException('Upload interrupted'));
+    const onError = (error: Error) => upload.destroy(error);
+    req.once('aborted', onAborted);
+    req.once('error', onError);
+
+    const response = this.forward(this.httpService.post(`${FEED_URL}/${id}/attachments`, upload, {
+      headers: { 'Content-Type': contentType, 'X-User-Id': req.user.id },
+      timeout: 120000,
+      maxRedirects: 0,
+    }));
+    req.pipe(upload);
+    try {
+      return await response;
+    } catch (error) {
+      throw streamError ?? error;
+    } finally {
+      req.removeListener('aborted', onAborted);
+      req.removeListener('error', onError);
+      req.unpipe(upload);
+      upload.destroy();
+      if (!req.readableEnded && !req.destroyed) req.resume();
+    }
   }
 
   private async forward(request: Observable<AxiosResponse>) {
