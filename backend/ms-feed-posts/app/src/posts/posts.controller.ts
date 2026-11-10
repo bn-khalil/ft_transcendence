@@ -7,28 +7,37 @@ import {
   UnauthorizedException,
   Delete,
   Patch,
-  HttpCode
+  HttpCode,
+  Query
 } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { PostsService } from './posts.service';
 import { Post, Body } from '@nestjs/common';
 import { CreatePostDto, UpdatePostDto } from './posts.dto';
-import { PostEntity } from './posts.entity';
+import { PostResponse, FeedPage } from './posts.response';
+import { ListPostsQueryDto } from './posts.dto';
+
+
 
 @Controller('posts')
 export class postsController {
-  constructor(private readonly postsService: PostsService) {}
+  constructor(private readonly postsService: PostsService) { }
 
   @Get()
-  getPosts(): Promise<PostEntity[]> {
-    return this.postsService.getPosts();
+  getPosts(@Query() query: ListPostsQueryDto): Promise<FeedPage> {
+    return this.postsService.getPosts({
+      limit: query.limit ?? 20,
+      cursor: query.cursor,
+      authorId: query.authorId,
+    });
   }
 
   @Post()
   createPost(
     @Body() createPostDto: CreatePostDto,
     @Headers('x-user-id') authorId: string,
-  ): Promise<PostEntity> {
+    @Headers('x-user-role') authorRole: string,
+  ): Promise<PostResponse> {
     if (!isUUID(authorId)) {
       throw new UnauthorizedException('author identity is required');
     }
@@ -36,24 +45,24 @@ export class postsController {
       createPostDto.title,
       createPostDto.content,
       authorId,
+      authorRole ?? null,
     );
   }
 
   @Get(':id')
   getPostById(
     @Param('id', new ParseUUIDPipe()) id: string,
-  ): Promise<PostEntity> {
+  ): Promise<PostResponse> {
     return this.postsService.getPostById(id);
   }
-  
+
   @HttpCode(204)
   @Delete(':id')
   deletePostById(
     @Param('id', new ParseUUIDPipe()) id: string,
-    @Headers('x-user-id') authorId: string) 
-  {
+    @Headers('x-user-id') authorId: string) {
     if (!isUUID(authorId))
-        throw new UnauthorizedException('author identity is required')
+      throw new UnauthorizedException('author identity is required')
     return this.postsService.deletePostById(id, authorId);
   }
 
@@ -62,7 +71,7 @@ export class postsController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() updatePostDto: UpdatePostDto,
     @Headers('x-user-id') authorId: string,
-  ): Promise<PostEntity> {
+  ): Promise<PostResponse> {
     if (!isUUID(authorId)) {
       throw new UnauthorizedException('author identity is required');
     }
