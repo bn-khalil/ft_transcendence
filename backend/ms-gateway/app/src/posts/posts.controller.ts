@@ -14,7 +14,8 @@ import {
   Req,
   UseGuards,
   ValidationPipe,
-  HttpCode
+  HttpCode,
+  Query
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { isAxiosError } from 'axios';
@@ -35,12 +36,13 @@ const FEED_URL = 'http://ms-feed-posts:3000/posts';
 @Roles(Role.USER, Role.COMPANY)
 @Controller('posts')
 export class PostsController {
-  constructor(private readonly httpService: HttpService) {}
+  constructor(private readonly httpService: HttpService) { }
 
   @Get()
-  getPosts() {
-    return this.forward(this.httpService.get(FEED_URL));
+  getPosts(@Query() query: Record<string, string>) {
+    return this.forward(this.httpService.get(FEED_URL, { params: query }));
   }
+
 
   @Post()
   createPost(
@@ -50,7 +52,7 @@ export class PostsController {
   ) {
     return this.forward(
       this.httpService.post(FEED_URL, body, {
-        headers: { 'X-User-Id': req.user.id },
+        headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
   }
@@ -64,14 +66,13 @@ export class PostsController {
   @Delete(':id')
   deletePostById(
     @Param('id', ParseUUIDPipe) id: string, @Req() req,
-  )
-  {
+  ) {
     return this.forward(
       this.httpService.delete
-      (
-        `${FEED_URL}/${id}`,
-        { headers: { 'X-User-Id': req.user.id } }
-      )
+        (
+          `${FEED_URL}/${id}`,
+          { headers: { 'X-User-Id': req.user.id } }
+        )
     )
   }
 

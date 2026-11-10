@@ -5,7 +5,7 @@ export class CreatePostDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
-  @MaxLength(20)
+  @MaxLength(100)
   title: string;
 
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))

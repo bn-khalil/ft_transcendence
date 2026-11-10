@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PostEntity } from './posts/posts.entity';
 import { AttachmentsEntity } from './attachments/attachment.entity';
 import { AttachmentsModule } from './attachments/attachments.module';
+import { AppController } from './app.controller';
 
 
 
@@ -22,6 +23,6 @@ import { AttachmentsModule } from './attachments/attachments.module';
   }), AttachmentsModule],
 
   providers: [],
-  controllers: [],
+  controllers: [AppController],
 })
 export class AppModule {}

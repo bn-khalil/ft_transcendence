@@ -1,6 +1,6 @@
 # Feed API
 
-HTTP API reference for creating and retrieving text posts. All example content, identifiers, and timestamps are fictional.
+HTTP API reference for the feed posts service. All example content, identifiers, and timestamps are fictional.
 
 ## Usage
 
@@ -8,34 +8,66 @@ HTTP API reference for creating and retrieving text posts. All example content, 
 - Paths have no `/api` or version prefix.
 - Send JSON request bodies with `Content-Type: application/json`.
 - Response bodies use JSON.
-- Gateway endpoints require a bearer JWT for a USER or COMPANY account. Send the token in the Authorization header as Bearer YOUR_TOKEN.
-- Available operations are limited to the endpoints below. Pagination and ordering options are not currently supported.
+- Gateway endpoints require a bearer JWT for a `USER` or `COMPANY` account. Send the token in the `Authorization` header as `Bearer YOUR_TOKEN`.
 
 ## Endpoint overview
 
 | Method | Path | Purpose | Success |
 |---|---|---|---|
-| GET | `/posts` | Retrieve all stored posts | 200 |
+| GET | `/posts` | List posts (paginated, newest first) | 200 |
 | POST | `/posts` | Create a text post | 201 |
 | GET | `/posts/:id` | Retrieve one post by UUID | 200 |
 | PATCH | `/posts/:id` | Edit your own post | 200 |
+| DELETE | `/posts/:id` | Delete your own post | 204 |
+| POST | `/posts/:id/attachments` | Upload files to your post | 201 |
 
-## Post response fields
+## Common error responses
 
-| Field | JSON type | Meaning |
+All endpoints behind the gateway return these when applicable:
+
+| Status | Meaning |
+|---|---|
+| 400 | Validation failed (bad UUID, invalid field, unknown property, bad cursor, out-of-range limit) |
+| 401 | Missing or invalid bearer token |
+| 403 | The authenticated account does not own the target post |
+| 404 | Post not found (valid UUID, no matching row) |
+| 502 | Feed service unavailable |
+
+Error bodies follow the NestJS format:
+
+```json
+{
+  "message": "...",
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+`message` can be a string or an array of strings when multiple validation rules fail.
+
+---
+
+## Post object
+
+Every endpoint that returns post data uses this shape:
+
+| Field | JSON type | Description |
 |---|---|---|
-| `id` | string | Generated UUID identifying the post |
-| `authorId` | string or null | Auth account UUID; null for older posts created before author tracking |
-| `title` | string | Trimmed title, up to 20 characters |
-| `content` | string | Trimmed text, up to 2,000 characters |
-| `createdAt` | string | Creation timestamp serialized as an ISO 8601 date-time |
-| `updatedAt` | string | Update timestamp serialized as an ISO 8601 date-time |
+| `id` | string | Generated UUID |
+| `authorId` | string or null | Auth account UUID of the post creator; null for legacy posts |
+| `authorRole` | string or null | Role at creation time (`USER` or `COMPANY`); null for legacy posts |
+| `title` | string | Trimmed title, 1–100 characters |
+| `content` | string | Trimmed text, 1–2,000 characters |
+| `createdAt` | string | ISO 8601 timestamp (millisecond precision) |
+| `updatedAt` | string | ISO 8601 timestamp |
 
-Example post; IDs and timestamps below are illustrative:
+Example:
 
 ```json
 {
   "id": "45e4d203-0f4c-49c8-b01a-a94e09a950ac",
+  "authorId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "authorRole": "USER",
   "title": "Career update",
   "content": "I am looking for a backend internship.",
   "createdAt": "2026-11-04T10:00:00.000Z",
@@ -43,26 +75,81 @@ Example post; IDs and timestamps below are illustrative:
 }
 ```
 
+---
+
 ## GET /posts
 
-Returns every stored post as a JSON array. No request body or query parameters are required. There is no implemented filtering, pagination, or guaranteed ordering; clients should not assume newest-first ordering.
+Returns a paginated feed of posts, ordered newest first (`createdAt DESC`, `id DESC` as tie-breaker). Uses cursor-based (keyset) pagination — no duplicates or skipped posts, even when new posts are created between page requests.
 
-```sh
-curl -ki https://localhost/posts -H 'Authorization: Bearer YOUR_TOKEN'
+### Query parameters
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `limit` | integer | No | 20 | Posts per page. Min 1, max 50. |
+| `cursor` | string | No | — | Opaque cursor from a previous response's `nextCursor`. Requests the next page. |
+| `authorId` | UUID | No | — | Filter to posts by this author only. |
+
+Unknown query parameters are rejected with 400.
+
+### Response shape
+
+```json
+{
+  "items": [ /* array of post objects */ ],
+  "nextCursor": "eyJ0aW1lc3Rh...",
+  "hasMore": true
+}
 ```
 
-Success: **200 OK**, with an array of post objects in the format above. When no posts exist, the response is `[]`.
+| Field | Type | Description |
+|---|---|---|
+| `items` | array | Post objects for this page (up to `limit`). |
+| `nextCursor` | string or null | Pass this as the `cursor` param to get the next page. `null` on the last page. |
+| `hasMore` | boolean | `true` if more posts exist beyond this page. |
+
+### Examples
+
+First page, default size:
+
+```sh
+curl -ki https://localhost/posts \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+Page of 10, filtered to one author:
+
+```sh
+curl -ki 'https://localhost/posts?limit=10&authorId=a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d' \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+Next page using cursor from the previous response:
+
+```sh
+curl -ki 'https://localhost/posts?limit=10&cursor=eyJ0aW1lc3Rh...' \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+### Errors
+
+| Status | Cause |
+|---|---|
+| 400 | `limit` out of range (< 1 or > 50), non-integer limit, invalid cursor, invalid `authorId` UUID, unknown query parameter |
+
+---
 
 ## POST /posts
 
-Creates and saves a post. The author ID comes from the verified token; clients cannot set it. The response is the saved post, including its generated ID and timestamps.
+Creates a post. The author identity comes from the verified JWT — clients cannot set it.
 
-| Request field | Required | Validation |
+### Request body
+
+| Field | Required | Validation |
 |---|---|---|
-| `title` | Yes | String; nonempty after trimming; maximum 20 characters |
-| `content` | Yes | String; nonempty after trimming; maximum 2,000 characters |
+| `title` | Yes | String; nonempty after trimming; 1–100 characters |
+| `content` | Yes | String; nonempty after trimming; 1–2,000 characters |
 
-Leading and trailing whitespace is removed before validation. Whitespace-only strings, missing values, numbers, and null values fail validation. Unknown properties are rejected. Do not send `id`, author fields, counts, or timestamps.
+Leading and trailing whitespace is trimmed before validation. Whitespace-only strings, missing values, numbers, and null fail validation. Unknown properties are rejected (`forbidNonWhitelisted`). Do not send `id`, author fields, or timestamps.
 
 ```sh
 curl -ki -X POST https://localhost/posts \
@@ -71,9 +158,9 @@ curl -ki -X POST https://localhost/posts \
   -d '{"title":"Career update","content":"I am looking for a backend internship."}'
 ```
 
-Success: **201 Created**, with one post object in the format above.
+Success: **201 Created**, with one post object.
 
-Validation failure: **400 Bad Request**. For example, an empty content string can produce:
+Validation failure example:
 
 ```json
 {
@@ -83,41 +170,31 @@ Validation failure: **400 Bad Request**. For example, an empty content string ca
 }
 ```
 
-Multiple validation failures can produce multiple messages. For an unknown property such as `authorId`, the message includes `property authorId should not exist`.
+For an unknown property like `authorId`: `"property authorId should not exist"`.
+
+---
 
 ## GET /posts/:id
 
-The `id` path parameter is required and must be a valid UUID. IDs are assigned by the service when posts are created.
+Retrieves a single post by its UUID.
 
 ```sh
-curl -ki https://localhost/posts/45e4d203-0f4c-49c8-b01a-a94e09a950ac -H 'Authorization: Bearer YOUR_TOKEN'
+curl -ki https://localhost/posts/45e4d203-0f4c-49c8-b01a-a94e09a950ac \
+  -H 'Authorization: Bearer YOUR_TOKEN'
 ```
 
-Success: **200 OK**, with one post object in the format above.
+Success: **200 OK**, with one post object.
 
-A malformed ID, such as `/posts/abc`, returns **400 Bad Request** before looking up the post:
+| Status | Cause |
+|---|---|
+| 400 | Malformed UUID (e.g. `/posts/abc`) |
+| 404 | Valid UUID but no matching post |
 
-```json
-{
-  "message": "Validation failed (uuid is expected)",
-  "error": "Bad Request",
-  "statusCode": 400
-}
-```
-
-A valid UUID without a matching post returns **404 Not Found**:
-
-```json
-{
-  "message": "Post not found",
-  "error": "Not Found",
-  "statusCode": 404
-}
-```
+---
 
 ## PATCH /posts/:id
 
-Requires a bearer token for the post author. Send `title`, `content`, or both. Omitted fields remain unchanged. Text is trimmed; title has a 20-character limit and content a 2,000-character limit.
+Updates your own post. Send `title`, `content`, or both. Omitted fields stay unchanged. The creation timestamp is preserved; only `updatedAt` changes.
 
 ```sh
 curl -ki -X PATCH https://localhost/posts/POST_ID \
@@ -126,19 +203,49 @@ curl -ki -X PATCH https://localhost/posts/POST_ID \
   -d '{"content":"Updated post content."}'
 ```
 
-Returns **200** with the saved post, including its updated timestamp. The ID, author, and creation timestamp remain unchanged.
+### Request body
 
-| Status | Meaning |
+| Field | Required | Validation |
+|---|---|---|
+| `title` | No | String; nonempty after trimming; 1–100 characters |
+| `content` | No | String; nonempty after trimming; 1–2,000 characters |
+
+At least one field must be provided. Unknown properties are rejected.
+
+Success: **200 OK**, with the updated post object.
+
+| Status | Cause |
 |---|---|
-| 400 | Invalid UUID, empty body, unknown fields, null values, blank text, or invalid field lengths/types |
+| 400 | Invalid UUID, empty body, unknown fields, blank text, or invalid lengths/types |
 | 401 | Missing or invalid token |
-| 403 | The account does not own the post or has an unsupported role |
+| 403 | The authenticated account does not own this post |
 | 404 | Post not found |
-| 502 | Feed service unavailable |
+
+---
+
+## DELETE /posts/:id
+
+Permanently deletes your own post. Cascades to attachments (and later, likes and comments). There is no undo.
+
+```sh
+curl -ki -X DELETE https://localhost/posts/POST_ID \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+Success: **204 No Content** (empty body).
+
+| Status | Cause |
+|---|---|
+| 400 | Malformed UUID |
+| 401 | Missing or invalid token |
+| 403 | The authenticated account does not own this post |
+| 404 | Post not found |
+
+---
 
 ## POST /posts/:id/attachments
 
-Requires the post author's bearer token. Send `multipart/form-data` with one or more file parts named `files`. Let the HTTP client generate the multipart boundary.
+Uploads files to your own post. Send `multipart/form-data` with one or more file parts named `files`. Let the HTTP client generate the multipart boundary.
 
 ```sh
 curl -ki -X POST https://localhost/posts/POST_ID/attachments \
@@ -149,21 +256,22 @@ curl -ki -X POST https://localhost/posts/POST_ID/attachments \
 
 Returns **201** with an array of saved attachment records. Each record includes its ID, storage key, original filename, detected MIME type, byte size, creation timestamp, and post relationship.
 
+### Limits
+
 | Media | Formats | Per-file limit |
 |---|---|---|
 | Images | JPEG, PNG, WebP | 5 MiB |
 | Video | MP4 | 50 MiB |
 | Documents | PDF | 10 MiB |
 
-A post supports up to 10 images, 2 videos, and 100 MiB of attachments combined. Existing attachments count toward these limits. Standalone audio is rejected. File types are detected from their contents.
+A post supports up to 10 images, 2 videos, and 100 MiB of attachments combined. Existing attachments count toward these limits. Standalone audio is rejected. File types are detected from content, not extension.
 
-The full multipart request is limited to 101 MiB, including headers; file contents are independently limited to 100 MiB. Multipart data streams through the gateway. Upload requests use a longer timeout than ordinary post requests.
+The full multipart request is limited to 101 MiB including headers; file contents are independently limited to 100 MiB. Upload requests use a longer timeout than ordinary post requests.
 
-| Status | Meaning |
+| Status | Cause |
 |---|---|
 | 400 | Missing files, unsupported type, invalid metadata, or exceeded post limits |
-| 401 | Missing or invalid login token |
-| 403 | The account does not own the post or has an unsupported role |
+| 401 | Missing or invalid token |
+| 403 | The authenticated account does not own this post |
 | 404 | Post not found |
-| 413 | Multipart request or an individual file exceeds the reception limit |
-| 502 | Feed service unavailable |
+| 413 | Multipart request or individual file exceeds the size limit |
