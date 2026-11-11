@@ -10,6 +10,7 @@ import { LikesModule } from './likes/likes.module';
 import { LikeEntity } from './likes/like.entity';
 import { CommentEntity } from './comments/comment.entity';
 import { CommentsModule } from './comments/comments.module';
+import { InitialSchema1731340800000 } from './migrations/1731340800000-InitialSchema';
 
 
 
@@ -23,7 +24,9 @@ import { CommentsModule } from './comments/comments.module';
     password: process.env.POSTGRES_PASSWORD,
     database: 'feed_posts',
     entities: [PostEntity, AttachmentsEntity, LikeEntity, CommentEntity],
-    synchronize: true,
+    migrations: [InitialSchema1731340800000],
+    migrationsRun: true,
+    synchronize: false,
   }), AttachmentsModule, LikesModule, CommentsModule],
 
   providers: [],

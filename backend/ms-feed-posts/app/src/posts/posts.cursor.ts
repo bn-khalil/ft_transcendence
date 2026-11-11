@@ -1,6 +1,5 @@
 import { BadRequestException } from '@nestjs/common'
 import { isUUID } from 'class-validator';
-import { error } from 'console';
 
 
 
