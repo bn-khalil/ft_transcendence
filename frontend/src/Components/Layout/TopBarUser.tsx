@@ -12,7 +12,7 @@ function TopBarUser({ onToggle }: { onToggle: any }) {
           <Menu className="w-6 h-6" />
         </button>
         <h1 className="text-xl md:text-2xl font-black text-slate-900">
-          {titles[location.pathname] || "Dashboard"}
+          {titles[location.pathname]}
         </h1>
       </div>
 
