@@ -10,37 +10,43 @@ export interface DetailsOfferSectionProps {
 function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
 
   return (
-    <section className='w-[75%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 bg-white font-sans text-gray-400'>
+    <section className='w-[75%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] max-md:w-[90%] mx-auto pr-6 py-12 max-md:py-8 font-sans text-gray-400'>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 space-y-10">
+            <div className="lg:col-span-2 space-y-5">
                 <section className="space-y-3">
                     <h2 className="text-2xl max-md:text-sm font-bold text-gray-900">Description</h2>
                     <p className="text-gray-500 text-md max-md:text-xs">
                         {offer?.offerBio}
                     </p>
                 </section>
+                {
+                
+                    offer && offer.offerResponsibilities.length > 0?
+                        <section className="space-y-4">
+                            <h2 className="text-2xl font-bold text-gray-900 max-md:text-sm">Responsibilities</h2>
+                            {offer && offer.offerResponsibilities && offer.offerResponsibilities.map((item, index) => (
+                                <li key={index} className="flex items-start gap-3 max-md:text-xs">
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5" />
+                                    <span className="text-gray-500">{item}</span>
+                                </li>
+                            ))}
+                        </section>:<></>
+                }
 
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-bold text-gray-900 max-md:text-sm">Responsibilities</h2>
-                    {offer && offer.offerResponsibilities && offer.offerResponsibilities.map((item, index) => (
-                        <li key={index} className="flex items-start gap-3 max-md:text-xs">
-                            <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5" />
-                            <span className="text-gray-500">{item}</span>
-                        </li>
-                    ))}
-                </section>
-
-                <section className="space-y-4">
-                    <h2 className="text-2xl font-bold text-slate-900 max-md:text-sm">Nice-To-Haves</h2>
-                    <ul className="space-y-3 max-md:text-xs">
-                        {offer?.offerAdditions.map((item, index) => (
-                            <li key={index} className="flex items-start gap-3">
-                                <CheckCircle2 className="w-5 h-5 max-md:w-3 max-md:h-3 text-emerald-500 mt-0.5" />
-                                <span className="text-slate-600">{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                {
+                    offer && offer.offerAdditions.length > 0?
+                        <section className="space-y-4">
+                            <h2 className="text-2xl font-bold text-slate-900 max-md:text-sm">Nice-To-Haves</h2>
+                            <ul className="space-y-3 max-md:text-xs">
+                                {offer?.offerAdditions.map((item, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <CheckCircle2 className="w-5 h-5 max-md:w-3 max-md:h-3 text-emerald-500 mt-0.5" />
+                                        <span className="text-slate-600">{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>:<></>
+                }
             </div>
             <div className="space-y-8">
                 <div className="w-full max-w-xs space-y-8 text-slate-800">
