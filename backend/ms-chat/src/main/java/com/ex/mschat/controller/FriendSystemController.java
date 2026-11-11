@@ -3,6 +3,8 @@ package com.ex.mschat.controller;
 import com.ex.mschat.dto.FriendActionDto;
 import com.ex.mschat.entity.FriendSystem;
 import com.ex.mschat.service.FriendSystemService;
+import com.ex.mschat.service.NotificationService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

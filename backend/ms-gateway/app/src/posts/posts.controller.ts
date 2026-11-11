@@ -1,0 +1,226 @@
+import {
+  BadGatewayException,
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpException,
+  Param,
+  Patch,
+  ParseUUIDPipe,
+  PayloadTooLargeException,
+  Post,
+  Req,
+  UseGuards,
+  ValidationPipe,
+  HttpCode,
+  Query
+} from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { isAxiosError } from 'axios';
+import type { AxiosResponse } from 'axios';
+import type { Request } from 'express';
+import { firstValueFrom, Observable } from 'rxjs';
+import { AuthNestGuard } from '../auth/auth.guard';
+import { RolesGuard } from '../authorization/roles.guard';
+import { Roles } from '../authorization/roles.decorator';
+import { Role } from '../authorization/role.enum';
+import { CreatePostDto } from './create-post.dto';
+import { UpdatePostDto } from './update-post.dto';
+import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.stream';
+
+const FEED_URL = 'http://ms-feed-posts:3000/posts';
+
+@UseGuards(AuthNestGuard, RolesGuard)
+@Roles(Role.USER, Role.COMPANY)
+@Controller('posts')
+export class PostsController {
+  constructor(private readonly httpService: HttpService) { }
+
+  @Get()
+  getPosts(@Query() query: Record<string, string>, @Req() req) {
+    return this.forward(
+      this.httpService.get(FEED_URL, {
+        params: query,
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+
+  @Post()
+  createPost(
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: CreatePostDto,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.post(FEED_URL, body, {
+        headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
+      }),
+    );
+  }
+
+  @Get(':id')
+  getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @HttpCode(204)
+  @Delete(':id')
+  deletePostById(
+    @Param('id', ParseUUIDPipe) id: string, @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.delete
+        (
+          `${FEED_URL}/${id}`,
+          { headers: { 'X-User-Id': req.user.id } }
+        )
+    )
+  }
+
+  @Patch(':id')
+  updatePostById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: UpdatePostDto,
+    @Req() req,
+  ) {
+    const extraFields = Object.keys(req.body).filter(
+      key => key !== 'title' && key !== 'content',
+    );
+    if (extraFields.length) {
+      throw new BadRequestException(
+        extraFields.map(key => `property ${key} should not exist`),
+      );
+    }
+    if (body.title === undefined && body.content === undefined) {
+      throw new BadRequestException('Provide title or content');
+    }
+    return this.forward(
+      this.httpService.patch(`${FEED_URL}/${id}`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Post(':id/like')
+  toggleLike(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.post(`${FEED_URL}/${id}/like`, {}, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Post(':id/comments')
+  createComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: Record<string, unknown>,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Get(':id/comments')
+  getComments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: Record<string, string>,
+  ) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}/comments`, { params: query }),
+    );
+  }
+
+  @Patch(':id/comments/:commentId')
+  updateComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.patch(`${FEED_URL}/${id}/comments/${commentId}`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @HttpCode(204)
+  @Delete(':id/comments/:commentId')
+  deleteComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.delete(`${FEED_URL}/${id}/comments/${commentId}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Post(':id/attachments')
+  async uploadAttachments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request & { user: { id: string } },
+  ) {
+    const contentType = req.headers['content-type'];
+    if (!contentType || !/^multipart\/form-data\s*;/i.test(contentType)) {
+      throw new BadRequestException('Use multipart/form-data with the files field');
+    }
+    if (Number(req.headers['content-length']) > MAX_UPLOAD_REQUEST_BYTES) {
+      throw new PayloadTooLargeException('Upload request exceeds the size limit');
+    }
+
+    const upload = new UploadRequestStream();
+    let streamError: Error | undefined;
+    upload.on('error', error => { streamError = error; });
+    const onAborted = () => upload.destroy(new BadRequestException('Upload interrupted'));
+    const onError = (error: Error) => upload.destroy(error);
+    req.once('aborted', onAborted);
+    req.once('error', onError);
+
+    const response = this.forward(this.httpService.post(`${FEED_URL}/${id}/attachments`, upload, {
+      headers: { 'Content-Type': contentType, 'X-User-Id': req.user.id },
+      timeout: 120000,
+      maxRedirects: 0,
+    }));
+    req.pipe(upload);
+    try {
+      return await response;
+    } catch (error) {
+      throw streamError ?? error;
+    } finally {
+      req.removeListener('aborted', onAborted);
+      req.removeListener('error', onError);
+      req.unpipe(upload);
+      upload.destroy();
+      if (!req.readableEnded && !req.destroyed) req.resume();
+    }
+  }
+
+  private async forward(request: Observable<AxiosResponse>) {
+    try {
+      return (await firstValueFrom(request)).data;
+    } catch (error) {
+      if (isAxiosError(error) && error.response) {
+        throw new HttpException(error.response.data, error.response.status);
+      }
+      throw new BadGatewayException('Feed service unavailable');
+    }
+  }
+}
