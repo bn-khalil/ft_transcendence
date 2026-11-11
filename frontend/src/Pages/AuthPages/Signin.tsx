@@ -3,11 +3,13 @@ import { getAuthProfile, signin } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { getUserProfile } from "../../network/lib/user";
 import { FcGoogle } from "react-icons/fc";
-import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCompanyProfile } from "../../network/lib/company";
 import { BACK_URL } from "./global";
+import authPersonImage from "../../assets/auth-person.png";
+import useUserStore from "./userStore";
+import useCompanyStore from "./Companystore";
 
 
 const schema = z.object({
@@ -19,6 +21,7 @@ export default function Signin() {
 	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 	let navigate = useNavigate();
 	const setUserValue = useUserStore((state) => state.setUserValue)
+	const setCompanyValue = useCompanyStore((state) => state.setCompanyValue)
 
 	const onSubmit = (data: any) => {
 		signin({ email: data.email, password: data.password })
@@ -45,6 +48,10 @@ export default function Signin() {
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
 									setUserValue('id', response.data.id)
+									setCompanyValue('isComplete', response.data.isComplete)
+									setCompanyValue('id', response.data.id)
+									setCompanyValue('logoUrl', response.data.logoUrl)
+									setCompanyValue('name', response.data.name)
 									if (response.data.isComplete == false)
 										navigate("/company/onboarding")
 									else
@@ -69,7 +76,8 @@ export default function Signin() {
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
 			{/* Left */}
-			<div className="hidden lg:flex relative min-h-screen bg-[#fff5eb] items-center justify-center overflow-hidden">
+			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
+				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
 			</div>
 
 			{/* Right */}
@@ -82,7 +90,7 @@ export default function Signin() {
 
 					<button
 						onClick={handleClick}
-						className="w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3 hover:bg-orange-50 transition"
+						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3 hover:bg-orange-50 transition"
 					>
 						<FcGoogle />
 						Login with Google
@@ -136,18 +144,10 @@ export default function Signin() {
 							)}
 						</div>
 
-						<label className="flex items-center gap-3 text-sm text-gray-500 cursor-pointer">
-							<input
-								type="checkbox"
-								className="w-6 h-6 accent-orange-400"
-							/>
-							Remember me
-						</label>
-
 						<input
 							type="submit"
 							value="Login"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition"
+							className="w-full h-12 bg-orange-400 text-white font-bold hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>

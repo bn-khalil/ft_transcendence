@@ -1,86 +1,137 @@
-import { useState } from 'react'
-import { getAuthProfile, updateUserRole } from '../../network/lib/auth';
-import useUserStore from './store';
-import { useNavigate } from 'react-router-dom';
-import { getCompanyProfile } from '../../network/lib/company';
-import { getUserProfile } from '../../network/lib/user';
 
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+
+import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
+import { getCompanyProfile } from "../../network/lib/company";
+import { getUserProfile } from "../../network/lib/user";
+import useUserStore from "./userStore";
+import Logo from "../../Components/Common/Logo";
+
+const roleOptions = [
+  {
+    value: "USER",
+    label: "Job seeker",
+    description: "Find jobs and track your applications.",
+  },
+  {
+    value: "COMPANY",
+    label: "Company",
+    description: "Post jobs and find candidates.",
+  },
+];
 
 export default function Role() {
-	const [role, setRole] = useState('USER')
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	let navigate = useNavigate();
+  const [role, setRole] = useState("USER");
+  const [loading, setLoading] = useState(false);
+  const setUserValue = useUserStore((state) => state.setUserValue);
+  const navigate = useNavigate();
 
-	const handleSubmit = () => {
-		updateUserRole({ role: role })
-			.then((response) => {
-				localStorage.setItem("token", response.data.token);
-			})
-			.catch(() => {
-			})
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				response.data.role == "USER"
-					? getUserProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							console.log(response.data.isComplete);
-							if (response.data.isComplete == false)
-								navigate("/form")
-							else
-								navigate("/dashboard")
-						})
-						.catch(() => {
-						})
-					: getCompanyProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							if (response.data.isComplete == false)
-								navigate("/company/onboarding")
-							else
-								navigate("/company/dashboard")
-						})
-			})
-			.catch(() => {
-			})
-	}
+  const handleSubmit = async () => {
+    if (loading) return;
 
-	return (
-		<div className='w-screen h-screen flex items-center justify-center flex-col gap-4'>
-			<div className="flex text-sm font-semibold gap-8">
-				<button
-					type="button"
-					value="USER"
-					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-					className={`px-6 py-4 ${role === "USER"
-						? "bg-orange-400 text-white"
-						: "text-orange-400"
-						}`}
-				>
-					Job Seeker
-				</button>
+    setLoading(true);
 
-				<button
-					type="button"
-					value="COMPANY"
-					onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-					className={`px-6 py-4 ${role === "COMPANY"
-						? "bg-orange-400 text-white"
-						: "text-orange-400"
-						}`}
-				>
-					Company
-				</button>
-			</div>
-			<div className="flex justify-end py-4">
-				<button
-					onClick={() => handleSubmit()}
-					className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
-				>
-					Save
-				</button>
-			</div>
-		</div>
-	)
+    try {
+      const result = await updateUserRole({ role });
+      localStorage.setItem("token", result.data.token);
+
+      const auth = await getAuthProfile();
+      const currentRole = auth.data.role;
+
+      setUserValue("role", currentRole);
+
+      const profile =
+        currentRole === "USER"
+          ? await getUserProfile()
+          : await getCompanyProfile();
+
+      const isComplete = profile.data.isComplete;
+      setUserValue("isComplete", isComplete);
+
+      if (currentRole === "USER") {
+        navigate(isComplete ? "/dashboard" : "/form");
+      } else {
+        navigate(
+          isComplete ? "/company/dashboard" : "/company/onboarding"
+        );
+      }
+    } catch (error) {
+      console.error("Failed to update role:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-[#1a1a2e]">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6 sm:px-10">
+        <Logo />
+      </header>
+
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-6 py-6 sm:px-10 sm:py-12">
+        <div className="mb-8 text-center sm:mb-10">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Choose your account type
+          </h1>
+
+          <p className="mt-3 text-sm leading-6 text-gray-500">
+            Select how you want to use HirePath.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {roleOptions.map((option) => (
+            <label
+              key={option.value}
+              className={`cursor-pointer border p-6 ${
+                role === option.value
+                  ? "border-orange-400 bg-orange-50"
+                  : "border-gray-200 bg-white"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold">{option.label}</h2>
+
+                <input
+                  type="radio"
+                  name="role"
+                  value={option.value}
+                  checked={role === option.value}
+                  onChange={() => setRole(option.value)}
+                  className="accent-orange-400"
+                />
+              </div>
+
+              <p className="mt-2 text-sm text-gray-500">
+                {option.description}
+              </p>
+            </label>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-col items-center gap-4">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={loading}
+            className="inline-flex h-12 w-full items-center justify-center gap-3 bg-orange-400 px-7 text-sm font-bold text-white disabled:opacity-50 sm:w-auto sm:min-w-72"
+          >
+            {loading
+              ? "Please wait..."
+              : role === "USER"
+                ? "Continue as a job seeker"
+                : "Continue as a company"}
+
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+
+          <Link to="/accounts/login" className="text-sm font-medium text-gray-500">
+            Back to Login Page
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
 }

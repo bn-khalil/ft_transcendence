@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { getUserProfile, updateUser, uploadUserPhoto } from "../../network/lib/user";
 import { useNavigate } from "react-router-dom";
-import useUserStore from "./store";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BACK_URL } from "./global";
+import useUserStore from "./userStore";
 
 
 const schema = z.object({
@@ -14,8 +14,11 @@ const schema = z.object({
 	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
-	date: z.string().date().trim(),
-	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number").trim(),
+	date: z.string().date().trim().refine((date) => {
+		const age = new Date().getFullYear() - new Date(date).getFullYear();
+		return age >= 18 && age <= 60;
+	}, "Age must be between 18 and 60 years"),
+	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").trim(),
 	file: z
 		.instanceof(FileList)
 		.refine(
@@ -329,7 +332,7 @@ export default function Form() {
 				<div className="flex justify-end py-4">
 					<button
 						onClick={handleSubmit(onSubmit)}
-						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto"
+						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
 					>
 						Continue
 					</button>

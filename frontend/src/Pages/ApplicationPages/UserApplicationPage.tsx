@@ -3,23 +3,21 @@ import { FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
-import type { Application, ApplicationsList, Page } from "../../Services/Types";
+import type { ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
-import useDataStore from "../AuthPages/store";
-import { Navigate, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
+import useUserStore from "../AuthPages/userStore";
 
 
 function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
-  const state = useDataStore(state=>state.user);
+  const state = useUserStore((state) => state.user)
   const navigate =  useNavigate();
-
-  console.log(applications)
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
     try {

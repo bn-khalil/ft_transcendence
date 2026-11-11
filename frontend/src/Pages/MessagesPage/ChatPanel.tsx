@@ -1,18 +1,16 @@
 // @ts-nocheck
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import {
     MoreVertical,
     Paperclip,
     Send,
-    User,
     UserRound,
 } from "lucide-react";
 import Modal from "@mui/material/Modal";
-import { formatTime, resolveImageUrl } from "../../utils/chatUtils.ts";
+import { formatTime } from "../../utils/chatUtils.ts";
 import {useState} from "react";
 import {Link} from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
-import { ur } from "zod/v4/locales";
 
 function ChatAttachment({ fileUrl, fileType }) {
     const [url, setUrl] = useState("");
@@ -139,7 +137,6 @@ export default function ChatPanel({
 
                 {messages.map((msg) => {
                     const isMe = msg.senderId === String(currentUserId);
-                    const fullFileUrl = msg.fileUrl;
                 
                     return (
                         <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
@@ -155,6 +152,11 @@ export default function ChatPanel({
                                 {msg.content && <div>{msg.content}</div>}
                             </div>
                             <span className="text-[10px] text-gray-400 mt-0.5 px-0.5">{formatTime(msg.createdAt)}</span>
+                            {isMe &&
+                                <span className="text-[10px] text-gray-400 mt-0.5 px-0.5">
+                                    {msg.delivered ? "Delivered" : "Sent"}
+                                </span>
+                            }
                         </div>
                     );
                 })}

@@ -58,7 +58,6 @@ function ApplicationDetails() {
                 return;
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
-                console.log(response)
                 setUser(response?.data);
             }
             
@@ -107,7 +106,7 @@ function ApplicationDetails() {
                     {
                         user?.image ? (
                             <img
-                            src={ `https://localhost/public/d` + user?.image}
+                            src={ `https://localhost/public/` + user?.image}
                             className="w-16 h-16 rounded-full object-cover"
                             />
                         ):(

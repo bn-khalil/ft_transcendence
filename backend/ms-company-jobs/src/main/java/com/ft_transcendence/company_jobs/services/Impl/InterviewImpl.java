@@ -10,10 +10,12 @@ import com.ft_transcendence.company_jobs.repositories.InterviewRepository;
 import com.ft_transcendence.company_jobs.services.InterviewService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,6 +31,8 @@ public class InterviewImpl implements InterviewService {
         Application application = this.applicationRepository.findById(interviewDto.applicationId()).orElseThrow(
                 ()-> new NotFoundException("Application not found for this interview")
         );
+        if (this.interviewRepository.existsByApplicationId(interviewDto.applicationId()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Interview already Booked"); 
         return InterviewMapper.toDto(this.interviewRepository.save(InterviewMapper.toEntity(interviewDto, application)));
     }
 
