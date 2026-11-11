@@ -50,18 +50,31 @@ export class FriendSystemController {
         ));
         return response.data;
     }
+
     @Post('request')
     async sendRequest(@Req() req, @Body() body){
         return this.friendAction("request", "POST", req.user.id, body.targetId);
     }
+
     @Put('accept')
     async acceptRequest(@Req() req, @Body() body)
     {
         return this.friendAction("accept", "PUT", req.user.id, body.targetId);
     }
+
     @Delete("unfollow")
     unfollow(@Req() req, @Body() body) {
         return this.friendAction("unfollow", "DELETE", req.user.id, body.targetId);
+    }
+
+    @Post('followCompany')
+    async sendFollowCompany(@Req() req, @Body() body){
+        return this.friendAction("follow_company", "POST", req.user.id, body.targetId);
+    }
+
+    @Delete("unfollowCompany")
+    unfollowCompany(@Req() req, @Body() body) {
+        return this.friendAction("unfollow_company", "DELETE", req.user.id, body.targetId);
     }
 
     @Post("block")
