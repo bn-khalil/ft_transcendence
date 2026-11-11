@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, LinkIcon, Mail, MapPin, Phone, Trash2 } from "lucide-react";
+import { ArrowLeft, Briefcase, Calendar, LinkIcon, Mail, MapPin, Phone, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteApplication, getFullApplicationDetails } from "../../Services/ApplicationServices";
@@ -78,7 +78,10 @@ function ApplicationUserDetails() {
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 2xl:w-12 2xl:h-12 rounded-lg bg-orange-50 flex items-center justify-center text-global">
-                <img src={application.CompanyPhoto} className="w-full h-full object-cover rounded-lg"/>
+                {
+                  application.CompanyPhoto? <img src={application.CompanyPhoto} className="w-full h-full object-cover rounded-lg"/>:
+                  <Briefcase className='text-global'/>
+                }
               </div>
               <div>
                 <h2 className="text-sm sm:text-base 2xl:text-lg font-bold text-slate-800 capitalize">
@@ -114,10 +117,13 @@ function ApplicationUserDetails() {
             ))}
           </div>
 
-          <div className="border-t border-slate-100 pt-6">
-            <h3 className="text-md 2xl:text-md font-bold text-slate-800 mb-2">Your message</h3>
-            <p className="text-xs 2xl:text-sm text-gray-500">{application.description}</p>
-          </div>
+          {
+            application.description?
+            <div className="border-t border-slate-100 pt-6">
+              <h3 className="text-md 2xl:text-md font-bold text-slate-800 mb-2">Your message</h3>
+              <p className="text-xs 2xl:text-sm text-gray-500">{application.description}</p>
+            </div>:<></>
+          }
         </div>
 
         {application.interviewDto && (
