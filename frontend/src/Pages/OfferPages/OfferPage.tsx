@@ -88,10 +88,8 @@ function OfferPage() {
         fetchApplication();
     },[offer])
 
-
-
 	return (
-		<div className='relative'>
+		<div className='relative overflow-y-scroll'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection offer={offer} company={company}/>
