@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isValidPhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js";
+
 
 export const basicInfoSchema = z.object({
   offerTitle: z.string().trim().min(1, 'Job title is required'),
@@ -18,3 +20,57 @@ export const offerDetailSchema = z.object({
     'Please provide at least one requirement'
   ),
 });
+
+export  const applicationSchema = z.object({
+    fullName: z
+      .string()
+      .trim()
+      .min(3, "Full name must be at least 3 characters")
+      .max(50, "Full name is too long"),
+
+    email: z
+      .string()
+      .trim()
+      .email("Please enter a valid email address"),
+
+    phone: z
+      .string()
+      .trim()
+      .refine((val) => isValidPhoneNumber(val), {
+          message: "Please enter a valid phone number with country code (e.g. +1...)",
+        }),
+
+    linkedInUrl: z
+      .string()
+      .trim()
+      .url("Please enter a valid LinkedIn URL")
+      .or(z.literal("")),
+
+    portfolioUrl: z
+      .string()
+      .trim()
+      .url("Please enter a valid portfolio URL")
+      .or(z.literal("")),
+      
+    githubUrl: z
+      .string()
+      .trim()
+      .url("Please enter a valid GitHub URL")
+      .or(z.literal("")),
+
+    additionalInfo: z
+      .string()
+      .max(500, "Maximum 500 characters allowed"),
+
+    resumeFile: z
+      .custom<FileList>()
+      .refine((files) => files && files.length > 0, "Resume PDF file is required")
+      .refine(
+        (files) => files && files[0]?.type === "application/pdf",
+        "Only PDF files are allowed"
+      )
+      .refine(
+        (files) => files && files[0]?.size <= 5 * 1024 * 1024,
+        "File size must not exceed 5MB"
+      ),
+  });

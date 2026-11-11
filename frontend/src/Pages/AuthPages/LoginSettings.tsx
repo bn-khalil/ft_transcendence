@@ -4,10 +4,10 @@ import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
 import { CgDanger } from "react-icons/cg";
 import { useState } from "react";
+import UpdateUserName from "./UpdateUserName";
 
 
 export default function LoginSettings() {
-
 	let navigate = useNavigate();
 
 	const [show, setShow] = useState(false);
@@ -17,7 +17,7 @@ export default function LoginSettings() {
 			.then(() => {
 				localStorage.removeItem("token");
 				localStorage.removeItem("user-storage");
-				window.location.href = "/accounts/register";
+				navigate("/accounts/login");
 
 			})
 			.catch(() => {
@@ -28,8 +28,7 @@ export default function LoginSettings() {
 	function logout() {
 		localStorage.removeItem("token");
 		localStorage.removeItem("user-storage");
-		window.location.href = "/accounts/register";
-
+		navigate("/accounts/login");
 	}
 
 	return (
@@ -63,6 +62,9 @@ export default function LoginSettings() {
 					</p>
 				</section>
 
+				{/* username */}
+				<UpdateUserName />
+
 				{/* Email */}
 				<UpdateEmail />
 
@@ -72,7 +74,7 @@ export default function LoginSettings() {
 				{/* Close Account */}
 				<div className="flex justify-between items-center">
 					<div className="border-gray-200 py-4">
-						<button type="button" onClick={() => logout()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+						<button type="button" onClick={() => logout()} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
 							Logout
 						</button>
 					</div>
@@ -81,16 +83,16 @@ export default function LoginSettings() {
 						{
 							show
 								? <div className="py-4 gap-2 flex">
-									<button type="button" onClick={() => removeUser()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+									<button type="button" onClick={() => removeUser()} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
 										Confirme To Close Account
 									</button>
 									or
-									<button type="button" onClick={() => setShow(false)} className="text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
+									<button type="button" onClick={() => setShow(false)} className="cursor-pointer text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
 										Cancel
 									</button>
 								</div>
 								: <div className="py-4">
-									<button type="button" onClick={() => setShow(true)} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+									<button type="button" onClick={() => setShow(true)} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
 										Close Account
 										<CgDanger />
 									</button>
@@ -98,25 +100,6 @@ export default function LoginSettings() {
 						}
 					</div>
 				</div>
-				{/* {
-					show
-						? <div className="flex justify-end border-t border-gray-200 py-4 gap-2">
-							<button type="button" onClick={() => removeUser()} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
-								Confirme To Close Account
-							</button>
-							or
-							<button type="button" onClick={() => setShow(false)} className="text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
-								Cancel
-							</button>
-						</div>
-						: <div className="flex justify-end border-t border-gray-200 py-4">
-							<button type="button" onClick={() => setShow(true)} className="text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
-								Close Account
-								<CgDanger />
-							</button>
-						</div>
-				} */}
-
 			</div>
 		</div>
 	)

@@ -21,9 +21,12 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -74,15 +77,9 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Override
     @Transactional
     public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable) {
-        Company company = this.companyRepository.findById(companyId).orElseThrow(
-                ()-> new NotFoundException("Company Not Found!")
-        );
+        if (!this.companyRepository.existsById(companyId))
+                throw new NotFoundException("Company Not Found!");
         Page<ApplicationResDto> dtoPage = this.applicationRepository.findAllByCompanyId(companyId, pageable);
-
-
-        // should add fetch the user name and user image from user service
-
-
         return new ResponsePage<>(
                 dtoPage.getContent(),
                 dtoPage.getNumber(),
@@ -100,10 +97,18 @@ public class ApplicationServiceImpl implements ApplicationService {
         Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(
                 ()-> new NotFoundException("Offer Not Found!")
         );
-        Company company = this.companyRepository.findById(applicationDto.companyId()).orElseThrow(
-                ()-> new NotFoundException("Company Not Found!")
-        );
-        // check user applicant
+
+        if (offer.getOfferEndsAt() != null && offer.getOfferEndsAt().isBefore(LocalDateTime.now()))
+            throw new ResponseStatusException(HttpStatus.GONE, "This offer has expired and is no longer available for applying");
+
+        if (resume == null || resume.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Resume is required");
+
+        if (this.applicationRepository.existsByUserIdAndOffer(applicationDto.userId(), offer))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already applied for this role");
+        
+        Company company = offer.getCompany();
+
         Application application = ApplicationMapper.toEntityWithoutReadyEntities(applicationDto, company);
         application.setOffer(offer);
         application.setResumeStoragePath(this.resumeService.uploadFile(resume));

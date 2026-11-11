@@ -1,17 +1,30 @@
 package com.ex.mschat.exceptions;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.security.Principal;
 import java.time.Instant;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @Autowired 
+    private SimpMessagingTemplate simpMessagingTemplate;
 
+    @MessageExceptionHandler(SecurityException.class)
+    public void handleChatError(SecurityException exception, Principal principal){
+        if (principal == null)
+            return ;
+        simpMessagingTemplate.convertAndSend("/topic/messages." + principal.getName(),
+                                                (Object)Map.of("type", "ERROR", "message", exception.getMessage()));
+    }
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());

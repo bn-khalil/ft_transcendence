@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
 import PageNotFound from '../Pages/PublicPages/PageNotFound.tsx';
@@ -19,17 +19,19 @@ import CreateOfferPage from '../Pages/OfferPages/CreateOfferPage.tsx';
 import { MessageProvider } from '../context/MessageContext.tsx';
 import HelpCenter from '../Pages/PublicPages/HelpSecter.tsx';
 import Form from '../Pages/AuthPages/Form.tsx';
-import useUserStore from '../Pages/AuthPages/store.ts';
 import UserProfilePage from "../Pages/UserProfilePage/UserProfilePage.tsx";
 import MessagesPage from '../Pages/MessagesPage/MessagesPage.tsx'
 import Role from '../Pages/AuthPages/Role.tsx';
-import CompanyOnboarding from '../Pages/CompanyPages/CompanyOnboarding.jsx';
+import CompaniesPage from '../Pages/CompanyPages/CompaniesPage.jsx';
 import CompanyProfile from '../Pages/CompanyPages/CompanyProfile.jsx';
+import PublicCompanyProfile from '../Pages/CompanyPages/PublicCompanyProfile.jsx';
 import CompanySettings from '../Pages/CompanyPages/CompanySettings.jsx';
 import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
-
+import useUserStore from '../Pages/AuthPages/userStore.ts';
+import ChatProvider from '../context/ChatProvider.tsx';
+import { getAuthProfile } from '../network/lib/auth.ts';
 
 
 
@@ -37,17 +39,44 @@ interface RoleRouteProps {
     allowedRoles: string[];
 }
 
+
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
+    let navigate = useNavigate();
+    getAuthProfile()
+        .then(() => {
+        })
+        .catch(() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user-storage");
+            localStorage.removeItem("company-storage");
+            navigate("/accounts/login");
+        })
+
+    const token = localStorage.getItem('token');
     const user = useUserStore((state) => state.user)
 
-    if (!user.isComplete || !allowedRoles.includes(user.role)) {
-        return <Navigate to="/unauthorized" replace />;
+    if (!token || !allowedRoles.includes(user.role)) {
+        return <Navigate to="/accounts/login" replace />;
+    }
+
+    if (!user.isComplete) {
+        if (user.role === "COMPANY") {
+            return <Navigate to="/company/onboarding" replace />;
+        }
+
+        if (user.role === "USER") {
+            return <Navigate to="/form" replace />;
+        }
     }
 
     return <Outlet />;
 }
 
 function FormRoute() {
+    const token = localStorage.getItem('token');
+    if (!token)
+        return <Navigate to="/accounts/login" replace />;
+
     const user = useUserStore((state) => state.user)
 
     if (user.isComplete) {
@@ -64,6 +93,9 @@ function FormRoute() {
 }
 
 function RoleRoute1() {
+    const token = localStorage.getItem('token');
+    if (!token)
+        return <Navigate to="/accounts/login" replace />;
     const user = useUserStore((state) => state.user)
 
     if (user.role === "COMPANY") {
@@ -81,6 +113,11 @@ function RoleRoute1() {
 function ProtectedSignin() {
 
     const user = useUserStore((state) => state.user)
+
+    const token = localStorage.getItem('token');
+
+    if (!token)
+        return <Outlet />;
 
     if (user.role === "COMPANY") {
         return <Navigate to="/company/dashboard" replace />;
@@ -104,7 +141,7 @@ function AppRoutes() {
                         <Route path="/accounts/login" element={<Signin />} />
                         <Route path="/accounts/register" element={<Signup />} />
                         <Route path="/gettoken" element={<Gettoken />} />
-                        
+
                         <Route element={<MainLayoutNavbar />}>
                             <Route index element={<LandingPage />} />
                             <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
@@ -128,9 +165,10 @@ function AppRoutes() {
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<UserLayout />}>
                             <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%] mb-30' />} />
-                            <Route path='/companies' />
-                            <Route path='/@me/chats' element={<MessagesPage/>} />
+                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
+                            <Route path='/companies' element={<CompaniesPage />} />
+                            <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
+                            <Route path='/@me/chats' element={<MessagesPage />} />
                             <Route path='/@me/profile' element={<UserProfilePage />} />
                             <Route path="/users/:id/profile" element={<UserProfilePage />} />
                             <Route path='/dashboard' />
@@ -142,10 +180,11 @@ function AppRoutes() {
                         </Route>
                     </Route>
 
+
                     <Route element={<CompanyProvider />}>
-                        <Route path='/company/onboarding' element={<CompanyOnboarding />} />
-                        {/* and the once here for company  */}
+                        <Route path='/company/onboarding' element={<CompanySettings />} />
                         <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                            {/* and the once here for company  */}
                             <Route element={<CompanyLayout />}>
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
                                 <Route path='/company/offers' element={<ListCompanyPage />} />

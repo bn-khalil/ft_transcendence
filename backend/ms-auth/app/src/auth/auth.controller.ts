@@ -1,6 +1,6 @@
 import { Body, Controller} from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto } from './dto/create-auth.dto';
+import { EmailDto, GoogleDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } from './dto/create-auth.dto';
 import {MessagePattern } from '@nestjs/microservices';
 
 @Controller('auth')
@@ -53,5 +53,11 @@ export class AuthController {
   updatePassword(passwordDto : PasswordDto)
   {
     return this.authService.updatePassword(passwordDto);
+  }
+
+  @MessagePattern({ cmd: 'updateUserName' })
+  updateUserName(userNameDto : UserNameDto)
+  {
+    return this.authService.updateUserName(userNameDto);
   }
 }
