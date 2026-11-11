@@ -20,6 +20,10 @@ HTTP API reference for the feed posts service. All example content, identifiers,
 | PATCH | `/posts/:id` | Edit your own post | 200 |
 | DELETE | `/posts/:id` | Delete your own post | 204 |
 | POST | `/posts/:id/like` | Toggle like on a post | 201 |
+| POST | `/posts/:id/comments` | Add a comment to a post | 201 |
+| GET | `/posts/:id/comments` | List comments on a post (paginated) | 200 |
+| PATCH | `/posts/:id/comments/:commentId` | Edit your own comment | 200 |
+| DELETE | `/posts/:id/comments/:commentId` | Delete your own comment | 204 |
 | POST | `/posts/:id/attachments` | Upload files to your post | 201 |
 
 ## Common error responses
@@ -63,6 +67,8 @@ Every endpoint that returns post data uses this shape:
 | `updatedAt` | string | ISO 8601 timestamp |
 | `likeCount` | number | Total number of likes on this post |
 | `likedByMe` | boolean | Whether the authenticated viewer has liked this post |
+| `commentCount` | number | Total number of comments on this post |
+| `recentComments` | array | The 3 most recent comment objects (newest first); use `GET /posts/:id/comments` for more |
 
 Example:
 
@@ -76,7 +82,18 @@ Example:
   "createdAt": "2026-11-04T10:00:00.000Z",
   "updatedAt": "2026-11-04T10:00:00.000Z",
   "likeCount": 3,
-  "likedByMe": true
+  "likedByMe": true,
+  "commentCount": 5,
+  "recentComments": [
+    {
+      "id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+      "postId": "45e4d203-0f4c-49c8-b01a-a94e09a950ac",
+      "accountId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "content": "Great post!",
+      "createdAt": "2026-11-04T12:00:00.000Z",
+      "updatedAt": "2026-11-04T12:00:00.000Z"
+    }
+  ]
 }
 ```
 
@@ -280,6 +297,133 @@ Success: **201 Created**.
 | 400 | Malformed post UUID |
 | 401 | Missing or invalid token |
 | 404 | Post not found |
+
+---
+
+## Comment object
+
+Returned by comment endpoints and inside `recentComments` on post objects.
+
+| Field | JSON type | Description |
+|---|---|---|
+| `id` | string | Generated UUID |
+| `postId` | string | UUID of the parent post |
+| `accountId` | string | UUID of the comment author |
+| `content` | string | Trimmed text, 1–1,000 characters |
+| `createdAt` | string | ISO 8601 timestamp (millisecond precision) |
+| `updatedAt` | string | ISO 8601 timestamp |
+
+---
+
+## POST /posts/:id/comments
+
+Adds a comment to a post. The author identity comes from the verified JWT.
+
+### Request body
+
+| Field | Required | Validation |
+|---|---|---|
+| `content` | Yes | String; nonempty after trimming; 1–1,000 characters |
+
+Leading and trailing whitespace is trimmed before validation.
+
+```sh
+curl -ki -X POST https://localhost/posts/POST_ID/comments \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"Great post!"}'
+```
+
+Success: **201 Created**, with one comment object.
+
+| Status | Cause |
+|---|---|
+| 400 | Empty or whitespace-only content, exceeds 1,000 characters |
+| 401 | Missing or invalid token |
+| 404 | Post not found |
+
+---
+
+## GET /posts/:id/comments
+
+Returns a paginated list of comments on a post, ordered newest first. Uses cursor-based pagination.
+
+### Query parameters
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `limit` | integer | No | 20 | Comments per page. Min 1, max 50. |
+| `cursor` | string | No | — | Opaque cursor from a previous response's `nextCursor`. |
+
+### Response shape
+
+```json
+{
+  "items": [ /* array of comment objects */ ],
+  "nextCursor": "eyJ0aW1lc3Rh...",
+  "hasMore": true
+}
+```
+
+```sh
+curl -ki 'https://localhost/posts/POST_ID/comments?limit=10' \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+Success: **200 OK**.
+
+| Status | Cause |
+|---|---|
+| 400 | `limit` out of range, invalid cursor |
+| 404 | Post not found |
+
+---
+
+## PATCH /posts/:id/comments/:commentId
+
+Updates your own comment. Only `content` can be changed.
+
+### Request body
+
+| Field | Required | Validation |
+|---|---|---|
+| `content` | Yes | String; nonempty after trimming; 1–1,000 characters |
+
+```sh
+curl -ki -X PATCH https://localhost/posts/POST_ID/comments/COMMENT_ID \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"Updated comment."}'
+```
+
+Success: **200 OK**, with the updated comment object.
+
+| Status | Cause |
+|---|---|
+| 400 | Empty content, exceeds 1,000 characters |
+| 401 | Missing or invalid token |
+| 403 | The authenticated account does not own this comment |
+| 404 | Comment not found |
+
+---
+
+## DELETE /posts/:id/comments/:commentId
+
+Permanently deletes your own comment. There is no undo.
+
+```sh
+curl -ki -X DELETE https://localhost/posts/POST_ID/comments/COMMENT_ID \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+Success: **204 No Content** (empty body).
+
+| Status | Cause |
+|---|---|
+| 400 | Malformed UUID |
+| 401 | Missing or invalid token |
+| 403 | The authenticated account does not own this comment |
+| 404 | Comment not found |
 
 ---
 
