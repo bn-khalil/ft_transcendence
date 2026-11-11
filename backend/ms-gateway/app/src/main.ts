@@ -14,18 +14,17 @@ async function bootstrap() {
   });
 
   app.enableCors();
-  
+
   const wsProxy = createProxyMiddleware({
     pathFilter: '/ws',
     target: 'http://ms-chat:8080',
     changeOrigin: true,
-    ws: true
+    ws: true,
   });
   app.use(wsProxy);
   app.getHttpServer().on('upgrade', wsProxy.upgrade);
 
-
-    app.useGlobalPipes(
+  app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       transform: true,
