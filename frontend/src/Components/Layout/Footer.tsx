@@ -21,7 +21,7 @@ const Footer = () => {
                         <ul className="space-y-3.5 text-gray-400  text-sm max-md:text-xs">
                             <li><a href="#" className="hover:text-white transition-colors">Companies</a></li>
                             <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
+                            <li><a href="/" className="hover:text-white transition-colors">Terms</a></li>
                             <li><a href="#" className="hover:text-white transition-colors">Advice</a></li>
                             <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
                         </ul>
@@ -42,7 +42,7 @@ const Footer = () => {
                         <p className="text-gray-400 text-sm max-md:text-xs">
                             The latest job news, articles, sent to your inbox weekly.
                         </p>
-                        <form onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2 pt-2">
+                        <form className="flex items-center gap-2 pt-2">
                             <input
                                 type="email"
                                 placeholder="Email Address"
@@ -54,14 +54,9 @@ const Footer = () => {
 
                 </div>
 
-                {/* --- Horizontal Divider --- */}
                 <div className="border-t border-gray-800/80 my-8 max-md:my-6" />
-
-                {/* --- Bottom Bar --- */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-sm max-md:text-xs text-gray-500">
-                    <p>2026 @ HirePath. All rights reserved.</p>
-
-                    {/* Social Icons */}
+                    <p>2027 @ HirePath. All rights reserved.</p>
                     <div className="flex items-center gap-3">
                         <a href="#" className="w-9 h-9 rounded-full bg-[#202430] hover:bg-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors">
                             <FaFacebookF className="w-4 h-4" />
