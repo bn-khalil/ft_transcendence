@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from './Sidebar';
+import Sidebar from './UserSideBar';
 import TopBarUser from './TopBarUser';
 
 const UserLayout = () => {
