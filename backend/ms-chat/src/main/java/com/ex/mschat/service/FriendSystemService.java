@@ -14,7 +14,8 @@ import java.util.NoSuchElementException;
 @Service
 @RequiredArgsConstructor
 public class FriendSystemService {
-    final private FriendSystemRepository friendSystemRepository;
+    private final FriendSystemRepository friendSystemRepository;
+    private final NotificationService nService;
 
     private String buildRelationKey(String fId, String fT, String sId, String sT)
     {
@@ -53,6 +54,9 @@ public class FriendSystemService {
                 .createdAt(Instant.now())
                 .build();
         friendSystemRepository.save(friendReq);
+        nService.create(receiverId, senderId, "FOLLOW_REQUEST", "You received a follow request"
+            , "/users/" + senderId + "/profile"
+        );
     }
     @Transactional
     public void acceptFriendRequest(String senderId, String receiverId) {
@@ -68,6 +72,13 @@ public class FriendSystemService {
 
         relation.setStatus(FriendShipStatus.ACCEPTED);
         friendSystemRepository.save(relation);
+        nService.create(
+            relation.getFollowerId(),
+            senderId,
+            "CONNECTION_ACCEPTED",
+            "Your connection request was accepted",
+            "/users/" + senderId + "/profile"
+        );
     }
 
     @Transactional
