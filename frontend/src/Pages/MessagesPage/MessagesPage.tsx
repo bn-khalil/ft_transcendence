@@ -1,47 +1,40 @@
 // @ts-nocheck
-import React, { useEffect, useRef, useState } from "react";
-import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
-import useDataStore from "../AuthPages/store.ts";
+import { useEffect, useRef, useState } from "react";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
-import { formatConversationTime, normalizeMessage, resolveImageUrl } from "../../utils/chatUtils.ts";
+import { formatConversationTime, normalizeMessage, resolveImageUrl, getMessagePreview } from "../../utils/chatUtils.ts";
 import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
-import { getAuthProfile } from "../../network/lib/auth.ts";
-import useUserStore from "../AuthPages/store.ts";
+import useUserStore from "../AuthPages/userStore.ts";
+import { useChat } from "../../context/ChatProvider.tsx";
 
 export default function MessagesPage() {
-    // const [profileId, setProfileId] = useState(null);
-
     const profileId = useUserStore((state) => state.user.id);
-    const stompClientRef = useRef(null);
+    const {client, socketConnected} = useChat();
+    // const stompClientRef = useRef(null);
     const activeConversationRef = useRef(null);
     const messagesRequestRef = useRef(0);
     const messagesContainerRef = useRef(null);
     const fileInputRef = useRef(null);
-    
     const [selectedFile, setSelectedFile] = useState(null);
     const [filePreview, setFilePreview] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
-
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
     const [messages, setMessages] = useState([]);
     const [inputValue, setInputValue] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
-
     const [loadingConnections, setLoadingConnections] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [error, setError] = useState("");
-    const [socketConnected, setSocketConnected] = useState(false);
+    // const [socketConnected, setSocketConnected] = useState(false);
     const navigate = useNavigate();
-
+    const deliveredIds = useRef(new Set());
     const location = useLocation();
     const targetUserId = location.state?.targetUserId;
-    console.log(targetUserId)
+    const profiles = useRef(new Map());
     
     async function loadConnections() {
         if (!profileId){
@@ -82,19 +75,11 @@ export default function MessagesPage() {
                     conversation.avatar = resolveImageUrl(profile?.image);
                     conversation.title = profile?.headline;
                    
-                    const msgs = msgRes.data;
-                    if (msgs && msgs.length > 0) {
-                        msgs.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-                        const latest = msgs[msgs.length - 1];
-
+                    const latest = msgRes.data[0];
+                    if (latest){
                         conversation.timestamp = new Date(latest.createdAt).getTime();
                         conversation.time = formatConversationTime(latest.createdAt);
-
-                        if (latest.content) {
-                            conversation.preview = latest.content;
-                        } else if (latest.fileUrl) {
-                            conversation.preview = latest.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
-                        }
+                        conversation.preview = getMessagePreview(latest)
                     }
                     
                 } catch (err) {
@@ -105,9 +90,16 @@ export default function MessagesPage() {
             });
 
             const formattedConnections = await Promise.all(connectionPromises);
-
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
-            setConversations(formattedConnections);
+            setConversations((prev)=>{
+                const activeId = activeConversationRef.current?.userId;
+                const temp = prev.find((conv) => 
+                                        conv.userId === activeId &&
+                                        !formattedConnections.some((saved) => saved.userId === conv.userId)
+                            );
+                return temp ? [temp, ...formattedConnections]
+                            : formattedConnections;
+            });
         } catch (err) {
             console.error("Error loading conversations:", err);
             setError(err.message || "Unable to load conversations.");
@@ -116,6 +108,23 @@ export default function MessagesPage() {
         }
     }
 
+    function normalizeWithDelivery(raw){
+        const message = normalizeMessage(raw);
+        message.delivered = message.delivered || deliveredIds.current.has(message.id);
+        return message;
+    }
+    function acknowledge(message){
+        if (client?.connected && message.reciverId === String(profileId) && !message.delivered){
+            client.publish(
+                {
+                destination: "/app/chat.delivered",
+                body: JSON.stringify(
+                    {
+                        messageId: message.id
+                    })
+                });
+        }
+    }
     async function loadMessages(receiverId) {
         if (!profileId || !receiverId) return;
 
@@ -124,16 +133,28 @@ export default function MessagesPage() {
         setMessages([]);
         try {
             const data = (await axiosClient.get(`/chat/messages/${receiverId}`)).data;
-            const normalized = data.map(normalizeMessage).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            const normalized = data.map(normalizeWithDelivery);
             if (requestId !== messagesRequestRef.current) return;
-            setMessages(normalized);
+            setMessages(current => {
+                if(requestId !== messagesRequestRef.current || activeConversationRef.current?.userId !== receiverId)
+                    return current;
+                const merged = new Map();
+                for (const message of [...normalized, ...current]){
+                    merged.set(message.id,
+                        {
+                            ...message,
+                            delivered: Boolean(message.delivered
+                                || merged.get(message.id)?.delivered
+                                || deliveredIds.current.has(message.id))
+                        })
+                }
+                return [...merged.values()].sort((a, b)=> new Date(a.createdAt) - new Date(b.createdAt));
+            })
+            normalized.forEach(acknowledge);
 
             if (normalized.length > 0) {
                 const latest = normalized[normalized.length - 1];
-                let displayContent = latest.content;
-                if (!displayContent && latest.fileUrl) {
-                    displayContent = latest.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
-                }
+                const displayContent = getMessagePreview(latest);
                 setConversations((prev) =>
                     prev.map((conv) =>
                         conv.userId === receiverId
@@ -161,7 +182,7 @@ export default function MessagesPage() {
         const userId = String(targetUserId);
         const existing = conversations.find((conv) => conv.userId === userId);
         if (existing) {
-            setActiveConversation(existing);
+            handleSelectConversation(existing);
             navigate(location.pathname, {
                 replace: true,
                 state: null,
@@ -186,7 +207,7 @@ export default function MessagesPage() {
                         ? prev
                         :[conversation, ...prev]
                     );
-                setActiveConversation(conversation);
+                handleSelectConversation(conversation);
                 navigate(location.pathname, {
                     replace: true,
                     state: null,
@@ -196,81 +217,74 @@ export default function MessagesPage() {
     }, [loadingConnections, targetUserId]);
 
     useEffect(() => {
-        activeConversationRef.current = activeConversation;
-        if (activeConversation?.userId) {
-            loadMessages(activeConversation.userId);
-        } else {
-            ++messagesRequestRef.current;
-            setMessages([]);
+        if (!client || !socketConnected || !profileId)
+            return;
+        const subscription = client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId),
+            (frame) => {
+                try {
+                    const event = JSON.parse(frame.body);
+                    if (event.type === "ERROR")
+                    {
+                        setError(event.message);
+                        return ;
+                    }
+                    if (event.type === "DELIVERED"){
+                        deliveredIds.current.add(event.id);
+                        setMessages(prev => prev.map((message) => 
+                            message.id === event.id
+                            ? {...message, delivered: true}
+                            : message));
+                        return;
+                    }
+                    const incoming = normalizeWithDelivery(event);
+                    // acknowledge(incoming);
+                    const conversationUserId = incoming.senderId === String(profileId)
+                        ? incoming.reciverId
+                        : incoming.senderId;
+                    const displayContent = getMessagePreview(incoming);
+                    const id = conversationUserId;
+                    if (!profiles.current.has(id))
+                        profiles.current.set(id, getUserProfileWithID({id}));
+                    profiles.current.get(id).then(({data}) => setConversations((conv)=>{
+                        const timestamp = new Date(incoming.createdAt).getTime();
+                        if (conv.find(c=> c.userId === id)?.timestamp > timestamp)
+                            return conv;
+                        return [{
+                            userId: id,
+                            name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
+                            avatar: resolveImageUrl(data.image),
+                            title: data.headline,
+                            preview: displayContent,
+                            time: formatConversationTime(incoming.createdAt),
+                            timestamp,
+                            unread: activeConversationRef.current?.userId !== id,
+                        }, ...conv.filter(c => c.userId !== id)
+                    ].sort((a, b)=> b.timestamp - a.timestamp);
+                    })).catch(()=> {
+                        profiles.current.delete(id);
+                        setError("Unable to load profile");
+                    });
+                    if (activeConversationRef.current?.userId === conversationUserId) {
+                        setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+                    }
+                } catch (err) {
+                    console.error("WebSocket message error:", err);
+                }
+            }
+        );
+        const active = activeConversationRef.current;
+        if(active?.userId)
+            loadMessages(active.userId);
+        return ()=>{
+            if (client.connected)
+                subscription.unsubscribe();
         }
-        setInputValue("");
-        handleCancelFile();
-    }, [activeConversation?.userId]);
+    }, [client, socketConnected, profileId]);
 
     useEffect(() => {
-        if (!profileId) return;
-
-        const client = new Client({
-            webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
-            reconnectDelay: 5000,
-            debug: () => {},
-            onConnect: () => {
-                setSocketConnected(true);
-                client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
-                    try {
-                        const incoming = normalizeMessage(JSON.parse(frame.body));
-                        const conversationUserId = incoming.senderId === String(profileId)
-                            ? incoming.reciverId
-                            : incoming.senderId;
-                        let displayContent = incoming.content;
-                        if (!displayContent && incoming.fileUrl) {
-                            displayContent = incoming.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
-                        }
-
-                        setConversations((prev) =>{
-                            const existing = prev.find(
-                                (conv) => conv.userId === conversationUserId
-                            );
-                            if(!existing){
-                                loadConnections();
-                                return prev;
-                            }
-                            return prev.map((conv) =>
-                                conv.userId === conversationUserId
-                                    ? {
-                                        ...conv,
-                                        preview: displayContent,
-                                        time: formatConversationTime(incoming.createdAt),
-                                        unread: activeConversationRef.current?.userId !== conversationUserId
-                                    }
-                                    : conv
-                                );
-                            }
-                        );
-                        if (activeConversationRef.current?.userId === conversationUserId) {
-                            setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
-                        }
-                    } catch (err) {
-                        console.error("WebSocket message error:", err);
-                    }
-                });
-            },
-            onDisconnect: () => setSocketConnected(false),
-            onStompError: () => setSocketConnected(false),
-            onWebSocketError: () => setSocketConnected(false),
-        });
-
-        stompClientRef.current = client;
-        client.activate();
-
-        return () => {
-            setSocketConnected(false);
-            if (stompClientRef.current) stompClientRef.current.deactivate();
-        };
-    }, [profileId]);
-
-    useEffect(() => () => {
-        if (filePreview) URL.revokeObjectURL(filePreview);
+        if (!filePreview)
+            return ;
+        return () => URL.revokeObjectURL(filePreview);
     }, [filePreview]);
 
     useEffect(() => {
@@ -305,10 +319,10 @@ export default function MessagesPage() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
 
-        const client = stompClientRef.current;
         if (!client || !client.connected) {
             setError("Chat service is currently disconnected.");
             return;
+
         }
 
         let uploadedFileUrl = null;
@@ -336,7 +350,6 @@ export default function MessagesPage() {
         }
 
         const payload = {
-            senderId: String(profileId),
             reciverId: String(receiverId),
             content,
             fileUrl: uploadedFileUrl,
@@ -356,8 +369,19 @@ export default function MessagesPage() {
     }
 
     function handleSelectConversation(conv) {
+        if (activeConversationRef.current?.userId === conv.userId)
+            return;
+        activeConversationRef.current = conv;
         setActiveConversation(conv);
-        setConversations((prev) => prev.map((c) => (c.userId === conv.userId ? { ...c, unread: false } : c)));
+        setInputValue("");
+        handleCancelFile();
+        setConversations((prev) => prev.map((c) =>
+            (c.userId === conv.userId
+                ? { ...c, unread: false }
+                : c)
+        )
+        );
+        loadMessages(conv.userId);
     }
 
     const query = searchQuery.trim().toLowerCase();

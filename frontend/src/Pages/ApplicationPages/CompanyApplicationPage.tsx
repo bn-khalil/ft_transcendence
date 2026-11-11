@@ -6,7 +6,7 @@ import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 import { HttpStatusCode } from 'axios';
 import { format } from 'date-fns';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
-import useDataStore from "../AuthPages/store";
+import useCompanyStore from '../AuthPages/Companystore';
 
 export const formatLabel = (value?: string): string => {
   if (!value) return 'N/A';
@@ -37,7 +37,8 @@ export const getStatusStyle = (status: ApplicationsList['status']) => {
 function CompanyApplicationPage() {
   const [applications, setApplications] = useState<ApplicationsCompany[]>([]);
   const [page, setPage] = useState<Page>();
-  const company = useDataStore(state=>state.user)
+    const company = useCompanyStore((state) => state.company)
+
 
   const listAllApplications = async (pageNumber = 0) => {
     try {

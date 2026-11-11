@@ -6,11 +6,13 @@ import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
 import type { Application } from "../../Services/Types";
 import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
+import { useMessage } from "../../context/MessageContext";
 
 function ApplicationUserDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [application, setApplication] = useState<Application | null>(null);
+  const {showMessage} = useMessage();
 
   const applicationDetails = async () => {
     try {
@@ -41,10 +43,12 @@ function ApplicationUserDetails() {
       return;
     try {
       const response = await deleteApplication(id);
-      console.log(response)
-      if (response && response.status == HttpStatusCode.NoContent)
+      if (response && response.status == HttpStatusCode.Ok)
         navigate("/@me/applications");
-    } catch (error: any) {}
+    } catch (error: any) {
+      const errorMsg: string = error?.message || 'Failed to delete application. Please try again.'
+      showMessage('error', errorMsg, "Failed Cancel Process")
+    }
   }
 
 
@@ -130,7 +134,7 @@ function ApplicationUserDetails() {
             <div className="flex flex-col gap-3 text-xs 2xl:text-sm text-slate-600">
               <span className="inline-flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
-                {format(new Date(), "dd MMM yyyy, HH:mm")}
+                {application.interviewDto.interviewDate}
               </span>
               <span className="inline-flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-slate-400" />

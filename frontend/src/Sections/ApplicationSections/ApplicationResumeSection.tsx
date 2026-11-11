@@ -38,8 +38,6 @@ function ApplicationResumeSection({ application }: { application?: Application }
     };
   }, [application?.id]);
 
-  console.log(url)
-
   return (
     <div className="p-4 w-full h-full">
       <div className="w-full h-full bg-white border border-gray-200 shadow-xs rounded-xs overflow-hidden">

@@ -8,8 +8,8 @@ import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
 import { HttpStatusCode } from 'axios';
 import { createOffer } from '../../Services/OfferServices';
 import { useMessage } from '../../context/MessageContext';
-import useDataStore from '../AuthPages/store';
 import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
+import useCompanyStore from '../AuthPages/Companystore';
 
 function CreateOfferPage() {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ function CreateOfferPage() {
     const [lon, setLon] = useState<number>(0);
     const [lat, setLat] = useState<number>(0);
     const {showMessage} = useMessage();
-    const company = useDataStore(state=>state.user)
+    const company = useCompanyStore((state) => state.company)
 
     const validateBasicInfo = (): boolean => {
           const result = basicInfoSchema.safeParse({
@@ -137,8 +137,7 @@ function CreateOfferPage() {
             	showMessage('success', "New offer created seccussful", "Create Offer")
             }
         } catch (error: any) {
-			console.log(error)
-			const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
+			      const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
             showMessage('error', errorMsg, "Failed Create Process")
         }
     }

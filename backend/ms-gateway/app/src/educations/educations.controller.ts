@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
@@ -17,8 +17,8 @@ export class EducationsController {
   @Post()
   async create(@Body() Data: CreateEducationDto, @Req() req) {
     try {
-      const id = req.user.id;
-      return await firstValueFrom(this.client.send({ cmd: 'createEducation' }, { id, ...Data }));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'createEducation' }, { userId, ...Data }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -33,15 +33,6 @@ export class EducationsController {
     }
   }
 
-  // @Get(':id')
-  // async findOne(@Param('id') id: string) {
-  //   try {
-  //     return await firstValueFrom(this.client.send({ cmd: 'findOneEducation' }, id));
-  //   } catch (error) {
-  //     throw new BadRequestException(error.message);
-  //   }
-  // }
-
   @UseGuards(AuthNestGuard)
   @Get('findByUser')
   async findByUser(@Req() req) {
@@ -53,12 +44,23 @@ export class EducationsController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
+  @Get('findByUserId')
+  async findByUserId(@Body() Data) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserIdEducation' }, Data.id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Patch()
-  async update(@Body() Data: UpdateEducationDto) {
+  async update(@Body() Data: UpdateEducationDto, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, Data));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'updateEducation' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -67,9 +69,10 @@ export class EducationsController {
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Delete()
-  async remove(@Body() Data: any) {
+  async remove(@Body() Data: any, @Req() req) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'removeEducation' }, Data.id));
+      const userId = req.user.id;
+      return await firstValueFrom(this.client.send({ cmd: 'removeEducation' }, { ...Data, userId }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
