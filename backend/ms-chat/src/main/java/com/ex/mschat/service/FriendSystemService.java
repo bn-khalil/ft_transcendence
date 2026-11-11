@@ -26,9 +26,16 @@ public class FriendSystemService {
             return first + "|" + second;
         return second + "|" + first;
     }
-    private FriendSystem checkRelationShip(String userOne, String userTwo)
+    private FriendSystem checkRelationShipUser(String userOne, String userTwo)
     {
         String key = buildRelationKey(userOne, "USER", userTwo, "USER");
+        return friendSystemRepository.findByRelationshipKey(key).orElseThrow(()->
+            new NoSuchElementException("Relationship dose not exist")
+        );
+    }
+    private FriendSystem checkRelationShipCompany(String userOne, String company)
+    {
+        String key = buildRelationKey(userOne, "USER", company, "COMPANY");
         return friendSystemRepository.findByRelationshipKey(key).orElseThrow(()->
             new NoSuchElementException("Relationship dose not exist")
         );
@@ -60,7 +67,7 @@ public class FriendSystemService {
     }
     @Transactional
     public void acceptFriendRequest(String senderId, String receiverId) {
-        FriendSystem relation = checkRelationShip(senderId, receiverId);
+        FriendSystem relation = checkRelationShipUser(senderId, receiverId);
         if (FriendShipStatus.PENDING != relation.getStatus())
         {
          throw new IllegalStateException("There's no Pending Application to accept");
@@ -83,7 +90,7 @@ public class FriendSystemService {
 
     @Transactional
     public void unfollowUser(String user1, String user2) {
-        FriendSystem relation = checkRelationShip(user1, user2);
+        FriendSystem relation = checkRelationShipUser(user1, user2);
         boolean accepted = relation.getStatus() == FriendShipStatus.ACCEPTED;
         boolean sentPending = relation.getStatus() == FriendShipStatus.PENDING
                 && user1.equals(relation.getFollowerId());
@@ -96,7 +103,7 @@ public class FriendSystemService {
 
     @Transactional
     public void blockUser(String blockerId, String blockedId) {
-        FriendSystem relation = checkRelationShip(blockerId, blockedId);
+        FriendSystem relation = checkRelationShipUser(blockerId, blockedId);
         if (FriendShipStatus.ACCEPTED != relation.getStatus())
         {
             throw new IllegalStateException("The user not accepted yet to block them");
@@ -123,10 +130,23 @@ public class FriendSystemService {
                 .build();
         friendSystemRepository.save(follow);
     }
+
+    @Transactional
+    public void unfollowCompany(String user1, String company) {
+        FriendSystem relation = checkRelationShipCompany(user1, company);
+        boolean accepted = relation.getStatus() == FriendShipStatus.ACCEPTED;
+        boolean sentPending = relation.getStatus() == FriendShipStatus.PENDING
+                && user1.equals(relation.getFollowerId());
+
+        if (!accepted && !sentPending) {
+            throw new IllegalStateException("Cannot remove this relationship");
+        }
+        friendSystemRepository.delete(relation);
+    }
     @Transactional
     public void unBlockUser(String senderId, String receiverId)
     {
-        FriendSystem relation = checkRelationShip(senderId, receiverId);
+        FriendSystem relation = checkRelationShipUser(senderId, receiverId);
         if (relation.getStatus() != FriendShipStatus.BLOCKED)
             throw new IllegalStateException("the user is not blocked ");
         if (!senderId.equals(relation.getBlockedById()))
