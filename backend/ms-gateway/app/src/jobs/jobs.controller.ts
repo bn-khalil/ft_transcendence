@@ -20,7 +20,8 @@ export class JobController {
     }
 
     @Get("offers/:id")
-    @UseGuards(AuthNestGuard)
+    @UseGuards(AuthNestGuard, RolesGuard)
+    @Roles(Role.USER)
     async getOffer(@Param("id") id: string) {
         const response = await firstValueFrom(
             this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`)
@@ -40,8 +41,8 @@ export class JobController {
 
 
     @Post("offers")
-    @Roles(Role.COMPANY)
     @UseGuards(AuthNestGuard, RolesGuard)
+    @Roles(Role.COMPANY)
     async createOffer(@Body() body) {
         const response = await firstValueFrom(
             this.httpService.post(`${process.env.MS_COMPANY_JOBS_URL}offers`, body),
@@ -51,8 +52,8 @@ export class JobController {
 
 
     @Delete("offers/:id")
-    @Roles(Role.COMPANY)
     @UseGuards(AuthNestGuard, RolesGuard)
+    @Roles(Role.COMPANY)
     async deleteOffer(@Param("id") id: string) {
         const response = await firstValueFrom(
             this.httpService.delete(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`),
