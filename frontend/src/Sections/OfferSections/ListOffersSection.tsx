@@ -5,7 +5,7 @@ import OfferCard from "../../Components/Common/OfferCard";
 import { ListFilter, X } from "lucide-react";
 import { offersList } from "../../Services/OfferServices";
 import { HttpStatusCode } from "axios";
-import { type ListOfferProps, type Offer, type OfferDto, type Page, type searchQueries } from "../../Services/Types";
+import { type ListOfferProps, type OfferDto, type Page, type searchQueries } from "../../Services/Types";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 import { HiExclamationTriangle, HiMagnifyingGlass } from "react-icons/hi2";
 import { jobTypes, listCategories } from "../../constants/Filters";
@@ -85,14 +85,14 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
             <FilterSection title="Type of Employment">
               {
                 jobTypes.map((jobtype)=>(
-                  <Checkbox checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
+                  <Checkbox key={jobtype} checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
                 ))
               }
             </FilterSection>
             <FilterSection title="Categories">
               {
                 listCategories.map((category)=>(
-                  <Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
+                  <Checkbox key={category} checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
                 ))
               }
             </FilterSection>
