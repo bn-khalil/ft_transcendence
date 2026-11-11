@@ -118,6 +118,57 @@ export class PostsController {
     );
   }
 
+  @Post(':id/comments')
+  createComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: Record<string, unknown>,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Get(':id/comments')
+  getComments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: Record<string, string>,
+  ) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}/comments`, { params: query }),
+    );
+  }
+
+  @Patch(':id/comments/:commentId')
+  updateComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.patch(`${FEED_URL}/${id}/comments/${commentId}`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @HttpCode(204)
+  @Delete(':id/comments/:commentId')
+  deleteComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.delete(`${FEED_URL}/${id}/comments/${commentId}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
   @Post(':id/attachments')
   async uploadAttachments(
     @Param('id', ParseUUIDPipe) id: string,
