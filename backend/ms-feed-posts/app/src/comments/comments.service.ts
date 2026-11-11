@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CommentEntity } from './comment.entity';
 import { PostEntity } from '../posts/posts.entity';
+import { isUUID } from 'class-validator';
 import { CommentResponse, CommentPage, toCommentResponse } from './comments.response';
 
 @Injectable()
@@ -135,7 +136,11 @@ export class CommentsService {
     try {
       const json = Buffer.from(cursorToken, 'base64url').toString('utf8');
       const parsed = JSON.parse(json);
-      if (typeof parsed.timestamp !== 'number' || !Number.isFinite(parsed.timestamp))
+      if (
+        typeof parsed.timestamp !== 'number' ||
+        !Number.isFinite(parsed.timestamp) ||
+        !isUUID(parsed.id)
+      )
         throw new Error();
       return { timestamp: parsed.timestamp, id: parsed.id };
     } catch {

@@ -45,19 +45,22 @@ export class postsController {
     if (!isUUID(authorId)) {
       throw new UnauthorizedException('author identity is required');
     }
+    const validRoles = ['USER', 'COMPANY'];
+    const sanitizedRole = validRoles.includes(authorRole) ? authorRole : null;
     return this.postsService.createPost(
       createPostDto.title,
       createPostDto.content,
       authorId,
-      authorRole ?? null,
+      sanitizedRole,
     );
   }
 
   @Get(':id')
   getPostById(
     @Param('id', new ParseUUIDPipe()) id: string,
+    @Headers('x-user-id') viewerId: string,
   ): Promise<PostResponse> {
-    return this.postsService.getPostById(id);
+    return this.postsService.getPostById(id, viewerId);
   }
 
   @HttpCode(204)

@@ -63,8 +63,12 @@ export class PostsController {
   }
 
   @Get(':id')
-  getPostById(@Param('id', ParseUUIDPipe) id: string) {
-    return this.forward(this.httpService.get(`${FEED_URL}/${id}`));
+  getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
   }
 
   @HttpCode(204)
