@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateEducationDto } from './dto/create-education.dto';
+import { CreateEducationDto, RemoveEducationDto } from './dto/create-education.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -14,24 +14,28 @@ export class EducationsService {
   }
 
   async create(createEducationDto: CreateEducationDto) {
-    const { id, ...data } = createEducationDto;
-    const user = await this.usersService.profile(id);
+    const { userId, ...data } = createEducationDto;
+    const user = await this.usersService.profile(userId);
     const Data = await this.educationsRepository.create({ ...data, user: { id: user?.id } });
     return await this.educationsRepository.save(Data);
   }
 
   async findAll() {
-    // return await this.educationsRepository.find();
     return await this.educationsRepository.find({ relations: { user: true }, });
   }
 
-  findOne(id: string) {
-    return this.educationsRepository.findOneBy({ id });
+  async findOne(id: string) {
+    return await this.educationsRepository.findOne({
+      where: { id },
+      relations: {
+        user: true,
+      },
+    });
   }
 
   async findByUser(userId: string) {
     const user = await this.usersService.profile(userId);
-    return this.educationsRepository.find({
+    return await this.educationsRepository.find({
       where: {
         user: {
           id: user?.id,
@@ -43,14 +47,36 @@ export class EducationsService {
     });
   }
 
-  async update(updateEducationDto: UpdateEducationDto) {
-    const { id, ...data } = updateEducationDto;
-    // const user = await this.usersService.profile(id);
-    const Data1 = await this.educationsRepository.update(id, { ...data});
-    return this.findOne(id);
+  async findByUserId(userId: string) {
+    return await this.educationsRepository.find({
+      where: {
+        user: {
+          id: userId,
+        },
+      },
+      order: {
+        from: 'DESC',
+      },
+    });
   }
 
-  remove(id: string) {
-    return this.educationsRepository.delete({ id });
+  async update(updateEducationDto: UpdateEducationDto) {
+    const education = await this.findOne(updateEducationDto.id)
+    if (!updateEducationDto.userId)
+      return;
+    const user = await this.usersService.profile(updateEducationDto.userId);
+    if (education?.user.id !== user?.id)
+      return;
+    const { userId, id, ...data } = updateEducationDto;
+    await this.educationsRepository.update(id, { ...data });
+    return await this.findOne(id);
+  }
+
+  async remove(Data: RemoveEducationDto) {
+    const education = await this.findOne(Data.id)
+    const user = await this.usersService.profile(Data.userId);
+    if (education?.user.id !== user?.id)
+      return;
+    return await this.educationsRepository.delete({ id: Data.id });
   }
 }

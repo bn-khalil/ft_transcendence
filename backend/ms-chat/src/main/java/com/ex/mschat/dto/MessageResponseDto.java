@@ -20,4 +20,5 @@ public class MessageResponseDto {
     private String fileUrl;
     private String fileType;
     private Instant createdAt;
+    private boolean delivered;
 }
