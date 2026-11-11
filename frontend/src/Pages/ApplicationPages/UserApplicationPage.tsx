@@ -91,8 +91,8 @@ function UserApplicationPage() {
       <div className="">
         <nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
           {
-            applicationProcess.map((e)=>
-              <span className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
+            applicationProcess.map((e, idx)=>
+              <span key={idx} className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
                 {e}
               </span>
             )
@@ -119,7 +119,7 @@ function UserApplicationPage() {
             {
               applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
-                  <tr className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'} onClick={()=>navigate(`/@me/applications/${item.applicationId}/details`)}>
+                  <tr key={idx} className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'} onClick={()=>navigate(`/@me/applications/${item.applicationId}/details`)}>
                     <td className="py-4 px-4 text-slate-500">{idx}</td>
   
                     <td className="py-4 px-4">

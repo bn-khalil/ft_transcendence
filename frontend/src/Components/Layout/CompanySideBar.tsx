@@ -23,7 +23,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
                     <X className='w-6 h-6'/>
                 </button>
             </div>
-                <nav className="space-y-1 mt-8">
+                <nav className="space-y-1 mt-8 z-50">
                     {
                         sidebarItemsCompany.map((ele)=>
                                 <NavLink
