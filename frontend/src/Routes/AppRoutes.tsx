@@ -162,20 +162,22 @@ function AppRoutes() {
                     </Route>
 
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
-                        <Route element={<UserLayout />}>
-                            <Route path='/@me/applications' element={<UserApplicationPage />} />
-                            <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
-                            <Route path='/companies' element={<CompaniesPage />} />
-                            <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
-                            <Route path='/@me/chats' element={<MessagesPage />} />
-                            <Route path='/@me/profile' element={<UserProfilePage />} />
-                            <Route path="/users/:id/profile" element={<UserProfilePage />} />
-                            <Route path='/dashboard' />
-                            <Route path='/settings' element={<ProfileSettings />} />
-                            <Route path='/help-center' element={<HelpCenter />} />
-                            <Route path='/job/:id' element={<OfferPage />} />
-                            <Route path="/LoginSettings" element={<LoginSettings />} />
-                            <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
+                        <Route element={<ChatProvider/>}>
+                            <Route element={<UserLayout />}>
+                                <Route path='/@me/applications' element={<UserApplicationPage />} />
+                                <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
+                                <Route path='/companies' element={<CompaniesPage />} />
+                                <Route path='/companies/:companyId' element={<PublicCompanyProfile />} />
+                                <Route path='/@me/chats' element={<MessagesPage />} />
+                                <Route path='/@me/profile' element={<UserProfilePage />} />
+                                <Route path="/users/:id/profile" element={<UserProfilePage />} />
+                                <Route path='/dashboard' />
+                                <Route path='/settings' element={<ProfileSettings />} />
+                                <Route path='/help-center' element={<HelpCenter />} />
+                                <Route path='/job/:id' element={<OfferPage />} />
+                                <Route path="/LoginSettings" element={<LoginSettings />} />
+                                <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
+                            </Route>
                         </Route>
                     </Route>
 
