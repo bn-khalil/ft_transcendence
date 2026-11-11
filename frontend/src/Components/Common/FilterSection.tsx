@@ -13,7 +13,7 @@ function FilterSection({title, defaultOpen = true, children}: FilterSectionType)
       >
         <span>{title}</span>
         {isOpen == true ? 
-            <HiChevronUp className="w-4 h-4 text-black" /> : 
+            <HiChevronUp className="w-4 h-4 text-black" /> :
             <HiChevronDown className="w-4 h-4 text-black" />
         }
       </button>
