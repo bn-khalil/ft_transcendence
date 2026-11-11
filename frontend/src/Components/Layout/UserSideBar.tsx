@@ -3,9 +3,11 @@ import { sidebarItems } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useUserStore from '../../Pages/AuthPages/userStore';
+import { BACK_URL } from '../../Pages/AuthPages/global';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
   const user = useUserStore((state) => state.user)
+  console.log(user)
   return (
     <div
       className={`
@@ -66,8 +68,13 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
 
       <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
       
+      
         <img
-          src={user.image}
+          src={
+            user.image.includes("http")
+              ? user.image
+              : `${BACK_URL}/public/${user.image}`
+          }
           className="w-10 h-10 rounded-full object-cover border border-white"
         />
           <div className="overflow-hidden text-gray-700">

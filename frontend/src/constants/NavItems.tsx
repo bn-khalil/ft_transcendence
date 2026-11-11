@@ -85,3 +85,12 @@ export const jobTypesLabel = [
   { label: 'Remote', value: 'REMOTE', checked: false },
   { label: 'Internship', value: 'INTERNSHIP', checked: false },
 ];
+
+export const titles: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/@me/chats": "Messages",
+  "/@me/applications": "My Applications",
+  "/jobs": "Find Jobs",
+  "/companies": "Browse Companies",
+  "/@me/profile": "Profile",
+};
