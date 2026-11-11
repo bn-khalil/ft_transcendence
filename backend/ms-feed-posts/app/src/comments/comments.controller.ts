@@ -35,7 +35,7 @@ export class CommentsController {
     return this.commentsService.getComments(postId, limit, cursor);
   }
 
-  @Patch('comments/:commentId')
+  @Patch('posts/:postId/comments/:commentId')
   async updateComment(
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Headers('x-user-id') userId: string,
@@ -47,7 +47,7 @@ export class CommentsController {
     return this.commentsService.updateComment(commentId, userId, updateCommentDto.content);
   }
 
-  @Delete('comments/:commentId')
+  @Delete('posts/:postId/comments/:commentId')
   async deleteComment(
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Headers('x-user-id') userId: string,
