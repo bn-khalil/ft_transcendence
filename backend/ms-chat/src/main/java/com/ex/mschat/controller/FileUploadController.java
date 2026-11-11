@@ -1,6 +1,8 @@
 package com.ex.mschat.controller;
 
 import com.ex.mschat.dto.FileUploadResponseDto;
+import com.ex.mschat.service.MessageService;
+
 import io.minio.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -9,6 +11,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
@@ -17,6 +21,7 @@ import java.util.UUID;
 public class FileUploadController {
 
     private final MinioClient minioClient;
+    private final MessageService messageService;
 
     @Value("${minio.bucket-name}")
     private String bucketName;
@@ -31,12 +36,13 @@ public class FileUploadController {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             );
 
-    public FileUploadController(MinioClient minioClient) {
+    public FileUploadController(MinioClient minioClient, MessageService messageService) {
         this.minioClient = minioClient;
+        this.messageService = messageService;
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<FileUploadResponseDto> uploadFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<FileUploadResponseDto> uploadFile(@RequestParam("file") MultipartFile file, @RequestHeader("X-Chat-User-Id") String callerId) {
         if (file.isEmpty()) {
             throw new IllegalArgumentException("Cannot upload an empty file.");
         }
@@ -64,6 +70,7 @@ public class FileUploadController {
                             .object(fileName)
                             .stream(file.getInputStream(), file.getSize(), (long)-1)
                             .contentType(contentType)
+                            .userMetadata(Map.of("owner-id", callerId))
                             .build()
             );
             String fileUrl = fileName;
@@ -76,7 +83,10 @@ public class FileUploadController {
     }
 
     @GetMapping("/files/{fileName}")
-    public ResponseEntity<InputStreamResource> getFile(@PathVariable String fileName) {
+    public ResponseEntity<InputStreamResource> getFile(@PathVariable String fileName,
+                                                        @RequestHeader("X-Chat-User-Id") String callerId
+    ) {
+        messageService.checkAttachmentAccess(fileName, callerId);
         try {
             StatObjectResponse stat = minioClient.statObject(
                     StatObjectArgs.builder()

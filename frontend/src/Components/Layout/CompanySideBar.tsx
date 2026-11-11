@@ -2,19 +2,19 @@ import { HelpCircle, Settings, X } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
 import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
-import useDataStore from '../../Pages/AuthPages/store';
+import useCompanyStore from '../../Pages/AuthPages/Companystore';
+import { DEFAULT_LOGO } from '../../Pages/CompanyPages/SharedCompanyForm';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
-    const user = useDataStore((state) => state.user);
+    const { company } = useCompanyStore();
 
-    console.log(user);
     return (
     <div
       className={`
-        w-64 bg-global/5 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
-            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-orange-50' : 'max-lg:hidden'}`}
+        w-64 bg-global/2 h-full border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
+            ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:bg-white' : 'max-lg:hidden'}`}
     >
-        <div className='z-50'>
+        <div className='z-50 bg-global/5 h-full'>
             <div className="px-3 py-6">
             <div className="px-3 flex items-center justify-between">
                 <Logo className="text-black" />
@@ -63,13 +63,11 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
         
           <img
-            src={user.image}
-            alt="Jake Gyll"
+            src={company.logoUrl || DEFAULT_LOGO}
             className="w-10 h-10 rounded-full object-cover border border-white"
           />
             <div className="overflow-hidden text-gray-700">
-                <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
-                <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
+                <h4 className="text-sm font-bold capitalize tracking-widest">{company.name} </h4>
           </div>
         </div>
       </div>

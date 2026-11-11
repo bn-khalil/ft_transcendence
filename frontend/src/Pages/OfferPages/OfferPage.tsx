@@ -1,7 +1,7 @@
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import HeroApply from '../../Sections/OfferSections/HeroApply'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Application, CompanyData, Offer, OfferDto, searchQueries } from '../../Services/Types';
+import type { CompanyData, Offer, OfferDto, searchQueries } from '../../Services/Types';
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
@@ -9,13 +9,13 @@ import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
-import useDataStore from '../AuthPages/store';
 import { getApply } from '../../Services/ApplicationServices';
+import useUserStore from '../AuthPages/userStore';
 
 function OfferPage() {
 
 	const {id} = useParams();
-    const state = useDataStore(state=> state);
+    const user = useUserStore((state) => state.user)
 
 	const [offer, setOffer] = useState<Offer>();
     const [offers, setOffers] = useState<OfferDto[]>();
@@ -52,9 +52,7 @@ function OfferPage() {
             const response = await offersList(searchObject);
             if (response && response.status == HttpStatusCode.Ok)
                 setOffers(response.data.content);
-        } catch (error) {
-            // display here
-        }
+        } catch (error) {}
     }
 
     const fetchCompany = async () => {
@@ -72,7 +70,7 @@ function OfferPage() {
         try {
             if (!offer)
                 return ;
-            const response = await getApply(offer.id, state.user.id);
+            const response = await getApply(offer.id, user.id);
 
             if (response && response.status == HttpStatusCode.Ok){
                 setIsApplyed(response.data.isApplyed);
@@ -91,12 +89,13 @@ function OfferPage() {
     },[offer])
 
 
+
 	return (
 		<div className='relative'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection offer={offer} company={company}/>
-            <SimilarJobsSection similarJobs={offers}/>
+            <SimilarJobsSection similarJobs={offers} />
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} company={company} />
 		</div>
 	)

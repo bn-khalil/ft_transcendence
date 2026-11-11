@@ -1,7 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { ExperiencesService } from './experiences.service';
-import { CreateExperienceDto } from './dto/create-experience.dto';
+import { CreateExperienceDto, RemoveExperienceDto } from './dto/create-experience.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
 
 @Controller()
@@ -28,13 +28,19 @@ export class ExperiencesController {
     return this.experiencesService.findByUser(id);
   }
 
+  @MessagePattern({ cmd: 'findByUserIdExperience' })
+  findByUserId(@Payload() id: string) {
+    return this.experiencesService.findByUserId(id);
+  }
+
+
   @MessagePattern({ cmd: 'updateExperience' })
   update(@Payload() Data: UpdateExperienceDto) {
     return this.experiencesService.update(Data);
   }
 
   @MessagePattern({ cmd: 'removeExperience' })
-  remove(@Payload() id: string) {
-    return this.experiencesService.remove(id);
+  remove(@Payload() Data: RemoveExperienceDto) {
+    return this.experiencesService.remove(Data);
   }
 }
