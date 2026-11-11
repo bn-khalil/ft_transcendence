@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
-import { getCompanyById } from "../../Services/CompanyService";
-import { HttpStatusCode } from "axios";
 import type { CompanyData, Offer } from "../../Services/Types";
 import { DEFAULT_LOGO, defaultWorkplacePhoto } from "../../Pages/CompanyPages/SharedCompanyForm";
+import { Link } from "react-router";
 
 export interface CompanyDto {
   id:string;
@@ -33,10 +31,10 @@ const  CompanySection = ({company}: CompanySection) => {
                   <img src={company?.logoUrl || DEFAULT_LOGO} className='w-full h-full object-cover rounded-md'/>
                 </div>
                 
-                <a href={company?.url} className="flex items-center gap-2 text-global hover:text-orange-600 text-sm transition-colors" >
+                <Link to={`/companies/${company?.id}`} className="flex items-center gap-2 text-global hover:text-orange-600 text-sm transition-colors" >
                   Read more about {company?.name} 
                   <span className="text-lg">→</span>
-                </a>
+                </Link>
             </div>
 
           </div>
