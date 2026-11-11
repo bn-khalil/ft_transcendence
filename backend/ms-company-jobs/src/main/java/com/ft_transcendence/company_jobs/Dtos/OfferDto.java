@@ -48,9 +48,10 @@ public record OfferDto(
         @Min(value = -180, message = "Longitude must be between -180 and 180")
         @Max(value = 180, message = "Longitude must be between -180 and 180")
         Double longitude,
-
+        LocalDateTime offerStartAt,
         List<String> offerResponsibilities,
         List<String> offerAdditions,
         List<String> offerRequirements
+
 ) {
 }

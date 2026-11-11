@@ -41,6 +41,13 @@ export class EmailDto
 	email: string;
 }
 
+export class UserNameDto 
+{
+	@IsNotEmpty()
+	@Length(4, 20)
+	username: string;
+}
+
 export class RoleDto 
 {
 	@IsNotEmpty()

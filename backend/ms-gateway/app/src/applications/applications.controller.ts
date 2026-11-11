@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpException, Param, Patch, Post, Query, Req, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import { firstValueFrom } from "rxjs";
 import { AuthNestGuard } from "src/auth/auth.guard";
@@ -15,13 +15,14 @@ export class ApplicationController {
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.USER)
     async createApplication(@Req() req) {
-        const response = await firstValueFrom(
-            this.httpService.post(`${process.env.MS_COMPANY_JOBS_URL}offers/applications`, req, {
-                headers: { "content-type": req.headers["content-type"] },
-                maxBodyLength: Infinity,
-            }),
-        );
-        return response.data;
+            const response = await firstValueFrom(
+                this.httpService.post(`${process.env.MS_COMPANY_JOBS_URL}offers/applications`, req, {
+                    headers: { "content-type": req.headers["content-type"] },
+                    maxBodyLength: Infinity,
+                }),
+            );
+            return response.data;
+        
     }
 
     @Get("user/:userId/applications")
@@ -84,9 +85,8 @@ export class ApplicationController {
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.USER)
     async deleteApplication(@Param("applicationId") applicationId: string) {
-        const response = await firstValueFrom(
+        await firstValueFrom(
             this.httpService.delete(`${process.env.MS_COMPANY_JOBS_URL}application/${applicationId}`),
         );
-        return response.data;
     }
 }

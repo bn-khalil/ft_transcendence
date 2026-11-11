@@ -14,11 +14,11 @@ function ApplicationInfoSection({user}: ApplicationInfoSectionProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-8 text-xs">
                 <div>
                 <p className="text-gray-400">Full Name</p>
-                <p className="text-gray-700 tracking-wider font-medium text-xs mt-2">{user.firstname}</p>
+                <p className="text-gray-700 tracking-wider font-medium text-xs mt-2 capitalize">{user.firstname}</p>
                 </div>
                 <div>
                 <p className="text-gray-400">Gender</p>
-                <p className="text-gray-700 tracking-wider font-medium mt-2">{user.gender}</p>
+                <p className="text-gray-700 tracking-wider font-medium mt-2 capitalize">{user.gender}</p>
                 </div>
                 <div>
                 <p className="text-gray-400">Date of Birth</p>
@@ -36,16 +36,13 @@ function ApplicationInfoSection({user}: ApplicationInfoSectionProps) {
                     </p>
                 </div>
                 <div>
-                <p className="text-gray-400">Language</p>
-                <p className="text-gray-700 tracking-wider text-xs mt-2">English, French, Bahasa</p>
+                <p className="text-gray-400">Email</p>
+                <p className="text-gray-700 tracking-wider text-xs mt-2">{user.email}</p>
                 </div>
                 <div className="sm:col-span-2">
                 <p className="text-gray-400">Address</p>
                 <p className="text-gray-700 tracking-wider font-medium text-xs mt-2">
-                    4517 khouribga Ave.
-                </p>
-                <p className="text-gray-700 tracking-wider font-medium text-xs">
-                    Manchester, Kentucky 39495
+                    {user.location}
                 </p>
                 </div>
             </div>

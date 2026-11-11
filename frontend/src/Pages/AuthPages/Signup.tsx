@@ -6,6 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BACK_URL } from "./global";
+import authPersonImage from "../../assets/auth-person.png";
 
 
 const schema = z.object({
@@ -43,7 +44,8 @@ export default function Signup() {
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
 			{/* Left */}
-			<div className="hidden lg:flex relative min-h-screen bg-[#fff5eb] items-center justify-center overflow-hidden">
+			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
+				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
 			</div>
 
 			{/* Right */}
@@ -86,7 +88,7 @@ export default function Signup() {
 					{/* Google */}
 					<button
 						onClick={handleClick}
-						className="w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
+						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
 					>
 						<FcGoogle />
 						Sign Up with Google
@@ -171,7 +173,7 @@ export default function Signup() {
 						<input
 							type="submit"
 							value="Continue"
-							className="w-full h-12 bg-orange-400 text-white font-bold cursor-pointer hover:bg-orange-500 transition"
+							className="w-full h-12 bg-orange-400 text-white font-bold  hover:bg-orange-500 transition cursor-pointer"
 						/>
 
 					</form>
