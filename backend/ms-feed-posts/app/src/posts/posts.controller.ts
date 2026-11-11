@@ -24,11 +24,15 @@ export class postsController {
   constructor(private readonly postsService: PostsService) { }
 
   @Get()
-  getPosts(@Query() query: ListPostsQueryDto): Promise<FeedPage> {
+  getPosts(
+    @Query() query: ListPostsQueryDto,
+    @Headers('x-user-id') viewerId: string,
+  ): Promise<FeedPage> {
     return this.postsService.getPosts({
       limit: query.limit ?? 20,
       cursor: query.cursor,
       authorId: query.authorId,
+      viewerId,
     });
   }
 

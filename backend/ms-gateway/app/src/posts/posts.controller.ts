@@ -39,8 +39,13 @@ export class PostsController {
   constructor(private readonly httpService: HttpService) { }
 
   @Get()
-  getPosts(@Query() query: Record<string, string>) {
-    return this.forward(this.httpService.get(FEED_URL, { params: query }));
+  getPosts(@Query() query: Record<string, string>, @Req() req) {
+    return this.forward(
+      this.httpService.get(FEED_URL, {
+        params: query,
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
   }
 
 
@@ -96,6 +101,18 @@ export class PostsController {
     }
     return this.forward(
       this.httpService.patch(`${FEED_URL}/${id}`, body, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @Post(':id/like')
+  toggleLike(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req,
+  ) {
+    return this.forward(
+      this.httpService.post(`${FEED_URL}/${id}/like`, {}, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
