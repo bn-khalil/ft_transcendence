@@ -93,4 +93,5 @@ export const titles: Record<string, string> = {
   "/jobs": "Find Jobs",
   "/companies": "Browse Companies",
   "/@me/profile": "Profile",
+  
 };
