@@ -6,6 +6,10 @@ import { PostEntity } from './posts/posts.entity';
 import { AttachmentsEntity } from './attachments/attachment.entity';
 import { AttachmentsModule } from './attachments/attachments.module';
 import { AppController } from './app.controller';
+import { LikesModule } from './likes/likes.module';
+import { LikeEntity } from './likes/like.entity';
+import { CommentEntity } from './comments/comment.entity';
+import { CommentsModule } from './comments/comments.module';
 
 
 
@@ -18,9 +22,9 @@ import { AppController } from './app.controller';
     username: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
     database: 'feed_posts',
-    entities: [PostEntity, AttachmentsEntity],
+    entities: [PostEntity, AttachmentsEntity, LikeEntity, CommentEntity],
     synchronize: true,
-  }), AttachmentsModule],
+  }), AttachmentsModule, LikesModule, CommentsModule],
 
   providers: [],
   controllers: [AppController],

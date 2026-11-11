@@ -19,6 +19,7 @@ HTTP API reference for the feed posts service. All example content, identifiers,
 | GET | `/posts/:id` | Retrieve one post by UUID | 200 |
 | PATCH | `/posts/:id` | Edit your own post | 200 |
 | DELETE | `/posts/:id` | Delete your own post | 204 |
+| POST | `/posts/:id/like` | Toggle like on a post | 201 |
 | POST | `/posts/:id/attachments` | Upload files to your post | 201 |
 
 ## Common error responses
@@ -60,6 +61,8 @@ Every endpoint that returns post data uses this shape:
 | `content` | string | Trimmed text, 1–2,000 characters |
 | `createdAt` | string | ISO 8601 timestamp (millisecond precision) |
 | `updatedAt` | string | ISO 8601 timestamp |
+| `likeCount` | number | Total number of likes on this post |
+| `likedByMe` | boolean | Whether the authenticated viewer has liked this post |
 
 Example:
 
@@ -71,7 +74,9 @@ Example:
   "title": "Career update",
   "content": "I am looking for a backend internship.",
   "createdAt": "2026-11-04T10:00:00.000Z",
-  "updatedAt": "2026-11-04T10:00:00.000Z"
+  "updatedAt": "2026-11-04T10:00:00.000Z",
+  "likeCount": 3,
+  "likedByMe": true
 }
 ```
 
@@ -225,7 +230,7 @@ Success: **200 OK**, with the updated post object.
 
 ## DELETE /posts/:id
 
-Permanently deletes your own post. Cascades to attachments (and later, likes and comments). There is no undo.
+Permanently deletes your own post. Cascades to attachments, likes, and comments. There is no undo.
 
 ```sh
 curl -ki -X DELETE https://localhost/posts/POST_ID \
@@ -239,6 +244,41 @@ Success: **204 No Content** (empty body).
 | 400 | Malformed UUID |
 | 401 | Missing or invalid token |
 | 403 | The authenticated account does not own this post |
+| 404 | Post not found |
+
+---
+
+## POST /posts/:id/like
+
+Toggles the like state on a post for the authenticated user. If the user has not liked the post, it adds a like. If the user has already liked it, it removes the like. This is the only endpoint needed for the like button — one button, one endpoint.
+
+Each account can have at most one like per post. The unique constraint is enforced at the database level.
+
+```sh
+curl -ki -X POST https://localhost/posts/POST_ID/like \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+### Response
+
+```json
+{
+  "liked": true
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `liked` | boolean | `true` if the post is now liked by the caller, `false` if the like was removed. |
+
+Success: **201 Created**.
+
+### Errors
+
+| Status | Cause |
+|---|---|
+| 400 | Malformed post UUID |
+| 401 | Missing or invalid token |
 | 404 | Post not found |
 
 ---
