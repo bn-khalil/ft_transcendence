@@ -109,8 +109,19 @@ export class PostsService {
         return toPostResponse(saved);
     }
 
-    async getPostById(id: string): Promise<PostResponse> {
-        return toPostResponse(await this.findPostOrFail(id));
+    async getPostById(id: string, viewerId?: string): Promise<PostResponse> {
+        const post = await this.findPostOrFail(id);
+
+        const likeCount = await this.likeRepository.count({ where: { postId: id } });
+
+        const likedByViewer = viewerId
+            ? await this.likeRepository.findOneBy({ postId: id, accountId: viewerId })
+            : null;
+
+        const commentCount = await this.commentsService.getCommentCount(id);
+        const recentComments = await this.commentsService.getLatestComments(id, 3);
+
+        return toPostResponse(post, likeCount, !!likedByViewer, commentCount, recentComments);
     }
 
     async deletePostById(id: string, authorId: string): Promise<void> {
