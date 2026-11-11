@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Delete, BadRequestException, Inject, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Delete, BadRequestException, Inject, Req, UseGuards, Param } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthNestGuard } from 'src/auth/auth.guard';
@@ -45,10 +45,10 @@ export class EducationsController {
   }
 
   @UseGuards(AuthNestGuard)
-  @Get('findByUserId')
-  async findByUserId(@Body() Data) {
+  @Get('findByUserId/:id')
+  async findByUserId(@Param('id') id) {
     try {
-      return await firstValueFrom(this.client.send({ cmd: 'findByUserIdEducation' }, Data.id));
+      return await firstValueFrom(this.client.send({ cmd: 'findByUserIdEducation' }, id));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
