@@ -18,10 +18,10 @@ import java.util.List;
 @NoArgsConstructor
 public class Offer extends BaseEntity{
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String offerTitle;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String offerBio;
 
     @Column(nullable = false)
@@ -60,7 +60,5 @@ public class Offer extends BaseEntity{
 
     @Column
     private LocalDateTime offerEndsAt;
-
-    // skills list should be added
 
 }
