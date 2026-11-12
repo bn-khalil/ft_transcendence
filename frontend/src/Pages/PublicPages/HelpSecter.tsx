@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { ChevronDown, Mail } from "lucide-react";
 import { FAQS } from "../../constants/faqs";
