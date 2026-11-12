@@ -68,6 +68,7 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
           />
             <div className="overflow-hidden text-gray-700">
                 <h4 className="text-sm font-bold capitalize tracking-widest">{company.name} </h4>
+                <p className="text-[9px] text-gray-700 truncate">Company</p>
           </div>
         </div>
       </div>
