@@ -7,7 +7,7 @@ import { BACK_URL } from '../../Pages/AuthPages/global';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
   const user = useUserStore((state) => state.user)
-  console.log(user)
+
   return (
     <div
       className={`
