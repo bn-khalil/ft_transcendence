@@ -346,3 +346,14 @@ export interface CompanySettingsProps {
 }
 
 export type TabName = 'Overview' | 'Social Links';
+
+export interface Notification {
+  id: "notification-uuid",
+  recipientId: "receiving-profile-id",
+  actorId: "sender-profile-id",
+  type: "FOLLOW_REQUEST" | "CONNECTION_ACCEPTED",
+  message: string,
+  link: string,
+  createdAt: Date,
+  readAt: Date
+}
