@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Profiler, useEffect, useState } from "react";
 import {useNavigate, Link, useParams, data } from "react-router-dom";
+import { BACK_URL } from "../AuthPages/global.ts";
 import {
     Briefcase,
     GraduationCap,
@@ -227,9 +228,9 @@ export default function UserProfilePage() {
         return <p className="p-6 text-red-500">{error}</p>;
     }
 
-    const image = profile.image.includes("http")
-        ? profile.image
-        : `https://localhost/public/${profile.image}`;
+    const image = !profile.image
+        ? '../public/profile.jpeg'
+        : `${BACK_URL}/public/${profile.image}`;
 
     const fields = {
         about: [
