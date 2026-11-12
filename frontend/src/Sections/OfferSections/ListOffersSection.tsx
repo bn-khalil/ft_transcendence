@@ -23,7 +23,7 @@ export const formatLabel = (str: string) => {
 
 function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const [offers, setOffers] = useState<OfferDto[] | undefined>();
+    const [offers, setOffers] = useState<OfferDto[]>([]);
     const [page, setPage] = useState<Page>();
 	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
@@ -35,40 +35,30 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
           setOffers(response.data.content);
           setPage(response.data);
         }
-      } catch (error: any){
-        setOffers(undefined);
-      }
+      } catch (error: any){}
     } 
 
     useEffect(()=>{
       fetchOfferPage(search);
     },[search])
 
-	const handleCategoryChange = (category: string) => {
-		setCategories((prev) => {
-			let updated = categories;
-			if (prev.includes(category))
-				updated = prev.filter((item) => item !== category) 
-			else
-				updated = [...prev, category]
+    const handleCategoryChange = (category: string) => {
+        const updated = categories.includes(category)
+            ? categories.filter((item) => item !== category)
+            : [...categories, category];
 
-			onSearch({ categories: updated, page: 0 });
+        setCategories(updated);
+        onSearch({ categories: updated, page: 0 });
+    };
 
-			return updated;
-		});
-	};
+    const handleJobTypesChange = (jobType: string) => {
+        const updated = jobtypes.includes(jobType)
+            ? jobtypes.filter((item) => item !== jobType)
+            : [...jobtypes, jobType];
 
-	const handleJobTypesChange = (jobType: string) => {
-		setJobTypes((prev)=> {
-			let updated = jobtypes;
-			if (prev.includes(jobType))
-				updated = prev.filter((item) => item !== jobType);
-			else
-				updated = [...prev, jobType];
-			onSearch({ jobTypes: updated, page: 0});
-			return updated;
-		})
-	}
+        setJobTypes(updated);
+        onSearch({ jobTypes: updated, page: 0 });
+    };
 
   return (
       <section className="w-full grid grid-cols-15 relative  py-5 h-320">

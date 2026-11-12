@@ -35,7 +35,7 @@ export default function MessagesPage() {
     const location = useLocation();
     const targetUserId = location.state?.targetUserId;
     const profiles = useRef(new Map());
-    
+
     async function loadConnections() {
         if (!profileId){
             setLoadingConnections(false);

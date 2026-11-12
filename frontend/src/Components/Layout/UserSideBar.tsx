@@ -11,7 +11,7 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
   return (
     <div
       className={`
-        w-64 h-full z-100 bg-white border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
+        w-64 h-full bg-white border-r border-gray-300 flex flex-col justify-between relative overflow-hidden transition-all duration-200
             ${isOpen ? 'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50' : 'max-lg:hidden'}`}
     >
 

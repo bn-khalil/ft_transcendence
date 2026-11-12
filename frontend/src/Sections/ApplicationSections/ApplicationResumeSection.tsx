@@ -39,19 +39,26 @@ function ApplicationResumeSection({ application }: { application?: Application }
   }, [application?.id]);
 
   return (
-    <div className="p-4 w-full h-full">
-      <div className="w-full h-full bg-white border border-gray-200 shadow-xs rounded-xs overflow-hidden">
+    <div className="p-4 w-full">
+      <div className="relative w-full h-[75vh] min-h-100 md:h-[85vh] bg-white border border-gray-200 shadow-xs rounded-xs overflow-hidden">
+
         {loading && (
-          <div className="p-4 text-sm text-gray-500">Loading resume...</div>
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500">
+            Loading resume...
+          </div>
         )}
+
         {error && (
-          <div className="p-4 text-sm text-red-500">Could not load the resume.</div>
+          <div className="absolute inset-0 flex items-center justify-center p-4 text-sm text-red-500 text-center">
+            Could not load the resume.
+          </div>
         )}
-        {url && (
+
+        {url && !error && (
           <iframe
-            src={`${url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+            src={`${url}#toolbar=0&navpanes=0&view=FitH`}
             title="Applicant Resume"
-            className="w-full h-full border-none bg-white"
+            className="absolute inset-0 w-full h-full border-0 bg-white"
           />
         )}
       </div>

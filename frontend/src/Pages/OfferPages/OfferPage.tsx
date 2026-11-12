@@ -93,7 +93,7 @@ function OfferPage() {
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection offer={offer} company={company}/>
-            <SimilarJobsSection similarJobs={offers} />
+            <SimilarJobsSection similarJobs={offers} className={"md:w-[75%] xl:w-[90%] 2xl:w-[55%]"} />
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} company={company} />
 		</div>
 	)

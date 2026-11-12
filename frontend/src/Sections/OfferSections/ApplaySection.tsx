@@ -102,19 +102,19 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
   return (
     <div
-      className={`${close ? "fixed" : "hidden"} top-0 right-0 z-50 w-full h-screen overflow-hidden bg-orange-200/60 flex items-center justify-center`}
+      className={`${close ? "fixed" : "hidden"} top-0 right-0 z-50 w-full h-screen overflow-hidden backdrop-blur-sm bg-orange-200/60 flex items-center justify-center`}
       onClick={onClose}
     >
       <div
-        className="w-[50%] max-lg:w-[70%] max-md:w-[92%] h-[90%] bg-white p-6 overflow-y-auto border border-gray-200 relative shadow-lg"
+        className="w-[50%] max-lg:w-[70%] max-md:w-full max-md:h-full h-[90%] rounded-xl bg-white p-6 overflow-y-auto border border-gray-200 relative shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
 
         <div className="flex items-center justify-between  pb-8 border-b border-gray-100">
           <div className="flex items-center justify-between gap-6">
-            <div className="w-10 h-10 bg-emerald-500 text-white font-bold flex items-center justify-center">
+            <div className="w-10 h-10 text-white font-bold flex items-center justify-center">
               {company?.logoUrl ? (
-                <img src={company.logoUrl} alt="" className="w-full h-full object-cover" />
+                <img src={company.logoUrl} alt="" className="w-full h-full object-cover rounded-md" />
               ) : company?.name ? (
                 company?.name.charAt(0).toUpperCase()
               ) : (

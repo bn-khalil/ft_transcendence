@@ -11,6 +11,7 @@ import { getUserProfileWithID } from "../../network/lib/user";
 import { statues } from "../../constants/Filters";
 import { getInterviewWithApplicationId } from "../../Services/InterviewService";
 import { formatDistanceToNow } from 'date-fns';
+import { getAuthProfileWithID } from "../../network/lib/auth";
 
 
 function ApplicationDetails() {
@@ -59,8 +60,11 @@ function ApplicationDetails() {
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
                 setUser(response?.data);
+                const res = await getAuthProfileWithID({id: response.data.authId})
+                console.log(res)
+                if (res && res.status == HttpStatusCode.Ok)
+                    setUser(p => p ? { ...p, email: res.data.email } : p);
             }
-            
         } catch (error: any) {}
     }
 
