@@ -5,7 +5,7 @@ import Logo from '../Common/Logo';
 import useUserStore from '../../Pages/AuthPages/userStore';
 import { BACK_URL } from '../../Pages/AuthPages/global';
 
-function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
+function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
   const user = useUserStore((state) => state.user)
   console.log(user)
   return (
@@ -21,24 +21,23 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
             <Logo className="text-black" />
 
             <button type="button" onClick={setIsOpen} className="lg:hidden p-1">
-                <X className='w-6 h-6'/>
+              <X className='w-6 h-6' />
             </button>
           </div>
           <nav className="space-y-2 mt-8">
             {
-            sidebarItems.map((ele) => 
-            <NavLink
-              key={ele.name}
-              to={ele.url}
-              className={({ isActive }) =>
-                `flex px-3 text-[13px] tracking-wider items-center gap-4 py-2.5 hover:bg-global/10 hover:text-global transition-all ease-out ${
-                  isActive ? "bg-global/10 border-l-3 border-global text-global font-semibold" : "text-slate-600 border-l-3 border-global/2"
-                }`
-              }
-            >
-              {ele.icon}
-              <span>{ele.name}</span>
-            </NavLink>
+              sidebarItems.map((ele) =>
+                <NavLink
+                  key={ele.name}
+                  to={ele.url}
+                  className={({ isActive }) =>
+                    `flex px-3 text-[13px] tracking-wider items-center gap-4 py-2.5 hover:bg-global/10 hover:text-global transition-all ease-out ${isActive ? "bg-global/10 border-l-3 border-global text-global font-semibold" : "text-slate-600 border-l-3 border-global/2"
+                    }`
+                  }
+                >
+                  {ele.icon}
+                  <span>{ele.name}</span>
+                </NavLink>
               )
             }
           </nav>
@@ -67,19 +66,15 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
       </div>
 
       <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
-      
-      
+
+
         <img
-          src={
-            user.image.includes("http")
-              ? user.image
-              : `${BACK_URL}/public/${user.image}`
-          }
+          src={!user.image ? '../public/profile.jpeg' : `${BACK_URL}/public/${user.image}`}
           className="w-10 h-10 rounded-full object-cover border border-white"
         />
-          <div className="overflow-hidden text-gray-700">
-              <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
-              <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
+        <div className="overflow-hidden text-gray-700">
+          <h4 className="text-sm font-bold capitalize tracking-widest">{user.username} </h4>
+          <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
         </div>
       </div>
     </div>
