@@ -94,7 +94,6 @@ export default function Imageupload() {
 							<span className="text-orange-400">
 								Click to replace
 							</span>{" "}
-							or drag and drop
 						</p>
 
 						<p className="mt-2 text-[11px] text-gray-400">
