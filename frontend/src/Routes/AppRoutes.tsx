@@ -30,8 +30,8 @@ import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
-import ChatProvider from '../context/ChatProvider.tsx';
 import { getAuthProfile } from '../network/lib/auth.ts';
+import ChatProvider from '../context/ChatProvider.tsx';
 
 
 
