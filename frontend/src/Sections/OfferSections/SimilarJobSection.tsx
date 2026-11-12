@@ -5,10 +5,11 @@ import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 
 export interface similarJobsProps {
     similarJobs?: any[],
-    effectDisplay?: boolean
+    effectDisplay?: boolean,
+    className?: any
 }
 
-export default function SimilarJobsSection({similarJobs, effectDisplay = false}:similarJobsProps) {
+export default function SimilarJobsSection({similarJobs, effectDisplay = false, className}:similarJobsProps) {
 
   return (
     <section className="relative overflow-hidden w-full py-16 max-md:p-4">
@@ -21,7 +22,7 @@ export default function SimilarJobsSection({similarJobs, effectDisplay = false}:
           :<></>
 
         }
-        <div className="md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto space-y-8">
+        <div className={`${className} mx-auto space-y-8`}>
           <div className="flex items-center justify-between">
               <h2 className="max-md:text-md md:text-2xl font-extrabold text-slate-900 tracking-widest">
                   Similar <span className="text-global">Jobs</span>
