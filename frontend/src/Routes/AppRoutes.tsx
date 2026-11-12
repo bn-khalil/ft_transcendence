@@ -31,6 +31,7 @@ import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
 import { getAuthProfile } from '../network/lib/auth.ts';
+import ChatProvider from '../context/ChatProvider.tsx';
 
 
 
