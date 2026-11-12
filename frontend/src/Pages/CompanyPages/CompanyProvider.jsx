@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { getCompanyProfile } from '../../network/lib/company';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
@@ -21,6 +21,7 @@ export function CompanyProvider() {
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const navigate = useNavigate();
 
   async function fetchCompany() {
     try {
@@ -46,14 +47,8 @@ export function CompanyProvider() {
   useEffect(loadCompany, []);
 
   if (loading) return <div className="p-6">Loading your company profile...</div>;
-  if (error || !company) {
-    return (
-      <div role="alert" className="p-6">
-        Could not load your company profile.
-        <button onClick={reloadPage}>Try again</button>
-      </div>
-    );
-  }
+  if (error || !company)
+    navigate("/accounts/login")
 
   return (
     <CompanyContext.Provider value={{ company, setCompany }}>
