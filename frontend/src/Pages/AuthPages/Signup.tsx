@@ -193,13 +193,9 @@ export default function Signup() {
 						<p className="text-sm text-gray-500 leading-5">
 							By clicking 'Continue', you acknowledge that you have read
 							and accept the{" "}
-							<span className="text-orange-400 cursor-pointer">
-								Terms of Service
-							</span>{" "}
+							<a href="/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-orange-400 cursor-pointer">Terms of Service</a>{" "}
 							and{" "}
-							<span className="text-orange-400 cursor-pointer">
-								Privacy Policy
-							</span>
+							<a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-orange-400 cursor-pointer">Privacy Policy</a>
 							.
 						</p>
 					</div>
