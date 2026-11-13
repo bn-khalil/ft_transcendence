@@ -81,6 +81,9 @@ export function getFriendShip(targetId)
 {
     return axiosClient.get(`/friends/friendship`, {params: {targetId}});
 }
+export function getFollowers(){
+    return axiosClient.get(`/friends/followers`);
+}
 export function sendReq(targetId)
 {
     return axiosClient.post(`/friends/request`, {targetId});
