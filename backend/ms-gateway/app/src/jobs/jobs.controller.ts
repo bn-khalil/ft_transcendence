@@ -40,7 +40,7 @@ export class JobController {
 
 
     @Post("offers")
-    @Roles(Role.COMPANY)
+    @Roles(Role.COMPANY, Role.ADMIN)
     @UseGuards(AuthNestGuard, RolesGuard)
     async createOffer(@Body() body) {
         const response = await firstValueFrom(
@@ -51,7 +51,7 @@ export class JobController {
 
 
     @Delete("offers/:id")
-    @Roles(Role.COMPANY)
+    @Roles(Role.COMPANY, Role.ADMIN)
     @UseGuards(AuthNestGuard, RolesGuard)
     async deleteOffer(@Param("id") id: string) {
         const response = await firstValueFrom(
