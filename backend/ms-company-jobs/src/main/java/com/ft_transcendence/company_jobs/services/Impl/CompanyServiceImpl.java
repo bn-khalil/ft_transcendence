@@ -4,15 +4,18 @@ import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
+import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
+import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
+import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
+import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
 import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -31,13 +34,15 @@ import java.util.UUID;
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
+    private final OfferRepository offerRepository;
     private final MinioClient minioClient;
 
     @Value("${minio.bucket-name}") 
     private String bucketName;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository, MinioClient minioClient) {
+    public CompanyServiceImpl(CompanyRepository companyRepository, OfferRepository offerRepository, MinioClient minioClient) {
         this.companyRepository = companyRepository;
+        this.offerRepository = offerRepository;
         this.minioClient = minioClient;
     }
 
@@ -168,5 +173,57 @@ public class CompanyServiceImpl implements CompanyService {
         } catch (Exception e) {
             throw new CompanyStorageException(e);
         }
+    }
+
+    @Override
+    @Transactional
+    public void deleteImage(UUID companyId, String filename) {
+        String objectKey = "company-images/" + companyId + "/" + filename;
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder()
+                    .bucket(bucketName).object(objectKey).build());
+        } catch (Exception e) {
+            throw new CompanyStorageException(e);
+        }
+
+        Company company = companyRepository.findById(companyId).orElse(null);
+        if (company != null) {
+            boolean modified = false;
+            if (company.getPhotoUrls() != null) {
+                List<String> updatedPhotos = new ArrayList<>();
+                for (String url : company.getPhotoUrls()) {
+                    if (url != null && url.contains(filename)) {
+                        updatedPhotos.add("");
+                        modified = true;
+                    } else {
+                        updatedPhotos.add(url);
+                    }
+                }
+                if (modified) {
+                    company.setPhotoUrls(updatedPhotos);
+                }
+            }
+            if (company.getLogoUrl() != null && company.getLogoUrl().contains(filename)) {
+                company.setLogoUrl("");
+                modified = true;
+            }
+            if (modified) {
+                companyRepository.save(company);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void deleteCompany(UUID id) {
+        Company company = companyRepository.findById(id).orElse(null);
+        if (company == null) {
+            return;
+        }
+        List<Offer> offers = offerRepository.findAllByCompanyId(id);
+        if (offers != null && !offers.isEmpty()) {
+            offerRepository.deleteAll(offers);
+        }
+        companyRepository.delete(company);
     }
 }
