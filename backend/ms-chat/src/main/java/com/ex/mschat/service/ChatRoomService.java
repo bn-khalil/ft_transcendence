@@ -65,6 +65,10 @@ public class ChatRoomService {
         }
         return new ParticipantPair(userB, userA);
     }
+    public boolean isOnline(String userId){
+        SimpUser user = userRegistry.getUser(userId);
+        return (user != null && user.hasSessions());
+    }
     private record ParticipantPair(String first, String second) {}
     public record ConversationSummary(String userId, boolean online){}
 }
