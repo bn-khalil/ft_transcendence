@@ -21,6 +21,10 @@ export async function getCompanyById(companyId: string) {
 	return await axiosClient.get(`${url}/${companyId}`);
 }
 
+export async function getCompanyByOwnerAuthId(authId: string) {
+	return await axiosClient.get(`${url}/byOwner/${authId}`);
+}
+
 export async function updateCompanyProfile(company: { id: string; [field: string]: unknown }) {
 	return await axiosClient.put(`${url}/${company.id}`, company);
 }
