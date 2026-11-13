@@ -19,4 +19,9 @@ public class ChatRoomController {
     public ResponseEntity<List<ChatRoomService.ConversationSummary>> findConversation(@PathVariable String userId){
         return ResponseEntity.ok(roomService.findConversationUserIds(userId));
     }
+
+    @GetMapping("/presence/{userId}")
+    public ResponseEntity<Boolean> presnce(@PathVariable String userId){
+        return ResponseEntity.ok(roomService.isOnline(userId));
+    }
 }
