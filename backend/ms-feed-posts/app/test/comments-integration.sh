@@ -20,7 +20,7 @@ echo "=== Creating a test post ==="
 POST_RES=$(docker exec feed-posts-service curl -s -X POST "$FEED/posts" \
   -H "Content-Type: application/json" \
   -H "X-User-Id: $USER1" -H "X-User-Role: USER" \
-  -d '{"title":"Comment Test Post","content":"Testing comments"}')
+  -d '{"content":"Testing comments"}')
 POST_ID=$(echo "$POST_RES" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 echo "Post ID: $POST_ID"
 
@@ -179,7 +179,7 @@ echo "=== 17. Cascade delete — post deletion removes comments ==="
 # Create a temp post with a comment
 TEMP_POST=$(docker exec feed-posts-service curl -s -X POST "$FEED/posts" \
   -H "Content-Type: application/json" -H "X-User-Id: $USER1" -H "X-User-Role: USER" \
-  -d '{"title":"Temp","content":"Will be deleted"}')
+  -d '{"content":"Will be deleted"}')
 TEMP_ID=$(echo "$TEMP_POST" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 docker exec feed-posts-service curl -s -X POST "$FEED/posts/$TEMP_ID/comments" \
   -H "Content-Type: application/json" -H "X-User-Id: $USER1" \

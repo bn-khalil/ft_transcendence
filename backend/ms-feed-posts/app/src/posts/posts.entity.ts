@@ -16,14 +16,11 @@ export class PostEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'uuid', nullable: true })
-  authorId: string | null;
+  @Column({ type: 'uuid' })
+  authorId: string;
 
   @Column({ type: 'varchar', length: 16, nullable: true })
   authorRole: string | null;
-
-  @Column({ type: 'varchar', length: 100 })
-  title: string;
 
   @Column({ type: 'varchar', length: 2000 })
   content: string;

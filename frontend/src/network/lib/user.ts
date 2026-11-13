@@ -11,6 +11,10 @@ export async function getUserProfileWithID(data) {
     return await axiosClient.get(`${url}/getUser/${data.id}`);
 }
 
+export async function getUserByAuthId(authId: string) {
+    return await axiosClient.get(`${url}/byAuth/${authId}`);
+}
+
 export async function uploadUserPhoto(data) {
     return await axiosClient.post(`${url}/upload`, data);
 }

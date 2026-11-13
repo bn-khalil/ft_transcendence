@@ -12,6 +12,7 @@ import {
   PayloadTooLargeException,
   Post,
   Req,
+  Res,
   UseGuards,
   ValidationPipe,
   HttpCode,
@@ -93,15 +94,12 @@ export class PostsController {
     @Req() req,
   ) {
     const extraFields = Object.keys(req.body).filter(
-      key => key !== 'title' && key !== 'content',
+      key => key !== 'content',
     );
     if (extraFields.length) {
       throw new BadRequestException(
         extraFields.map(key => `property ${key} should not exist`),
       );
-    }
-    if (body.title === undefined && body.content === undefined) {
-      throw new BadRequestException('Provide title or content');
     }
     return this.forward(
       this.httpService.patch(`${FEED_URL}/${id}`, body, {
@@ -171,6 +169,37 @@ export class PostsController {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
+  }
+
+  @Get(':id/attachments')
+  listAttachments(@Param('id', ParseUUIDPipe) id: string) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}/attachments`),
+    );
+  }
+
+  @Get(':id/attachments/:attachmentId/download')
+  async downloadAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
+    @Res() res: any,
+  ) {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${FEED_URL}/${id}/attachments/${attachmentId}/download`,
+          { responseType: 'stream' },
+        ),
+      );
+      res.set(response.headers);
+      response.data.pipe(res);
+    } catch (error) {
+      if (isAxiosError(error) && error.response) {
+        res.status(error.response.status).json(error.response.data);
+      } else {
+        res.status(502).json({ message: 'Feed service unavailable' });
+      }
+    }
   }
 
   @Post(':id/attachments')
