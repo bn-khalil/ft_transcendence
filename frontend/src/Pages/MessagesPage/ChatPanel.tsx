@@ -108,6 +108,12 @@ export default function ChatPanel({
                 <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-gray-800">{activeConversation.name}</div>
                     <div className="text-xs text-gray-500">{activeConversation.title}</div>
+                    {/* <div className="text-xs text-gray-500">{activeConversation.online ? "online" : "offline"}</div> */}
+                    <div className={`text-xs ${
+                        activeConversation.online ? "text-green-600" : "text-gray-400"
+                    }`}>
+                        {activeConversation.online ? "Online" : "Offline"}
+                    </div>
                 </div>
                 <div className="ml-auto relative">
                     <button
