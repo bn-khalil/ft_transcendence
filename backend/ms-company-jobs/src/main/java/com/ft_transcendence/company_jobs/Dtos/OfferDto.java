@@ -23,7 +23,7 @@ public record OfferDto(
         String offerTitle,
 
         @NotBlank(message = "Offer description cannot be empty or blank")
-        @Size(max = 4000, message = "Maximum length for description is 4000 characters")
+        @Size(max = 500, message = "Maximum length for description is 500 characters")
         String offerBio,
 
         @NotNull(message = "Empty offer job type")
