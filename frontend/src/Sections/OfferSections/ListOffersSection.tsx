@@ -23,7 +23,7 @@ export const formatLabel = (str: string) => {
 
 function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const [offers, setOffers] = useState<OfferDto[] | undefined>();
+    const [offers, setOffers] = useState<OfferDto[]>([]);
     const [page, setPage] = useState<Page>();
 	  const [categories, setCategories] = useState<String[]>([]);
     const [jobtypes, setJobTypes] = useState<String[]>([]);
@@ -35,44 +35,34 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
           setOffers(response.data.content);
           setPage(response.data);
         }
-      } catch (error: any){
-        setOffers(undefined);
-      }
+      } catch (error: any){}
     } 
 
     useEffect(()=>{
       fetchOfferPage(search);
     },[search])
 
-	const handleCategoryChange = (category: string) => {
-		setCategories((prev) => {
-			let updated = categories;
-			if (prev.includes(category))
-				updated = prev.filter((item) => item !== category) 
-			else
-				updated = [...prev, category]
+    const handleCategoryChange = (category: string) => {
+        const updated = categories.includes(category)
+            ? categories.filter((item) => item !== category)
+            : [...categories, category];
 
-			onSearch({ categories: updated, page: 0 });
+        setCategories(updated);
+        onSearch({ categories: updated, page: 0 });
+    };
 
-			return updated;
-		});
-	};
+    const handleJobTypesChange = (jobType: string) => {
+        const updated = jobtypes.includes(jobType)
+            ? jobtypes.filter((item) => item !== jobType)
+            : [...jobtypes, jobType];
 
-	const handleJobTypesChange = (jobType: string) => {
-		setJobTypes((prev)=> {
-			let updated = jobtypes;
-			if (prev.includes(jobType))
-				updated = prev.filter((item) => item !== jobType);
-			else
-				updated = [...prev, jobType];
-			onSearch({ jobTypes: updated, page: 0});
-			return updated;
-		})
-	}
+        setJobTypes(updated);
+        onSearch({ jobTypes: updated, page: 0 });
+    };
 
   return (
-      <section className="w-full grid grid-cols-15 relative   py-5 h-320">
-          <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-3 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
+      <section className="w-full grid grid-cols-15 relative  py-5 h-320">
+        <div className={`${!isOpen ? "max-md:hidden": "max-md:flex"} col-span-3 w-full space-y-9 max-md:absolute max-md:bg-white max-md:shadow-xl max-md:p-3 max-md:w-full max-md:right-0 max-md:top-12 max-md:z-50 flex-col`}>
           <div className="md:hidden flex items-center justify-between pb-2 border-b border-gray-100">
             <span className="font-bold text-gray-900 text-sm">Filters</span>
             <button 
@@ -82,65 +72,66 @@ function ListOffersSection({search, onSearch, onOpen, setOffer}: ListOfferProps)
               <X className="w-4 h-4" />
             </button>
           </div>
-            <FilterSection title="Type of Employment">
-              {
-                jobTypes.map((jobtype)=>(
-                  <Checkbox key={jobtype} checked={categories.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
-                ))
-              }
-            </FilterSection>
-            <FilterSection title="Categories">
-              {
-                listCategories.map((category)=>(
-                  <Checkbox key={category} checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
-                ))
-              }
-            </FilterSection>
-          </div>
-          <main className="w-full col-span-12 pl-7 max-md:px-4 max-md:col-span-15">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>
-                  <span className="text-xs md:text-sm">Showing {page?.totalItems } results</span>
-                </div>
-                  <ListFilter className="md:hidden w-5 h-5 text-black cursor-pointer" onClick={() => setIsOpen(!isOpen)}/>
+          <FilterSection title="Type of Employment">
+            {
+              jobTypes.map((jobtype)=>(
+                <Checkbox key={jobtype} checked={jobtypes.includes(jobtype)} onChange={handleJobTypesChange} word={jobtype} >{formatLabel(jobtype)}</Checkbox>
+              ))
+            }
+          </FilterSection>
+          <FilterSection title="Categories">
+            {
+              listCategories.map((category)=>(
+                <Checkbox key={category} checked={categories.includes(category)} onChange={handleCategoryChange} word={category}>{formatLabel(category)}</Checkbox>
+              ))
+            }
+          </FilterSection>
+        </div>
+        <main className="w-full col-span-12 pl-7 max-md:px-4 max-md:col-span-15 overflow-y-scroll">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-black text-lg md:text-2xl font-extrabold">All JObs</h1>
+                <span className="text-xs md:text-sm">Showing {page?.totalItems } results</span>
               </div>
-              <div className="w-full mt-5 space-y-4">
-				      {
-                offers ? (
-                  offers.length > 0 ? (
-                    offers.map(offer => (
-                        <OfferCard onClick={()=>{
-                          onOpen();
-                          setOffer(offer)
-                        }} key={offer.id} offer={offer}/>
-                    ))
-                  ) : (
-                        <div className="w-full py-12 border border-dashed border-gray-200 rounded-xl text-center flex flex-col items-center justify-center">
-                          <div className="relative inline-flex items-center justify-center w-14 h-14 bg-orange-50 text-[#f97316] rounded-full mb-3">
-                            <HiMagnifyingGlass className="w-7 h-7" />
-                            <HiExclamationTriangle className="w-4 h-4 absolute -bottom-1 -right-1 text-[#f97316] bg-white rounded-full" />
-                          </div>
-                          <h3 className="text-base font-bold text-gray-900">No Job Offers Found</h3>
-                          <p className="text-xs text-gray-500 mt-1 max-w-sm">
-                            We couldn't find any jobs matching your query. Try searching with different keywords or clearing active filters.
-                          </p>
-                        </div>)
-                              ):(
-                                  <div className="w-full space-y-4">
-                                    <OfferCardLoading/>
-                                    <OfferCardLoading/>
-                                    <OfferCardLoading/>
-                                    <OfferCardLoading/>
-                                    <OfferCardLoading/>
-                                  </div>
-                              )
-              }
-              </div>
-              <div className="flex justify-center pt-8 max-md:text-[8px]">
-				        {page && offers && offers.length > 0 && <PaginationComponent page={page} onSearch={onSearch}/>}
-              </div>
-          </main>
+                <ListFilter className="md:hidden w-5 h-5 text-black cursor-pointer" onClick={() => setIsOpen(!isOpen)}/>
+            </div>
+            <div className="w-full mt-5 space-y-4 ">
+            {
+              offers ? (
+                offers.length > 0 ? (
+                  offers.map(offer => (
+                      <OfferCard onClick={()=>{
+                        onOpen();
+                        setOffer(offer)
+                      }} key={offer.id} offer={offer}/>
+                  ))
+                ) : (
+                      <div className="w-full py-12 border border-dashed border-gray-200 rounded-xl text-center flex flex-col items-center justify-center">
+                        <div className="relative inline-flex items-center justify-center w-14 h-14 bg-orange-50 text-[#f97316] rounded-full mb-3">
+                          <HiMagnifyingGlass className="w-7 h-7" />
+                          <HiExclamationTriangle className="w-4 h-4 absolute -bottom-1 -right-1 text-[#f97316] bg-white rounded-full" />
+                        </div>
+                        <h3 className="text-base font-bold text-gray-900">No Job Offers Found</h3>
+                        <p className="text-xs text-gray-500 mt-1 max-w-sm">
+                          We couldn't find any jobs matching your query. Try searching with different keywords or clearing active filters.
+                        </p>
+                      </div>
+                      )
+                ):(
+                    <div className="w-full space-y-4">
+                      {
+                        [Array(5)].map((_, idx)=>(
+                          <OfferCardLoading key={idx}/>
+                        ))
+                      }
+                    </div>
+                )
+            }
+            </div>
+            <div className="flex justify-center pt-8 max-md:text-[8px]">
+              {page && offers && offers.length > 0 && <PaginationComponent page={page} onSearch={onSearch}/>}
+            </div>
+        </main>
       </section>
     )
 }

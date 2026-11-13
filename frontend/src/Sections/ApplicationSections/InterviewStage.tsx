@@ -5,14 +5,14 @@ import Button from "../../Components/Common/Button";
 import type { InterviewDto } from "../../Services/Types";
 
 export interface InterviewStageProps{
-  onClick: any,
-  setIntervivewDate: any, 
-  setLocation:any,
-  location?: string,
+  onClick?: any,
+  setIntervivewDate?: any, 
+  setLocation?:any,
+  location: string,
   interviewDate?: Date,
   note?: string,
   setNote?: any,
-  interview: InterviewDto | undefined
+  interview: InterviewDto | undefined 
 }
 
 export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview}: InterviewStageProps) {
@@ -92,7 +92,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
           <input
             type="text"
             placeholder="e.g. Enter address for interview location"
-            value={location}
+            value={location ?? ""}
             onChange={(e) => setLocation(e.target.value)}
             className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
           />
@@ -103,7 +103,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
           <input
             type="text"
             placeholder="Add notes if needed"
-            value={note}
+            value={note ?? ""}
             onChange={(e) => setNote(e.target.value)}
             className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
           />
