@@ -29,6 +29,7 @@ import CompanySettings from '../Pages/CompanyPages/CompanySettings.jsx';
 import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
+import FeedPage from '../Pages/FeedPage/FeedPage';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
 import { getAuthProfile } from '../network/lib/auth.ts';
 import ChatProvider from '../context/ChatProvider.tsx';
@@ -173,6 +174,7 @@ function AppRoutes() {
                                 <Route path='/@me/profile' element={<UserProfilePage />} />
                                 <Route path="/users/:id/profile" element={<UserProfilePage />} />
                                 <Route path='/dashboard' />
+                                <Route path='/home' element={<FeedPage />} />
                                 <Route path='/settings' element={<ProfileSettings />} />
                                 <Route path='/help-center' element={<HelpCenter />} />
                                 <Route path='/job/:id' element={<OfferPage />} />
@@ -191,6 +193,7 @@ function AppRoutes() {
                                 <Route path='/applications' element={<CompanyApplicationPage />} />
                                 <Route path='/company/offers' element={<ListCompanyPage />} />
                                 <Route path='/company/dashboard' element={<CompanyDashboard />} />
+                                <Route path='/company/home' element={<FeedPage />} />
                                 <Route path='/company/chats' />
                                 <Route path='/company/settings' element={<CompanySettings />} />
                                 <Route path='/company/help-center' element={<HelpCenter />} />

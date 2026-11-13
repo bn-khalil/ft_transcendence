@@ -64,7 +64,7 @@ export class CommentsService {
 
   async updateComment(commentId: string, accountId: string, content: string): Promise<CommentResponse> {
     const comment = await this.findCommentOrFail(commentId);
-    if (comment.accountId !== accountId)
+    if (!comment.accountId || !accountId || comment.accountId !== accountId)
       throw new ForbiddenException('You cannot edit this comment');
 
     comment.content = content;
@@ -72,9 +72,18 @@ export class CommentsService {
     return toCommentResponse(updatedComment);
   }
 
-  async deleteComment(commentId: string, accountId: string): Promise<void> {
+  async deleteComment(commentId: string, accountId: string, postId?: string): Promise<void> {
     const comment = await this.findCommentOrFail(commentId);
-    if (comment.accountId !== accountId)
+
+    const isCommentOwner = !!comment.accountId && !!accountId && comment.accountId === accountId;
+
+    let isPostOwner = false;
+    if (!isCommentOwner && postId) {
+      const post = await this.postRepository.findOneBy({ id: postId });
+      isPostOwner = !!post && !!post.authorId && !!accountId && post.authorId === accountId;
+    }
+
+    if (!isCommentOwner && !isPostOwner)
       throw new ForbiddenException('You cannot delete this comment');
 
     await this.commentRepository.remove(comment);
