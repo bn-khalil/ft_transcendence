@@ -44,7 +44,7 @@ export default function Signin() {
 								})
 								.catch(() => {
 								})
-							: getCompanyProfile()
+							: getCompanyProfile(response.data.id)
 								.then((response) => {
 									setUserValue('isComplete', response.data.isComplete)
 									setUserValue('id', response.data.id)
