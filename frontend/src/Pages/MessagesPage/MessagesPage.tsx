@@ -9,7 +9,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 import useUserStore from "../AuthPages/userStore.ts";
 import { useChat } from "../../context/ChatProvider.tsx";
+import z from "zod";
 
+const messageShema = z.string().max(4000, "Message cannot exceed 4000 characters");
 export default function MessagesPage() {
     const profileId = useUserStore((state) => state.user.id);
     const {client, socketConnected, unreadState, setUnredState} = useChat();
@@ -382,17 +384,22 @@ export default function MessagesPage() {
         setFilePreview(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
     }
-
+    
     async function handleSend() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
-
+        
         if (!client || !client.connected) {
             setError("Chat service is currently disconnected.");
             return;
-
+            
         }
-
+        
+        const result = messageShema.safeParse(content);
+        if(!result.success){
+            setError(result.error.issues[0].message);
+            return;
+        }
         let uploadedFileUrl = null;
         let uploadedFileType = null;
         const receiverId = activeConversation.userId;
@@ -416,7 +423,7 @@ export default function MessagesPage() {
             }
             setIsUploading(false);
         }
-
+        
         const payload = {
             reciverId: String(receiverId),
             content,
