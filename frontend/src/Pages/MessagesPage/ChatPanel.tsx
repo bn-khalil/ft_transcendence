@@ -120,8 +120,8 @@ export default function ChatPanel({
         return (
             <div className="flex min-w-0 flex-1 items-center justify-center px-3 py-6 text-center text-gray-400">
                 <p className="min-w-0 max-w-full text-sm [overflow-wrap:anywhere]">
-                Select a conversation to start messaging.
-             </p>
+                    Select a conversation to start messaging.
+                </p>
             </div>
         );
     }
