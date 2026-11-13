@@ -1,25 +1,9 @@
-import type { CompanyData, Offer } from "../../Services/Types";
-import { DEFAULT_LOGO, defaultWorkplacePhoto } from "../../Pages/CompanyPages/SharedCompanyForm";
+import type { CompanySectionProp } from "../../Services/Types";
+import { DEFAULT_LOGO } from "../../Pages/CompanyPages/SharedCompanyForm";
 import { Link } from "react-router";
 
-export interface CompanyDto {
-  id:string;
-  name: string;
-  description?: string;
-  logoUrl?: string;
-  bio?: string;
-  url?: string;
-  socialLinks: string[];
-  photoUrls: string[];
-  industry?: string;
-}
 
-export interface CompanySection {
-  offer?: Offer,
-  company?: CompanyData
-}
-
-const  CompanySection = ({company}: CompanySection) => {
+const  CompanySection = ({company}: CompanySectionProp) => {
   return (
     <div className="bg-black">
       <section className="md:w-[75%]  xl:w-[90%] 2xl:w-[55%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 ">
