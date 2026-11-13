@@ -16,7 +16,7 @@ public class ChatRoomController {
     private final ChatRoomService roomService;
 
     @GetMapping("/conversations/{userId}")
-    public ResponseEntity<List<String>> findConversation(@PathVariable String userId){
+    public ResponseEntity<List<ChatRoomService.ConversationSummary>> findConversation(@PathVariable String userId){
         return ResponseEntity.ok(roomService.findConversationUserIds(userId));
     }
 }
