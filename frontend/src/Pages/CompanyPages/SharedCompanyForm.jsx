@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { uploadCompanyImage } from '../../network/lib/company';
+import { uploadCompanyImage, deleteCompanyImage } from '../../network/lib/company';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
 
 // Shared form rules and default values.
@@ -227,6 +227,8 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
     const file = event.target.files?.[0];
 
     if (file) {
+      const preview = URL.createObjectURL(file);
+      saveLogoUrl(preview);
       void uploadImage(file, 'logo', saveLogoUrl);
     }
   }
@@ -247,11 +249,26 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
       const file = event.target.files?.[0];
 
       if (file) {
+        const preview = URL.createObjectURL(file);
+        savePhotoUrl(preview);
         void uploadImage(file, uploadErrorKey, savePhotoUrl);
       }
     }
 
-    function removePhoto() {
+    async function removePhoto(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const currentUrl = photoUrls[index];
+      if (!currentUrl) return;
+
+      const filename = currentUrl.split('/').pop();
+      try {
+        if (companyId && filename) {
+          await deleteCompanyImage(companyId, filename);
+        }
+      } catch (err) {
+        console.error('Failed to delete image from storage:', err);
+      }
       changePhoto(index, '');
     }
 
@@ -277,7 +294,12 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
           />
         </label>
         {photoUrls[index] && (
-          <button type="button" disabled={uploading || isSubmitting} onClick={removePhoto} className="mt-2 text-sm text-red-600">
+          <button
+            type="button"
+            disabled={uploading || isSubmitting}
+            onClick={removePhoto}
+            className="mt-2 text-sm text-red-600 hover:text-red-800 font-medium cursor-pointer"
+          >
             Remove photo
           </button>
         )}
