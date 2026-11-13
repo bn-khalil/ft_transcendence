@@ -32,6 +32,7 @@ import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDet
 import useUserStore from '../Pages/AuthPages/userStore.ts';
 import { getAuthProfile } from '../network/lib/auth.ts';
 import ChatProvider from '../context/ChatProvider.tsx';
+import FriendsList from '../Sections/ApplicationSections/FriendsList.tsx';
 
 
 
@@ -178,6 +179,7 @@ function AppRoutes() {
                                 <Route path='/job/:id' element={<OfferPage />} />
                                 <Route path="/LoginSettings" element={<LoginSettings />} />
                                 <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
+                                <Route path="/@me/mynetwork/followers" element={<FriendsList />} />
                             </Route>
                         </Route>
                     </Route>

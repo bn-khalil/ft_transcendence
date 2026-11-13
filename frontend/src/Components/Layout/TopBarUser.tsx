@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, Menu, UserCheck, UserPlus2Icon } from "lucide-react";
+import { Bell, Menu, UserCheck, UserGroup, UserPlus2Icon} from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { titles } from "../../constants/NavItems";
 import { useChat } from "../../context/ChatProvider";
@@ -142,47 +142,52 @@ function TopBarUser({ onToggle }: { onToggle: any }) {
         </h1>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="relative"
-            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-            aria-expanded={open}
-          >
-            <Bell className="w-6 h-6 cursor-pointer" />
-            {unreadCount > 0 && (
-              <span className="absolute rounded-full -top-1 -right-px w-2 h-2 bg-global "></span>
-            )}
-          </button>
+		<div className="flex gap-10">
 
-          {open && <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />}
+	  		<UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/@me/mynetwork/followers")}/>
+						<div className="flex items-center gap-4">
+				<div className="relative">
+				<button
+					type="button"
+					onClick={() => setOpen((o) => !o)}
+					className="relative"
+					aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+					aria-expanded={open}
+				>
+					<Bell className="w-6 h-6 cursor-pointer hover:text-black" />
+					{unreadCount > 0 && (
+					<span className="absolute rounded-full -top-1 -right-px w-2 h-2 bg-global "></span>
+					)}
+					
+				</button>
 
-          {open && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-lg bg-white border border-slate-200 shadow-xl z-50">
-              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                <h2 className="text-sm font-black text-slate-900">Notifications</h2>
-                {unreadCount > 0 && (
-                  <span className="text-xs text-slate-500">{unreadCount} unread</span>
-                )}
-              </div>
+				{open && <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />}
 
-              {items.length === 0 ? (
-                <p className="px-4 py-8 text-sm text-gray-400 font-medium text-center">
-                  No notifications yet
-                </p>
-              ) : (
-                <ul className="max-h-96 rounded-b-2xl overflow-y-auto">
-                  {items.map((n) => (
-                    <NotificationRow key={n.id} notification={n} onOpen={handleOpen} />
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+				{open && (
+					<div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-lg bg-white border border-slate-200 shadow-xl z-50">
+					<div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+						<h2 className="text-sm font-black text-slate-900">Notifications</h2>
+						{unreadCount > 0 && (
+						<span className="text-xs text-slate-500">{unreadCount} unread</span>
+						)}
+					</div>
+
+					{items.length === 0 ? (
+						<p className="px-4 py-8 text-sm text-gray-400 font-medium text-center">
+						No notifications yet
+						</p>
+					) : (
+						<ul className="max-h-96 rounded-b-2xl overflow-y-auto">
+						{items.map((n) => (
+							<NotificationRow key={n.id} notification={n} onOpen={handleOpen} />
+						))}
+						</ul>
+					)}
+					</div>
+				)}
+				</div>
+			</div>
+		</div>
     </header>
   );
 }
