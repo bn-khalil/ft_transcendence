@@ -15,5 +15,4 @@ export default new DataSource({
   password: process.env.POSTGRES_PASSWORD,
   database: 'feed_posts',
   entities: [PostEntity, AttachmentsEntity, LikeEntity, CommentEntity],
-  migrations: ['dist/migrations/*.js'],
 });

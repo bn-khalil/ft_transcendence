@@ -49,10 +49,11 @@ export class CommentsController {
 
   @Delete('posts/:postId/comments/:commentId')
   async deleteComment(
+    @Param('postId', ParseUUIDPipe) postId: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Headers('x-user-id') userId: string,
   ): Promise<void> {
     if (!userId || !isUUID(userId)) throw new UnauthorizedException();
-    return this.commentsService.deleteComment(commentId, userId);
+    return this.commentsService.deleteComment(commentId, userId, postId);
   }
 }

@@ -1,13 +1,11 @@
 import { CommentResponse } from '../comments/comments.response';
+import { AttachmentResponse } from '../attachments/attachments.service';
 import { PostEntity } from './posts.entity';
 
-// Explicit response shape returned by the API. Keeps internal entity details
-// (relations, lazy fields) out of the HTTP contract.
 export interface PostResponse {
   id: string;
-  authorId: string | null;
+  authorId: string;
   authorRole: string | null;
-  title: string;
   content: string;
   createdAt: Date;
   updatedAt: Date;
@@ -15,6 +13,7 @@ export interface PostResponse {
   likedByMe: boolean;
   commentCount: number;
   recentComments: CommentResponse[];
+  attachments: AttachmentResponse[];
 }
 
 export function toPostResponse(
@@ -23,12 +22,12 @@ export function toPostResponse(
   likedByMe = false,
   commentCount = 0,
   recentComments: CommentResponse[] = [],
+  attachments: AttachmentResponse[] = [],
 ): PostResponse {
   return {
     id: post.id,
     authorId: post.authorId,
     authorRole: post.authorRole,
-    title: post.title,
     content: post.content,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
@@ -36,6 +35,7 @@ export function toPostResponse(
     likedByMe,
     commentCount,
     recentComments,
+    attachments,
   };
 }
 
