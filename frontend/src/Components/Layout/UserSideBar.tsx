@@ -4,9 +4,11 @@ import { Link, NavLink } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useUserStore from '../../Pages/AuthPages/userStore';
 import { BACK_URL } from '../../Pages/AuthPages/global';
+import { useChat } from '../../context/ChatProvider';
 
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
   const user = useUserStore((state) => state.user)
+  const { hasUnreadMessages } = useChat() as any;
 
   return (
     <div
@@ -37,6 +39,14 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
                 >
                   {ele.icon}
                   <span>{ele.name}</span>
+                  {ele.url === "/@me/chats" && hasUnreadMessages && (
+                    <span
+                        role="img"
+                        aria-label="Unread messages"
+                        title="Unread messages"
+                        className="ml-auto h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500"
+                    />
+                  )}
                 </NavLink>
               )
             }
