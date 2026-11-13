@@ -32,7 +32,7 @@ export default function Gettoken() {
 						})
 						.catch(() => {
 						})
-					: getCompanyProfile()
+					: getCompanyProfile(response.data.id)
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
