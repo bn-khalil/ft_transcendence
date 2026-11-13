@@ -6,20 +6,10 @@ import defaultCompanyImage from '../../assets/default-workplace.svg';
 
 export default function CompaniesPage() {
 
-  /*
-  we pass empty array to usestate because we want to store 
-  array of companies records and the default is empty
-  */
   const [companies, setCompanies] = useState([]);
 
 
 
-  /*
-  we need this component to store the page data 
-  because we need to know how many pages are there 
-  and what is the current page and what is the total number of 
-  companies and also to show the pagination component
-  */
   const [page, setPage] = useState(null);
 
 
@@ -31,14 +21,6 @@ export default function CompaniesPage() {
   const [activeName, setActiveName] = useState('');
 
 
-  /*
-  
-  we add number 0 to the pageNumber 
-  parameter because we want to fetch the first page of 
-  companies when the component is mounted and we can change it later 
-  when we click on the pagination component
-  
-  */
  
   async function fetchCompanies(pageNumber = 0, name = '') {
     setLoading(true);
@@ -51,9 +33,6 @@ export default function CompaniesPage() {
         name,
       });
 
-      /*
-          store the companies data in the state and also store the page data in the state to show the pagination component
-      */
       setCompanies(response.data.content);
       setPage(response.data);
 
