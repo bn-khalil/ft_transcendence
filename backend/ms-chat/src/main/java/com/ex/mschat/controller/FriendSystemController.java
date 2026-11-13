@@ -31,6 +31,18 @@ public class FriendSystemController {
         return ResponseEntity.ok("sent to company");
     }
 
+    @DeleteMapping("/follow_company")
+    public ResponseEntity<Void> unfollowCompany(@Valid @RequestBody FriendActionDto dto) {
+        friendSystemService.unfollowCompany(dto.getSourceId(), dto.getTargetId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/follow_company")
+    public ResponseEntity<Boolean> isFollowingCompany(
+            @RequestParam String sourceId, @RequestParam String targetId) {
+        return ResponseEntity.ok(friendSystemService.isFollowingCompany(sourceId, targetId));
+    }
+
     @PutMapping("/accept")
     public ResponseEntity<String> acceptFriendRequest(@Valid @RequestBody FriendActionDto dto){
         friendSystemService.acceptFriendRequest(dto.getSourceId(), dto.getTargetId());
