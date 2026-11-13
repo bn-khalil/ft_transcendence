@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { updateCompanyProfile } from '../../network/lib/company';
+import { updateCompanyProfile, deleteCompany } from '../../network/lib/company';
 import { useCompany } from './CompanyProvider';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
@@ -34,6 +34,21 @@ function CompanySettings() {
       setActiveTab('Social Links');
     } else {
       setActiveTab('Overview');
+    }
+  }
+
+  async function handleDeleteCompany() {
+    if (!window.confirm('Are you sure you want to delete this company? All job offers and company data will be permanently deleted.')) {
+      return;
+    }
+    try {
+      await deleteCompany(company.id);
+      localStorage.removeItem('token');
+      useUserStore.persist.clearStorage();
+      useCompanyStore.persist.clearStorage();
+      window.location.replace('/accounts/login');
+    } catch {
+      setSaveError('Could not delete company. Please try again.');
     }
   }
 
@@ -114,13 +129,24 @@ function CompanySettings() {
 
         {renderActiveForm()}
 
-        <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between">
-          <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60">
+        <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between sm:items-center">
+          <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60 cursor-pointer font-medium">
             {getSaveButtonText()}
           </button>
-          <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
-            Logout
-          </button>
+          <div className="flex gap-4">
+            {!isOnboarding && (
+              <button
+                type="button"
+                onClick={handleDeleteCompany}
+                className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium"
+              >
+                Delete Company
+              </button>
+            )}
+            <button type="button" onClick={handleLogout} className="bg-gray-600 hover:bg-gray-700 px-6 py-3 text-white cursor-pointer font-medium">
+              Logout
+            </button>
+          </div>
         </div>
       </form>
     </FormProvider>
