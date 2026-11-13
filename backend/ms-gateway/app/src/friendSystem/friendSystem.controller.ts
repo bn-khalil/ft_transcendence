@@ -86,4 +86,10 @@ export class FriendSystemController {
     unblock(@Req() req, @Body() body) {
         return this.friendAction("unblock", "PUT", req.user.id, body.targetId);
     }
+    @Get("followers")
+    async followers(@Req() req){
+        const userId = await this.getUser(req.user.id);
+        const respone = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/friends/${userId}/users`));
+        return respone.data;
+    }
 }
