@@ -22,7 +22,7 @@ export function PublicOfferSection() {
     }, [])
 
     return (
-        <SimilarJobsSection similarJobs={offer} effectDisplay={true}  />
+        <SimilarJobsSection similarJobs={offer} effectDisplay={true} className={"md:w-[75%] xl:w-[75%] 2xl:w-[55%]"}  />
     )
 }
 
