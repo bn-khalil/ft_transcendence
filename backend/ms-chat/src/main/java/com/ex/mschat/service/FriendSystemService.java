@@ -113,6 +113,20 @@ public class FriendSystemService {
         friendSystemRepository.save(follow);
     }
     @Transactional
+    public void unfollowCompany(String userId, String companyId) {
+        String key = buildRelationKey(userId, "USER", companyId, "COMPANY");
+        friendSystemRepository.findByRelationshipKey(key)
+                .ifPresent(friendSystemRepository::delete);
+    }
+
+    public boolean isFollowingCompany(String userId, String companyId) {
+        String key = buildRelationKey(userId, "USER", companyId, "COMPANY");
+        return friendSystemRepository.findByRelationshipKey(key)
+                .map(relation -> relation.getStatus() == FriendShipStatus.ACCEPTED)
+                .orElse(false);
+    }
+
+    @Transactional
     public void unBlockUser(String senderId, String receiverId)
     {
         FriendSystem relation = checkRelationShip(senderId, receiverId);
