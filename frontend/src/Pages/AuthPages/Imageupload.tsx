@@ -88,7 +88,6 @@ export default function Imageupload() {
 						htmlFor="file-upload"
 						className="flex h-24 w-full max-w-63.75 cursor-pointer flex-col items-center justify-center border border-dashed border-orange-400 text-center text-xs"
 					>
-						<span className="text-lg text-orange-400">▧</span>
 
 						<p className="mt-1">
 							<span className="text-orange-400">
