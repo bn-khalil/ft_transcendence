@@ -184,19 +184,21 @@ function AppRoutes() {
 
 
                     <Route element={<CompanyProvider />}>
-                        <Route path='/company/onboarding' element={<CompanySettings />} />
-                        <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
-                            {/* and the once here for company  */}
-                            <Route element={<CompanyLayout />}>
-                                <Route path='/applications' element={<CompanyApplicationPage />} />
-                                <Route path='/company/offers' element={<ListCompanyPage />} />
-                                <Route path='/company/dashboard' element={<CompanyDashboard />} />
-                                <Route path='/company/chats' />
-                                <Route path='/company/settings' element={<CompanySettings />} />
-                                <Route path='/company/help-center' element={<HelpCenter />} />
-                                <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
-                                <Route path='/company/offer/create' element={<CreateOfferPage />} />
-                                <Route path='/company/profile' element={<CompanyProfile />} />
+                        <Route element={<ChatProvider/>}>
+                            <Route path='/company/onboarding' element={<CompanySettings />} />
+                                <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
+                                {/* and the once here for company  */}
+                                    <Route element={<CompanyLayout />}>
+                                    <Route path='/applications' element={<CompanyApplicationPage />} />
+                                    <Route path='/company/offers' element={<ListCompanyPage />} />
+                                    <Route path='/company/dashboard' element={<CompanyDashboard />} />
+                                    <Route path='/company/chats' />
+                                    <Route path='/company/settings' element={<CompanySettings />} />
+                                    <Route path='/company/help-center' element={<HelpCenter />} />
+                                    <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
+                                    <Route path='/company/offer/create' element={<CreateOfferPage />} />
+                                    <Route path='/company/profile' element={<CompanyProfile />} />
+                                </Route>
                             </Route>
                         </Route>
                     </Route>
