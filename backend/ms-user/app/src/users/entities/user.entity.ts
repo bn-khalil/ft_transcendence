@@ -17,7 +17,7 @@ export class User {
   @Column({ default: null })
   lastname: string;
 
-  @Column({ default: 'https://avatarfiles.alphacoders.com/365/thumb-1920-365293.jpg' })
+  @Column({ default: null })
   image: string
 
   @Column({ default: null })
