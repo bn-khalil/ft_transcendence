@@ -89,8 +89,9 @@ function CompanyApplicationPage() {
           applications.length > 0 ? 
             <div className="flex flex-col gap-3">
             {
-              applications.map((applicant) => (
+              applications.map((applicant, idx) => (
                 <div
+                  key={idx}
                   className="flex  w-full items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md hover:bg-global/4 hover:shadow transition-color transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-50">
