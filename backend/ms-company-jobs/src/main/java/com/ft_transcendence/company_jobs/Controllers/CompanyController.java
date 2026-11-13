@@ -26,14 +26,14 @@ public class CompanyController {
 
     @PostMapping("/init")
     public CompanyResponseDto initializeCompany(@RequestBody InitCompanyDto dto) {
-        Company company = companyService.initializeCompany(UUID.fromString(dto.authId().trim()));
-        return CompanyMapper.toDto(company);
+        return CompanyMapper.toDto(
+                companyService.initializeCompany(UUID.fromString(dto.authId().trim()))
+        );
     }
 
     @GetMapping("/owner/{ownerId}")
     public CompanyResponseDto getCompanyByOwner(@PathVariable UUID ownerId) {
-        Company company = companyService.getCurrentCompany(ownerId);
-        return CompanyMapper.toDto(company);
+        return CompanyMapper.toDto(companyService.getCurrentCompany(ownerId));
     }
 
     @GetMapping
