@@ -76,7 +76,7 @@ function showDate(date) {
     });
 }
 export default function UserProfilePage() {
-    const text = (label) => z.string().trim().min(1, `${label} is required`);
+    const text = (label) => z.string().trim().min(1, `${label} is required`).max(400, `${label} max reached`);
     const date = (label) => z.string().min(1, `${label} is required`)
                             .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
     const schemas ={

@@ -29,7 +29,6 @@ export default function MessagesPage() {
     const [loadingConnections, setLoadingConnections] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [error, setError] = useState("");
-    // const [socketConnected, setSocketConnected] = useState(false);
     const navigate = useNavigate();
     const deliveredIds = useRef(new Set());
     const location = useLocation();
@@ -47,14 +46,14 @@ export default function MessagesPage() {
         try {
             const connectionIds = (await axiosClient.get("chat/conversations")).data;
 
-            const connectionPromises = connectionIds.map(async (id) => {
-                const targetId = String(id);
+            const connectionPromises = connectionIds.map(async ({userId, online}) => {
+                const targetId = String(userId);
                 const conversation = {
-                    id: targetId,
                     userId: targetId,
+                    online,
                     name: `User ${targetId}`,
                     avatar: "",
-                    title: "headline",
+                    title: "",
                     time: "",
                     preview: "No messages yet",
                     unread: false,
