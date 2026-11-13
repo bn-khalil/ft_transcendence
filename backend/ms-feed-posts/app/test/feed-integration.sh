@@ -46,46 +46,40 @@ echo "── 1. Post creation & validation ──"
 # ────────────────────────────────────────────
 
 # Valid post by USER
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Test post\",\"content\":\"Hello world\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Hello world\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
 POST_A_ID=$(echo "$body" | jq -r '.id')
 run "Create post (USER) returns 201" [ "$code" = "201" ]
-run "Created post has correct title" [ "$(echo "$body" | jq -r '.title')" = "Test post" ]
+run "Created post has correct content" [ "$(echo "$body" | jq -r '.content')" = "Hello world" ]
 run "Created post has correct authorId" [ "$(echo "$body" | jq -r '.authorId')" = "$USER_A" ]
 run "Created post has authorRole USER" [ "$(echo "$body" | jq -r '.authorRole')" = "USER" ]
 
 # Valid post by COMPANY
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -H 'x-user-role: COMPANY' -d '{\"title\":\"Company post\",\"content\":\"We are hiring\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -H 'x-user-role: COMPANY' -d '{\"content\":\"We are hiring\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
 POST_B_ID=$(echo "$body" | jq -r '.id')
 run "Create post (COMPANY) returns 201" [ "$code" = "201" ]
 run "Company post has authorRole COMPANY" [ "$(echo "$body" | jq -r '.authorRole')" = "COMPANY" ]
 
-# Empty title
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"\",\"content\":\"text\"}'")
+# Empty content
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"\"}'")
 code=$(echo "$resp" | tail -1)
-run "Empty title rejected with 400" [ "$code" = "400" ]
+run "Empty content rejected with 400" [ "$code" = "400" ]
 
-# Whitespace-only title
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"   \",\"content\":\"text\"}'")
+# Whitespace-only content
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"   \"}'")
 code=$(echo "$resp" | tail -1)
-run "Whitespace-only title rejected with 400" [ "$code" = "400" ]
+run "Whitespace-only content rejected with 400" [ "$code" = "400" ]
 
 # Missing content
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Ok\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{}'")
 code=$(echo "$resp" | tail -1)
 run "Missing content rejected with 400" [ "$code" = "400" ]
 
-# Title too long (101 chars)
-LONG_TITLE=$(printf 'A%.0s' {1..101})
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"$LONG_TITLE\",\"content\":\"text\"}'")
-code=$(echo "$resp" | tail -1)
-run "Title >100 chars rejected with 400" [ "$code" = "400" ]
-
 # Unknown property rejected
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Ok\",\"content\":\"text\",\"authorId\":\"fake\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"text\",\"authorId\":\"fake\"}'")
 code=$(echo "$resp" | tail -1)
 run "Unknown property rejected with 400" [ "$code" = "400" ]
 
@@ -93,12 +87,12 @@ echo ""
 echo "── 2. Auth / identity ──"
 
 # No x-user-id header → 401
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -d '{\"title\":\"No auth\",\"content\":\"text\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -d '{\"content\":\"No auth text\"}'")
 code=$(echo "$resp" | tail -1)
 run "Missing x-user-id on POST → 401" [ "$code" = "401" ]
 
 # Invalid x-user-id → 401
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: not-a-uuid' -H 'x-user-role: USER' -d '{\"title\":\"Bad id\",\"content\":\"text\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: not-a-uuid' -H 'x-user-role: USER' -d '{\"content\":\"Bad id text\"}'")
 code=$(echo "$resp" | tail -1)
 run "Invalid x-user-id on POST → 401" [ "$code" = "401" ]
 
@@ -111,7 +105,7 @@ echo ""
 echo "── 3. Ownership ──"
 
 # User B cannot update User A's post
-resp=$(req "-X PATCH '$BASE/$POST_A_ID' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -d '{\"title\":\"Hijack\"}'")
+resp=$(req "-X PATCH '$BASE/$POST_A_ID' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -d '{\"content\":\"Hijack\"}'")
 code=$(echo "$resp" | tail -1)
 run "Non-owner PATCH → 403" [ "$code" = "403" ]
 
@@ -126,7 +120,6 @@ code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
 run "Owner PATCH → 200" [ "$code" = "200" ]
 run "Content updated correctly" [ "$(echo "$body" | jq -r '.content')" = "Updated content" ]
-run "Title preserved on partial update" [ "$(echo "$body" | jq -r '.title')" = "Test post" ]
 
 echo ""
 echo "── 4. Read single post / missing / bad UUID ──"
@@ -152,7 +145,7 @@ echo "── 5. Pagination basics ──"
 # Seed more posts for pagination testing
 for i in $(seq 1 8); do
   docker exec feed-posts-service sh -c \
-    "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Page post $i\",\"content\":\"Content $i\"}'"
+    "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Page post content $i\"}'"
 done
 
 # Now we have 10 posts (2 original + 8 new). Page through with limit=3.
@@ -244,7 +237,7 @@ echo "── 7. Equal-timestamp stress test ──"
 # Burst-insert 5 posts concurrently
 for i in $(seq 1 5); do
   docker exec feed-posts-service sh -c \
-    "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Burst $i\",\"content\":\"Timestamp stress\"}'" &
+    "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Burst content $i\"}'" &
 done
 wait
 sleep 1

@@ -42,7 +42,7 @@ echo "════════════════════════�
 echo ""
 
 # Create a test post
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Like test post\",\"content\":\"Testing likes feature\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Testing likes feature\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
 POST_ID=$(echo "$body" | jq -r '.id')
@@ -167,7 +167,7 @@ echo "── 8. Cascade delete: post deletion removes likes ──"
 # ────────────────────────────────────────────
 
 # Create a fresh post, like it with both users
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Cascade test\",\"content\":\"Will be deleted\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Will be deleted\"}'")
 CASCADE_POST_ID=$(echo "$resp" | sed '$d' | jq -r '.id')
 
 docker exec feed-posts-service sh -c "curl -s -o /dev/null -X POST '$BASE/$CASCADE_POST_ID/like' -H 'x-user-id: $USER_A'"
@@ -199,7 +199,7 @@ echo "── 9. Rapid toggle stress test ──"
 # ────────────────────────────────────────────
 
 # Create a post and toggle like 10 times rapidly
-resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"title\":\"Rapid toggle\",\"content\":\"Stress test\"}'")
+resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Stress test\"}'")
 STRESS_POST_ID=$(echo "$resp" | sed '$d' | jq -r '.id')
 
 last_liked=""

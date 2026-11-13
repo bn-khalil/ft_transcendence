@@ -3,11 +3,20 @@ import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Client } from "minio";
 import { AttachmentsEntity } from "./attachment.entity";
-import { DataSource, Repository } from "typeorm";
+import { DataSource, In, Repository } from "typeorm";
 import { PostEntity } from "../posts/posts.entity";
 import * as limits from './attachments.constants';
 import {fileTypeFromBuffer} from 'file-type'
 import {randomUUID} from 'node:crypto';
+import type { Readable } from 'node:stream';
+
+export interface AttachmentResponse {
+    id: string;
+    originalName: string;
+    mimeType: string;
+    size: number;
+    url: string;
+}
 
 @Injectable()
 export class AttachmentsService implements OnModuleInit
@@ -181,5 +190,56 @@ export class AttachmentsService implements OnModuleInit
         const file = {mimeType:type.mime, size: buffer.length};
         this.validateFile(file);
         return file;
+    }
+
+    toAttachmentResponse(attachment: AttachmentsEntity, postId: string): AttachmentResponse {
+        return {
+            id: attachment.id,
+            originalName: attachment.originalName,
+            mimeType: attachment.mimeType,
+            size: attachment.size,
+            url: `/posts/${postId}/attachments/${attachment.id}/download`,
+        };
+    }
+
+    async getAttachmentsByPostId(postId: string): Promise<AttachmentResponse[]> {
+        const attachments = await this.attachmentsRepository.find({
+            where: { post: { id: postId } },
+            order: { createdAt: 'ASC' },
+        });
+        return attachments.map(a => this.toAttachmentResponse(a, postId));
+    }
+
+    async getBulkAttachments(postIds: string[]): Promise<Map<string, AttachmentResponse[]>> {
+        if (!postIds.length) return new Map();
+        const attachments = await this.attachmentsRepository
+            .createQueryBuilder('a')
+            .leftJoin('a.post', 'post')
+            .addSelect('post.id')
+            .where('post.id IN (:...postIds)', { postIds })
+            .orderBy('a.createdAt', 'ASC')
+            .getMany();
+
+        const map = new Map<string, AttachmentResponse[]>();
+        for (const a of attachments) {
+            const pid = a.post?.id ?? (a as any).postId;
+            if (!pid) continue;
+            const list = map.get(pid) ?? [];
+            list.push(this.toAttachmentResponse(a, pid));
+            map.set(pid, list);
+        }
+        return map;
+    }
+
+    async getFileStream(attachmentId: string): Promise<{ stream: Readable; mimeType: string; originalName: string; size: number }> {
+        const attachment = await this.attachmentsRepository.findOneBy({ id: attachmentId });
+        if (!attachment) throw new NotFoundException('Attachment not found');
+        const stream = await this.client.getObject(this.bucketName, attachment.objectKey);
+        return {
+            stream,
+            mimeType: attachment.mimeType,
+            originalName: attachment.originalName,
+            size: attachment.size,
+        };
     }
 }
