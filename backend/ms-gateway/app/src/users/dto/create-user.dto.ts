@@ -69,3 +69,8 @@ export class AboutDto {
 	@Length(10, 500)
 	about: string;
 }
+
+export class SearchDto {
+	@IsNotEmpty()
+	val: string;
+}
