@@ -76,22 +76,23 @@ export default function FormPage() {
 
 			<div className="px-4 sm:px-6 lg:px-8">
 
-				{/* Tabs */}
-				<nav className="flex gap-8 border-b border-gray-200 pt-6">
-					<span className="relative pb-3 text-sm font-semibold text-[#27324a]">
-						My Profile
-						<span className="absolute bottom-0 left-0 h-0.5 w-full bg-orange-400" />
-					</span>
+				{
+					user.isComplete &&
+					<nav className="flex gap-8 border-b border-gray-200 pt-6">
+						<span className="relative pb-3 text-sm font-semibold text-[#27324a]">
+							My Profile
+							<span className="absolute bottom-0 left-0 h-0.5 w-full bg-orange-400" />
+						</span>
 
-					<Link
-						to="/LoginSettings"
-						className="pb-3 text-sm text-gray-400"
-					>
-						Login Details
-					</Link>
-				</nav>
+						<Link
+							to="/LoginSettings"
+							className="pb-3 text-sm text-gray-400"
+						>
+							Login Details
+						</Link>
+					</nav>
+				}
 
-				{/* Basic Information */}
 				<section className="border-b border-gray-200 py-5">
 					<h2 className="text-sm font-semibold text-[#27324a]">
 						Basic Information
