@@ -34,6 +34,16 @@ export class UsersController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
+  @Get('byAuth/:authId')
+  async getUserByAuthId(@Param('authId') authId: string) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'profile' }, authId));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
   @UseGuards(AuthNestGuard, RolesGuard)
   @Roles(Role.USER)
   @Patch()

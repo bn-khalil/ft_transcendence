@@ -48,7 +48,6 @@ export class postsController {
     const validRoles = ['USER', 'COMPANY'];
     const sanitizedRole = validRoles.includes(authorRole) ? authorRole : null;
     return this.postsService.createPost(
-      createPostDto.title,
       createPostDto.content,
       authorId,
       sanitizedRole,

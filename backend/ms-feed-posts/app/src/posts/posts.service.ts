@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from 'typeorm';
 import { PostEntity } from './posts.entity';
@@ -9,6 +9,7 @@ import { FeedPage } from './posts.response';
 import { LikeEntity } from '../likes/like.entity';
 import { CommentsService } from '../comments/comments.service';
 import { CommentResponse } from '../comments/comments.response';
+import { AttachmentsService, AttachmentResponse } from '../attachments/attachments.service';
 
 
 
@@ -22,6 +23,7 @@ export class PostsService {
         @InjectRepository(LikeEntity)
         private readonly likeRepository: Repository<LikeEntity>,
         private readonly commentsService: CommentsService,
+        private readonly attachmentsService: AttachmentsService,
     ) { }
 
 
@@ -80,6 +82,10 @@ export class PostsService {
             ? await this.commentsService.getBulkRecentComments(postIds)
             : new Map<string, CommentResponse[]>();
 
+        const attachmentsByPostId = postIds.length
+            ? await this.attachmentsService.getBulkAttachments(postIds)
+            : new Map<string, AttachmentResponse[]>();
+
         return {
             items: pageItems.map(post =>
                 toPostResponse(
@@ -88,6 +94,7 @@ export class PostsService {
                     postsLikedByViewer.has(post.id),
                     commentCountRows.get(post.id) ?? 0,
                     recentCommentsByPostId.get(post.id) ?? [],
+                    attachmentsByPostId.get(post.id) ?? [],
                 ),
             ),
             nextCursor: hasMore ? encodeCursor(pageItems[pageItems.length - 1]) : null,
@@ -99,12 +106,11 @@ export class PostsService {
 
 
     async createPost(
-        title: string,
         content: string,
         authorId: string,
         authorRole: string | null,
     ): Promise<PostResponse> {
-        const newPost = this.postRepository.create({ title, content, authorId, authorRole });
+        const newPost = this.postRepository.create({ content, authorId, authorRole });
         const saved = await this.postRepository.save(newPost);
         return toPostResponse(saved);
     }
@@ -120,27 +126,24 @@ export class PostsService {
 
         const commentCount = await this.commentsService.getCommentCount(id);
         const recentComments = await this.commentsService.getLatestComments(id, 3);
+        const attachments = await this.attachmentsService.getAttachmentsByPostId(id);
 
-        return toPostResponse(post, likeCount, !!likedByViewer, commentCount, recentComments);
+        return toPostResponse(post, likeCount, !!likedByViewer, commentCount, recentComments, attachments);
     }
 
     async deletePostById(id: string, authorId: string): Promise<void> {
         const post = await this.findPostOrFail(id);
-        if (post.authorId !== authorId)
+        if (!post.authorId || !authorId || post.authorId !== authorId)
             throw new ForbiddenException('you cannot delete this post');
         await this.postRepository.remove(post);
     }
 
     async updatePostById(id: string, updatePostDto: UpdatePostDto, authorId: string): Promise<PostResponse> {
-        if (updatePostDto.title === undefined && updatePostDto.content === undefined) {
-            throw new BadRequestException('Provide title or content');
-        }
         const post = await this.findPostOrFail(id);
-        if (post.authorId !== authorId) {
+        if (!post.authorId || !authorId || post.authorId !== authorId) {
             throw new ForbiddenException('you cannot update this post');
         }
-        if (updatePostDto.title !== undefined) post.title = updatePostDto.title;
-        if (updatePostDto.content !== undefined) post.content = updatePostDto.content;
+        post.content = updatePostDto.content;
         return toPostResponse(await this.postRepository.save(post));
     }
 

@@ -1,11 +1,13 @@
 import {
   BadRequestException,
   Controller,
+  Get,
   Headers,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
+  Res,
   UnauthorizedException,
   UploadedFiles,
   UseInterceptors,
@@ -13,6 +15,7 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { isUUID } from 'class-validator';
 import type {} from 'multer';
+import type { Response } from 'express';
 import { AttachmentsService } from './attachments.service';
 import * as limits from './attachments.constants';
 import { UploadStorage } from './upload.storage';
@@ -27,7 +30,6 @@ export class AttachmentsController {
     storage: new UploadStorage(),
     limits: { fileSize: limits.MAX_VIDEO_BYTES, fields: 0 },
   }))
-
   async uploadFiles(
     @Param('postId', ParseUUIDPipe) postId: string,
     @Headers('x-user-id') authorId: string,
@@ -40,5 +42,27 @@ export class AttachmentsController {
       throw new BadRequestException('Provide at least one file');
     }
     return this.attachmentsService.uploadFiles(postId, authorId, files);
+  }
+
+  @Get()
+  async listAttachments(
+    @Param('postId', ParseUUIDPipe) postId: string,
+  ) {
+    return this.attachmentsService.getAttachmentsByPostId(postId);
+  }
+
+  @Get(':id/download')
+  async downloadAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ) {
+    const { stream, mimeType, originalName, size } = await this.attachmentsService.getFileStream(id);
+    res.set({
+      'Content-Type': mimeType,
+      'Content-Length': size,
+      'Content-Disposition': `inline; filename="${encodeURIComponent(originalName)}"`,
+      'Cache-Control': 'public, max-age=86400',
+    });
+    stream.pipe(res);
   }
 }

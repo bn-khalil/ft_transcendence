@@ -61,7 +61,6 @@ Every endpoint that returns post data uses this shape:
 | `id` | string | Generated UUID |
 | `authorId` | string or null | Auth account UUID of the post creator; null for legacy posts |
 | `authorRole` | string or null | Role at creation time (`USER` or `COMPANY`); null for legacy posts |
-| `title` | string | Trimmed title, 1–100 characters |
 | `content` | string | Trimmed text, 1–2,000 characters |
 | `createdAt` | string | ISO 8601 timestamp (millisecond precision) |
 | `updatedAt` | string | ISO 8601 timestamp |
@@ -77,7 +76,6 @@ Example:
   "id": "45e4d203-0f4c-49c8-b01a-a94e09a950ac",
   "authorId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
   "authorRole": "USER",
-  "title": "Career update",
   "content": "I am looking for a backend internship.",
   "createdAt": "2026-11-04T10:00:00.000Z",
   "updatedAt": "2026-11-04T10:00:00.000Z",
@@ -168,7 +166,6 @@ Creates a post. The author identity comes from the verified JWT — clients cann
 
 | Field | Required | Validation |
 |---|---|---|
-| `title` | Yes | String; nonempty after trimming; 1–100 characters |
 | `content` | Yes | String; nonempty after trimming; 1–2,000 characters |
 
 Leading and trailing whitespace is trimmed before validation. Whitespace-only strings, missing values, numbers, and null fail validation. Unknown properties are rejected (`forbidNonWhitelisted`). Do not send `id`, author fields, or timestamps.
@@ -177,7 +174,7 @@ Leading and trailing whitespace is trimmed before validation. Whitespace-only st
 curl -ki -X POST https://localhost/posts \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{"title":"Career update","content":"I am looking for a backend internship."}'
+  -d '{"content":"I am looking for a backend internship."}'
 ```
 
 Success: **201 Created**, with one post object.
@@ -216,7 +213,7 @@ Success: **200 OK**, with one post object.
 
 ## PATCH /posts/:id
 
-Updates your own post. Send `title`, `content`, or both. Omitted fields stay unchanged. The creation timestamp is preserved; only `updatedAt` changes.
+Updates your own post. Send `content`. The creation timestamp is preserved; only `updatedAt` changes.
 
 ```sh
 curl -ki -X PATCH https://localhost/posts/POST_ID \
@@ -229,10 +226,9 @@ curl -ki -X PATCH https://localhost/posts/POST_ID \
 
 | Field | Required | Validation |
 |---|---|---|
-| `title` | No | String; nonempty after trimming; 1–100 characters |
-| `content` | No | String; nonempty after trimming; 1–2,000 characters |
+| `content` | Yes | String; nonempty after trimming; 1–2,000 characters |
 
-At least one field must be provided. Unknown properties are rejected.
+Unknown properties are rejected.
 
 Success: **200 OK**, with the updated post object.
 
