@@ -6,6 +6,7 @@ import {
   Post,
   Put,
   Query,
+  ParseUUIDPipe,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -50,6 +51,26 @@ export class FriendSystemController {
         ));
         return response.data;
     }
+    @Post('follow_company')
+    async followCompany(@Req() req, @Body('targetId', new ParseUUIDPipe()) targetId: string) {
+        return this.friendAction("follow_company", "POST", req.user.id, targetId);
+    }
+
+    @Delete('follow_company')
+    async unfollowCompany(@Req() req, @Body('targetId', new ParseUUIDPipe()) targetId: string) {
+        return this.friendAction("follow_company", "DELETE", req.user.id, targetId);
+    }
+
+    @Get('follow_company')
+    async isFollowingCompany(@Req() req, @Query('targetId', new ParseUUIDPipe()) targetId: string) {
+        const sourceId = await this.getUser(req.user.id);
+        const response = await firstValueFrom(this.httpService.get<boolean>(
+            "http://ms-chat:8080/api/friends/follow_company",
+            { params: { sourceId, targetId } },
+        ));
+        return response.data;
+    }
+
     @Post('request')
     async sendRequest(@Req() req, @Body() body){
         return this.friendAction("request", "POST", req.user.id, body.targetId);
