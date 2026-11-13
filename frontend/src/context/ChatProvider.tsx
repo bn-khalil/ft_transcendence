@@ -8,6 +8,7 @@ import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
 
 const ChatContext = createContext(null);
+
 export const useChat = ()=> useContext(ChatContext);
 
 export default function ChatProvider(){
