@@ -368,17 +368,6 @@ export default function UserProfilePage() {
                     ]);
                 }
             }
-            // if (dialog === "skill")
-            // {
-            //     const data = {
-            //         name: values.name,
-            //         user: profile.userId
-            //     }
-            //
-            //     dialogData.id ? await updateSkill(dialogData.id, {...data})
-            //         : await createSkill(data)
-            // }
-            // await loadPage();
             closeDialog();
         } catch (e) {
             setDialogError(e.response?.data?.message ||
@@ -390,9 +379,6 @@ export default function UserProfilePage() {
     async function removeData() {
         if (!dialogData.id)
             return;
-        // const confim = window.confirm("Are you sure to remove this Item ?");
-        // if (!confim) return;
-
         try {
             setRemoving(true);
             setDialogError("");
@@ -414,7 +400,6 @@ export default function UserProfilePage() {
                 setSkills((items) =>
                     items.filter((item) => item.id != dialogData.id))
             }
-            // await loadPage()
             closeDialog();
         } catch (e) {
             setDialogError(e?.response?.data?.message ||
@@ -435,8 +420,6 @@ export default function UserProfilePage() {
         }
     }
     async function cancelFollow(){
-        // if (!window.confirm("Cancel your follow request ?"))return;
-
         setActionLoading(true);
         try{
             await unfollow(profile.id);
@@ -467,8 +450,6 @@ export default function UserProfilePage() {
         }
     }
     async function blockFriend(){
-        // if (!window.confirm("Are you sure about blocking ?"))return;
-
         setActionLoading(true);
         try{
             await block(profile.id);
@@ -496,7 +477,6 @@ export default function UserProfilePage() {
                             <div className="absolute left-[35%] h-full w-[23%] -skew-x-12 bg-[#cb8eaa]" />
                             <div className="absolute left-[52%] h-full w-[30%] -skew-x-12 bg-[#875093]" />
                             <div className="absolute left-[77%] h-full w-[30%] -skew-x-12 bg-[#43246f]" />
-                            {owner && <Link to="/settings" className="absolute right-4 top-4 border border-white/40 p-1.5 text-white"><Pencil size={13} /></Link>}
                         </div>
 
                         <div className="p-4 sm:p-6">
