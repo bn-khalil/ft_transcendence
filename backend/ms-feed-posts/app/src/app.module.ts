@@ -10,10 +10,6 @@ import { LikesModule } from './likes/likes.module';
 import { LikeEntity } from './likes/like.entity';
 import { CommentEntity } from './comments/comment.entity';
 import { CommentsModule } from './comments/comments.module';
-import { InitialSchema1731340800000 } from './migrations/1731340800000-InitialSchema';
-
-
-
 @Module({
   imports: [postsModule,ConfigModule.forRoot({envFilePath: '../../../.env', isGlobal: true }),
     TypeOrmModule.forRoot({
@@ -24,9 +20,7 @@ import { InitialSchema1731340800000 } from './migrations/1731340800000-InitialSc
     password: process.env.POSTGRES_PASSWORD,
     database: 'feed_posts',
     entities: [PostEntity, AttachmentsEntity, LikeEntity, CommentEntity],
-    migrations: [InitialSchema1731340800000],
-    migrationsRun: true,
-    synchronize: false,
+    synchronize: true,
   }), AttachmentsModule, LikesModule, CommentsModule],
 
   providers: [],
