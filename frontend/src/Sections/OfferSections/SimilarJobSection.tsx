@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import type { OfferDto } from "../../Services/Types";
 import OfferCard from "../../Components/Common/OfferCard";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
 
