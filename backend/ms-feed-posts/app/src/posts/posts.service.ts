@@ -4,7 +4,7 @@ import { In, Repository } from 'typeorm';
 import { PostEntity } from './posts.entity';
 import { UpdatePostDto } from './posts.dto';
 import { PostResponse, toPostResponse } from './posts.response';
-import { encodeCursor, decodeCursor, encodeOffsetCursor, decodeOffsetCursor } from './posts.cursor';
+import { encodeCursor, decodeCursor, encodeFriendFirstCursor, decodeFriendFirstCursor, encodeOffsetCursor, decodeOffsetCursor } from './posts.cursor';
 import { FeedPage } from './posts.response';
 import { LikeEntity } from '../likes/like.entity';
 import { CommentsService } from '../comments/comments.service';
@@ -87,6 +87,50 @@ export class PostsService {
             const idOrder = new Map(ids.map((id, i) => [id, i]));
             pageItems = entities.sort((a, b) => (idOrder.get(a.id) ?? 0) - (idOrder.get(b.id) ?? 0));
             nextCursorValue = hasMore ? encodeOffsetCursor(offset + limit) : null;
+        } else if (tab === 'all' && friendIds?.length) {
+            // Friends-first: own posts + friends at top, then everyone else, each group chronological
+            const viewerId = options.viewerId;
+            const friendRankExpr = viewerId
+                ? `CASE WHEN post.authorId IN (:...friendIds) OR post.authorId = :viewerId THEN 0 ELSE 1 END`
+                : `CASE WHEN post.authorId IN (:...friendIds) THEN 0 ELSE 1 END`;
+
+            const queryBuilder = this.postRepository.createQueryBuilder('post')
+                .addSelect(friendRankExpr, 'friend_rank')
+                .setParameter('friendIds', friendIds)
+                .orderBy('friend_rank', 'ASC')
+                .addOrderBy('post.createdAt', 'DESC')
+                .addOrderBy('post.id', 'DESC')
+                .take(limit + 1);
+
+            if (viewerId) queryBuilder.setParameter('viewerId', viewerId);
+            if (authorId) queryBuilder.andWhere('post.authorId = :authorId', { authorId });
+
+            if (cursor) {
+                const cursorData = decodeFriendFirstCursor(cursor);
+                const lastFriendRank = cursorData.isFriend ? 0 : 1;
+                queryBuilder.andWhere(
+                    `(
+                        ${friendRankExpr} > :lastFriendRank
+                        OR (
+                            ${friendRankExpr} = :lastFriendRank
+                            AND (post.createdAt < :cursorTimestamp OR (post.createdAt = :cursorTimestamp AND post.id < :cursorId))
+                        )
+                    )`,
+                    { lastFriendRank, cursorTimestamp: new Date(cursorData.timestamp), cursorId: cursorData.id },
+                );
+            }
+
+            const fetchedRows = await queryBuilder.getRawAndEntities();
+            const friendRankByIndex = fetchedRows.raw.map((r: any) => parseInt(r.friend_rank, 10));
+            hasMore = fetchedRows.entities.length > limit;
+            pageItems = hasMore ? fetchedRows.entities.slice(0, limit) : fetchedRows.entities;
+            if (hasMore) {
+                const lastIndex = pageItems.length - 1;
+                const isFriend = friendRankByIndex[lastIndex] === 0;
+                nextCursorValue = encodeFriendFirstCursor(pageItems[lastIndex], isFriend);
+            } else {
+                nextCursorValue = null;
+            }
         } else {
             const queryBuilder = this.postRepository.createQueryBuilder('post')
                 .orderBy('post.createdAt', 'DESC')

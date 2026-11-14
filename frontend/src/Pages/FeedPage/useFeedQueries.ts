@@ -64,7 +64,12 @@ export function useCreatePost() {
       const res = await createPost(body);
       const post = res.data;
       if (files?.length) {
-        await uploadAttachments(post.id, files);
+        try {
+          await uploadAttachments(post.id, files);
+        } catch (err) {
+          await deletePost(post.id).catch(() => {});
+          throw err;
+        }
       }
       return post;
     },
