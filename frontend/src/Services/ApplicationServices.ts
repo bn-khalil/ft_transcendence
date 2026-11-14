@@ -47,7 +47,7 @@ export const getApplicationsByCompany = async(companyId: string, {page, size}:an
 }
 
 
-export const getApplication = async (applicationId: string) => {
+export const getApplication = async(applicationId: string) => {
     try {
         const response = await apiClient.get(`/application/${applicationId}`);
         return response;
@@ -55,7 +55,6 @@ export const getApplication = async (applicationId: string) => {
         throw error.response?.data || "Internal Server Error"
     }
 }
-
 
 
 export const editApplicationStatus = async(applicationId: string, object: any) => {
@@ -87,22 +86,23 @@ export const getResume = async(applicationId: string) => {
     }
 }
 
-export const getFullApplicationDetails = async (applicationId: string) => {
-  try {
-    const response = await apiClient.get(`/application/${applicationId}`);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const getFullApplicationDetails = async(applicationId: string) => {
+    try {
+        const response = await apiClient.get(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
 
-export const deleteApplication = async (applicationId: string) => {
-  try {
-    const response = await apiClient.delete(`/application/${applicationId}`);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+
+export const deleteApplication = async(applicationId: string) => {
+    try {
+        const response = await apiClient.delete(`/application/${applicationId}`);
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
 
 
