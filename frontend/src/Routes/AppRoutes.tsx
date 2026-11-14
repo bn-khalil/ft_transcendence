@@ -1,12 +1,5 @@
-
 import { useEffect, useState } from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-} from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LegalPage from "../Pages/PublicPages/LegalPage";
@@ -29,7 +22,7 @@ import ApplicationDetails from "../Pages/ApplicationPages/ApplicationDetails.tsx
 import ApplicationUserDetails from "../Pages/ApplicationPages/ApplicationUserDetails.tsx";
 
 import UserLayout from "../Components/Layout/UserLayout.tsx";
-import CompanyLayout from "../Components/Layout/CompanyLayout.jsx";
+import CompanyLayout from "../Components/Layout/CompanyLayout.tsx";
 
 import ListCompanyPage from "../Pages/OfferPages/ListCompanyPage.tsx";
 import CreateOfferPage from "../Pages/OfferPages/CreateOfferPage.tsx";
@@ -50,48 +43,18 @@ import CompanyDashboard from "../Pages/CompanyPages/CompanyDashboard.jsx";
 import useUserStore from "../Pages/AuthPages/userStore.ts";
 import { getAuthProfile } from "../network/lib/auth.ts";
 
-// ========================================
-// HELPERS
-// ========================================
-
 type UserRole = "USER" | "COMPANY" | "ADMIN";
 
 interface RoleRouteProps {
   allowedRoles: UserRole[];
 }
 
-function getHomeRoute(role?: string): string {
-  switch (role) {
-    case "USER":
-      return "/jobs";
-
-    case "COMPANY":
-    case "ADMIN":
-      return "/company/dashboard";
-
-    default:
-      return "/role";
-  }
+function getUserDestination(user: { role?: string; isComplete?: boolean }): string {
+  if (user.role === "USER") return user.isComplete ? "/jobs" : "/form";
+  if (user.role === "COMPANY") return user.isComplete ? "/company/dashboard" : "/company/onboarding";
+  if (user.role === "ADMIN") return "/company/dashboard";
+  return "/role";
 }
-
-function getUserDestination(user: {
-  role?: string;
-  isComplete?: boolean;
-}): string {
-  if (user.role === "USER" && !user.isComplete) {
-    return "/form";
-  }
-
-  if (user.role === "COMPANY" && !user.isComplete) {
-    return "/company/onboarding";
-  }
-
-  return getHomeRoute(user.role);
-}
-
-// ========================================
-// AUTHENTICATION GUARD
-// ========================================
 
 function RequireAuth() {
   const [status, setStatus] = useState<
@@ -140,95 +103,36 @@ function RequireAuth() {
   return <Outlet />;
 }
 
-// ========================================
-// ROLE GUARD
-// ========================================
-
 function RoleRoute({ allowedRoles }: RoleRouteProps) {
   const user = useUserStore((state) => state.user);
-
-  if (!user?.role) {
-    return <Navigate to="/role" replace />;
-  }
 
   if (!allowedRoles.includes(user.role as UserRole)) {
     return <Navigate to={getUserDestination(user)} replace />;
   }
-
-  if (user.role === "USER" && !user.isComplete) {
-    return <Navigate to="/form" replace />;
-  }
-
-  if (user.role === "COMPANY" && !user.isComplete) {
-    return <Navigate to="/company/onboarding" replace />;
-  }
-
-  return <Outlet />;
-}
-
-// ========================================
-// USER ONBOARDING
-// ========================================
-
-function FormRoute() {
-  const user = useUserStore((state) => state.user);
-
-  if (!user?.role) {
-    return <Navigate to="/role" replace />;
-  }
-
-  if (user.role !== "USER") {
+  if (user.role !== "ADMIN" && !user.isComplete) {
     return <Navigate to={getUserDestination(user)} replace />;
   }
 
-  if (user.isComplete) {
-    return <Navigate to="/jobs" replace />;
-  }
-
   return <Outlet />;
 }
 
-// ========================================
-// COMPANY ONBOARDING
-// ========================================
-
-function CompanyOnboardingRoute() {
+function OnboardingRoute({ role }: { role: "USER" | "COMPANY" }) {
   const user = useUserStore((state) => state.user);
-
-  if (!user?.role) {
-    return <Navigate to="/role" replace />;
-  }
-
-  if (user.role !== "COMPANY") {
+  if (user.role !== role || user.isComplete) {
     return <Navigate to={getUserDestination(user)} replace />;
   }
-
-  if (user.isComplete) {
-    return <Navigate to="/company/dashboard" replace />;
-  }
-
   return <Outlet />;
 }
-
-// ========================================
-// ROLE SELECTION
-// ========================================
 
 function RoleSelectionRoute() {
   const user = useUserStore((state) => state.user);
 
-  if (user?.role === "USER" ||
-      user?.role === "COMPANY" ||
-      user?.role === "ADMIN") {
+  if (["USER", "COMPANY", "ADMIN"].includes(user.role)) {
     return <Navigate to={getUserDestination(user)} replace />;
   }
 
   return <Outlet />;
 }
-
-// ========================================
-// GUEST ROUTES
-// ========================================
 
 function ProtectedSignin() {
   const user = useUserStore((state) => state.user);
@@ -241,10 +145,6 @@ function ProtectedSignin() {
   return <Navigate to={getUserDestination(user ?? {})} replace />;
 }
 
-// ========================================
-// APPLICATION ROUTES
-// ========================================
-
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -252,212 +152,68 @@ function AppRoutes() {
         <Routes>
           <Route path="/privacy-policy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms-of-service" element={<LegalPage kind="terms" />} />
-
-          {/* ========== PUBLIC ROUTES ========== */}
-
           <Route element={<MainLayoutNavbar />}>
             <Route index element={<LandingPage />} />
-
-            <Route
-              path="/find-jobs"
-              element={<SearchOfferPage exetantions={true} />}
-            />
-
-            <Route
-              path="/offer/:id"
-              element={<OfferPage />}
-            />
+            <Route path="/find-jobs" element={<SearchOfferPage exetantions={true} />} />
+            <Route path="/offer/:id" element={<OfferPage />} />
           </Route>
-
-          {/* ========== GUEST ROUTES ========== */}
 
           <Route element={<ProtectedSignin />}>
-            <Route
-              path="/accounts/login"
-              element={<Signin />}
-            />
-
-            <Route
-              path="/accounts/register"
-              element={<Signup />}
-            />
+            <Route path="/accounts/login" element={<Signin />} />
+            <Route path="/accounts/register" element={<Signup />} />
           </Route>
 
-          <Route
-            path="/gettoken"
-            element={<Gettoken />}
-          />
-
-          {/* ========== AUTHENTICATED ROUTES ========== */}
-
+          <Route path="/gettoken" element={<Gettoken />} />
           <Route element={<RequireAuth />}>
-
-            {/* Role selection */}
-
             <Route element={<RoleSelectionRoute />}>
-              <Route
-                path="/role"
-                element={<Role />}
-              />
+              <Route path="/role" element={<Role />} />
             </Route>
 
-            {/* User onboarding */}
-
-            <Route element={<FormRoute />}>
-              <Route
-                path="/form"
-                element={<Form />}
-              />
+            <Route element={<OnboardingRoute role="USER" />}>
+              <Route path="/form" element={<Form />} />
             </Route>
 
-            {/* Company onboarding */}
-
-            <Route element={<CompanyOnboardingRoute />}>
+            <Route element={<OnboardingRoute role="COMPANY" />}>
               <Route element={<CompanyProvider />}>
-                <Route
-                  path="/company/onboarding"
-                  element={<CompanySettings />}
-                />
+                <Route path="/company/onboarding" element={<CompanySettings />} />
               </Route>
             </Route>
 
-            {/* ========== USER ROUTES ========== */}
-
-            <Route
-              element={<RoleRoute allowedRoles={["USER"]} />}
-            >
+            <Route element={<RoleRoute allowedRoles={["USER"]} />}>
               <Route element={<UserLayout />}>
-
-                <Route
-                  path="/@me/applications"
-                  element={<UserApplicationPage />}
-                />
-
-                <Route
-                  path="/jobs"
-                  element={
-                    <SearchOfferPage className="xl:w-[90%]" />
-                  }
-                />
-
-                <Route
-                  path="/companies"
-                  element={<CompaniesPage />}
-                />
-
-                <Route
-                  path="/companies/:companyId"
-                  element={<PublicCompanyProfile />}
-                />
-
-                <Route
-                  path="/@me/chats"
-                  element={<MessagesPage />}
-                />
-
-                <Route
-                  path="/@me/profile"
-                  element={<UserProfilePage />}
-                />
-
-                <Route
-                  path="/users/:id/profile"
-                  element={<UserProfilePage />}
-                />
-
-                <Route
-                  path="/settings"
-                  element={<ProfileSettings />}
-                />
-
-                <Route
-                  path="/help-center"
-                  element={<HelpCenter />}
-                />
-
-                <Route
-                  path="/job/:id"
-                  element={<OfferPage />}
-                />
-
-                <Route
-                  path="/LoginSettings"
-                  element={<LoginSettings />}
-                />
-
-                <Route
-                  path="/@me/applications/:id/details"
-                  element={<ApplicationUserDetails />}
-                />
-
+                <Route path="/@me/applications" element={<UserApplicationPage />} />
+                <Route path="/dashboard" element={<Navigate to="/jobs" replace />} />
+                <Route path="/jobs" element={<SearchOfferPage className="xl:w-[90%]" />} />
+                <Route path="/companies" element={<CompaniesPage />} />
+                <Route path="/companies/:companyId" element={<PublicCompanyProfile />} />
+                <Route path="/@me/chats" element={<MessagesPage />} />
+                <Route path="/@me/profile" element={<UserProfilePage />} />
+                <Route path="/users/:id/profile" element={<UserProfilePage />} />
+                <Route path="/settings" element={<ProfileSettings />} />
+                <Route path="/help-center" element={<HelpCenter />} />
+                <Route path="/job/:id" element={<OfferPage />} />
+                <Route path="/LoginSettings" element={<LoginSettings />} />
+                <Route path="/@me/applications/:id/details" element={<ApplicationUserDetails />} />
               </Route>
             </Route>
 
-            {/* ========== COMPANY & ADMIN ROUTES ========== */}
-
-            <Route
-              element={
-                <RoleRoute
-                  allowedRoles={["COMPANY", "ADMIN"]}
-                />
-              }
-            >
+            <Route element={<RoleRoute allowedRoles={["COMPANY", "ADMIN"]} />}>
               <Route element={<CompanyProvider />}>
                 <Route element={<CompanyLayout />}>
-
-                  <Route
-                    path="/applications"
-                    element={<CompanyApplicationPage />}
-                  />
-
-                  <Route
-                    path="/company/offers"
-                    element={<ListCompanyPage />}
-                  />
-
-                  <Route
-                    path="/company/dashboard"
-                    element={<CompanyDashboard />}
-                  />
-
-                  <Route
-                    path="/company/settings"
-                    element={<CompanySettings />}
-                  />
-
-                  <Route
-                    path="/company/help-center"
-                    element={<HelpCenter />}
-                  />
-
-                  <Route
-                    path="/company/application/:id/details"
-                    element={<ApplicationDetails />}
-                  />
-
-                  <Route
-                    path="/company/offer/create"
-                    element={<CreateOfferPage />}
-                  />
-
-                  <Route
-                    path="/company/profile"
-                    element={<CompanyProfile />}
-                  />
-
+                  <Route path="/applications" element={<CompanyApplicationPage />} />
+                  <Route path="/company/offers" element={<ListCompanyPage />} />
+                  <Route path="/company/dashboard" element={<CompanyDashboard />} />
+                  <Route path="/company/settings" element={<CompanySettings />} />
+                  <Route path="/company/help-center" element={<HelpCenter />} />
+                  <Route path="/company/application/:id/details" element={<ApplicationDetails />} />
+                  <Route path="/company/offer/create" element={<CreateOfferPage />} />
+                  <Route path="/company/profile" element={<CompanyProfile />} />
                 </Route>
               </Route>
             </Route>
-
           </Route>
 
-          {/* ========== NOT FOUND ========== */}
-
-          <Route
-            path="*"
-            element={<PageNotFound />}
-          />
-
+          <Route path="*" element={<PageNotFound />} />
         </Routes>
       </MessageProvider>
     </BrowserRouter>
