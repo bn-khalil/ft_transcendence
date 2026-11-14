@@ -74,7 +74,7 @@ export const toggleLike = async (postId: string) => {
 
 export const getComments = async (
   postId: string,
-  params?: { limit?: number; cursor?: string }
+  params?: { limit?: number; cursor?: string; parentId?: string | null }
 ) => {
   try {
     const response = await apiClient.get<CommentPage>(

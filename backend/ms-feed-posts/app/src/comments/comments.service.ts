@@ -15,29 +15,42 @@ export class CommentsService {
     private readonly postRepository: Repository<PostEntity>,
   ) {}
 
-  async createComment(postId: string, accountId: string, content: string): Promise<CommentResponse & { postAuthorId: string }> {
+  async createComment(postId: string, accountId: string, content: string, parentId?: string): Promise<CommentResponse & { postAuthorId: string }> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
-    const comment = this.commentRepository.create({ postId, accountId, content });
+    if (parentId) {
+      const parent = await this.commentRepository.findOneBy({ id: parentId });
+      if (!parent) throw new NotFoundException('Parent comment not found');
+      if (parent.postId !== postId) throw new BadRequestException('Parent comment does not belong to this post');
+      if (parent.parentId !== null) throw new BadRequestException('Replies cannot be nested more than one level');
+    }
+
+    const comment = this.commentRepository.create({ postId, accountId, content, parentId: parentId ?? null });
     const savedComment = await this.commentRepository.save(comment);
     return { ...toCommentResponse(savedComment), postAuthorId: post.authorId };
   }
 
-  async getComments(postId: string, limit: number, cursor?: string): Promise<CommentPage> {
+  async getComments(postId: string, limit: number, cursor?: string, parentId?: string | null): Promise<CommentPage> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
     const queryBuilder = this.commentRepository.createQueryBuilder('comment')
       .where('comment.postId = :postId', { postId })
-      .orderBy('comment.createdAt', 'DESC')
-      .addOrderBy('comment.id', 'DESC')
+      .orderBy('comment.createdAt', 'ASC')
+      .addOrderBy('comment.id', 'ASC')
       .take(limit + 1);
+
+    if (parentId === undefined || parentId === null) {
+      queryBuilder.andWhere('comment.parentId IS NULL');
+    } else {
+      queryBuilder.andWhere('comment.parentId = :parentId', { parentId });
+    }
 
     if (cursor) {
       const cursorData = this.decodeCursor(cursor);
       queryBuilder.andWhere(
-        '(comment.createdAt < :cursorTimestamp OR (comment.createdAt = :cursorTimestamp AND comment.id < :cursorId))',
+        '(comment.createdAt > :cursorTimestamp OR (comment.createdAt = :cursorTimestamp AND comment.id > :cursorId))',
         { cursorTimestamp: new Date(cursorData.timestamp), cursorId: cursorData.id },
       );
     }
@@ -46,8 +59,14 @@ export class CommentsService {
     const hasMore = fetchedRows.length > limit;
     const pageItems = hasMore ? fetchedRows.slice(0, limit) : fetchedRows;
 
+    // Attach reply counts for top-level comments
+    let replyCounts = new Map<string, number>();
+    if (parentId === undefined || parentId === null) {
+      replyCounts = await this.getBulkReplyCounts(pageItems.map(c => c.id));
+    }
+
     return {
-      items: pageItems.map(toCommentResponse),
+      items: pageItems.map(c => toCommentResponse(c, replyCounts.get(c.id) ?? 0)),
       nextCursor: hasMore ? this.encodeCursor(pageItems[pageItems.length - 1]) : null,
       hasMore,
     };
@@ -55,11 +74,24 @@ export class CommentsService {
 
   async getLatestComments(postId: string, limit = 3): Promise<CommentResponse[]> {
     const latestComments = await this.commentRepository.find({
-      where: { postId },
+      where: { postId, parentId: null } as any,
       order: { createdAt: 'DESC', id: 'DESC' },
       take: limit,
     });
-    return latestComments.map(toCommentResponse);
+    const replyCounts = await this.getBulkReplyCounts(latestComments.map(c => c.id));
+    return latestComments.map(c => toCommentResponse(c, replyCounts.get(c.id) ?? 0));
+  }
+
+  private async getBulkReplyCounts(commentIds: string[]): Promise<Map<string, number>> {
+    if (!commentIds.length) return new Map();
+    const rows = await this.commentRepository
+      .createQueryBuilder('comment')
+      .select('comment.parentId', 'parentId')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('comment.parentId IN (:...commentIds)', { commentIds })
+      .groupBy('comment.parentId')
+      .getRawMany<{ parentId: string; count: number }>();
+    return new Map(rows.map(r => [r.parentId, r.count]));
   }
 
   async updateComment(commentId: string, accountId: string, content: string): Promise<CommentResponse> {
@@ -114,7 +146,13 @@ export class CommentsService {
         'rowNumber',
       )
       .where('comment.postId IN (:...postIds)', { postIds })
+      .andWhere('comment.parentId IS NULL')
       .getRawAndEntities();
+
+    const topLevelEntities = rankedComments.entities.filter(
+      (_, i) => parseInt(rankedComments.raw[i].rowNumber, 10) <= 3
+    );
+    const replyCounts = await this.getBulkReplyCounts(topLevelEntities.map(c => c.id));
 
     const recentCommentsByPostId = new Map<string, CommentResponse[]>();
     for (let index = 0; index < rankedComments.raw.length; index++) {
@@ -123,7 +161,7 @@ export class CommentsService {
 
       const commentEntity = rankedComments.entities[index];
       const postComments = recentCommentsByPostId.get(commentEntity.postId) ?? [];
-      postComments.push(toCommentResponse(commentEntity));
+      postComments.push(toCommentResponse(commentEntity, replyCounts.get(commentEntity.id) ?? 0));
       recentCommentsByPostId.set(commentEntity.postId, postComments);
     }
 
