@@ -192,13 +192,13 @@ services:
       - tranceNet
     volumes:
       - ./backend/gateway/default:/etc/nginx/sites-available/default:ro
-    healthcheck:
-      test:
-        ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/nginx-health || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+    # healthcheck:
+    #   test:
+    #     ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/nginx-health || exit 1"]
+    #   interval: 30s
+    #   timeout: 5s
+    #   retries: 3
+    #   start_period: 10s
     restart: on-failure
 
   auth_database:
@@ -247,11 +247,11 @@ services:
       - tranceNet
     volumes:
       - ms-gateway:/ms-gateway
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
     restart: on-failure
 
   ms-auth:
@@ -266,11 +266,11 @@ services:
       - tranceNet
     volumes:
       - ms-auth:/ms-auth
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
     restart: on-failure
 
   ms-user:
@@ -285,11 +285,11 @@ services:
       - tranceNet
     volumes:
       - ms-user:/ms-user
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
     restart: on-failure
 
   frontend:
@@ -301,7 +301,7 @@ services:
     #   nginx:
     #     condition: service_healthy
     ports:
-      - 5173:5173
+      - 80:5173
     networks:
       - tranceNet
     volumes:
