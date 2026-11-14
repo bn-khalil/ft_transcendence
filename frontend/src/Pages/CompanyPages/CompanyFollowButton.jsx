@@ -13,7 +13,7 @@ export default function CompanyFollowButton({ companyId }) {
     setError("");
     getCompanyFollowStatus(companyId)
       .then(({ data }) => {
-        if (active) setFollowing(data);
+        if (active) setFollowing(data === "ACCEPTED");
       })
       .catch(() => {
         if (active) {
