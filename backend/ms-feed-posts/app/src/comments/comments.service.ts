@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { CommentEntity } from './comment.entity';
 import { PostEntity } from '../posts/posts.entity';
 import { isUUID } from 'class-validator';
@@ -74,7 +74,7 @@ export class CommentsService {
 
   async getLatestComments(postId: string, limit = 3): Promise<CommentResponse[]> {
     const latestComments = await this.commentRepository.find({
-      where: { postId, parentId: null } as any,
+      where: { postId, parentId: IsNull() },
       order: { createdAt: 'DESC', id: 'DESC' },
       take: limit,
     });
