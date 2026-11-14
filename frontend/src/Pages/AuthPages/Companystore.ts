@@ -10,10 +10,10 @@ interface Company {
   "bio": string,
   "url": string,
   "industry": string,
-  "employees": null,
-  "foundedDate": null,
-  "socialLinks": [],
-  "photoUrls": [],
+  "employees": string | null,
+  "foundedDate": string | null,
+  "socialLinks": string[],
+  "photoUrls": string[],
   "isComplete": boolean,
   "createdAt": string,
   "updatedAt": string
@@ -21,6 +21,7 @@ interface Company {
 
 interface CompanyStore {
   company: Company;
+  setCompany: (company: Company) => void;
   setCompanyValue: <K extends keyof Company>(key: K, value: Company[K]) => void;
 }
 
@@ -46,6 +47,7 @@ const useCompanyStore = create<CompanyStore>()(
   persist(
     (set) => ({
       company: initialCompany,
+      setCompany: (company) => set({ company }),
 
       setCompanyValue: (key, value) =>
         set((state) => ({
