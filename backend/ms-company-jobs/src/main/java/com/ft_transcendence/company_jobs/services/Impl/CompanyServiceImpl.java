@@ -11,7 +11,6 @@ import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
 import io.minio.PutObjectArgs;
-import io.minio.RemoveObjectArgs;
 import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
 import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
@@ -25,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -160,33 +158,6 @@ public class CompanyServiceImpl implements CompanyService {
         } catch (Exception e) {
             throw new CompanyStorageException(e);
         }
-    }
-
-    @Override
-    @Transactional
-    public void deleteImage(UUID companyId, String filename) {
-        try {
-            minioClient.removeObject(RemoveObjectArgs.builder()
-                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build());
-        } catch (Exception e) {
-            throw new CompanyStorageException(e);
-        }
-
-        Company company = getCompanyById(companyId);
-        if (company == null) {
-            return;
-        }
-        if (company.getPhotoUrls() != null) {
-            List<String> updatedPhotos = new ArrayList<>(company.getPhotoUrls());
-            updatedPhotos.replaceAll(url -> url != null && url.contains(filename) ? "" : url);
-            if (!updatedPhotos.equals(company.getPhotoUrls())) {
-                company.setPhotoUrls(updatedPhotos);
-            }
-        }
-        if (company.getLogoUrl() != null && company.getLogoUrl().contains(filename)) {
-            company.setLogoUrl("");
-        }
-        companyRepository.save(company);
     }
 
     @Override
