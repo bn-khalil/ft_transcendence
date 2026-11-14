@@ -173,7 +173,7 @@ export default function UserProfilePage() {
                 }
                 axiosClient.get(`/chat/presence/${user.id}`)
                     .then((res) => setOnline(res.data))
-                    .catch((err)=> setError("presense can't fetched!"));
+                    .catch(() => setOnline(false));
             }
 
             const educationsResponse = await (owner
