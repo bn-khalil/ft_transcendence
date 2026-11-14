@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getCompanyById } from '../../Services/CompanyService';
+import { getCompanyById } from '../../network/lib/company';
 import { CompanyProfileView } from './CompanyProfile';
 
 export default function PublicCompanyProfile() {
