@@ -20,11 +20,6 @@ const roleOptions = [
     label: "Company",
     description: "Post jobs and find candidates.",
   },
-  {
-    value: "ADMIN",
-    label: "Admin",
-    description: "Manage platform and post job offers.",
-  },
 ];
 
 export default function Role() {
@@ -48,21 +43,19 @@ export default function Role() {
       setUserValue("role", currentRole);
 
       const profile =
-        currentRole === "COMPANY"
-          ? await getCompanyProfile()
-          : await getUserProfile();
+        currentRole === "USER"
+          ? await getUserProfile()
+          : await getCompanyProfile();
 
-      const isComplete = profile?.data?.isComplete ?? true;
+      const isComplete = profile.data.isComplete;
       setUserValue("isComplete", isComplete);
 
-      if (currentRole === "COMPANY") {
+      if (currentRole === "USER") {
+        navigate(isComplete ? "/dashboard" : "/form");
+      } else {
         navigate(
           isComplete ? "/company/dashboard" : "/company/onboarding"
         );
-      } else if (currentRole === "ADMIN") {
-        navigate("/company/offer/create");
-      } else {
-        navigate(isComplete ? "/dashboard" : "/form");
       }
     } catch (error) {
       console.error("Failed to update role:", error);
@@ -88,7 +81,7 @@ export default function Role() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {roleOptions.map((option) => (
             <label
               key={option.value}
@@ -129,9 +122,7 @@ export default function Role() {
               ? "Please wait..."
               : role === "USER"
                 ? "Continue as a job seeker"
-                : role === "COMPANY"
-                  ? "Continue as a company"
-                  : "Continue as an admin"}
+                : "Continue as a company"}
 
             <ArrowRight size={18} aria-hidden="true" />
           </button>
