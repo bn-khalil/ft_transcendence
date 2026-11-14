@@ -51,7 +51,7 @@ export default function Role() {
       setUserValue("isComplete", isComplete);
 
       if (currentRole === "USER") {
-        navigate(isComplete ? "/dashboard" : "/form");
+        navigate(isComplete ? "/home" : "/form");
       } else {
         navigate(
           isComplete ? "/company/dashboard" : "/company/onboarding"
