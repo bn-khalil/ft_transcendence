@@ -68,10 +68,10 @@ for (const date of ['2023-02-29', '2024-02-30', '2024-13-01', '2024-02', 'not-a-
 }
 
 for (const [file, states, text] of [
-  ['CompaniesPage.jsx', [[], null, true, false], 'Loading companies...'],
-  ['CompaniesPage.jsx', [[], null, false, true], 'Could not load companies.'],
-  ['PublicCompanyProfile.jsx', [null, true, false], 'Loading company profile...'],
-  ['PublicCompanyProfile.jsx', [null, false, true], 'Could not load this company profile.'],
+  ['CompaniesPage.jsx', [null, 'loading', ''], 'Loading companies...'],
+  ['CompaniesPage.jsx', [null, 'error', ''], 'Could not load companies.'],
+  ['PublicCompanyProfile.jsx', [null, false], 'Loading company profile...'],
+  ['PublicCompanyProfile.jsx', [null, true], 'Could not load this company profile.'],
 ]) {
   test(`${file} renders ${text}`, () => {
     let index = 0;
@@ -123,19 +123,19 @@ async function loadDashboard(failApplicationPage) {
   });
   Dashboard();
   effects[0]();
-  for (let attempts = 0; attempts < 20 && values[0]; attempts++) {
+  for (let attempts = 0; attempts < 20 && values[0] === null && !values[1]; attempts++) {
     await new Promise((resolve) => setImmediate(resolve));
   }
-  assert.equal(values[0], false, 'dashboard loading should finish');
+  assert.ok(values[0] || values[1], 'dashboard loading should finish');
   index = 0;
   const html = renderToStaticMarkup(Dashboard());
   return { html, chart, calls };
 }
 
-test('dashboard counts all application pages and loads all offer pages', async () => {
+test('dashboard counts all applications and loads the offer preview', async () => {
   const result = await loadDashboard();
   assert.deepEqual(result.calls.applications, [0, 1, 2]);
-  assert.deepEqual(result.calls.offers, [0, 1]);
+  assert.deepEqual(result.calls.offers, [0]);
   assert.equal(result.chart.reduce((sum, day) => sum + day.applicants, 0), 205);
   assert.match(result.html, /Showing 205 of 205 applications/);
 });
