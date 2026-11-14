@@ -1,60 +1,58 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Clock, Search, UserPlus2Icon, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient"; // your real path
-import { getFriendShip } from "../../network/lib/user";
+import { getFriendShip, searchUsers } from "../../network/lib/user";
 import { HttpStatusCode } from "axios";
+import { BACK_URL } from "../../Pages/AuthPages/global";
 
-type Status = "NONE" | "PENDING_SENT" | "PENDING_RECEIVED" | "CONNECTED";
+type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;
 
 interface Person {
   id: string;
   firstname: string;
   lastname: string;
   headline: string;
-  avatarUrl?: string;
+  image: string;
   status: Status;
 }
 
-// TODO: replace this sample data with the real list from your API
-const samplePeople: Person[] = [
-  { id: "1", firstname: "Sara", lastname: "Alaoui", headline: "Frontend Developer", status: "CONNECTED" },
-  { id: "2", firstname: "Youssef", lastname: "Bennani", headline: "Java Backend Engineer", status: "NONE" },
-  { id: "3", firstname: "Hajar", lastname: "Idrissi", headline: "UI/UX Designer", status: "PENDING_SENT" },
-  { id: "4", firstname: "Omar", lastname: "Tazi", headline: "DevOps Engineer", status: "PENDING_RECEIVED" },
-];
-
 function FriendsList() {
-  const [people, setPeople] = useState<Person[]>(samplePeople);
+  const [people, setPeople] = useState<Person[]>([]);
   const [search, setSearch] = useState("");
 
-  const filtered = people.filter((p) =>
-    `${p.firstname} ${p.lastname} ${p.headline}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
-
-  useEffect (()=>{
-    const getAllFollowers = async () => {
-      try {
-        const response = await getFriendShip()
-        if (response && response.status == HttpStatusCode.Ok)
-            setPeople(response.data);
-      } catch (error) {}
-    }
-    getAllFollowers();
-  },[])
+  // useEffect (()=>{
+  //   const getAllFollowers = async () => {
+  //     try {
+  //       const response = await getAllFollowers()
+  //       if (response && response.status == HttpStatusCode.Ok)
+  //           setPeople(response.data);
+  //     } catch (error) {}
+  //   }
+  //   getAllFollowers();
+  // },[])
 
   const handleUserSearch = async (e: any) => {
-      e.preventDefault();
-      if (!search)
-          return;
-      try {
-        const response = await ();
-        if (response && response.status == HttpStatusCode.Ok)
-            setPeople(response.data);
-      } catch (error) {}
-  }
+    e.preventDefault();
+    if (!search)
+      return;
+    try {
+      const response = await searchUsers({ val: search });
+      if (response && response.status == HttpStatusCode.Created) {
+        const withStatus = await Promise.all(
+          response.data.map(async (u: any) => {
+            try {
+              const res = await getFriendShip(u.id);
+              return { ...u, status: res.data };
+            } catch (error) {
+              return { ...u, status: "NONE" };
+            }
+          })
+        );
+        setPeople(withStatus);
+      }
+    } catch (error) {}
+  };
 
   const setStatus = (id: string, status: Status) =>
     setPeople((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
@@ -62,7 +60,7 @@ function FriendsList() {
   const connect = async (id: string) => {
     try {
       await axiosClient.post("/friends/request", { targetId: id });
-      setStatus(id, "PENDING_SENT");
+      setStatus(id, "PENDING");
     } catch (err) {
       console.error("Failed to send request", err);
     }
@@ -71,7 +69,7 @@ function FriendsList() {
   const accept = async (id: string) => {
     try {
       await axiosClient.put("/friends/accept", { targetId: id });
-      setStatus(id, "CONNECTED");
+      setStatus(id, "ACCEPTED");
     } catch (err) {
       console.error("Failed to accept request", err);
     }
@@ -86,17 +84,26 @@ function FriendsList() {
     }
   };
 
+  const unblock = async (id: string) => {
+    try {
+      await axiosClient.put("/friends/unblock", { targetId: id });
+      setStatus(id, "NONE");
+    } catch (err) {
+      console.error("Failed to unblock", err);
+    }
+  };
+
   return (
-    <div className="w-1/2 mx-auto p-4 md:p-8 space-y-6 pb-10 ">
+    <div className="w-[80%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-lg font-black text-slate-900">People</h2>
           <p className="text-xs text-gray-400 mt-0.5">
-            {people.filter((p) => p.status === "CONNECTED").length} connections
+            {people.filter((p) => p.status === "ACCEPTED").length} connections
           </p>
         </div>
 
-        <div className="relative w-full sm:w-80">
+        <form onSubmit={handleUserSearch} className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
@@ -105,10 +112,10 @@ function FriendsList() {
             placeholder="Search by name or title"
             className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-2.5 text-sm outline-none focus:border-global transition-colors"
           />
-        </div>
+        </form>
       </div>
 
-      {filtered.length === 0 ? (
+      {people.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-lg py-16 flex flex-col items-center gap-3 text-center">
           <span className="h-12 w-12 rounded-lg bg-global/5 text-global flex items-center justify-center">
             <Users className="w-6 h-6" />
@@ -119,17 +126,16 @@ function FriendsList() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((p) => (
+          {people.map((p) => (
             <div
               key={p.id}
               className=" border border-slate-200  p-4 flex items-center justify-between gap-4 hover:bg-global/5 cursor-pointer transition-shadow"
             >
               <div className="flex items-center gap-3">
-                {p.avatarUrl ? (
+                {p.image ? (
                   <img
-                    src={p.avatarUrl}
-                    alt=""
-                    className="h-12 w-12 rounded-lg object-cover shrink-0"
+                    src={!p.image ? '../../../public/profile.jpeg' : `${BACK_URL}/public/${p.image}`}
+                    className="h-12 w-12 rounded-full object-cover shrink-0"
                   />
                 ) : (
                   <span className="h-12 w-12 rounded-full bg-global/14 text-global font-bold flex items-center justify-center shrink-0">
@@ -165,7 +171,7 @@ function FriendsList() {
                   </button>
                 )}
 
-                {p.status === "PENDING_SENT" && (
+                {p.status === "PENDING" && (
                   <button
                     type="button"
                     disabled
@@ -187,7 +193,7 @@ function FriendsList() {
                   </button>
                 )}
 
-                {p.status === "CONNECTED" && (
+                {p.status === "ACCEPTED" && (
                   <button
                     type="button"
                     onClick={() => unfollow(p.id)}
@@ -198,6 +204,26 @@ function FriendsList() {
                       Connected
                     </span>
                     <span className="hidden group-hover:inline">Unfollow</span>
+                  </button>
+                )}
+
+                {p.status === "UNBLOCK" && (
+                  <button
+                    type="button"
+                    onClick={() => unblock(p.id)}
+                    className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-rose-400 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold text-xs transition-colors"
+                  >
+                    Unblock
+                  </button>
+                )}
+
+                {p.status === "UNAVAILABLE" && (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
+                  >
+                    Unavailable
                   </button>
                 )}
               </div>
