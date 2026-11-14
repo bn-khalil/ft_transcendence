@@ -8,7 +8,7 @@ import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCom
 
 function CompanySettings() {
   const navigate = useNavigate();
-  const { company, setCompany } = useCompanyStore();
+  const { company } = useCompanyStore();
   const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
@@ -20,7 +20,7 @@ function CompanySettings() {
 
     try {
       const { data } = await updateCompanyProfile({ ...values, id: company.id});
-      setCompany(data);
+      useCompanyStore.setState({ company: data });
       useUserStore.getState().setUserValue('isComplete', data.isComplete);
       navigate('/company/profile', { replace: isOnboarding });
     } catch {
