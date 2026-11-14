@@ -9,23 +9,23 @@ public class CompanyMapper {
         if (company == null) {
             return null;
         }
-        return CompanyResponseDto.builder()
-                .id(company.getId())
-                .ownerId(company.getOwnerId())
-                .name(company.getName())
-                .description(company.getDescription())
-                .logoUrl(company.getLogoUrl())
-                .bio(company.getBio())
-                .url(company.getUrl())
-                .industry(company.getIndustry())
-                .employees(company.getEmployees())
-                .foundedDate(company.getFoundedDate())
-                .socialLinks(company.getSocialLinks())
-                .photoUrls(company.getPhotoUrls())
-                .isComplete(company.isComplete())
-                .createdAt(company.getCreatedAt())
-                .updatedAt(company.getUpdatedAt())
-                .build();
+        return new CompanyResponseDto(
+                company.getId(),
+                company.getOwnerId(),
+                company.getName(),
+                company.getDescription(),
+                company.getLogoUrl(),
+                company.getBio(),
+                company.getUrl(),
+                company.getIndustry(),
+                company.getEmployees(),
+                company.getFoundedDate(),
+                company.getSocialLinks(),
+                company.getPhotoUrls(),
+                company.isComplete(),
+                company.getCreatedAt(),
+                company.getUpdatedAt()
+        );
     }
 
 }

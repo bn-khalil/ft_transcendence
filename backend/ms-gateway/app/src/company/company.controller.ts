@@ -1,78 +1,62 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   HttpCode,
-  HttpException,
   Param,
-  ParseUUIDPipe,
   Post,
   Put,
   Query,
   Req,
   StreamableFile,
-  UploadedFile,
   UseGuards,
-  UseInterceptors,
-  BadGatewayException,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { isAxiosError } from 'axios';
-import type { Request } from 'express';
 import { AuthNestGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../authorization/roles.guard';
 import { Roles } from '../authorization/roles.decorator';
 import { Role } from '../authorization/role.enum';
+import type { Request } from 'express';
 
-interface CompanyRequest extends Request {
-  user: { id: string };
-}
+type CompanyRequest = Request & { user: { id: string; role: Role } };
 
 @Controller('company')
-@Roles(Role.COMPANY)
 export class CompanyController {
-  private api: HttpService['axiosRef'];
+  private readonly api: HttpService['axiosRef'];
 
   constructor(http: HttpService) {
     this.api = http.axiosRef;
-    // Preserve the backend's error status and message.
-    this.api.interceptors.response.use(undefined, function (error: unknown) {
-      if (!isAxiosError<string | Record<string, unknown>>(error)) throw error;
-      if (!error.response)
-        throw new BadGatewayException('Company service is unavailable');
-      let message = error.response.data;
-      if (Buffer.isBuffer(message)) message = message.toString('utf8');
-      throw new HttpException(message, error.response.status);
-    });
   }
 
   @Get('profile')
   @UseGuards(AuthNestGuard, RolesGuard)
-  async getProfile(@Req() request: CompanyRequest) {
-    const response = await this.api.get<unknown>(
-      '/companies/owner/' + request.user.id,
+  @Roles(Role.COMPANY)
+  async getProfile(@Req() req: CompanyRequest) {
+    const { data } = await this.api.get<unknown>(
+      `/companies/owner/${encodeURIComponent(req.user.id)}`,
     );
-    return response.data;
+    return data;
   }
 
   @Post('init')
   @HttpCode(200)
   @UseGuards(AuthNestGuard, RolesGuard)
-  async initializeProfile(@Req() request: CompanyRequest) {
-    const response = await this.api.post<unknown>('/companies/init', {
-      authId: request.user.id,
+  @Roles(Role.COMPANY)
+  async initializeProfile(@Req() req: CompanyRequest) {
+    const { data } = await this.api.post<unknown>('/companies/init', {
+      authId: req.user.id,
     });
-    return response.data;
+    return data;
   }
 
   @Get()
   async getCompanies(@Query() query: object) {
-    const response = await this.api.get<unknown>('/companies', {
+    const { data } = await this.api.get<unknown>('/companies', {
       params: query,
     });
-    return response.data;
+    return data;
   }
 
   @Get('byOwner/:authId')
@@ -82,95 +66,113 @@ export class CompanyController {
   }
 
   @Get(':id')
-  async getCompany(@Param('id', ParseUUIDPipe) id: string) {
-    const response = await this.api.get<unknown>('/companies/' + id);
-    return response.data;
+  async getCompany(@Param('id') id: string) {
+    const { data } = await this.api.get<{ ownerId: string }>(
+      `/companies/${encodeURIComponent(id)}`,
+    );
+    return data;
   }
 
   @Put(':id')
   @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
   async updateProfile(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Body() company: unknown,
-    @Req() request: CompanyRequest,
+    @Req() req: CompanyRequest,
   ) {
-    await this.checkOwner(id, request.user.id);
-    const response = await this.api.put<unknown>('/companies/' + id, company);
-    return response.data;
+    await this.checkOwner(id, req.user);
+    const { data } = await this.api.put<unknown>(
+      `/companies/${encodeURIComponent(id)}`,
+      company,
+    );
+    return data;
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
+  async deleteCompany(@Param('id') id: string, @Req() req: CompanyRequest) {
+    await this.checkOwner(id, req.user);
+    await this.api.delete(`/companies/${encodeURIComponent(id)}`);
   }
 
   @Get(':id/offers')
   @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
   async getOffers(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Query() query: object,
-    @Req() request: CompanyRequest,
+    @Req() req: CompanyRequest,
   ) {
-    await this.checkOwner(id, request.user.id);
-    const response = await this.api.get<unknown>('/company/' + id + '/offers', {
-      params: query,
-    });
-    return response.data;
+    await this.checkOwner(id, req.user);
+    const { data } = await this.api.get<unknown>(
+      `/company/${encodeURIComponent(id)}/offers`,
+      { params: query },
+    );
+    return data;
   }
 
   @Get(':id/applications')
   @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
   async getApplications(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Query() query: object,
-    @Req() request: CompanyRequest,
+    @Req() req: CompanyRequest,
   ) {
-    await this.checkOwner(id, request.user.id);
-    const response = await this.api.get<unknown>(
-      '/company/' + id + '/applications',
+    await this.checkOwner(id, req.user);
+    const { data } = await this.api.get<unknown>(
+      `/company/${encodeURIComponent(id)}/applications`,
       { params: query },
     );
-    return response.data;
+    return data;
   }
 
   @Post(':id/upload-image')
   @HttpCode(200)
   @UseGuards(AuthNestGuard, RolesGuard)
-  @UseInterceptors(FileInterceptor('file'))
-  async uploadImage(
-    @Param('id', ParseUUIDPipe) id: string,
-    @UploadedFile() file: Express.Multer.File | undefined,
-    @Req() request: CompanyRequest,
-  ) {
-    await this.checkOwner(id, request.user.id);
-    const form = new FormData();
-    if (file) {
-      const image = new Blob([Uint8Array.from(file.buffer)], {
-        type: file.mimetype,
-      });
-      form.append('file', image, file.originalname);
-    }
-    const response = await this.api.post<unknown>(
-      '/companies/' + id + '/upload-image',
-      form,
+  @Roles(Role.COMPANY)
+  async uploadImage(@Param('id') id: string, @Req() req: CompanyRequest) {
+    await this.checkOwner(id, req.user);
+    const { data } = await this.api.post<unknown>(
+      `/companies/${encodeURIComponent(id)}/upload-image`,
+      req,
+      { headers: { 'Content-Type': req.headers['content-type'] } },
     );
-    return response.data;
+    return data;
   }
 
   @Get(':id/upload-image/:filename')
-  async getImage(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('filename') filename: string,
-  ) {
-    const response = await this.api.get<Buffer>(
-      '/companies/' + id + '/upload-image/' + encodeURIComponent(filename),
+  async getImage(@Param('id') id: string, @Param('filename') filename: string) {
+    const { data, headers } = await this.api.get<Buffer>(
+      `/companies/${encodeURIComponent(id)}/upload-image/${encodeURIComponent(filename)}`,
       { responseType: 'arraybuffer' },
     );
-    return new StreamableFile(response.data, {
-      type: response.headers['content-type'] as string,
+    return new StreamableFile(data, {
+      type: headers['content-type'] as string,
     });
   }
 
-  private async checkOwner(id: string, ownerId: string) {
-    const response = await this.api.get<{ ownerId: string }>(
-      '/companies/' + id,
+  @Delete(':id/upload-image/:filename')
+  @HttpCode(204)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
+  async deleteImage(
+    @Param('id') id: string,
+    @Param('filename') filename: string,
+    @Req() req: CompanyRequest,
+  ) {
+    await this.checkOwner(id, req.user);
+    await this.api.delete(
+      `/companies/${encodeURIComponent(id)}/upload-image/${encodeURIComponent(filename)}`,
     );
-    if (response.data.ownerId !== ownerId) {
+  }
+
+  private async checkOwner(id: string, user: CompanyRequest['user']) {
+    const company = await this.getCompany(id);
+    if (company.ownerId !== user.id) {
       throw new ForbiddenException('This company belongs to another user');
     }
   }
