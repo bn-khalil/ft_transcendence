@@ -41,8 +41,10 @@ export interface CommentPage {
   hasMore: boolean;
 }
 
+export type FeedTab = 'all' | 'friends' | 'trending';
+
 export interface CreatePostBody {
-  content: string;
+  content?: string;
 }
 
 export interface UpdatePostBody {

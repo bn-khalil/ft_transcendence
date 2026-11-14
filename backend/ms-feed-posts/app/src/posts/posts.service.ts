@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { PostEntity } from './posts.entity';
 import { UpdatePostDto } from './posts.dto';
 import { PostResponse, toPostResponse } from './posts.response';
-import { encodeCursor, decodeCursor } from './posts.cursor';
+import { encodeCursor, decodeCursor, encodeOffsetCursor, decodeOffsetCursor } from './posts.cursor';
 import { FeedPage } from './posts.response';
 import { LikeEntity } from '../likes/like.entity';
 import { CommentsService } from '../comments/comments.service';
@@ -28,27 +28,90 @@ export class PostsService {
 
 
 
-    async getPosts(options: { limit: number; cursor?: string; authorId?: string; viewerId?: string }): Promise<FeedPage> {
-        const { limit, cursor, authorId } = options;
+    async getPosts(options: {
+        limit: number;
+        cursor?: string;
+        authorId?: string;
+        viewerId?: string;
+        tab?: 'all' | 'friends' | 'trending';
+        friendIds?: string[];
+    }): Promise<FeedPage> {
+        const { limit, cursor, authorId, tab = 'all', friendIds } = options;
 
-        const queryBuilder = this.postRepository.createQueryBuilder('post')
-            .orderBy('post.createdAt', 'DESC')
-            .addOrderBy('post.id', 'DESC')
-            .take(limit + 1);
-
-        if (authorId) queryBuilder.andWhere('post.authorId = :authorId', { authorId });
-
-        if (cursor) {
-            const cursorData = decodeCursor(cursor);
-            queryBuilder.andWhere(
-                '(post.createdAt < :cursorTimestamp OR (post.createdAt = :cursorTimestamp AND post.id < :cursorId))',
-                { cursorTimestamp: new Date(cursorData.timestamp), cursorId: cursorData.id },
-            );
+        if (tab === 'friends' && (!friendIds || friendIds.length === 0)) {
+            return { items: [], nextCursor: null, hasMore: false };
         }
 
-        const fetchedRows = await queryBuilder.getMany();
-        const hasMore = fetchedRows.length > limit;
-        const pageItems = hasMore ? fetchedRows.slice(0, limit) : fetchedRows;
+        let pageItems: PostEntity[];
+        let hasMore: boolean;
+        let nextCursorValue: string | null;
+
+        if (tab === 'trending') {
+            const offset = cursor ? decodeOffsetCursor(cursor).offset : 0;
+            const now = new Date();
+            const twoDaysAgo = new Date(now.getTime() - 48 * 60 * 60 * 1000);
+            const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+            const params: any[] = [twoDaysAgo, sevenDaysAgo, limit + 1, offset];
+            let authorFilter = '';
+            if (authorId) {
+                authorFilter = 'AND p."authorId" = $5';
+                params.push(authorId);
+            }
+
+            const rows: { id: string }[] = await this.postRepository.query(
+                `SELECT p.id FROM posts p
+                 LEFT JOIN (
+                   SELECT "postId", COUNT(*)::int AS cnt FROM likes
+                   WHERE "createdAt" >= $1 GROUP BY "postId"
+                 ) rl ON rl."postId" = p.id
+                 LEFT JOIN (
+                   SELECT "postId", COUNT(*)::int AS cnt FROM comments
+                   WHERE "createdAt" >= $1 GROUP BY "postId"
+                 ) rc ON rc."postId" = p.id
+                 WHERE p."createdAt" >= $2 ${authorFilter}
+                 ORDER BY (COALESCE(rl.cnt, 0) + COALESCE(rc.cnt, 0) * 2) DESC,
+                          p."createdAt" DESC, p.id DESC
+                 LIMIT $3 OFFSET $4`,
+                params,
+            );
+
+            hasMore = rows.length > limit;
+            const ids = (hasMore ? rows.slice(0, limit) : rows).map(r => r.id);
+
+            if (ids.length === 0) {
+                return { items: [], nextCursor: null, hasMore: false };
+            }
+
+            const entities = await this.postRepository.findBy({ id: In(ids) });
+            const idOrder = new Map(ids.map((id, i) => [id, i]));
+            pageItems = entities.sort((a, b) => (idOrder.get(a.id) ?? 0) - (idOrder.get(b.id) ?? 0));
+            nextCursorValue = hasMore ? encodeOffsetCursor(offset + limit) : null;
+        } else {
+            const queryBuilder = this.postRepository.createQueryBuilder('post')
+                .orderBy('post.createdAt', 'DESC')
+                .addOrderBy('post.id', 'DESC')
+                .take(limit + 1);
+
+            if (authorId) queryBuilder.andWhere('post.authorId = :authorId', { authorId });
+
+            if (tab === 'friends' && friendIds?.length) {
+                queryBuilder.andWhere('post.authorId IN (:...friendIds)', { friendIds });
+            }
+
+            if (cursor) {
+                const cursorData = decodeCursor(cursor);
+                queryBuilder.andWhere(
+                    '(post.createdAt < :cursorTimestamp OR (post.createdAt = :cursorTimestamp AND post.id < :cursorId))',
+                    { cursorTimestamp: new Date(cursorData.timestamp), cursorId: cursorData.id },
+                );
+            }
+
+            const fetchedRows = await queryBuilder.getMany();
+            hasMore = fetchedRows.length > limit;
+            pageItems = hasMore ? fetchedRows.slice(0, limit) : fetchedRows;
+            nextCursorValue = hasMore ? encodeCursor(pageItems[pageItems.length - 1]) : null;
+        }
 
         const postIds = pageItems.map(post => post.id);
 
@@ -97,7 +160,7 @@ export class PostsService {
                     attachmentsByPostId.get(post.id) ?? [],
                 ),
             ),
-            nextCursor: hasMore ? encodeCursor(pageItems[pageItems.length - 1]) : null,
+            nextCursor: nextCursorValue,
             hasMore,
         };
     }
