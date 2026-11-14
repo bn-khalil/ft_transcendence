@@ -57,12 +57,6 @@ export const sidebarItemsCompany = [
     url: "/company/home",
   },
   {
-    name: "Messages",
-    icon: <MessageSquare className="w-5 h-5 font-bold" />,
-    url: "/company/chats",
-    badge: 1,
-  },
-  {
     name: "All Applications",
     icon: <Users2 className="w-5 h-5 font-bold" />,
     url: "/applications",
