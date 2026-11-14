@@ -160,8 +160,10 @@ public class FriendSystemService {
         return friendSystemRepository.findByRelationshipKey(key).map(relation ->
                 relation.getStatus() == FriendShipStatus.BLOCKED).orElse(false);
     }
-    public String friendShip(String sourceId, String targetId){
-        String key = buildRelationKey(sourceId, "USER", targetId, "USER");
+    public String friendShip(String sourceId, String targetId, String targetType){
+        if (!"USER".equals(targetType) && !"COMPANY".equals(targetType))
+            throw new IllegalArgumentException("Target type must be USER or COMPANY");
+        String key = buildRelationKey(sourceId, "USER", targetId, targetType);
 
         return friendSystemRepository.findByRelationshipKey(key).map(relation ->{
             switch (relation.getStatus()) {
