@@ -2,9 +2,11 @@ export interface FeedComment {
   id: string;
   postId: string;
   accountId: string;
+  parentId: string | null;
   content: string;
   createdAt: string;
   updatedAt: string;
+  replyCount?: number;
 }
 
 export interface FeedAttachment {
@@ -53,6 +55,7 @@ export interface UpdatePostBody {
 
 export interface CreateCommentBody {
   content: string;
+  parentId?: string;
 }
 
 export interface LikeResponse {

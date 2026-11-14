@@ -7,26 +7,30 @@ import {
   X,
   User,
   Building2,
+  CornerDownRight,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { FeedComment } from "../../Services/FeedTypes";
-import { useUpdateComment, useDeleteComment } from "./useFeedQueries";
+import { useUpdateComment, useDeleteComment, useCreateComment, useCommentReplies } from "./useFeedQueries";
 import { useAuthorProfile, getAuthIdFromToken } from "./useAuthorProfile";
 
 interface CommentItemProps {
   comment: FeedComment;
   postId: string;
   postAuthorId: string;
+  isReply?: boolean;
 }
 
 export default function CommentItem({
   comment,
   postId,
   postAuthorId,
+  isReply = false,
 }: CommentItemProps) {
   const authId = getAuthIdFromToken();
-  const isCommentOwner =
-    !!comment.accountId && comment.accountId === authId;
+  const isCommentOwner = !!comment.accountId && comment.accountId === authId;
   const isPostOwner = !!postAuthorId && postAuthorId === authId;
   const canEdit = isCommentOwner;
   const canDelete = isCommentOwner || isPostOwner;
@@ -37,10 +41,16 @@ export default function CommentItem({
   const [editContent, setEditContent] = useState(comment.content);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const [replyContent, setReplyContent] = useState("");
+  const [showReplies, setShowReplies] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const replyInputRef = useRef<HTMLInputElement>(null);
 
   const updateMutation = useUpdateComment(postId);
-  const deleteMutation = useDeleteComment(postId);
+  const deleteMutation = useDeleteComment(postId, comment.parentId ?? undefined);
+  const replyMutation = useCreateComment(postId, comment.id);
+  const repliesQuery = useCommentReplies(postId, comment.id, showReplies);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -52,16 +62,17 @@ export default function CommentItem({
     return () => document.removeEventListener("mousedown", handleClick);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (replying) replyInputRef.current?.focus();
+  }, [replying]);
+
   const handleSave = async () => {
     const trimmed = editContent.trim();
     if (!trimmed || trimmed === comment.content) {
       setEditing(false);
       return;
     }
-    await updateMutation.mutateAsync({
-      commentId: comment.id,
-      body: { content: trimmed },
-    });
+    await updateMutation.mutateAsync({ commentId: comment.id, body: { content: trimmed } });
     setEditing(false);
   };
 
@@ -71,128 +82,222 @@ export default function CommentItem({
     setMenuOpen(false);
   };
 
-  const timeAgo = formatDistanceToNow(new Date(comment.createdAt), {
-    addSuffix: true,
-  });
+  const handleReplySubmit = async () => {
+    const trimmed = replyContent.trim();
+    if (!trimmed) return;
+    await replyMutation.mutateAsync({ content: trimmed });
+    setReplyContent("");
+    setReplying(false);
+    setShowReplies(true);
+  };
+
+  const handleReplyKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleReplySubmit();
+    }
+    if (e.key === "Escape") {
+      setReplying(false);
+      setReplyContent("");
+    }
+  };
+
+  const replyCount = comment.replyCount ?? 0;
+  const replies = repliesQuery.data?.pages.flatMap((p) => p.items) ?? [];
+
+  const timeAgo = formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true });
   const wasEdited =
-    new Date(comment.updatedAt).getTime() -
-      new Date(comment.createdAt).getTime() >
-    1000;
+    new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 1000;
 
   return (
-    <div className="flex gap-3 py-2.5 group">
-      {author?.image ? (
-        <img
-          src={author.image}
-          alt=""
-          className={`w-7 h-7 rounded-full object-cover shrink-0 ring-2 ${
-            author.role === "COMPANY" ? "ring-blue-500" : "ring-global"
-          }`}
-        />
-      ) : (
-        <div
-          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ring-2 ${
-            author?.role === "COMPANY"
-              ? "bg-blue-100 ring-blue-500"
-              : "bg-gray-200 ring-global"
-          }`}
-        >
-          {author?.role === "COMPANY" ? (
-            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+    <div className={isReply ? "ml-10" : ""}>
+      <div className="flex gap-3 py-2 group">
+        {author?.image ? (
+          <img
+            src={author.image}
+            alt=""
+            className={`w-7 h-7 rounded-full object-cover shrink-0 ring-2 ${
+              author.role === "COMPANY" ? "ring-blue-500" : "ring-global"
+            }`}
+          />
+        ) : (
+          <div
+            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ring-2 ${
+              author?.role === "COMPANY"
+                ? "bg-blue-100 ring-blue-500"
+                : "bg-gray-200 ring-global"
+            }`}
+          >
+            {author?.role === "COMPANY" ? (
+              <Building2 className="w-3.5 h-3.5 text-blue-600" />
+            ) : (
+              <User className="w-3.5 h-3.5 text-gray-500" />
+            )}
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <span className="font-medium text-gray-700">
+              {author?.name ?? comment.accountId.slice(0, 8)}
+            </span>
+            <span>&middot;</span>
+            <span>{timeAgo}</span>
+            {wasEdited && <span className="italic">(edited)</span>}
+
+            {(canEdit || canDelete) && !editing && (
+              <div className="relative ml-auto" ref={menuRef}>
+                <button
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="p-0.5 text-gray-300 hover:text-gray-500 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 top-6 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[110px]">
+                    {canEdit && (
+                      <button
+                        onClick={() => { setEditing(true); setMenuOpen(false); }}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        onClick={() => setConfirmDelete(true)}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {editing ? (
+            <div className="mt-1">
+              <textarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                maxLength={1000}
+                rows={2}
+                className="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:border-global resize-none"
+              />
+              <div className="flex gap-2 mt-1">
+                <button
+                  onClick={handleSave}
+                  disabled={updateMutation.isPending}
+                  className="flex items-center gap-1 text-xs text-global hover:text-global-hover disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" /> Save
+                </button>
+                <button
+                  onClick={() => { setEditing(false); setEditContent(comment.content); }}
+                  className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-3.5 h-3.5" /> Cancel
+                </button>
+              </div>
+            </div>
           ) : (
-            <User className="w-3.5 h-3.5 text-gray-500" />
+            <p className="text-sm text-gray-700 mt-0.5 whitespace-pre-wrap break-words">
+              {comment.content}
+            </p>
           )}
-        </div>
-      )}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <span className="font-medium text-gray-700">
-            {author?.name ?? comment.accountId.slice(0, 8)}
-          </span>
-          <span>&middot;</span>
-          <span>{timeAgo}</span>
-          {wasEdited && <span className="italic">(edited)</span>}
 
-          {(canEdit || canDelete) && !editing && (
-            <div className="relative ml-auto" ref={menuRef}>
+          {!isReply && !editing && (
+            <div className="flex items-center gap-3 mt-1">
               <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="p-0.5 text-gray-300 hover:text-gray-500 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => setReplying(!replying)}
+                className="flex items-center gap-1 text-xs text-gray-400 hover:text-global transition-colors"
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <CornerDownRight className="w-3 h-3" /> Reply
               </button>
-
-              {menuOpen && (
-                <div className="absolute right-0 top-6 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[110px]">
-                  {canEdit && (
-                    <button
-                      onClick={() => {
-                        setEditing(true);
-                        setMenuOpen(false);
-                      }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
-                    >
-                      <Pencil className="w-3.5 h-3.5" /> Edit
-                    </button>
-                  )}
-                  {canDelete && (
-                    <button
-                      onClick={() => setConfirmDelete(true)}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete
-                    </button>
-                  )}
-                </div>
+              {replyCount > 0 && (
+                <button
+                  onClick={() => setShowReplies(!showReplies)}
+                  className="text-xs text-global hover:text-global-hover"
+                >
+                  {showReplies
+                    ? "Hide replies"
+                    : `View ${replyCount} ${replyCount === 1 ? "reply" : "replies"}`}
+                </button>
               )}
             </div>
           )}
         </div>
-
-        {editing ? (
-          <div className="mt-1">
-            <textarea
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              maxLength={1000}
-              rows={2}
-              className="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:border-global resize-none"
-            />
-            <div className="flex gap-2 mt-1">
-              <button
-                onClick={handleSave}
-                disabled={updateMutation.isPending}
-                className="flex items-center gap-1 text-xs text-global hover:text-global-hover disabled:opacity-50"
-              >
-                <Check className="w-3.5 h-3.5" /> Save
-              </button>
-              <button
-                onClick={() => {
-                  setEditing(false);
-                  setEditContent(comment.content);
-                }}
-                className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-3.5 h-3.5" /> Cancel
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm text-gray-700 mt-0.5 whitespace-pre-wrap break-words">
-            {comment.content}
-          </p>
-        )}
       </div>
+
+      {replying && (
+        <div className="ml-10 flex gap-2 pb-2">
+          <input
+            ref={replyInputRef}
+            type="text"
+            value={replyContent}
+            onChange={(e) => setReplyContent(e.target.value)}
+            onKeyDown={handleReplyKeyDown}
+            placeholder={`Reply to ${author?.name ?? "comment"}...`}
+            maxLength={1000}
+            className="flex-1 border border-gray-200 rounded-full px-3 py-1.5 text-sm outline-none focus:border-global"
+          />
+          <button
+            onClick={handleReplySubmit}
+            disabled={replyMutation.isPending || !replyContent.trim()}
+            className="p-1.5 text-global hover:text-global-hover disabled:opacity-40"
+            aria-label="Send reply"
+          >
+            {replyMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+          </button>
+          <button
+            onClick={() => { setReplying(false); setReplyContent(""); }}
+            className="p-1.5 text-gray-400 hover:text-gray-600"
+            aria-label="Cancel reply"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {showReplies && (
+        <div className="space-y-0">
+          {repliesQuery.isLoading && (
+            <div className="ml-10 py-2 flex items-center gap-2 text-xs text-gray-400">
+              <Loader2 className="w-3 h-3 animate-spin" /> Loading replies...
+            </div>
+          )}
+          {replies.map((reply) => (
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              postId={postId}
+              postAuthorId={postAuthorId}
+              isReply
+            />
+          ))}
+          {repliesQuery.hasNextPage && (
+            <button
+              onClick={() => repliesQuery.fetchNextPage()}
+              disabled={repliesQuery.isFetchingNextPage}
+              className="ml-10 text-xs text-global hover:text-global-hover mt-1 disabled:opacity-50"
+            >
+              {repliesQuery.isFetchingNextPage ? "Loading..." : "Load more replies"}
+            </button>
+          )}
+        </div>
+      )}
 
       {confirmDelete && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-5 max-w-xs mx-4 shadow-xl">
-            <h3 className="text-sm font-semibold text-gray-900 mb-1">
-              Delete comment?
-            </h3>
-            <p className="text-xs text-gray-500 mb-4">
-              This action cannot be undone.
-            </p>
+            <h3 className="text-sm font-semibold text-gray-900 mb-1">Delete comment?</h3>
+            <p className="text-xs text-gray-500 mb-4">This action cannot be undone.</p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setConfirmDelete(false)}
