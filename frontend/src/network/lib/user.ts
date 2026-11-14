@@ -27,6 +27,10 @@ export function updateAbout(data) {
     return axiosClient.post(`${url}/updateAbout`, data);
 }
 
+export function searchUsers(data) {
+    return axiosClient.post(`${url}/searchUsers`, data);
+}
+
 export function createExperience(data) {
     return axiosClient.post("/experiences", data);
 }
@@ -80,6 +84,9 @@ export function removeSkill(id)
 export function getFriendShip(targetId)
 {
     return axiosClient.get(`/friends/friendship`, {params: {targetId}});
+}
+export function getFollowers(){
+    return axiosClient.get(`/friends/followers`);
 }
 export function sendReq(targetId)
 {
