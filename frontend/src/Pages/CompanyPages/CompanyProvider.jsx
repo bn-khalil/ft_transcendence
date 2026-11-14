@@ -13,7 +13,7 @@ export function CompanyProvider() {
     getCompanyProfile()
       .then(({ data }) => {
         if (!active) return;
-        useCompanyStore.getState().setCompany(data);
+        useCompanyStore.setState({ company: data });
         useUserStore.getState().setUserValue('isComplete', data.isComplete);
         setStatus('ready');
       })
