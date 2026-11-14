@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { UserPlus, UserCheck } from "lucide-react";
 import { followCompany, getCompanyFollowStatus, unfollowCompany } from "../../network/lib/company";
+import { sendReq } from "../../network/lib/user";
 
 export default function CompanyFollowButton({ companyId }) {
   const [following, setFollowing] = useState(null);
@@ -34,8 +35,15 @@ export default function CompanyFollowButton({ companyId }) {
     setBusy(true);
     setError("");
     try {
-      if (following) await unfollowCompany(companyId);
-      else await followCompany(companyId);
+      if (following) {
+        await unfollowCompany(companyId);
+        // await unfollowReq(companyId);
+      }
+      else {
+        await followCompany(companyId);
+        const res = await sendReq(companyId);
+        console.log(res);
+      }
       setFollowing(!following);
     } catch {
       setFollowing(null);
