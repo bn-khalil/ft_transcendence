@@ -21,7 +21,6 @@ interface AppNotification {
 
 const names: Record<string, string> = {};
 
-
 function NotificationRow({ notification, onOpen }: { notification: AppNotification; onOpen: (n: AppNotification) => void }) {
   const [name, setName] = useState(names[notification.actorId] ?? "");
   const unread = notification.readAt === null;
@@ -103,7 +102,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
         setItems(data.items);
         setUnreadCount(data.unreadCount);
       })
-      .catch((err) => console.error("Failed to load notifications", err));
+      .catch((err: any) => {});
 
   useEffect(() => {
     load();
@@ -112,6 +111,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
   useEffect(() => {
     if (!client || !socketConnected)
       return;
+
     const subscription = client.subscribe("/user/queue/notifications", () => load());
     return () => subscription.unsubscribe();
   }, [client, socketConnected]);

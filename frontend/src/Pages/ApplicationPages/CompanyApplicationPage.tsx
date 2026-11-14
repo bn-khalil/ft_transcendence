@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import type { ApplicationsCompany, ApplicationsList, Page } from '../../Services/Types';
 import { getApplicationsByCompany } from '../../Services/ApplicationServices';
 import { HttpStatusCode } from 'axios';
-import { format } from 'date-fns';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
 import useCompanyStore from '../AuthPages/Companystore';
+import ApplicationCard from '../../Components/Common/ApplicationCard';
 
 export const formatLabel = (value?: string): string => {
   if (!value) return 'N/A';
@@ -63,21 +63,21 @@ function CompanyApplicationPage() {
 
   return (
     <div className="p-8 h-[85vh] overflow-y-auto flex flex-col w-full bg-white">
-      <div className="flex items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="text-lg text-slate-900 font-semibold">
           Total Applications: <span className="text-global">{page?.totalItems ?? 0}</span>
         </h1>
 
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
             <Search className="w-4 h-4 absolute text-gray-400 left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search Applicants"
-              className="pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-global w-64"
+              className="pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-global w-full sm:w-64"
             />
           </div>
-          <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-sm font-medium text-slate-900 hover:bg-slate-50">
+          <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-sm font-medium text-slate-900 hover:bg-slate-50 shrink-0">
             <SlidersHorizontal className="w-4 h-4 text-slate-600" />
             <span>Filter</span>
           </button>
@@ -87,64 +87,7 @@ function CompanyApplicationPage() {
         applications ?
     
           applications.length > 0 ? 
-            <div className="flex flex-col gap-3">
-            {
-              applications.map((applicant, idx) => (
-                <div
-                  key={idx}
-                  className="flex  w-full items-center justify-between gap-4 p-4 border border-slate-200 bg-white rounded-md hover:bg-global/4 hover:shadow transition-color transition-all"
-                >
-                  <div className="flex items-center gap-3 min-w-50">
-                    <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-global/30 bg-global/10 text-global text-xs font-bold">
-                      {applicant.userPhoto ? (
-                        <img
-                          src={applicant.userPhoto}
-                          alt={applicant.username}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span>
-                          {applicant.username
-                            ? applicant.username
-                                .split(' ')
-                                .map((n: string) => n[0])
-                                .slice(0, 2)
-                                .join('')
-                                .toUpperCase()
-                            : 'U'}
-                        </span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h2 className="text-sm font-semibold text-slate-900">{applicant.username}</h2>
-                      <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
-                    </div>
-                  </div>
-
-                  <div className="text-slate-500">
-                    <span className="block text-[11px] text-gray-400">Applied Date</span>
-                    <span className="font-medium text-slate-700">
-                      {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
-                    </span>
-                  </div>
-                  <span
-                    className={`px-4 py-2 rounded-full text-xs font-bold opacity-80 ${getStatusStyle(
-                      applicant.status
-                    )}`}
-                  >
-                    {formatLabel(applicant.status)}
-                  </span>
-                  <Link
-                    to={`/company/application/${applicant.applicationId}/details`}
-                    className="px-4 py-2 rounded-md text-global bg-global/10 font-semibold"
-                  >
-                    See Application
-                  </Link>
-                </div>
-              ))
-            }
-          </div>
+            <ApplicationCard applications={applications}/>
           :
           
             <div className="border border-slate-200 flex flex-col items-center justify-center p-8 text-center shadow-xs">
