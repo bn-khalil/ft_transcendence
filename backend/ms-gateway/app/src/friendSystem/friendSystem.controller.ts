@@ -63,7 +63,7 @@ export class FriendSystemController {
     }
 
     @Delete("unfollow")
-    unfollow(@Req() req, @Body() body) {
+    async unfollow(@Req() req, @Body() body) {
         return this.friendAction("unfollow", "DELETE", req.user.id, body.targetId);
     }
 
@@ -73,17 +73,23 @@ export class FriendSystemController {
     }
 
     @Delete("unfollowCompany")
-    unfollowCompany(@Req() req, @Body() body) {
+    async unfollowCompany(@Req() req, @Body() body) {
         return this.friendAction("unfollow_company", "DELETE", req.user.id, body.targetId);
     }
 
     @Post("block")
-    block(@Req() req, @Body() body) {
+    async block(@Req() req, @Body() body) {
         return this.friendAction("block", "POST", req.user.id, body.targetId);
     }
 
     @Put("unblock")
-    unblock(@Req() req, @Body() body) {
+    async unblock(@Req() req, @Body() body) {
         return this.friendAction("unblock", "PUT", req.user.id, body.targetId);
+    }
+    @Get("followers")
+    async followers(@Req() req){
+        const userId = await this.getUser(req.user.id);
+        const respone = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/friends/${userId}/users`));
+        return respone.data;
     }
 }
