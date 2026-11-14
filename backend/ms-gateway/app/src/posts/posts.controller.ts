@@ -35,6 +35,7 @@ import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
 const CHAT_FRIENDS_URL = 'http://ms-chat:8080/api/friends';
 const CHAT_NOTIFICATIONS_URL = 'http://ms-chat:8080/api/notifications';
+const COMPANY_URL = 'http://company-jobs-service:9001/api/v1';
 
 @UseGuards(AuthNestGuard, RolesGuard)
 @Roles(Role.USER, Role.COMPANY)
@@ -63,13 +64,20 @@ export class PostsController {
     }
   }
 
-  private async getProfileWithName(authId: string): Promise<{ id: string; name: string } | null> {
+  private async getActorProfile(authId: string, role: string): Promise<{ id: string; name: string } | null> {
     try {
+      if (role === 'COMPANY') {
+        const res = await firstValueFrom(
+          this.httpService.get<{ id: string; name?: string }>(`${COMPANY_URL}/companies/owner/${authId}`),
+        );
+        if (!res.data?.id) return null;
+        return { id: res.data.id, name: res.data.name || 'Company' };
+      }
       const user = await firstValueFrom(
-        this.userClient.send<{ id: string; firstName?: string; lastName?: string; username?: string }>({ cmd: 'profile' }, authId),
+        this.userClient.send<{ id: string; firstname?: string; lastname?: string }>({ cmd: 'profile' }, authId),
       );
       if (!user?.id) return null;
-      const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'Someone';
+      const name = [user.firstname, user.lastname].filter(Boolean).join(' ') || 'Someone';
       return { id: user.id, name };
     } catch {
       return null;
@@ -185,18 +193,18 @@ export class PostsController {
     );
 
     if (result.liked && result.postAuthorId && result.postAuthorId !== req.user.id) {
-      this.getProfileWithName(req.user.id).then(actor => {
-        if (!actor) return;
-        this.getUserProfileId(result.postAuthorId).then(recipientProfileId => {
-          if (!recipientProfileId) return;
-          this.sendNotification(
-            recipientProfileId,
-            actor.id,
-            'LIKE_POST',
-            `${actor.name} liked your post`,
-            `/posts/${id}`,
-          );
-        });
+      Promise.all([
+        this.getActorProfile(req.user.id, req.user.role),
+        this.getUserProfileId(result.postAuthorId),
+      ]).then(([actor, recipientProfileId]) => {
+        if (!actor || !recipientProfileId) return;
+        this.sendNotification(
+          recipientProfileId,
+          actor.id,
+          'LIKE_POST',
+          `${actor.name} liked your post`,
+          `/posts/${id}`,
+        );
       });
     }
 
@@ -216,18 +224,18 @@ export class PostsController {
     );
 
     if (result.postAuthorId && result.postAuthorId !== req.user.id) {
-      this.getProfileWithName(req.user.id).then(actor => {
-        if (!actor) return;
-        this.getUserProfileId(result.postAuthorId).then(recipientProfileId => {
-          if (!recipientProfileId) return;
-          this.sendNotification(
-            recipientProfileId,
-            actor.id,
-            'COMMENT_POST',
-            `${actor.name} commented on your post`,
-            `/posts/${id}`,
-          );
-        });
+      Promise.all([
+        this.getActorProfile(req.user.id, req.user.role),
+        this.getUserProfileId(result.postAuthorId),
+      ]).then(([actor, recipientProfileId]) => {
+        if (!actor || !recipientProfileId) return;
+        this.sendNotification(
+          recipientProfileId,
+          actor.id,
+          'COMMENT_POST',
+          `${actor.name} commented on your post`,
+          `/posts/${id}`,
+        );
       });
     }
 
