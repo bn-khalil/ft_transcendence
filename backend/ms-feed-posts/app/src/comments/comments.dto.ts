@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class CreateCommentDto {
@@ -7,6 +7,10 @@ export class CreateCommentDto {
   @IsNotEmpty()
   @MaxLength(1000)
   content!: string;
+
+  @IsOptional()
+  @IsUUID()
+  parentId?: string;
 }
 
 export class UpdateCommentDto {

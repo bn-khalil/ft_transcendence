@@ -20,7 +20,7 @@ export class CommentsController {
     @Body() createCommentDto: CreateCommentDto,
   ): Promise<CommentResponse> {
     if (!userId || !isUUID(userId)) throw new UnauthorizedException();
-    return this.commentsService.createComment(postId, userId, createCommentDto.content);
+    return this.commentsService.createComment(postId, userId, createCommentDto.content, createCommentDto.parentId);
   }
 
   @Get('posts/:postId/comments')
@@ -28,11 +28,13 @@ export class CommentsController {
     @Param('postId', ParseUUIDPipe) postId: string,
     @Query('limit') limitParam?: string,
     @Query('cursor') cursor?: string,
+    @Query('parentId') parentId?: string,
   ): Promise<CommentPage> {
     const limit = limitParam ? parseInt(limitParam, 10) : 20;
     if (isNaN(limit) || limit < 1 || limit > 50)
       throw new BadRequestException('limit must be between 1 and 50');
-    return this.commentsService.getComments(postId, limit, cursor);
+    const resolvedParentId = parentId && isUUID(parentId) ? parentId : null;
+    return this.commentsService.getComments(postId, limit, cursor, resolvedParentId);
   }
 
   @Patch('posts/:postId/comments/:commentId')
