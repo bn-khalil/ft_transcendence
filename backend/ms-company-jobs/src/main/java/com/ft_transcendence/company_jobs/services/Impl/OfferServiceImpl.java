@@ -15,7 +15,6 @@ import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import lombok.RequiredArgsConstructor;
-import org.locationtech.jts.geom.Point;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

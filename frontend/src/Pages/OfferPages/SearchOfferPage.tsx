@@ -26,7 +26,6 @@ function SearchOfferPage({className}:searchOfferPageProps) {
         if (!user || !user.id || user.id == '')
             return;
         const checkLocation = async (cityName: string) => {
-            console.log(user)
             try {
                 const res = await fetch(
                 `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
