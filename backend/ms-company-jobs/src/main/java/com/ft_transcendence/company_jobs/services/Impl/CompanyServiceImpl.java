@@ -4,7 +4,6 @@ import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
@@ -54,11 +53,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(String name, Pageable pageable) {
         Page<Company> companies = companyRepository.findAllComplete(name, pageable);
-        List<CompanyResponseDto> companyDtos = new ArrayList<>();
-
-        for (Company company : companies.getContent()) {
-            companyDtos.add(CompanyMapper.toDto(company));
-        }
+        List<CompanyResponseDto> companyDtos = companies.map(CompanyMapper::toDto).getContent();
 
         return new ResponsePage<>(
                 companyDtos,
@@ -152,11 +147,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company getCurrentCompany(UUID ownerId) {
-        if (ownerId != null) {
-            return initializeCompany(ownerId);
-        }
-
-        return null;
+        return ownerId == null ? null : initializeCompany(ownerId);
     }
 
     @Override
@@ -186,30 +177,25 @@ public class CompanyServiceImpl implements CompanyService {
             throw new CompanyStorageException(e);
         }
 
-        Company company = companyRepository.findById(companyId).orElse(null);
-        if (company != null) {
-            boolean modified = false;
-            if (company.getPhotoUrls() != null) {
-                List<String> updatedPhotos = new ArrayList<>();
-                for (String url : company.getPhotoUrls()) {
-                    if (url != null && url.contains(filename)) {
-                        updatedPhotos.add("");
-                        modified = true;
-                    } else {
-                        updatedPhotos.add(url);
-                    }
-                }
-                if (modified) {
-                    company.setPhotoUrls(updatedPhotos);
-                }
-            }
-            if (company.getLogoUrl() != null && company.getLogoUrl().contains(filename)) {
-                company.setLogoUrl("");
+        Company company = getCompanyById(companyId);
+        if (company == null) {
+            return;
+        }
+        boolean modified = false;
+        if (company.getPhotoUrls() != null) {
+            List<String> updatedPhotos = new ArrayList<>(company.getPhotoUrls());
+            updatedPhotos.replaceAll(url -> url != null && url.contains(filename) ? "" : url);
+            if (!updatedPhotos.equals(company.getPhotoUrls())) {
+                company.setPhotoUrls(updatedPhotos);
                 modified = true;
             }
-            if (modified) {
-                companyRepository.save(company);
-            }
+        }
+        if (company.getLogoUrl() != null && company.getLogoUrl().contains(filename)) {
+            company.setLogoUrl("");
+            modified = true;
+        }
+        if (modified) {
+            companyRepository.save(company);
         }
     }
 
@@ -220,10 +206,7 @@ public class CompanyServiceImpl implements CompanyService {
         if (company == null) {
             return;
         }
-        List<Offer> offers = offerRepository.findAllByCompanyId(id);
-        if (offers != null && !offers.isEmpty()) {
-            offerRepository.deleteAll(offers);
-        }
+        offerRepository.deleteAll(offerRepository.findAllByCompanyId(id));
         companyRepository.delete(company);
     }
 }
