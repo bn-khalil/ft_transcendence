@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { updateCompanyProfile, deleteCompany } from '../../network/lib/company';
-import { useCompany } from './CompanyProvider';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
 
 function CompanySettings() {
   const navigate = useNavigate();
-  const { company, setCompany } = useCompany();
+  const { company, setCompany } = useCompanyStore();
   const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
