@@ -92,7 +92,6 @@ export const jobTypesLabel = [
 ];
 
 export const titles: Record<string, string> = {
-  "/dashboard": "Dashboard",
   "/home": "Home",
   "/@me/chats": "Messages",
   "/@me/applications": "My Applications",
