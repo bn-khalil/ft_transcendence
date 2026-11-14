@@ -28,11 +28,17 @@ export class postsController {
     @Query() query: ListPostsQueryDto,
     @Headers('x-user-id') viewerId: string,
   ): Promise<FeedPage> {
+    const friendIds = query.friendIds
+      ? query.friendIds.split(',').filter(Boolean)
+      : undefined;
+
     return this.postsService.getPosts({
       limit: query.limit ?? 20,
       cursor: query.cursor,
       authorId: query.authorId,
       viewerId,
+      tab: query.tab ?? 'all',
+      friendIds,
     });
   }
 
@@ -48,7 +54,7 @@ export class postsController {
     const validRoles = ['USER', 'COMPANY'];
     const sanitizedRole = validRoles.includes(authorRole) ? authorRole : null;
     return this.postsService.createPost(
-      createPostDto.content,
+      createPostDto.content ?? '',
       authorId,
       sanitizedRole,
     );

@@ -74,7 +74,7 @@ export default function PostComposer() {
     if (!trimmed && files.length === 0) return;
     try {
       await createMutation.mutateAsync({
-        body: { content: trimmed || " " },
+        body: { content: trimmed },
         files: files.length ? files.map((f) => f.file) : undefined,
       });
       setContent("");

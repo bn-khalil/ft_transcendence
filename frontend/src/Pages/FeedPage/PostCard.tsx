@@ -214,11 +214,11 @@ export default function PostCard({ post }: PostCardProps) {
             </div>
           </div>
         </div>
-      ) : (
+      ) : post.content ? (
         <p className="text-sm text-gray-700 whitespace-pre-wrap break-words mb-3 leading-relaxed">
           {post.content}
         </p>
-      )}
+      ) : null}
 
       {post.attachments?.length > 0 && (
         <AttachmentGallery attachments={post.attachments} />
