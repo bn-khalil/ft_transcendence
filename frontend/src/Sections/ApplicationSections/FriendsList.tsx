@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Clock, Search, UserPlus2Icon, Users } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   getFollowers,
   getFriendShip,
@@ -28,7 +28,6 @@ interface Person {
 function FriendsList() {
   const [people, setPeople] = useState<Person[]>([]);
   const [search, setSearch] = useState("");
-  const navigate = useNavigate();
 
   const getAllFollowers = async () => {
     try {
@@ -82,7 +81,7 @@ function FriendsList() {
   const connect = async (id: string) => {
     try {
       await sendReq(id);
-      setStatus(id, "PENDING");
+      setStatus(id, "PENDING"); 
     } catch (err) {}
   };
 
@@ -111,7 +110,7 @@ function FriendsList() {
     <div className="w-full md:w-[70%] xl:w-[70%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-lg font-black text-slate-900">People</h2>
+          <h2 className="text-lg font-black text-slate-900">Your Network</h2>
           <p className="text-xs text-gray-400 mt-0.5">
             {people.filter((p) => p.status === "ACCEPTED").length} connections
           </p>
@@ -124,7 +123,7 @@ function FriendsList() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or title"
-            className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-2.5 text-sm outline-none focus:border-global transition-colors"
+            className="w-full bg-white border border-slate-200  pl-9 pr-3 py-2.5 text-sm outline-none focus:border-global transition-colors"
           />
         </form>
       </div>
@@ -143,7 +142,7 @@ function FriendsList() {
           {people.map((p) => (
             <div
               key={p.id}
-              className=" border bg-white border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-global/5 cursor-pointer transition-shadow"
+              className=" border bg-white border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50 cursor-pointer transition-shadow"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {p.image ? (
@@ -166,7 +165,7 @@ function FriendsList() {
                 </div>
               </div>
 
-              <div className="flex gap-2 w-full sm:w-auto shrink-0 [&>*]:whitespace-nowrap">
+              <div className="flex gap-2 w-full sm:w-auto shrink-0">
                 <Link
                   to={`/users/${p.id}/profile`}
                   className="flex-1 text-center px-3 py-2 border border-slate-200 text-slate-600 hover:border-global hover:text-global font-semibold text-xs transition-colors"
@@ -211,13 +210,12 @@ function FriendsList() {
                   <button
                     type="button"
                     onClick={() => unfollow(p.id)}
-                    className="group flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-global text-global hover:border-rose-400 hover:text-rose-500 font-semibold text-xs transition-colors"
+                    className="group flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-global text-global font-semibold text-xs transition-colors"
                   >
-                    <span className="flex items-center gap-1.5 group-hover:hidden">
+                    <span className="flex items-center gap-1.5">
                       <Check className="w-4 h-4" />
-                      Connected
+                      Unfollow
                     </span>
-                    <span className="hidden group-hover:inline">Unfollow</span>
                   </button>
                 )}
 
