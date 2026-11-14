@@ -20,8 +20,6 @@ interface AppNotification {
 
 const names: Record<string, string> = {};
 
-
-
 function NotificationRow({ notification, onOpen }: { notification: AppNotification; onOpen: (n: AppNotification) => void }) {
   const [name, setName] = useState(names[notification.actorId] ?? "");
   const unread = notification.readAt === null;
@@ -45,8 +43,7 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
         ? "accepted your connection request."
         : null;
 
-  const content =
-    name && text ? (
+  const content = name && text ? (
       <>
         <span className="font-bold text-slate-900">{name}</span> {text}
       </>
