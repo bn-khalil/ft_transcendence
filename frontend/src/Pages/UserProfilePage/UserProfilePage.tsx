@@ -50,6 +50,7 @@ import useUserStore from "./../AuthPages/userStore.ts";
 import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
 import { Title } from "@tremor/react";
 import cover from "../../assets/cover.png"
+import { axiosClient } from "../../network/apiClient.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -141,6 +142,7 @@ export default function UserProfilePage() {
 
     const logedInUserId = useUserStore((state) => state.user.id);
     const owner = !id;
+    const [online, setOnline] = useState(false);
     
     async function loadPage() {
         try {
@@ -154,7 +156,6 @@ export default function UserProfilePage() {
 
             const user = userResponse.data;
             setProfile(user);
-
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
                 : getExperiences({id}))
@@ -170,6 +171,9 @@ export default function UserProfilePage() {
                 } catch(e) {
                     setFriendShip("ERROR");
                 }
+                axiosClient.get(`/chat/presence/${user.id}`)
+                    .then((res) => setOnline(res.data))
+                    .catch((err)=> setError("presense can't fetched!"));
             }
 
             const educationsResponse = await (owner
@@ -481,13 +485,21 @@ export default function UserProfilePage() {
                         <div className="p-4 sm:p-6">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="flex min-w-0 items-end gap-3">
-                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
+                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
                                         {image ? (
-                                            <img
-                                                src={image}
-                                                alt={`${profile.firstname}'s profile`}
-                                                className="h-full w-full object-cover"
-                                            />
+                                            <>
+                                                <img
+                                                    src={image}
+                                                    alt={`${profile.firstname}'s profile`}
+                                                    className="h-full w-full object-cover rounded-full"
+                                                />
+                                                {!owner && (
+                                                    <span title={online ? "Online" : "Offline"}
+                                                        className={`absolute h-3.5 w-3.5 rounded-full bottom-0 right-2 ${online ? "bg-emerald-500" : "bg-gray-400"}`}>
+                                                    </span>
+                                                    )
+                                                }
+                                            </>
                                         ) : (
                                             <div className="flex h-full w-full items-center justify-center">
                                                 <UserRound size={36} />
