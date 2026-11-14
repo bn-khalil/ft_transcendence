@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Profiler, useEffect, useState } from "react";
 import {useNavigate, Link, useParams, data } from "react-router-dom";
+import { BACK_URL } from "../AuthPages/global.ts";
 import {
     Briefcase,
     GraduationCap,
@@ -13,6 +14,7 @@ import {
     UserPlus,
     UserRound,
     UserSearch,
+    X
 } from "lucide-react";
 import {
     accept,
@@ -39,11 +41,16 @@ import {
     updateExperience,
     updateSkill,
 } from "../../network/lib/user.ts";
+
 import { FaLess } from "react-icons/fa";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./../AuthPages/userStore.ts";
+import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
+import { Title } from "@tremor/react";
+import cover from "../../assets/cover.png"
+import { axiosClient } from "../../network/apiClient.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -73,7 +80,7 @@ function showDate(date) {
     });
 }
 export default function UserProfilePage() {
-    const text = (label) => z.string().trim().min(1, `${label} is required`);
+    const text = (label) => z.string().trim().min(1, `${label} is required`).max(400, `${label} max reached`);
     const date = (label) => z.string().min(1, `${label} is required`)
                             .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
     const schemas ={
@@ -131,12 +138,15 @@ export default function UserProfilePage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
     const navigate = useNavigate();
+    const [confirmatioC, setConfirmationC] = useState(null);
 
     const logedInUserId = useUserStore((state) => state.user.id);
     const owner = !id;
+    const [online, setOnline] = useState(false);
     
     async function loadPage() {
         try {
+
             setLoading(true);
             setError("");
 
@@ -146,14 +156,13 @@ export default function UserProfilePage() {
 
             const user = userResponse.data;
             setProfile(user);
-
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
-                : getExperiences())
+                : getExperiences({id}))
 
             const skillsResponse = await (owner
                 ? getSkillsByUser()
-                : getSkills())
+                : getSkills({id}))
             
             if (!owner) {
                 try {
@@ -162,21 +171,24 @@ export default function UserProfilePage() {
                 } catch(e) {
                     setFriendShip("ERROR");
                 }
+                axiosClient.get(`/chat/presence/${user.id}`)
+                    .then((res) => setOnline(res.data))
+                    .catch(() => setOnline(false));
             }
 
             const educationsResponse = await (owner
                 ? getEducationsByUser()
-                : getEducations())
+                : getEducations({id}))
 
             setExperiences(owner
                 ? experiencesResponse.data
-                : experiencesResponse.data.filter((item) => item.user?.id === user.id));
+                : experiencesResponse.data);
             setSkills(owner
                 ? skillsResponse.data
-                : skillsResponse.data.filter((item) => item.user?.id === user.id));
+                : skillsResponse.data);
             setEducations(owner
                 ? educationsResponse.data
-                : educationsResponse.data.filter((item) => item.user?.id === user.id));
+                : educationsResponse.data);
             
 
         } catch (error) {
@@ -222,9 +234,9 @@ export default function UserProfilePage() {
         return <p className="p-6 text-red-500">{error}</p>;
     }
 
-    const image = profile.image.includes("http")
-        ? profile.image
-        : `https://localhost/public/${profile.image}`;
+    const image = !profile.image
+        ? '../public/profile.jpeg'
+        : `${BACK_URL}/public/${profile.image}`;
 
     const fields = {
         about: [
@@ -362,17 +374,6 @@ export default function UserProfilePage() {
                     ]);
                 }
             }
-            // if (dialog === "skill")
-            // {
-            //     const data = {
-            //         name: values.name,
-            //         user: profile.userId
-            //     }
-            //
-            //     dialogData.id ? await updateSkill(dialogData.id, {...data})
-            //         : await createSkill(data)
-            // }
-            // await loadPage();
             closeDialog();
         } catch (e) {
             setDialogError(e.response?.data?.message ||
@@ -384,9 +385,6 @@ export default function UserProfilePage() {
     async function removeData() {
         if (!dialogData.id)
             return;
-        const confim = window.confirm("Are you sure to remove this Item ?");
-        if (!confim) return;
-
         try {
             setRemoving(true);
             setDialogError("");
@@ -408,7 +406,6 @@ export default function UserProfilePage() {
                 setSkills((items) =>
                     items.filter((item) => item.id != dialogData.id))
             }
-            // await loadPage()
             closeDialog();
         } catch (e) {
             setDialogError(e?.response?.data?.message ||
@@ -429,8 +426,6 @@ export default function UserProfilePage() {
         }
     }
     async function cancelFollow(){
-        if (!window.confirm("Cancel your follow request ?"))return;
-
         setActionLoading(true);
         try{
             await unfollow(profile.id);
@@ -461,8 +456,6 @@ export default function UserProfilePage() {
         }
     }
     async function blockFriend(){
-        if (!window.confirm("Are you sure about blocking ?"))return;
-
         setActionLoading(true);
         try{
             await block(profile.id);
@@ -486,23 +479,27 @@ export default function UserProfilePage() {
             <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
                 <div className="min-w-0 space-y-5">
                     <div className="overflow-hidden border border-gray-200 bg-white">
-                        <div className="relative h-36 overflow-hidden bg-[#f9dce7]">
-                            <div className="absolute left-[35%] h-full w-[23%] -skew-x-12 bg-[#cb8eaa]" />
-                            <div className="absolute left-[52%] h-full w-[30%] -skew-x-12 bg-[#875093]" />
-                            <div className="absolute left-[77%] h-full w-[30%] -skew-x-12 bg-[#43246f]" />
-                            {owner && <Link to="/settings" className="absolute right-4 top-4 border border-white/40 p-1.5 text-white"><Pencil size={13} /></Link>}
+                        <div className="relative h-36 overflow-hidden ">
+                            <img src={cover} className="h-full w-full object-cover object-[center_30%]"></img>
                         </div>
-
                         <div className="p-4 sm:p-6">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="flex min-w-0 items-end gap-3">
-                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
+                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
                                         {image ? (
-                                            <img
-                                                src={image}
-                                                alt={`${profile.firstname}'s profile`}
-                                                className="h-full w-full object-cover"
-                                            />
+                                            <>
+                                                <img
+                                                    src={image}
+                                                    alt={`${profile.firstname}'s profile`}
+                                                    className="h-full w-full object-cover rounded-full"
+                                                />
+                                                {!owner && (
+                                                    <span title={online ? "Online" : "Offline"}
+                                                        className={`absolute h-3.5 w-3.5 rounded-full bottom-0 right-2 ${online ? "bg-emerald-500" : "bg-gray-400"}`}>
+                                                    </span>
+                                                    )
+                                                }
+                                            </>
                                         ) : (
                                             <div className="flex h-full w-full items-center justify-center">
                                                 <UserRound size={36} />
@@ -571,7 +568,11 @@ export default function UserProfilePage() {
                                             {friendShip === "PENDING" && (
                                                 <button
                                                     type="button"
-                                                    onClick={cancelFollow}
+                                                    onClick={()=>setConfirmationC({
+                                                        title: `Cancel follow request?`,
+                                                        message: `Cancel your follow request to ${profile.firstname}?`,
+                                                        action: cancelFollow,
+                                                    })}
                                                     disabled={actionLoading}
                                                     className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
                                                 >
@@ -613,7 +614,11 @@ export default function UserProfilePage() {
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                onClick={blockFriend}
+                                                                onClick={()=> setConfirmationC({
+                                                                    title: `Block User`,
+                                                                    message: `Are you sure you want to block ${profile.firstname}?`,
+                                                                    action: blockFriend,
+                                                                })}
                                                                 disabled={actionLoading}
                                                                 className="block w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50"
                                                             >
@@ -824,7 +829,7 @@ export default function UserProfilePage() {
                     </Card>
                 </div>
             </div>
-            {dialog && (
+            {dialog && !confirmatioC && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
                     onClick={closeDialog}
@@ -839,7 +844,7 @@ export default function UserProfilePage() {
                             </h2>
 
                             <button type="button" onClick={closeDialog}>
-                                ×
+                                <X/>
                             </button>
                         </div>
 
@@ -890,7 +895,11 @@ export default function UserProfilePage() {
                                 {dialogData.id && dialog !== "about" && (
                                     <button
                                         type="button"
-                                        onClick={removeData}
+                                        onClick={()=> setConfirmationC({
+                                            title: `Remove ${dialog}`,
+                                            message: `This ${dialog} will be renoved from you profile.`,
+                                            action: removeData,
+                                        })}
                                         disabled={removing}
                                         className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
                                     >
@@ -905,6 +914,15 @@ export default function UserProfilePage() {
                     </div>
                 </div>
             )}
+            {confirmatioC && 
+                <ConfirmationDialog title={confirmatioC.title}
+                                    message={confirmatioC.message}
+                                    onCancel={()=>setConfirmationC(null)}
+                                    onConfirm={()=>{const action = confirmatioC.action;
+                                                    setConfirmationC(null);
+                                                    action();
+                                    }} >
+                </ConfirmationDialog>}
         </div>
     );
 }

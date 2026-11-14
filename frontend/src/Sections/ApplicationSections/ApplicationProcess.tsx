@@ -59,15 +59,14 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
     }
   }
 
-  const handleEditInterview = async (stage: number) => {
+  const handleEditInterview = async (status: "CANCELLED"| "COMPLETED" | "SCHEDULED") => {
       try {
-          if (interview && interview.id && stage >= 2) {
-          const newStatus = stage === 3 ? "COMPLETED" : stage === 2 ? "SCHEDULED" : "CANCELLED";
+          if (interview && interview.id ) {
           const updateData: InterviewDto = {
             ...interview,
             location: location,
             interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
-            status: newStatus,
+            status: status,
             applicationId: application.id,
             notes: note
           };
@@ -155,7 +154,7 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
     if (!application.interviewDto)
         handleInterview();
     else
-        handleEditInterview(3);
+        handleEditInterview("SCHEDULED");
   }
 
 

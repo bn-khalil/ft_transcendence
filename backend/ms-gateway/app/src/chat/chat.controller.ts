@@ -98,4 +98,9 @@ export class ChatController {
         );
         res.send(Buffer.from(response.data));
     }
+    @Get('presence/:userId')
+    async presence(@Param("userId") userId: string){
+        const response = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/presence/${encodeURIComponent(userId)}`));
+        return response.data;
+    }
 }

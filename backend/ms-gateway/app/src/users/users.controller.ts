@@ -6,7 +6,7 @@ import { AuthNestGuard } from 'src/auth/auth.guard';
 import { Role } from 'src/authorization/role.enum';
 import { Roles } from 'src/authorization/roles.decorator';
 import { RolesGuard } from 'src/authorization/roles.guard';
-import { AboutDto, CreateUserDto } from './dto/create-user.dto';
+import { AboutDto, CreateUserDto, SearchDto } from './dto/create-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -29,6 +29,16 @@ export class UsersController {
   async getUser(@Param('id') id) {
     try {
       return await firstValueFrom(this.client.send({ cmd: 'profile_id' }, id));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Get('byAuth/:authId')
+  async getUserByAuthId(@Param('authId') authId: string) {
+    try {
+      return await firstValueFrom(this.client.send({ cmd: 'profile' }, authId));
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -68,6 +78,18 @@ export class UsersController {
       const id = req.user.id;
       const about = body.about;
       return await firstValueFrom(this.client.send({ cmd: 'updateAbout' }, { id, about }));
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
+  @Post('searchUsers')
+  async searchUsers(@Body() body: SearchDto) {
+
+    try {
+      const val = body.val;
+      return await firstValueFrom(this.client.send({ cmd: 'searchUsers' }, { val }));
     } catch (error) {
       throw new BadRequestException(error.message);
     }

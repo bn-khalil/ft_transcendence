@@ -57,7 +57,8 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
                     throw new IllegalArgumentException();
                 boolean allowed = switch(command){
                     case SEND -> "/app/chat".equals(header.getDestination()) || "/app/chat.delivered".equals(header.getDestination());
-                    case SUBSCRIBE -> ("/topic/messages." + user.getName()).equals(header.getDestination());
+                    case SUBSCRIBE -> (("/topic/messages." + user.getName()).equals(header.getDestination()))
+                                    || "/user/queue/notifications".equals(header.getDestination());
                     case UNSUBSCRIBE -> true;
                     default -> false;
                 };
