@@ -1,4 +1,4 @@
-import { CheckCircle2, ClosedCaption, Share2 } from 'lucide-react'
+import { CheckCircle2, OctagonX, Share2 } from 'lucide-react'
 import Button from '../../Components/Common/Button'
 import type { CompanyData, Offer } from '../../Services/Types'
 import cover1 from "../../assets/cover2.svg"
@@ -44,8 +44,9 @@ function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
                     {!isApplyed ? (
                         !isClosed?
                             <Button onClick={onClose} value="Apply" className="w-full md:w-auto cursor-pointer" />:
-                            <div className="w-full md:w-auto cursor-not-allowed font-semibold bg-rose-500 px-4 py-2 rounded text-white">
-                                Closed
+                            <div className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-500 font-bold border border-rose-200 rounded-md text-xs cursor-not-allowed">
+                                <OctagonX className='w-4 h-4'/>
+                                <span>Closed</span>
                             </div>
                         ) : (
                         <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-semibold select-none">
