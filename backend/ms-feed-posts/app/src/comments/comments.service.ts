@@ -15,13 +15,13 @@ export class CommentsService {
     private readonly postRepository: Repository<PostEntity>,
   ) {}
 
-  async createComment(postId: string, accountId: string, content: string): Promise<CommentResponse> {
+  async createComment(postId: string, accountId: string, content: string): Promise<CommentResponse & { postAuthorId: string }> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
     const comment = this.commentRepository.create({ postId, accountId, content });
     const savedComment = await this.commentRepository.save(comment);
-    return toCommentResponse(savedComment);
+    return { ...toCommentResponse(savedComment), postAuthorId: post.authorId };
   }
 
   async getComments(postId: string, limit: number, cursor?: string): Promise<CommentPage> {

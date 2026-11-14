@@ -10,9 +10,8 @@ export class LikesController {
   async toggleLike(
     @Param('postId', ParseUUIDPipe) postId: string,
     @Headers('x-user-id') userId: string,
-  ): Promise<{ liked: boolean }> {
+  ): Promise<{ liked: boolean; postAuthorId: string }> {
     if (!userId || !isUUID(userId)) throw new UnauthorizedException();
-    const liked = await this.likesService.toggleLike(postId, userId);
-    return { liked };
+    return this.likesService.toggleLike(postId, userId);
   }
 }
