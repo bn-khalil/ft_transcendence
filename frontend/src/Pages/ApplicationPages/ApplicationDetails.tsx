@@ -12,6 +12,8 @@ import { statues } from "../../constants/Filters";
 import { getInterviewWithApplicationId } from "../../Services/InterviewService";
 import { formatDistanceToNow } from 'date-fns';
 import { getAuthProfileWithID } from "../../network/lib/auth";
+import ApplicationInterviewSection from "../../Sections/ApplicationSections/ApplicationInterviewSection";
+import { formatLabel } from "./CompanyApplicationPage";
 
 
 function ApplicationDetails() {
@@ -61,7 +63,6 @@ function ApplicationDetails() {
             if (response && response.status == HttpStatusCode.Ok){
                 setUser(response?.data);
                 const res = await getAuthProfileWithID({id: response.data.authId})
-                console.log(res)
                 if (res && res.status == HttpStatusCode.Ok)
                     setUser(p => p ? { ...p, email: res.data.email } : p);
             }
@@ -80,18 +81,18 @@ function ApplicationDetails() {
     },[]) 
 
     const navigateTabs = () => {
-        if (!user){
+        if (!user || !application)
             return ;
-        }
+
         switch(navTab){
             case 'profile':
-                return <ApplicationInfoSection user={user}/>
+                return <ApplicationInfoSection user={user} application={application}/>
             case 'resume':
                 return <ApplicationResumeSection application={application}/>
             case 'progress':
                 return <ApplicationProcess interview={interview} setInterview={setInterview} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
-            default :
-                return <ApplicationInfoSection user={user}/>
+            default:
+                return <ApplicationInterviewSection application={application}/>
         }
     }
 
@@ -122,7 +123,7 @@ function ApplicationDetails() {
                     <h2 className="text-lg font-bold text-slate-900 tracking-wider capitalize">
                         {user ? `${user.firstname} ${user.lastname}` : ''}
                     </h2>                        
-                        <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5 capitalize">{application?.reviewProcess}</p>
+                        <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5 capitalize"> {formatLabel(application?.reviewProcess)}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
                     </div>
@@ -201,7 +202,7 @@ function ApplicationDetails() {
                     { id: 'profile', label: 'Applicant Profile' },
                     { id: 'resume', label: 'Resume' },
                     { id: 'progress', label: 'Hiring Progress' },
-                    { id: 'schedule', label: 'Interview Schedule' },
+                    { id: 'interview', label: 'Interview Schedule' },
                     ].map((tab) => (
                     <button
                         key={tab.id}
