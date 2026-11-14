@@ -23,12 +23,10 @@ export function updateCompanyProfile(company: { id: string; [field: string]: unk
 
 export function deleteCompany(companyId: string) {
 	return axiosClient.delete(`${url}/${companyId}`);
-export async function getCompanyByOwnerAuthId(authId: string) {
-	return await axiosClient.get(`${url}/byOwner/${authId}`);
 }
 
-export async function updateCompanyProfile(company: { id: string; [field: string]: unknown }) {
-	return await axiosClient.put(`${url}/${company.id}`, company);
+export async function getCompanyByOwnerAuthId(authId: string) {
+	return await axiosClient.get(`${url}/byOwner/${authId}`);
 }
 
 export async function uploadCompanyImage(companyId: string, file: File) {
@@ -58,17 +56,17 @@ export function getCompanyApplications(companyId: string, query = {}) {
 }
 
 export function getCompanyFollowStatus(companyId: string) {
-    return axiosClient.get<boolean>("/friends/follow_company", {
-        params: { targetId: companyId },
+    return axiosClient.get<string>("/friends/friendship", {
+        params: { targetId: companyId, targetType: "COMPANY" },
     });
 }
 
 export function followCompany(companyId: string) {
-    return axiosClient.post("/friends/follow_company", { targetId: companyId });
+    return axiosClient.post("/friends/followCompany", { targetId: companyId });
 }
 
 export function unfollowCompany(companyId: string) {
-    return axiosClient.delete("/friends/follow_company", {
+    return axiosClient.delete("/friends/unfollowCompany", {
         data: { targetId: companyId },
     });
 }
