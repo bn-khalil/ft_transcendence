@@ -30,6 +30,7 @@ import { CompanyProvider } from '../Pages/CompanyPages/CompanyProvider.jsx';
 import CompanyDashboard from '../Pages/CompanyPages/CompanyDashboard.jsx';
 import ApplicationUserDetails from '../Pages/ApplicationPages/ApplicationUserDetails.tsx';
 import FeedPage from '../Pages/FeedPage/FeedPage';
+import PostDetailPage from '../Pages/FeedPage/PostDetailPage';
 import useUserStore from '../Pages/AuthPages/userStore.ts';
 import { getAuthProfile } from '../network/lib/auth.ts';
 import ChatProvider from '../context/ChatProvider.tsx';
@@ -87,7 +88,7 @@ function FormRoute() {
         }
 
         if (user.role === "USER") {
-            return <Navigate to="/dashboard" replace />;
+            return <Navigate to="/home" replace />;
         }
     }
 
@@ -105,7 +106,7 @@ function RoleRoute1() {
     }
 
     if (user.role === "USER") {
-        return <Navigate to="/dashboard" replace />;
+        return <Navigate to="/home" replace />;
     }
 
     return <Outlet />;
@@ -126,7 +127,7 @@ function ProtectedSignin() {
     }
 
     if (user.role === "USER") {
-        return <Navigate to="/dashboard" replace />;
+        return <Navigate to="/home" replace />;
     }
 
     return <Outlet />;
@@ -174,8 +175,8 @@ function AppRoutes() {
                                 <Route path='/@me/chats' element={<MessagesPage />} />
                                 <Route path='/@me/profile' element={<UserProfilePage />} />
                                 <Route path="/users/:id/profile" element={<UserProfilePage />} />
-                                <Route path='/dashboard' />
                                 <Route path='/home' element={<FeedPage />} />
+                                <Route path='/posts/:id' element={<PostDetailPage />} />
                                 <Route path='/settings' element={<ProfileSettings />} />
                                 <Route path='/help-center' element={<HelpCenter />} />
                                 <Route path='/job/:id' element={<OfferPage />} />
@@ -197,6 +198,7 @@ function AppRoutes() {
                                     <Route path='/company/offers' element={<ListCompanyPage />} />
                                     <Route path='/company/dashboard' element={<CompanyDashboard />} />
                                     <Route path='/company/home' element={<FeedPage />} />
+                                    <Route path='/company/posts/:id' element={<PostDetailPage />} />
                                     <Route path='/company/chats' />
                                     <Route path='/company/settings' element={<CompanySettings />} />
                                     <Route path='/company/help-center' element={<HelpCenter />} />

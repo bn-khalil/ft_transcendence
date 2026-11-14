@@ -41,7 +41,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
     : post.commentCount > MAX_PREVIEW;
 
   return (
-    <div className="border-t border-gray-100 pt-3 mt-3">
+    <div className="border-t border-gray-100 pt-3 mt-3 px-5 pb-4">
       <div className="flex gap-2">
         <input
           type="text"
