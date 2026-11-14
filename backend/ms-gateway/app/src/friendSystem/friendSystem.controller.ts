@@ -51,47 +51,46 @@ export class FriendSystemController {
         ));
         return response.data;
     }
-    @Post('follow_company')
-    async followCompany(@Req() req, @Body('targetId', new ParseUUIDPipe()) targetId: string) {
-        return this.friendAction("follow_company", "POST", req.user.id, targetId);
-    }
-
-    @Delete('follow_company')
-    async unfollowCompany(@Req() req, @Body('targetId', new ParseUUIDPipe()) targetId: string) {
-        return this.friendAction("follow_company", "DELETE", req.user.id, targetId);
-    }
-
-    @Get('follow_company')
-    async isFollowingCompany(@Req() req, @Query('targetId', new ParseUUIDPipe()) targetId: string) {
-        const sourceId = await this.getUser(req.user.id);
-        const response = await firstValueFrom(this.httpService.get<boolean>(
-            "http://ms-chat:8080/api/friends/follow_company",
-            { params: { sourceId, targetId } },
-        ));
-        return response.data;
-    }
 
     @Post('request')
     async sendRequest(@Req() req, @Body() body){
         return this.friendAction("request", "POST", req.user.id, body.targetId);
     }
+
     @Put('accept')
     async acceptRequest(@Req() req, @Body() body)
     {
         return this.friendAction("accept", "PUT", req.user.id, body.targetId);
     }
+
     @Delete("unfollow")
-    unfollow(@Req() req, @Body() body) {
+    async unfollow(@Req() req, @Body() body) {
         return this.friendAction("unfollow", "DELETE", req.user.id, body.targetId);
     }
 
+    @Post('followCompany')
+    async sendFollowCompany(@Req() req, @Body() body){
+        return this.friendAction("follow_company", "POST", req.user.id, body.targetId);
+    }
+
+    @Delete("unfollowCompany")
+    async unfollowCompany(@Req() req, @Body() body) {
+        return this.friendAction("unfollow_company", "DELETE", req.user.id, body.targetId);
+    }
+
     @Post("block")
-    block(@Req() req, @Body() body) {
+    async block(@Req() req, @Body() body) {
         return this.friendAction("block", "POST", req.user.id, body.targetId);
     }
 
     @Put("unblock")
-    unblock(@Req() req, @Body() body) {
+    async unblock(@Req() req, @Body() body) {
         return this.friendAction("unblock", "PUT", req.user.id, body.targetId);
+    }
+    @Get("followers")
+    async followers(@Req() req){
+        const userId = await this.getUser(req.user.id);
+        const respone = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/friends/${userId}/users`));
+        return respone.data;
     }
 }

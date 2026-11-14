@@ -5,6 +5,9 @@ import com.ex.mschat.repository.ChatRoomRepository;
 
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.messaging.simp.user.SimpUser;
+import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -17,6 +20,7 @@ import java.util.UUID;
 public class ChatRoomService {
 
     private final ChatRoomRepository repository;
+    private final SimpUserRegistry userRegistry;
 
     @Transactional (readOnly = true)
     public Optional<String> findChatRoomId(String userA, String userB){
@@ -33,14 +37,17 @@ public class ChatRoomService {
                     .map(ChatRoom::getId)
                     .orElseThrow(()-> new IllegalStateException("Chat room could not be created"));
     }
-    public List<String> findConversationUserIds(String userId)
+    public List<ConversationSummary> findConversationUserIds(String userId)
     {
         if (userId == null || userId.isBlank())
             throw new IllegalArgumentException("the user id required");
-        List<String> conversations = repository.findByParticipantOneIdOrParticipantTwoId(userId, userId).stream().map(room ->{
-            if (room.getParticipantOneId().equals(userId))
-                return room.getParticipantTwoId();
-            return room.getParticipantOneId();
+        List<ConversationSummary> conversations = repository.findByParticipantOneIdOrParticipantTwoId(userId, userId).stream().map(room ->{
+            String otherUserId = room.getParticipantOneId().equals(userId)
+                ? room.getParticipantTwoId()
+                : room.getParticipantOneId();
+            SimpUser user = userRegistry.getUser(otherUserId);
+            boolean online = user != null && user.hasSessions();
+            return new ConversationSummary(otherUserId, online);
         }).toList();
         return conversations;
     }
@@ -58,5 +65,10 @@ public class ChatRoomService {
         }
         return new ParticipantPair(userB, userA);
     }
+    public boolean isOnline(String userId){
+        SimpUser user = userRegistry.getUser(userId);
+        return (user != null && user.hasSessions());
+    }
     private record ParticipantPair(String first, String second) {}
+    public record ConversationSummary(String userId, boolean online){}
 }
