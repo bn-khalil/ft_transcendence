@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { uploadCompanyImage, deleteCompanyImage } from '../../network/lib/company';
+import { uploadCompanyImage } from '../../network/lib/company';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
 
 export { defaultWorkplacePhoto };
@@ -175,20 +175,6 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
     }
   }
 
-  async function removePhoto(index) {
-    const field = `photoUrls.${index}`;
-    setUploadError(field);
-    setUploading(true);
-    try {
-      await deleteCompanyImage(companyId, photoUrls[index].split('/').pop());
-      setValue(field, '', { shouldDirty: true, shouldValidate: true });
-    } catch {
-      setUploadError(field, 'Could not remove photo. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  }
-
   function renderPhoto(index) {
     const field = `photoUrls.${index}`;
     return (
@@ -212,16 +198,6 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             onChange={(event) => uploadImage(event, field)}
           />
         </label>
-        {photoUrls[index] && (
-          <button
-            type="button"
-            disabled={uploading || isSubmitting}
-            onClick={() => removePhoto(index)}
-            className="mt-2 text-sm text-red-600 hover:text-red-800 font-medium cursor-pointer"
-          >
-            Remove photo
-          </button>
-        )}
         {(errors.photoUrls?.[index]?.message || uploadErrors[field]) && (
           <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
         )}
