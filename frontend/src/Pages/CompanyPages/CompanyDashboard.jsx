@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart } from '@tremor/react';
-import { useCompany } from './CompanyProvider';
+import useCompanyStore from '../AuthPages/Companystore';
 import { getCompanyOffers, getCompanyApplications } from '../../network/lib/company';
 
 async function fetchAllApplications(companyId) {
@@ -17,92 +17,37 @@ async function fetchAllApplications(companyId) {
 }
 
 export default function CompanyDashboard() {
-  const { company } = useCompany();
-  const [loading, setLoading] = useState(true);
+  const company = useCompanyStore((state) => state.company);
+  const [data, setData] = useState(null);
   const [error, setError] = useState(false);
-  
-  const [offers, setOffers] = useState({
-    content: [],
-    totalItems: 0,
-  });
-  
-  const [applications, setApplications] = useState({
-    content: [],
-    totalItems: 0,
-  });
-  
-  async function fetchOffers_Application(){
-    setLoading(true);
+
+  async function loadDashboard() {
+    setData(null);
     setError(false);
     try {
-      const [offerResponse, applicationData] = await Promise.all([
+      const [offers, applications] = await Promise.all([
         getCompanyOffers(company.id, { page: 0, size: 4 }),
         fetchAllApplications(company.id),
       ]);
-      setOffers(offerResponse.data);
-      setApplications(applicationData);
+      setData({ offers: offers.data, applications });
     } catch {
       setError(true);
-    } finally {
-      setLoading(false);
     }
   }
 
-  useEffect(()=> {
-    fetchOffers_Application();
-    },[company.id]);
-  
-  function getDayData(day) {
-    let applicants = 0;
-    
-    for (let index = 0; index < applications.content.length; index++) {
-      const application = applications.content[index];
-      const applicationDay = new Date(application.appliedDate).toLocaleDateString('en-US', { weekday: 'short' });
-      if (applicationDay === day) {
-        applicants++;
-      }
-    }
-    
-    return {
-      day: day,
-      applicants: applicants,
-    };
-  }
-  
-  const chartData = [
-    getDayData('Mon'),
-    getDayData('Tue'),
-    getDayData('Wed'),
-    getDayData('Thu'),
-    getDayData('Fri'),
-    getDayData('Sat'),
-    getDayData('Sun'),
-  ];
+  useEffect(() => { loadDashboard(); }, [company.id]);
 
-  function get_Offers(offer) {
+  if (error) {
     return (
-      <div key={offer.offerId} className="border-b border-gray-100 pb-3 last:border-0">
-        <p className="font-semibold text-gray-800">{offer.offerTitle}</p>
-        <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
-          <p>{offer.jobType}</p>
-          <p>{offer.applications} applications</p>
-          {/* <p>Due {formatDate(offer.dueDate)}</p> */}
-          <p>{offer.dueDate? new Date(offer.dueDate).toLocaleDateString() : 'No Date' }</p>
-
-        </div>
+      <div role="alert" className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="text-sm text-gray-600">Could not load dashboard data. Please try again.</p>
+        <button type="button" onClick={loadDashboard} className="bg-[#FF8C42] px-5 py-2 text-sm font-bold text-white">
+          Try again
+        </button>
       </div>
     );
   }
-
-  function Offers_front() {
-    if (offers.content.length === 0) {
-      return <p className="text-sm text-gray-500">No offers yet.</p>;
-    }
-
-    return offers.content.map(get_Offers);
-  }
-
-  if (loading) {
+  if (!data) {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8">
         <span aria-hidden="true" className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-[#FF8C42]" />
@@ -111,16 +56,13 @@ export default function CompanyDashboard() {
     );
   }
 
-  if (error) {
-    return (
-      <div role="alert" className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-sm text-gray-600">Could not load dashboard data. Please try again.</p>
-        <button type="button" onClick={fetchOffers_Application} className="bg-[#FF8C42] px-5 py-2 text-sm font-bold text-white">
-          Try again
-        </button>
-      </div>
-    );
-  }
+  const { offers, applications } = data;
+  const chartData = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => ({
+    day,
+    applicants: applications.content.filter((application) =>
+      new Date(application.appliedDate).toLocaleDateString('en-US', { weekday: 'short' }) === day
+    ).length,
+  }));
 
   return (
     <div className="w-full space-y-6 p-8">
@@ -152,6 +94,7 @@ export default function CompanyDashboard() {
           <h2 className="text-lg font-semibold">Applications by Day</h2>
           <p className="mb-6 text-sm text-gray-500">Showing {applications.content.length} of {applications.totalItems} applications.</p>
           <BarChart
+            className="h-80 [&_.recharts-bar-rectangle]:fill-orange-500"
             data={chartData}
             index="day"
             categories={['applicants']}
@@ -167,7 +110,17 @@ export default function CompanyDashboard() {
           </div>
 
           <div className="space-y-3">
-            {Offers_front()}
+            {offers.content.length === 0 && <p className="text-sm text-gray-500">No offers yet.</p>}
+            {offers.content.map((offer) => (
+              <div key={offer.offerId} className="border-b border-gray-100 pb-3 last:border-0">
+                <p className="font-semibold text-gray-800">{offer.offerTitle}</p>
+                <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
+                  <p>{offer.jobType}</p>
+                  <p>{offer.applications} applications</p>
+                  <p>{offer.dueDate ? new Date(offer.dueDate).toLocaleDateString() : 'No Date'}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </div>
