@@ -9,7 +9,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 import useUserStore from "../AuthPages/userStore.ts";
 import { useChat } from "../../context/ChatProvider.tsx";
+import z from "zod";
 
+const messageShema = z.string().max(4000, "Message cannot exceed 4000 characters");
 export default function MessagesPage() {
     const profileId = useUserStore((state) => state.user.id);
     const {client, socketConnected, unreadState, setUnredState} = useChat();
@@ -234,10 +236,13 @@ export default function MessagesPage() {
             });
             return;
         }
-        getUserProfileWithID({ id: userId })
-            .then((res) => {
+        Promise.all([
+            getUserProfileWithID({ id: userId }),
+            axiosClient.get(`/chat/presence/${userId}`)
+        ]).then(([res, presenceRes]) => {
                 const conversation = {
                     userId,
+                    online: presenceRes.data,
                     name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
                         || `User ${userId}`,
                     avatar: resolveImageUrl(res.data?.image),
@@ -282,7 +287,6 @@ export default function MessagesPage() {
                         return;
                     }
                     const incoming = normalizeWithDelivery(event);
-                    // acknowledge(incoming);
                     const conversationUserId = incoming.senderId === String(profileId)
                         ? incoming.reciverId
                         : incoming.senderId;
@@ -290,26 +294,40 @@ export default function MessagesPage() {
                     const id = conversationUserId;
                     if (!profiles.current.has(id))
                         profiles.current.set(id, getUserProfileWithID({id}));
-                    profiles.current.get(id).then(({data}) => setConversations((conv)=>{
-                        const timestamp = new Date(incoming.createdAt).getTime();
-                        const existing = conv.find(c => c.userId === id);
-                        if (existing?.timestamp > timestamp)
-                            return conv;
-                        return [{
-                            ...existing,
-                            userId: id,
-                            name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
-                            avatar: resolveImageUrl(data.image),
-                            title: data.headline,
-                            preview: displayContent,
-                            time: formatConversationTime(incoming.createdAt),
-                            timestamp,
-                            unread: activeConversationRef.current?.userId !== id,
-                        }, ...conv.filter(c => c.userId !== id)
-                    ].sort((a, b)=> b.timestamp - a.timestamp);
-                    })).catch(()=> {
-                        profiles.current.delete(id);
-                        setError("Unable to load profile");
+                    Promise.all([
+                        profiles.current.get(id),
+                        axiosClient.get(`/chat/presence/${encodeURIComponent(id)}`),
+                    ])
+                        .then(([profileRes, presenceRes]) => {
+                            const data = profileRes.data;
+
+                            setConversations(previous => {
+                                const timestamp = new Date(incoming.createdAt).getTime();
+                                const existing = previous.find(c => c.userId === id);
+
+                                if (existing?.timestamp > timestamp) return previous;
+
+                                const conversation = {
+                                    ...existing,
+                                    userId: id,
+                                    online: presenceRes.data,
+                                    name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
+                                    avatar: resolveImageUrl(data.image),
+                                    title: data.headline,
+                                    preview: displayContent,
+                                    time: formatConversationTime(incoming.createdAt),
+                                    timestamp,
+                                    unread: activeConversationRef.current?.userId !== id,
+                                };
+
+                                return [
+                                    conversation,
+                                    ...previous.filter(c => c.userId !== id),
+                                ].sort((a, b) => b.timestamp - a.timestamp);
+                            });
+                        }).catch(()=> {
+                            profiles.current.delete(id);
+                            setError("Unable to load profile");
                     });
                     if (activeConversationRef.current?.userId === conversationUserId) {
                         setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
@@ -366,17 +384,22 @@ export default function MessagesPage() {
         setFilePreview(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
     }
-
+    
     async function handleSend() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
-
+        
         if (!client || !client.connected) {
             setError("Chat service is currently disconnected.");
             return;
-
+            
         }
-
+        
+        const result = messageShema.safeParse(content);
+        if(!result.success){
+            setError(result.error.issues[0].message);
+            return;
+        }
         let uploadedFileUrl = null;
         let uploadedFileType = null;
         const receiverId = activeConversation.userId;
@@ -400,7 +423,7 @@ export default function MessagesPage() {
             }
             setIsUploading(false);
         }
-
+        
         const payload = {
             reciverId: String(receiverId),
             content,
