@@ -1,35 +1,28 @@
 import { axiosClient } from "../apiClient";
 
-import { getAuthProfile } from "./auth";
-
 const url = "/company";
 
-export async function getCompanyProfile(ownerId?: string) {
-	if (!ownerId) ownerId = (await getAuthProfile()).data.id;
-	return await axiosClient.get(`${url}/profile`, { params: { ownerId } });
+export function getCompanyProfile() {
+	return axiosClient.get(`${url}/profile`);
 }
 
-export async function initializeCompanyProfile(authId: string) {
-	return await axiosClient.post(`${url}/init`, { authId });
-}
-
-export async function getAllCompanies(query = {}) {
-	return await axiosClient.get(url, {
+export function getAllCompanies(query = {}) {
+	return axiosClient.get(url, {
 		params: query,
 		paramsSerializer: { indexes: null },
 	});
 }
 
-export async function getCompanyById(companyId: string) {
-	return await axiosClient.get(`${url}/${companyId}`);
+export function getCompanyById(companyId: string) {
+	return axiosClient.get(`${url}/${companyId}`);
 }
 
-export async function updateCompanyProfile(company: { id: string; [field: string]: unknown }) {
-	return await axiosClient.put(`${url}/${company.id}`, company);
+export function updateCompanyProfile(company: { id: string; [field: string]: unknown }) {
+	return axiosClient.put(`${url}/${company.id}`, company);
 }
 
-export async function deleteCompany(companyId: string) {
-	return await axiosClient.delete(`${url}/${companyId}`);
+export function deleteCompany(companyId: string) {
+	return axiosClient.delete(`${url}/${companyId}`);
 }
 
 export async function uploadCompanyImage(companyId: string, file: File) {
@@ -40,19 +33,19 @@ export async function uploadCompanyImage(companyId: string, file: File) {
 	return `${axiosClient.defaults.baseURL}${url}/${companyId}/upload-image/${filename}`;
 }
 
-export async function deleteCompanyImage(companyId: string, filename: string) {
-	return await axiosClient.delete(`${url}/${companyId}/upload-image/${filename}`);
+export function deleteCompanyImage(companyId: string, filename: string) {
+	return axiosClient.delete(`${url}/${companyId}/upload-image/${filename}`);
 }
 
-export async function getCompanyOffers(companyId: string, query = {}) {
-	return await axiosClient.get(`${url}/${companyId}/offers`, {
+export function getCompanyOffers(companyId: string, query = {}) {
+	return axiosClient.get(`${url}/${companyId}/offers`, {
 		params: query,
 		paramsSerializer: { indexes: null },
 	});
 }
 
-export async function getCompanyApplications(companyId: string, query = {}) {
-	return await axiosClient.get(`${url}/${companyId}/applications`, {
+export function getCompanyApplications(companyId: string, query = {}) {
+	return axiosClient.get(`${url}/${companyId}/applications`, {
 		params: query,
 		paramsSerializer: { indexes: null },
 	});
