@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MoreHorizontal,
   Pencil,
@@ -35,7 +36,9 @@ export default function CommentItem({
   const canEdit = isCommentOwner;
   const canDelete = isCommentOwner || isPostOwner;
 
+  const navigate = useNavigate();
   const author = useAuthorProfile(comment.accountId, null);
+  const goToProfile = () => { if (author?.profileUrl) navigate(author.profileUrl); };
 
   const [editing, setEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
@@ -44,6 +47,8 @@ export default function CommentItem({
   const [replying, setReplying] = useState(false);
   const [replyContent, setReplyContent] = useState("");
   const [showReplies, setShowReplies] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [replyError, setReplyError] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const replyInputRef = useRef<HTMLInputElement>(null);
 
@@ -72,8 +77,14 @@ export default function CommentItem({
       setEditing(false);
       return;
     }
-    await updateMutation.mutateAsync({ commentId: comment.id, body: { content: trimmed } });
-    setEditing(false);
+    setEditError(null);
+    try {
+      await updateMutation.mutateAsync({ commentId: comment.id, body: { content: trimmed } });
+      setEditing(false);
+    } catch (err: any) {
+      const msg = err?.message || err?.response?.data?.message;
+      setEditError(typeof msg === "string" ? msg : "Failed to save. Try again.");
+    }
   };
 
   const handleDelete = () => {
@@ -85,10 +96,16 @@ export default function CommentItem({
   const handleReplySubmit = async () => {
     const trimmed = replyContent.trim();
     if (!trimmed) return;
-    await replyMutation.mutateAsync({ content: trimmed });
-    setReplyContent("");
-    setReplying(false);
-    setShowReplies(true);
+    setReplyError(null);
+    try {
+      await replyMutation.mutateAsync({ content: trimmed });
+      setReplyContent("");
+      setReplying(false);
+      setShowReplies(true);
+    } catch (err: any) {
+      const msg = err?.message || err?.response?.data?.message;
+      setReplyError(typeof msg === "string" ? msg : "Failed to post reply. Try again.");
+    }
   };
 
   const handleReplyKeyDown = (e: React.KeyboardEvent) => {
@@ -112,34 +129,36 @@ export default function CommentItem({
   return (
     <div className={isReply ? "ml-10" : ""}>
       <div className="flex gap-3 py-2 group">
-        {author?.image ? (
-          <img
-            src={author.image}
-            alt=""
-            className={`w-7 h-7 rounded-full object-cover shrink-0 ring-2 ${
-              author.role === "COMPANY" ? "ring-blue-500" : "ring-global"
-            }`}
-          />
-        ) : (
-          <div
-            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ring-2 ${
-              author?.role === "COMPANY"
-                ? "bg-blue-100 ring-blue-500"
-                : "bg-gray-200 ring-global"
-            }`}
-          >
-            {author?.role === "COMPANY" ? (
-              <Building2 className="w-3.5 h-3.5 text-blue-600" />
-            ) : (
-              <User className="w-3.5 h-3.5 text-gray-500" />
-            )}
-          </div>
-        )}
+        <button onClick={goToProfile} className="shrink-0 cursor-pointer">
+          {author?.image ? (
+            <img
+              src={author.image}
+              alt=""
+              className={`w-7 h-7 rounded-full object-cover ring-2 ${
+                author.role === "COMPANY" ? "ring-blue-500" : "ring-global"
+              }`}
+            />
+          ) : (
+            <div
+              className={`w-7 h-7 rounded-full flex items-center justify-center ring-2 ${
+                author?.role === "COMPANY"
+                  ? "bg-blue-100 ring-blue-500"
+                  : "bg-gray-200 ring-global"
+              }`}
+            >
+              {author?.role === "COMPANY" ? (
+                <Building2 className="w-3.5 h-3.5 text-blue-600" />
+              ) : (
+                <User className="w-3.5 h-3.5 text-gray-500" />
+              )}
+            </div>
+          )}
+        </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 text-xs text-gray-500">
-            <span className="font-medium text-gray-700">
+            <button onClick={goToProfile} className="font-medium text-gray-700 hover:underline cursor-pointer">
               {author?.name ?? comment.accountId.slice(0, 8)}
-            </span>
+            </button>
             <span>&middot;</span>
             <span>{timeAgo}</span>
             {wasEdited && <span className="italic">(edited)</span>}
@@ -186,6 +205,7 @@ export default function CommentItem({
                 rows={2}
                 className="w-full border border-gray-300 rounded p-2 text-sm outline-none focus:border-global resize-none"
               />
+              {editError && <p className="text-xs text-red-500 mt-1">{editError}</p>}
               <div className="flex gap-2 mt-1">
                 <button
                   onClick={handleSave}
@@ -232,7 +252,9 @@ export default function CommentItem({
       </div>
 
       {replying && (
-        <div className="ml-10 flex gap-2 pb-2">
+        <div className="ml-10 pb-2">
+          {replyError && <p className="text-xs text-red-500 mb-1">{replyError}</p>}
+          <div className="flex gap-2">
           <input
             ref={replyInputRef}
             type="text"
@@ -262,6 +284,7 @@ export default function CommentItem({
           >
             <X className="w-4 h-4" />
           </button>
+          </div>
         </div>
       )}
 
