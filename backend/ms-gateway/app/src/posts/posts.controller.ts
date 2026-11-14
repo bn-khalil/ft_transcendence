@@ -34,6 +34,7 @@ import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
 const CHAT_FRIENDS_URL = 'http://ms-chat:8080/api/friends';
+const CHAT_NOTIFICATIONS_URL = 'http://ms-chat:8080/api/notifications';
 
 @UseGuards(AuthNestGuard, RolesGuard)
 @Roles(Role.USER, Role.COMPANY)
@@ -60,6 +61,25 @@ export class PostsController {
     } catch {
       return null;
     }
+  }
+
+  private async getProfileWithName(authId: string): Promise<{ id: string; name: string } | null> {
+    try {
+      const user = await firstValueFrom(
+        this.userClient.send<{ id: string; firstName?: string; lastName?: string; username?: string }>({ cmd: 'profile' }, authId),
+      );
+      if (!user?.id) return null;
+      const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'Someone';
+      return { id: user.id, name };
+    } catch {
+      return null;
+    }
+  }
+
+  private sendNotification(recipientId: string, actorId: string, type: string, message: string, link: string): void {
+    firstValueFrom(
+      this.httpService.post(CHAT_NOTIFICATIONS_URL, { recipientId, actorId, type, message, link }),
+    ).catch(() => { /* notification failure is non-critical */ });
   }
 
   @Get()
@@ -154,28 +174,64 @@ export class PostsController {
   }
 
   @Post(':id/like')
-  toggleLike(
+  async toggleLike(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req,
   ) {
-    return this.forward(
+    const result = await this.forward<{ liked: boolean; postAuthorId: string }>(
       this.httpService.post(`${FEED_URL}/${id}/like`, {}, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
+
+    if (result.liked && result.postAuthorId && result.postAuthorId !== req.user.id) {
+      this.getProfileWithName(req.user.id).then(actor => {
+        if (!actor) return;
+        this.getUserProfileId(result.postAuthorId).then(recipientProfileId => {
+          if (!recipientProfileId) return;
+          this.sendNotification(
+            recipientProfileId,
+            actor.id,
+            'LIKE_POST',
+            `${actor.name} liked your post`,
+            `/posts/${id}`,
+          );
+        });
+      });
+    }
+
+    return result;
   }
 
   @Post(':id/comments')
-  createComment(
+  async createComment(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: Record<string, unknown>,
     @Req() req,
   ) {
-    return this.forward(
+    const result = await this.forward<{ postAuthorId: string }>(
       this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
+
+    if (result.postAuthorId && result.postAuthorId !== req.user.id) {
+      this.getProfileWithName(req.user.id).then(actor => {
+        if (!actor) return;
+        this.getUserProfileId(result.postAuthorId).then(recipientProfileId => {
+          if (!recipientProfileId) return;
+          this.sendNotification(
+            recipientProfileId,
+            actor.id,
+            'COMMENT_POST',
+            `${actor.name} commented on your post`,
+            `/posts/${id}`,
+          );
+        });
+      });
+    }
+
+    return result;
   }
 
   @Get(':id/comments')
@@ -263,7 +319,7 @@ export class PostsController {
     }
   }
 
-  private async forward(request: Observable<AxiosResponse>) {
+  private async forward<T = unknown>(request: Observable<AxiosResponse<T>>): Promise<T> {
     try {
       return (await firstValueFrom(request)).data;
     } catch (error) {
