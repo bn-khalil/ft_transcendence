@@ -115,12 +115,13 @@ export default function ChatPanel({
                                       loadingOlder,
                                       onLoadOlder
                                   }) {
-
     const [menuOpen, setMenuOpen] = useState(false);
     if (!activeConversation) {
         return (
-            <div className="flex-1 flex items-center justify-center text-gray-400">
-                Select a conversation to start messaging.
+            <div className="flex min-w-0 flex-1 items-center justify-center px-3 py-6 text-center text-gray-400">
+                <p className="min-w-0 max-w-full text-sm [overflow-wrap:anywhere]">
+                    Select a conversation to start messaging.
+                </p>
             </div>
         );
     }
@@ -234,14 +235,13 @@ export default function ChatPanel({
 
                 <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
                     <input type="file" ref={fileInputRef} onChange={onFileSelect} className="hidden" accept="image/*,.pdf,.doc,.docx" />
-                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center">
+                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center hover:cursor-pointer">
                         <Paperclip size={19} className="text-gray-500" />
                     </button>
                     <input
                         type="text"
                         placeholder={isUploading ? "Uploading file..." : "Type your message..."}
                         value={inputValue}
-                        maxLength={4000}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), onSend())}
                         disabled={isUploading}
@@ -252,7 +252,7 @@ export default function ChatPanel({
                         onClick={onSend}
                         disabled={sendDisabled}
                         className={`rounded-md px-3 py-2 flex items-center justify-center transition-colors ${
-                            sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600"
+                            sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600 hover:cursor-pointer"
                         }`}
                     >
                         {isUploading ? <span className="text-white text-xs">...</span> : <Send size={17} className="text-white" />}
