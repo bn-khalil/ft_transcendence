@@ -17,6 +17,7 @@ public interface CompanyService {
     Company updateCompanyProfile(UUID id, CompanyUpdateDto updateDto);
     String uploadImage(UUID companyId, MultipartFile file);
     byte[] getImage(UUID companyId, String filename);
+    void deleteCompany(UUID id);
     Company getCurrentCompany(UUID ownerId);
 
 }
