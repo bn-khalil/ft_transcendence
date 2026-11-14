@@ -6,19 +6,20 @@ import {
   Delete,
   Get,
   HttpException,
+  Inject,
   Param,
   Patch,
   ParseUUIDPipe,
   PayloadTooLargeException,
   Post,
   Req,
-  Res,
   UseGuards,
   ValidationPipe,
   HttpCode,
   Query
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
+import { ClientProxy } from '@nestjs/microservices';
 import { isAxiosError } from 'axios';
 import type { AxiosResponse } from 'axios';
 import type { Request } from 'express';
@@ -32,18 +33,62 @@ import { UpdatePostDto } from './update-post.dto';
 import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.stream';
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
+const CHAT_FRIENDS_URL = 'http://ms-chat:8080/api/friends';
 
 @UseGuards(AuthNestGuard, RolesGuard)
 @Roles(Role.USER, Role.COMPANY)
 @Controller('posts')
 export class PostsController {
-  constructor(private readonly httpService: HttpService) { }
+  constructor(
+    private readonly httpService: HttpService,
+    @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
+  ) { }
+
+  private async getUserProfileId(authId: string): Promise<string | null> {
+    try {
+      const user = await firstValueFrom(this.userClient.send<{ id: string }>({ cmd: 'profile' }, authId));
+      return user?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async getAuthIdFromProfileId(profileId: string): Promise<string | null> {
+    try {
+      const user = await firstValueFrom(this.userClient.send<{ authId: string }>({ cmd: 'profile_id' }, profileId));
+      return user?.authId ?? null;
+    } catch {
+      return null;
+    }
+  }
 
   @Get()
-  getPosts(@Query() query: Record<string, string>, @Req() req) {
+  async getPosts(@Query() query: Record<string, string>, @Req() req) {
+    const params = { ...query };
+
+    if (query.tab === 'friends') {
+      try {
+        const userId = await this.getUserProfileId(req.user.id);
+        if (!userId) {
+          params.friendIds = '';
+        } else {
+          const res = await firstValueFrom(
+            this.httpService.get<string[]>(`${CHAT_FRIENDS_URL}/${userId}/users`),
+          );
+          const friendProfileIds: string[] = res.data ?? [];
+          const friendAuthIds = (
+            await Promise.all(friendProfileIds.map(pid => this.getAuthIdFromProfileId(pid)))
+          ).filter((id): id is string => id !== null);
+          params.friendIds = friendAuthIds.join(',');
+        }
+      } catch {
+        params.friendIds = '';
+      }
+    }
+
     return this.forward(
       this.httpService.get(FEED_URL, {
-        params: query,
+        params,
         headers: { 'X-User-Id': req.user.id },
       }),
     );
@@ -176,30 +221,6 @@ export class PostsController {
     return this.forward(
       this.httpService.get(`${FEED_URL}/${id}/attachments`),
     );
-  }
-
-  @Get(':id/attachments/:attachmentId/download')
-  async downloadAttachment(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
-    @Res() res: any,
-  ) {
-    try {
-      const response = await firstValueFrom(
-        this.httpService.get(
-          `${FEED_URL}/${id}/attachments/${attachmentId}/download`,
-          { responseType: 'stream' },
-        ),
-      );
-      res.set(response.headers);
-      response.data.pipe(res);
-    } catch (error) {
-      if (isAxiosError(error) && error.response) {
-        res.status(error.response.status).json(error.response.data);
-      } else {
-        res.status(502).json({ message: 'Feed service unavailable' });
-      }
-    }
   }
 
   @Post(':id/attachments')

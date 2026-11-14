@@ -18,6 +18,7 @@ import {
 } from "../../Services/FeedService";
 import type {
   FeedPage,
+  FeedTab,
   CommentPage,
   CreatePostBody,
   UpdatePostBody,
@@ -25,21 +26,23 @@ import type {
 } from "../../Services/FeedTypes";
 import { getAuthIdFromToken } from "./useAuthorProfile";
 
-function feedKey() {
-  return ["feed", "posts", getAuthIdFromToken() ?? "anon"] as const;
+function feedKey(tab?: FeedTab) {
+  const base = ["feed", "posts", getAuthIdFromToken() ?? "anon"] as const;
+  return tab ? ([...base, tab] as const) : base;
 }
 function commentsKey(postId: string) {
   return ["feed", "comments", postId, getAuthIdFromToken() ?? "anon"] as const;
 }
 
-export function useFeedPosts(authorId?: string) {
+export function useFeedPosts(tab: FeedTab = "all", authorId?: string) {
   return useInfiniteQuery<FeedPage>({
-    queryKey: authorId ? [...feedKey(), { authorId }] : [...feedKey()],
+    queryKey: authorId ? [...feedKey(tab), { authorId }] : [...feedKey(tab)],
     queryFn: async ({ pageParam }) => {
       const res = await getFeedPosts({
         limit: 20,
         cursor: pageParam as string | undefined,
         authorId,
+        tab,
       });
       return res.data;
     },
@@ -66,7 +69,7 @@ export function useCreatePost() {
       return post;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
@@ -77,7 +80,7 @@ export function useUpdatePost() {
     mutationFn: ({ id, body }: { id: string; body: UpdatePostBody }) =>
       updatePost(id, body),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
@@ -87,7 +90,7 @@ export function useDeletePost() {
   return useMutation({
     mutationFn: (id: string) => deletePost(id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
@@ -97,13 +100,13 @@ export function useToggleLike() {
   return useMutation({
     mutationFn: (postId: string) => toggleLike(postId),
     onMutate: async (postId) => {
-      await qc.cancelQueries({ queryKey: [...feedKey()] });
+      await qc.cancelQueries({ queryKey: ["feed", "posts"] });
       const previous = qc.getQueriesData<InfiniteData<FeedPage>>({
-        queryKey: [...feedKey()],
+        queryKey: ["feed", "posts"],
       });
 
       qc.setQueriesData<InfiniteData<FeedPage>>(
-        { queryKey: [...feedKey()] },
+        { queryKey: ["feed", "posts"] },
         (old) => {
           if (!old) return old;
           return {
@@ -135,7 +138,7 @@ export function useToggleLike() {
       }
     },
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
@@ -162,7 +165,7 @@ export function useCreateComment(postId: string) {
     mutationFn: (body: CreateCommentBody) => createComment(postId, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: commentsKey(postId) });
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
@@ -189,13 +192,13 @@ export function useDeleteComment(postId: string) {
     mutationFn: (commentId: string) => deleteComment(postId, commentId),
     onMutate: async (commentId) => {
       await qc.cancelQueries({ queryKey: commentsKey(postId) });
-      await qc.cancelQueries({ queryKey: [...feedKey()] });
+      await qc.cancelQueries({ queryKey: ["feed", "posts"] });
 
       const prevComments = qc.getQueryData<InfiniteData<CommentPage>>(
         commentsKey(postId)
       );
       const prevFeed = qc.getQueriesData<InfiniteData<FeedPage>>({
-        queryKey: [...feedKey()],
+        queryKey: ["feed", "posts"],
       });
 
       qc.setQueryData<InfiniteData<CommentPage>>(
@@ -213,7 +216,7 @@ export function useDeleteComment(postId: string) {
       );
 
       qc.setQueriesData<InfiniteData<FeedPage>>(
-        { queryKey: [...feedKey()] },
+        { queryKey: ["feed", "posts"] },
         (old) => {
           if (!old) return old;
           return {
@@ -250,7 +253,7 @@ export function useDeleteComment(postId: string) {
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: commentsKey(postId) });
-      qc.invalidateQueries({ queryKey: [...feedKey()] });
+      qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
   });
 }
