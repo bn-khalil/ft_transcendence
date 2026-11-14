@@ -196,7 +196,7 @@ public class CompanyServiceImpl implements CompanyService {
         if (company == null) {
             return;
         }
-        offerRepository.deleteAll(offerRepository.findAllByCompanyId(id));
+        offerRepository.deleteAll(offerRepository.findAll((root, query, cb) -> cb.equal(root.get("company").get("id"), id)));
         companyRepository.delete(company);
     }
 }
