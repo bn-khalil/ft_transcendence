@@ -4,54 +4,25 @@ import { getCompanyById } from '../../network/lib/company';
 import { CompanyProfileView } from './CompanyProfile';
 
 export default function PublicCompanyProfile() {
+  const { companyId } = useParams();
+  const [company, setCompany] = useState(null);
+  const [error, setError] = useState(false);
 
-    const { companyId } = useParams();
-    const [company, setCompany] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-    async function fetchCompany() {
-        setLoading(true);
-        setError(false);
+  useEffect(() => {
+    let active = true;
+    setCompany(null);
+    setError(false);
+    getCompanyById(companyId)
+      .then(({ data }) => {
+        if (!active) return;
+        setCompany(data);
+        setError(!data);
+      })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [companyId]);
 
-        try {
-            const response = await getCompanyById(companyId);
-            setCompany(response.data);
-        }
-
-        catch {
-            setError(true);
-        }
-
-        finally {
-            setLoading(false);
-        }
-    }
-
-    function loadCompany() {
-        fetchCompany();
-    }
-
-    useEffect(loadCompany, [companyId]);
-
-    if (loading == true) {
-        return (
-
-        <div className="p-6">
-
-            Loading company profile...
-
-        </div>
-        );
-    }
-    if (error == true || company == null) {
-        return (
-
-        <div className="p-6">
-
-            Could not load this company profile.
-
-        </div>
-        );
-    }
-    return <CompanyProfileView company={company} viewer="user" />;
+  if (error) return <div className="p-6">Could not load this company profile.</div>;
+  if (!company) return <div className="p-6">Loading company profile...</div>;
+  return <CompanyProfileView company={company} viewer="user" />;
 }
