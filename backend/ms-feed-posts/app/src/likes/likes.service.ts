@@ -13,7 +13,7 @@ export class LikesService {
     private readonly postRepository: Repository<PostEntity>,
   ) {}
 
-  async toggleLike(postId: string, accountId: string): Promise<boolean> {
+  async toggleLike(postId: string, accountId: string): Promise<{ liked: boolean; postAuthorId: string }> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
@@ -21,7 +21,7 @@ export class LikesService {
 
     if (existing) {
       await this.likeRepository.remove(existing);
-      return false; // unliked
+      return { liked: false, postAuthorId: post.authorId };
     }
 
     await this.likeRepository
@@ -31,6 +31,6 @@ export class LikesService {
       .values({ postId, accountId })
       .orIgnore()
       .execute();
-    return true; // liked
+    return { liked: true, postAuthorId: post.authorId };
   }
 }
