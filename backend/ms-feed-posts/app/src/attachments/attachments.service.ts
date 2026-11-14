@@ -231,6 +231,18 @@ export class AttachmentsService implements OnModuleInit
         return map;
     }
 
+    async cleanupOrphanedPost(postId: string): Promise<void> {
+        try {
+            const count = await this.attachmentsRepository.count({ where: { post: { id: postId } } });
+            if (count === 0) {
+                await this.postsRepository.delete({ id: postId });
+                this.logger.log(`Deleted orphaned post ${postId} after failed attachment upload`);
+            }
+        } catch (err) {
+            this.logger.error(`Failed to cleanup orphaned post ${postId}`, err);
+        }
+    }
+
     async getFileStream(attachmentId: string): Promise<{ stream: Readable; mimeType: string; originalName: string; size: number }> {
         const attachment = await this.attachmentsRepository.findOneBy({ id: attachmentId });
         if (!attachment) throw new NotFoundException('Attachment not found');

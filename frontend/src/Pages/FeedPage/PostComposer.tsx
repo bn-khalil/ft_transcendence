@@ -7,6 +7,37 @@ import { BACK_URL } from "../AuthPages/global";
 
 const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp,video/mp4,application/pdf";
 const MAX_FILES = 10;
+const MAX_IMAGES = 10;
+const MAX_VIDEOS = 2;
+const SIZE_LIMITS: Record<string, number> = {
+  "image/": 5 * 1024 * 1024,
+  "video/": 50 * 1024 * 1024,
+  "application/pdf": 10 * 1024 * 1024,
+};
+
+function fileSizeLimit(type: string): number {
+  if (type.startsWith("image/")) return SIZE_LIMITS["image/"];
+  if (type.startsWith("video/")) return SIZE_LIMITS["video/"];
+  return SIZE_LIMITS["application/pdf"];
+}
+
+function validateFiles(existing: FilePreview[], incoming: File[]): { valid: File[]; error: string | null } {
+  const valid: File[] = [];
+  for (const file of incoming) {
+    const limit = fileSizeLimit(file.type);
+    if (file.size > limit) {
+      const mb = (limit / 1024 / 1024).toFixed(0);
+      return { valid, error: `"${file.name}" exceeds the ${mb}MB size limit.` };
+    }
+    valid.push(file);
+  }
+  const totalAfter = [...existing.map((f) => f.file), ...valid];
+  const images = totalAfter.filter((f) => f.type.startsWith("image/")).length;
+  const videos = totalAfter.filter((f) => f.type.startsWith("video/")).length;
+  if (images > MAX_IMAGES) return { valid, error: `A post can contain up to ${MAX_IMAGES} images.` };
+  if (videos > MAX_VIDEOS) return { valid, error: `A post can contain up to ${MAX_VIDEOS} videos.` };
+  return { valid, error: null };
+}
 
 function resolveImage(image: string | undefined | null): string | null {
   if (!image) return null;
@@ -30,6 +61,7 @@ export default function PostComposer() {
   const { company } = useCompanyStore();
   const [content, setContent] = useState("");
   const [files, setFiles] = useState<FilePreview[]>([]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const createMutation = useCreatePost();
 
@@ -37,15 +69,21 @@ export default function PostComposer() {
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
-    const newFiles: FilePreview[] = [];
-    for (let i = 0; i < incoming.length && files.length + newFiles.length < MAX_FILES; i++) {
-      const file = incoming[i];
-      newFiles.push({ file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null });
+    setSubmitError(null);
+    const candidates = Array.from(incoming).slice(0, MAX_FILES - files.length);
+    const { valid, error } = validateFiles(files, candidates);
+    if (error) {
+      setSubmitError(error);
+      if (!valid.length) return;
     }
-    setFiles((prev) => [...prev, ...newFiles]);
+    setFiles((prev) => [
+      ...prev,
+      ...valid.map((file) => ({ file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null })),
+    ]);
   };
 
   const removeFile = (index: number) => {
+    setSubmitError(null);
     setFiles((prev) => {
       const removed = prev[index];
       if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
@@ -56,6 +94,7 @@ export default function PostComposer() {
   const handleSubmit = async () => {
     const trimmed = content.trim();
     if (!trimmed && files.length === 0) return;
+    setSubmitError(null);
     try {
       await createMutation.mutateAsync({
         body: { content: trimmed },
@@ -64,8 +103,9 @@ export default function PostComposer() {
       setContent("");
       files.forEach((f) => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
       setFiles([]);
-    } catch {
-      // preserve content on failure
+    } catch (err: any) {
+      const msg = err?.message || err?.response?.data?.message;
+      setSubmitError(typeof msg === "string" ? msg : "Failed to post. Please try again.");
     }
   };
 
@@ -130,6 +170,10 @@ export default function PostComposer() {
             </div>
           )}
 
+          {submitError && (
+            <p className="text-xs text-red-500 mb-2">{submitError}</p>
+          )}
+
           <div className="flex items-center justify-between pt-2.5 border-t border-gray-100">
             <div className="flex items-center gap-3">
               <button
@@ -156,7 +200,7 @@ export default function PostComposer() {
 
             <button
               onClick={handleSubmit}
-              disabled={createMutation.isPending || (!content.trim() && files.length === 0)}
+              disabled={createMutation.isPending || (!content.trim() && files.length === 0) || !!submitError}
               className="px-5 py-1.5 bg-global hover:bg-global-hover text-white text-sm font-semibold rounded-full transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-2"
             >
               {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
