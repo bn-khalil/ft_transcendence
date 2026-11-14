@@ -7,12 +7,13 @@ import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
+import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
+import io.minio.PutObjectArgs;
+import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
 import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -23,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,13 +31,15 @@ import java.util.UUID;
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
+    private final OfferRepository offerRepository;
     private final MinioClient minioClient;
 
     @Value("${minio.bucket-name}") 
     private String bucketName;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository, MinioClient minioClient) {
+    public CompanyServiceImpl(CompanyRepository companyRepository, OfferRepository offerRepository, MinioClient minioClient) {
         this.companyRepository = companyRepository;
+        this.offerRepository = offerRepository;
         this.minioClient = minioClient;
     }
 
@@ -49,14 +51,9 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(String name, Pageable pageable) {
         Page<Company> companies = companyRepository.findAllComplete(name, pageable);
-        List<CompanyResponseDto> companyDtos = new ArrayList<>();
-
-        for (Company company : companies.getContent()) {
-            companyDtos.add(CompanyMapper.toDto(company));
-        }
 
         return new ResponsePage<>(
-                companyDtos,
+                companies.map(CompanyMapper::toDto).getContent(),
                 companies.getNumber(),
                 companies.getTotalPages(),
                 companies.getTotalElements(),
@@ -124,17 +121,15 @@ public class CompanyServiceImpl implements CompanyService {
         if (!"image/jpeg".equals(contentType) && !"image/png".equals(contentType)) {
             throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
         }
-        try {
-            if (ImageIO.read(file.getInputStream()) == null) {
+        try (var imageStream = file.getInputStream(); var uploadStream = file.getInputStream()) {
+            if (ImageIO.read(imageStream) == null) {
                 throw new IllegalArgumentException("Uploaded file is not a valid image");
             }
-            String extension = "image/png".equals(contentType) ? ".png" : ".jpg";
-            String filename = UUID.randomUUID() + extension;
-            String objectKey = "company-images/" + companyId + "/" + filename;
+            String filename = UUID.randomUUID() + ("image/png".equals(contentType) ? ".png" : ".jpg");
 
             minioClient.putObject(PutObjectArgs.builder()
-                    .bucket(bucketName).object(objectKey)
-                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename)
+                    .stream(uploadStream, file.getSize(), -1L)
                     .contentType(contentType).build());
 
             return filename;
@@ -147,18 +142,13 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public Company getCurrentCompany(UUID ownerId) {
-        if (ownerId != null) {
-            return initializeCompany(ownerId);
-        }
-
-        return null;
+        return ownerId == null ? null : initializeCompany(ownerId);
     }
 
     @Override
     public byte[] getImage(UUID companyId, String filename) {
-        String objectKey = "company-images/" + companyId + "/" + filename;
         try (var stream = minioClient.getObject(GetObjectArgs.builder()
-                .bucket(bucketName).object(objectKey).build())) {
+                .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build())) {
             return stream.readAllBytes();
         } catch (ErrorResponseException e) {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
@@ -168,5 +158,16 @@ public class CompanyServiceImpl implements CompanyService {
         } catch (Exception e) {
             throw new CompanyStorageException(e);
         }
+    }
+
+    @Override
+    @Transactional
+    public void deleteCompany(UUID id) {
+        Company company = getCompanyById(id);
+        if (company == null) {
+            return;
+        }
+        offerRepository.deleteAll(offerRepository.findAll((root, query, cb) -> cb.equal(root.get("company").get("id"), id)));
+        companyRepository.delete(company);
     }
 }

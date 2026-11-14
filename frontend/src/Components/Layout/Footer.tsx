@@ -21,9 +21,9 @@ const Footer = () => {
                         <ul className="space-y-3.5 text-gray-400  text-sm max-md:text-xs">
                             <li><a href="#" className="hover:text-white transition-colors">Companies</a></li>
                             <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
-                            <li><a href="/" className="hover:text-white transition-colors">Terms</a></li>
+                            <li><a href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</a></li>
                             <li><a href="#" className="hover:text-white transition-colors">Advice</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
+                            <li><a href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</a></li>
                         </ul>
                     </div>
 

@@ -68,8 +68,9 @@ public class FriendSystemController {
         return ResponseEntity.ok(connections);
     }
     @GetMapping("/friendship")
-    public ResponseEntity<String> friendship(@RequestParam String sourceId, @RequestParam String targetId){
-        String status = friendSystemService.friendShip(sourceId, targetId);
+    public ResponseEntity<String> friendship(@RequestParam String sourceId, @RequestParam String targetId,
+            @RequestParam(defaultValue = "USER") String targetType){
+        String status = friendSystemService.friendShip(sourceId, targetId, targetType);
         return ResponseEntity.ok(status);
     }
 }
