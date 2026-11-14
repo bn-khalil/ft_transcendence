@@ -53,10 +53,9 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public ResponsePage<CompanyResponseDto> getAllCompleteCompanies(String name, Pageable pageable) {
         Page<Company> companies = companyRepository.findAllComplete(name, pageable);
-        List<CompanyResponseDto> companyDtos = companies.map(CompanyMapper::toDto).getContent();
 
         return new ResponsePage<>(
-                companyDtos,
+                companies.map(CompanyMapper::toDto).getContent(),
                 companies.getNumber(),
                 companies.getTotalPages(),
                 companies.getTotalElements(),
@@ -124,17 +123,15 @@ public class CompanyServiceImpl implements CompanyService {
         if (!"image/jpeg".equals(contentType) && !"image/png".equals(contentType)) {
             throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
         }
-        try {
-            if (ImageIO.read(file.getInputStream()) == null) {
+        try (var imageStream = file.getInputStream(); var uploadStream = file.getInputStream()) {
+            if (ImageIO.read(imageStream) == null) {
                 throw new IllegalArgumentException("Uploaded file is not a valid image");
             }
-            String extension = "image/png".equals(contentType) ? ".png" : ".jpg";
-            String filename = UUID.randomUUID() + extension;
-            String objectKey = "company-images/" + companyId + "/" + filename;
+            String filename = UUID.randomUUID() + ("image/png".equals(contentType) ? ".png" : ".jpg");
 
             minioClient.putObject(PutObjectArgs.builder()
-                    .bucket(bucketName).object(objectKey)
-                    .stream(file.getInputStream(), file.getSize(), -1L)
+                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename)
+                    .stream(uploadStream, file.getSize(), -1L)
                     .contentType(contentType).build());
 
             return filename;
@@ -152,9 +149,8 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public byte[] getImage(UUID companyId, String filename) {
-        String objectKey = "company-images/" + companyId + "/" + filename;
         try (var stream = minioClient.getObject(GetObjectArgs.builder()
-                .bucket(bucketName).object(objectKey).build())) {
+                .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build())) {
             return stream.readAllBytes();
         } catch (ErrorResponseException e) {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
@@ -169,10 +165,9 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     @Transactional
     public void deleteImage(UUID companyId, String filename) {
-        String objectKey = "company-images/" + companyId + "/" + filename;
         try {
             minioClient.removeObject(RemoveObjectArgs.builder()
-                    .bucket(bucketName).object(objectKey).build());
+                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build());
         } catch (Exception e) {
             throw new CompanyStorageException(e);
         }
@@ -181,28 +176,23 @@ public class CompanyServiceImpl implements CompanyService {
         if (company == null) {
             return;
         }
-        boolean modified = false;
         if (company.getPhotoUrls() != null) {
             List<String> updatedPhotos = new ArrayList<>(company.getPhotoUrls());
             updatedPhotos.replaceAll(url -> url != null && url.contains(filename) ? "" : url);
             if (!updatedPhotos.equals(company.getPhotoUrls())) {
                 company.setPhotoUrls(updatedPhotos);
-                modified = true;
             }
         }
         if (company.getLogoUrl() != null && company.getLogoUrl().contains(filename)) {
             company.setLogoUrl("");
-            modified = true;
         }
-        if (modified) {
-            companyRepository.save(company);
-        }
+        companyRepository.save(company);
     }
 
     @Override
     @Transactional
     public void deleteCompany(UUID id) {
-        Company company = companyRepository.findById(id).orElse(null);
+        Company company = getCompanyById(id);
         if (company == null) {
             return;
         }
