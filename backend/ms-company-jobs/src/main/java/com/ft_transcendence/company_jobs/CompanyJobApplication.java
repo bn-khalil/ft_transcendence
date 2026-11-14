@@ -2,31 +2,21 @@ package com.ft_transcendence.company_jobs;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
-import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
-import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @SpringBootApplication
 public class CompanyJobApplication {
