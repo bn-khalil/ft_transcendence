@@ -94,6 +94,7 @@ export default function CompanyDashboard() {
           <h2 className="text-lg font-semibold">Applications by Day</h2>
           <p className="mb-6 text-sm text-gray-500">Showing {applications.content.length} of {applications.totalItems} applications.</p>
           <BarChart
+            className="h-80 [&_.recharts-bar-rectangle]:fill-orange-500"
             data={chartData}
             index="day"
             categories={['applicants']}
