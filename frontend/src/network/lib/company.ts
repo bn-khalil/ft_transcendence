@@ -23,6 +23,12 @@ export function updateCompanyProfile(company: { id: string; [field: string]: unk
 
 export function deleteCompany(companyId: string) {
 	return axiosClient.delete(`${url}/${companyId}`);
+export async function getCompanyByOwnerAuthId(authId: string) {
+	return await axiosClient.get(`${url}/byOwner/${authId}`);
+}
+
+export async function updateCompanyProfile(company: { id: string; [field: string]: unknown }) {
+	return await axiosClient.put(`${url}/${company.id}`, company);
 }
 
 export async function uploadCompanyImage(companyId: string, file: File) {

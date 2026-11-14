@@ -26,9 +26,9 @@ export function HiredStage({handlEditStatus, application, handleEditInterview}: 
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <button
+        <button 
           type="button"
-          onClick={() => (setDecision('hired'), handleEditInterview(3), handlEditStatus(3))}
+          onClick={() => (setDecision('hired'), handleEditInterview("COMPLETED"), handlEditStatus(3))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer  ${
             decision === 'hired'
               ? 'bg-emerald-500 text-white shadow-xs'
@@ -39,7 +39,7 @@ export function HiredStage({handlEditStatus, application, handleEditInterview}: 
         </button>
         <button
           type="button"
-          onClick={() => (setDecision('rejected'), handleEditInterview(4), handlEditStatus(4))}
+          onClick={() => (setDecision('rejected'), handleEditInterview("CANCELLED"), handlEditStatus(4))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer rounded-xs ${
             decision === 'rejected'
               ? 'bg-rose-500 text-white shadow-xs'

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
-import { AboutDto, UpdateDto } from './dto/create-user.dto';
+import { AboutDto, SearchDto, UpdateDto } from './dto/create-user.dto';
 
 
 @Injectable()
@@ -42,9 +42,18 @@ export class UsersService {
   }
 
   async updateAbout(aboutDto: AboutDto) {
-    await this.usersRepository.update({authId : aboutDto.id}, { about: aboutDto.about });
+    await this.usersRepository.update({ authId: aboutDto.id }, { about: aboutDto.about });
     const user = await this.usersRepository.findOneBy({ authId: aboutDto.id });
     return user;
+  }
+
+  async searchUsers(searchDto: SearchDto) {
+    return this.usersRepository.find({
+      where: [
+        { firstname: ILike(`%${searchDto.val}%`) },
+        { lastname: ILike(`%${searchDto.val}%`) },
+      ],
+    });
   }
 
 }
