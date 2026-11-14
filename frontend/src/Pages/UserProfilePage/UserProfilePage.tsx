@@ -13,6 +13,7 @@ import {
     Plus,
     UserPlus,
     UserRound,
+    Users,
     UserSearch,
     X
 } from "lucide-react";
@@ -483,7 +484,7 @@ export default function UserProfilePage() {
                             <img src={cover} className="h-full w-full object-cover object-[center_30%]"></img>
                         </div>
                         <div className="p-4 sm:p-6">
-                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ">
                                 <div className="flex min-w-0 items-end gap-3">
                                     <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
                                         {image ? (
@@ -530,14 +531,21 @@ export default function UserProfilePage() {
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap gap-2 sm:justify-end">
+                                <div className="flex gap-2 sm:justify-end">
+          
                                     {owner ? (
-                                        <Link
-                                            to="/settings"
-                                            className="border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500"
-                                        >
-                                            Edit Profile
-                                        </Link>
+                                        <>
+                                            <span onClick={()=>navigate("/@me/mynetwork/followers")} className="text-gray-900 font-semibold flex items-center gap-2 cursor-pointer ">
+                                                <Users className="w-4 h-4"/>
+                                                Network
+                                            </span>
+                                            <Link
+                                                to="/settings"
+                                                className="border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500"
+                                            >
+                                                Edit Profile
+                                            </Link>
+                                        </>
                                     ) : (
                                         <>
                                             {["NONE", "PENDING", "PENDING_RECEIVED", "ACCEPTED"].includes(friendShip) && (

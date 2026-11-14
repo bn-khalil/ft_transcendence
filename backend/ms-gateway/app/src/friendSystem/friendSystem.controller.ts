@@ -6,6 +6,7 @@ import {
   Post,
   Put,
   Query,
+  ParseUUIDPipe,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -40,11 +41,11 @@ export class FriendSystemController {
         return {message: response.data};
     }
     @Get('friendship')
-    async getFriendship(@Req() req, @Query("targetId") targetId: string){
+    async getFriendship(@Req() req, @Query("targetId") targetId: string, @Query("targetType") targetType = "USER"){
         const sourceId = await this.getUser(req.user.id);
         const response = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/friends/friendship`,
             {
-                params: {sourceId, targetId},
+                params: {sourceId, targetId, targetType},
                 responseType: 'text',
             }
         ));
