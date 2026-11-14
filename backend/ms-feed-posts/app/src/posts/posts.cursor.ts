@@ -29,3 +29,20 @@ export function decodeCursor(cursorToken: string): { timestamp: number; id: stri
     throw new BadRequestException('Invalid cursor');
   }
 }
+
+export function encodeOffsetCursor(offset: number): string {
+  return Buffer.from(JSON.stringify({ offset }), 'utf8').toString('base64url');
+}
+
+export function decodeOffsetCursor(cursorToken: string): { offset: number } {
+  try {
+    const json = Buffer.from(cursorToken, 'base64url').toString('utf8');
+    const parsed = JSON.parse(json);
+    if (typeof parsed.offset !== 'number' || !Number.isFinite(parsed.offset) || parsed.offset < 0) {
+      throw new Error();
+    }
+    return { offset: parsed.offset };
+  } catch {
+    throw new BadRequestException('Invalid cursor');
+  }
+}
