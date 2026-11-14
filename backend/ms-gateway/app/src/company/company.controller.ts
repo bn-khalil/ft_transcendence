@@ -59,6 +59,12 @@ export class CompanyController {
     return data;
   }
 
+  @Get('byOwner/:authId')
+  async getCompanyByOwner(@Param('authId') authId: string) {
+    const response = await this.api.get<unknown>('/companies/owner/' + authId);
+    return response.data;
+  }
+
   @Get(':id')
   async getCompany(@Param('id') id: string) {
     const { data } = await this.api.get<{ ownerId: string }>(

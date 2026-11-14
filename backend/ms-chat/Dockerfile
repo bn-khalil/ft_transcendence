@@ -9,6 +9,8 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:25-jre-alpine AS runtime
+RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
-COPY --from=builder /build/target/*.jar app.jar
+COPY --from=builder --chown=app:app  /build/target/*.jar app.jar
+USER app
 ENTRYPOINT ["java", "-jar", "app.jar"]

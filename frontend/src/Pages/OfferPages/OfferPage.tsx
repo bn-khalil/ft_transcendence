@@ -5,12 +5,12 @@ import type { CompanyData, Offer, OfferDto, searchQueries } from '../../Services
 import { useEffect, useState } from 'react';
 import { getOffer, offersList } from '../../Services/OfferServices';
 import { HttpStatusCode } from 'axios';
-import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
 import { getCompanyById } from '../../Services/CompanyService';
 import { getApply } from '../../Services/ApplicationServices';
 import useUserStore from '../AuthPages/userStore';
+import CompanySection from '../../Sections/OfferSections/CompanySection';
 
 function OfferPage() {
 
@@ -88,14 +88,12 @@ function OfferPage() {
         fetchApplication();
     },[offer])
 
-
-
 	return (
-		<div className='relative'>
+		<div className='relative overflow-y-scroll bg-white'>
 			<HeroApply onClose={()=>setOpen(true)} offer={offer} company={company} isApplyed={isApplyed}/>  
 			<DetailsOfferSection offer={offer}/>
             <CompanySection offer={offer} company={company}/>
-            <SimilarJobsSection similarJobs={offers} />
+            <SimilarJobsSection similarJobs={offers} className={"md:w-[75%] xl:w-[90%] 2xl:w-[55%]"} />
             <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} company={company} />
 		</div>
 	)
