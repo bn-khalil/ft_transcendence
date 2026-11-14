@@ -13,7 +13,7 @@ function CompanySettings() {
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
   const form = useCompanyForm(company);
-  const saving = form.formState.isSubmitting;
+  const busy = form.uploading || form.formState.isSubmitting;
 
   async function saveProfile(values) {
     setSaveError('');
@@ -29,11 +29,7 @@ function CompanySettings() {
   }
 
   function showInvalidSection(errors) {
-    if (!isOnboarding && errors.socialLinks) {
-      setActiveTab('Social Links');
-    } else {
-      setActiveTab('Overview');
-    }
+    setActiveTab(!isOnboarding && errors.socialLinks ? 'Social Links' : 'Overview');
   }
 
   async function handleDeleteCompany() {
@@ -42,70 +38,17 @@ function CompanySettings() {
     }
     try {
       await deleteCompany(company.id);
-      localStorage.removeItem('token');
-      useUserStore.persist.clearStorage();
-      useCompanyStore.persist.clearStorage();
-      window.location.replace('/accounts/login');
+      handleLogout('/accounts/login');
     } catch {
       setSaveError('Could not delete company. Please try again.');
     }
   }
 
-  function handleLogout() {
+  function handleLogout(path = '/') {
     localStorage.removeItem('token');
     useUserStore.persist.clearStorage();
     useCompanyStore.persist.clearStorage();
-    window.location.replace('/');
-  }
-
-  function getTabClassName(tab) {
-    if (activeTab === tab) {
-      return 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]';
-    }
-
-    return 'text-gray-500';
-  }
-
-  function renderTab(tab) {
-    function selectTab() {
-      setActiveTab(tab);
-    }
-
-    return (
-      <button
-        key={tab}
-        type="button"
-        disabled={form.uploading || saving}
-        onClick={selectTab}
-        className={getTabClassName(tab)}
-      >
-        {tab}
-      </button>
-    );
-  }
-
-  function renderActiveForm() {
-    if (isOnboarding || activeTab === 'Overview') {
-      return <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />;
-    }
-
-    return <SocialLinksForm />;
-  }
-
-  function getSaveButtonText() {
-    if (form.uploading) {
-      return 'Uploading image...';
-    }
-
-    if (saving) {
-      return 'Saving...';
-    }
-
-    if (isOnboarding) {
-      return 'Complete Profile';
-    }
-
-    return 'Save Changes';
+    window.location.replace(path);
   }
 
   return (
@@ -120,29 +63,37 @@ function CompanySettings() {
 
         {!isOnboarding && (
           <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
-            {['Overview', 'Social Links'].map(renderTab)}
+            {['Overview', 'Social Links'].map((tab) => (
+              <button key={tab} type="button" disabled={busy} onClick={() => setActiveTab(tab)}
+                className={activeTab === tab ? 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]' : 'text-gray-500'}>
+                {tab}
+              </button>
+            ))}
           </div>
         )}
 
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
-        {renderActiveForm()}
+        {isOnboarding || activeTab === 'Overview' ? (
+          <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />
+        ) : <SocialLinksForm />}
 
         <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between sm:items-center">
-          <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60 cursor-pointer font-medium">
-            {getSaveButtonText()}
+          <button type="submit" disabled={busy} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60 cursor-pointer font-medium">
+            {busy ? 'Please wait...' : isOnboarding ? 'Complete Profile' : 'Save Changes'}
           </button>
           <div className="flex gap-4">
             {!isOnboarding && (
               <button
                 type="button"
                 onClick={handleDeleteCompany}
+                disabled={busy}
                 className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium"
               >
                 Delete Company
               </button>
             )}
-            <button type="button" onClick={handleLogout} className="bg-gray-600 hover:bg-gray-700 px-6 py-3 text-white cursor-pointer font-medium">
+            <button type="button" onClick={() => handleLogout()} className="bg-gray-600 hover:bg-gray-700 px-6 py-3 text-white cursor-pointer font-medium">
               Logout
             </button>
           </div>
