@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart } from '@tremor/react';
-import { useCompany } from './CompanyProvider';
+import useCompanyStore from '../AuthPages/Companystore';
 import { getCompanyOffers, getCompanyApplications } from '../../network/lib/company';
 
 async function fetchAllApplications(companyId) {
@@ -17,7 +17,7 @@ async function fetchAllApplications(companyId) {
 }
 
 export default function CompanyDashboard() {
-  const { company } = useCompany();
+  const company = useCompanyStore((state) => state.company);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   
