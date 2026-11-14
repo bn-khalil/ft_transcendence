@@ -6,6 +6,7 @@ import {
   Post,
   Put,
   Query,
+  ParseUUIDPipe,
   Req,
   UseGuards,
 } from '@nestjs/common';
