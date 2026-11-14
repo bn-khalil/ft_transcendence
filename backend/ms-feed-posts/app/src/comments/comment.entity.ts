@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn } from 'typeorm';
 import { PostEntity } from '../posts/posts.entity';
 
 @Entity('comments')
@@ -12,6 +12,9 @@ export class CommentEntity {
   @Column('uuid')
   accountId: string;
 
+  @Column({ type: 'uuid', nullable: true, default: null })
+  parentId: string | null;
+
   @Column({ type: 'varchar', length: 1000 })
   content: string;
 
@@ -23,4 +26,8 @@ export class CommentEntity {
 
   @ManyToOne(() => PostEntity, { onDelete: 'CASCADE' })
   post: PostEntity;
+
+  @ManyToOne(() => CommentEntity, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'parentId' })
+  parent: CommentEntity | null;
 }
