@@ -78,7 +78,7 @@ for (const [file, states, text] of [
     const { default: Page } = loadComponent(pageRoot + file, {
       react: { ...React, useState: () => [states[index++], () => {}], useEffect: () => {} },
       'react-router-dom': { useParams: () => ({ companyId: 'test-company' }) },
-      '../../Services/CompanyService': {},
+      '../../network/lib/company': {},
       '../../Components/Common/PaginationComponent': {},
       './CompanyProfile': {},
     });
@@ -115,7 +115,7 @@ async function loadDashboard(failApplicationPage) {
     react: { ...React, useState, useEffect: (effect) => effects.push(effect) },
     'react-router-dom': { Link: ({ children }) => React.createElement('a', null, children) },
     '@tremor/react': { BarChart: ({ data }) => { chart = data; return null; } },
-    './CompanyProvider': { useCompany: () => ({ company: { id: 'test-company', name: 'ExampleCo' } }) },
+    '../AuthPages/Companystore': { __esModule: true, default: (select) => select({ company: { id: 'test-company', name: 'ExampleCo' } }) },
     '../../network/lib/company': {
       getCompanyOffers: getPage('offers', 102),
       getCompanyApplications: getPage('applications', 205),
