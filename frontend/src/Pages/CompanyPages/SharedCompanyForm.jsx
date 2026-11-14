@@ -49,9 +49,6 @@ function optionalHttpsUrl(label) {
   );
 }
 
-function isValidLogoUrl(value) {
-  return /^(https?:\/\/|\/(?!\/))/.test(value);
-}
 function todayDate() {
   const today = new Date();
   const year = today.getFullYear();
@@ -64,7 +61,7 @@ const companySchema = z.object({
   name: z.string().trim()
     .min(3, 'Company name must be at least 3 characters')
     .max(20, 'Company name must be at most 20 characters'),
-  logoUrl: requiredText('Company logo').refine(isValidLogoUrl, 'Company logo must be a valid image URL'),
+  logoUrl: requiredText('Company logo').regex(/^(https?:\/\/|\/(?!\/))/, 'Company logo must be a valid image URL'),
   url: optionalHttpsUrl('Website URL'),
   industry: z.string().trim(),
   employees: z.string().trim(),
@@ -76,31 +73,6 @@ const companySchema = z.object({
   photoUrls: z.array(z.string().trim()).max(3, 'At most three workplace photos are allowed'),
   socialLinks: z.array(optionalHttpsUrl('Social link')).max(5, 'At most five social links are allowed'),
 });
-
-function createCompanyProfileValues(company = {}) {
-  const photoUrls = [];
-  const socialLinks = [];
-
-  for (let index = 0; index < 3; index++) {
-    photoUrls.push(company.photoUrls?.[index] ?? '');
-  }
-
-  for (let index = 0; index < 5; index++) {
-    socialLinks.push(company.socialLinks?.[index] ?? '');
-  }
-
-  return {
-    name: company.name ?? '',
-    url: company.url ?? '',
-    logoUrl: company.logoUrl ?? '',
-    industry: company.industry ?? '',
-    employees: company.employees ?? '',
-    foundedDate: company.foundedDate ?? '',
-    description: company.description ?? '',
-    photoUrls: photoUrls,
-    socialLinks: socialLinks,
-  };
-}
 
 function SectionHeader({ title, subtitle }) {
   return (
@@ -130,26 +102,31 @@ function TextField({ label, field, placeholder, type = 'text', max, error }) {
 }
 
 function SelectField({ label, field, options, error }) {
-  function renderOption(option) {
-    return <option key={option.value} value={option.value}>{option.label}</option>;
-  }
-
   return (
     <div className="mb-6">
       <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-gray-700">{label}</label>
       <select id={field.name} {...field} aria-invalid={Boolean(error)} className="w-full border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 focus:outline-orange-400">
-        {options.map(renderOption)}
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }
 
-// Initialize the form with saved company data.
-export function useCompanyForm(company) {
+export function useCompanyForm(company = {}) {
   const [uploading, setUploading] = useState(false);
   const form = useForm({
-    defaultValues: createCompanyProfileValues(company),
+    defaultValues: {
+      name: company.name ?? '',
+      url: company.url ?? '',
+      logoUrl: company.logoUrl ?? '',
+      industry: company.industry ?? '',
+      employees: company.employees ?? '',
+      foundedDate: company.foundedDate ?? '',
+      description: company.description ?? '',
+      photoUrls: Array.from({ length: 3 }, (_, index) => company.photoUrls?.[index] ?? ''),
+      socialLinks: Array.from({ length: 5 }, (_, index) => company.socialLinks?.[index] ?? ''),
+    },
     mode: 'onBlur',
     resolver: zodResolver(companySchema),
   });
@@ -162,7 +139,6 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
   const {
     control,
-    getValues,
     formState: { errors, isSubmitting },
     register,
     setValue,
@@ -173,108 +149,54 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
   const photoUrls = useWatch({ control, name: 'photoUrls' }) ?? [];
 
   function setUploadError(field, message = '') {
-    function updateUploadErrors(current) {
-      return { ...current, [field]: message };
-    }
-
-    setUploadErrors(updateUploadErrors);
+    setUploadErrors((current) => ({ ...current, [field]: message }));
   }
 
-  async function uploadImage(file, errorField, onUpload) {
-    setUploadError(errorField);
-
+  async function uploadImage(event, field) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadError(field);
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setUploadError(errorField, 'Only JPEG and PNG images are allowed.');
+      setUploadError(field, 'Only JPEG and PNG images are allowed.');
       return;
     }
-
     if (file.size > MAX_IMAGE_SIZE) {
-      setUploadError(errorField, 'Images must be 5 MB or smaller.');
+      setUploadError(field, 'Images must be 5 MB or smaller.');
       return;
     }
-
     setUploading(true);
     try {
       const url = await uploadCompanyImage(companyId, file);
-      onUpload(url);
+      setValue(field, url, { shouldDirty: true, shouldValidate: true });
     } catch {
-      setUploadError(errorField, 'Image upload failed. Please try again.');
+      setUploadError(field, 'Image upload failed. Please try again.');
     } finally {
       setUploading(false);
     }
   }
 
-  function changePhoto(index, url) {
-    const photos = [...getValues('photoUrls')];
-    photos[index] = url;
-    setValue('photoUrls', photos, {
-      shouldDirty: true,
-      shouldValidate: Boolean(errors.photoUrls),
-    });
-  }
-
-  function saveLogoUrl(url) {
-    setValue('logoUrl', url, {
-      shouldDirty: true,
-      shouldValidate: Boolean(errors.logoUrl),
-    });
-  }
-
-  function handleLogoChange(event) {
-    const file = event.target.files?.[0];
-
-    if (file) {
-      const preview = URL.createObjectURL(file);
-      saveLogoUrl(preview);
-      void uploadImage(file, 'logo', saveLogoUrl);
+  async function removePhoto(index) {
+    const field = `photoUrls.${index}`;
+    setUploadError(field);
+    setUploading(true);
+    try {
+      await deleteCompanyImage(companyId, photoUrls[index].split('/').pop());
+      setValue(field, '', { shouldDirty: true, shouldValidate: true });
+    } catch {
+      setUploadError(field, 'Could not remove photo. Please try again.');
+    } finally {
+      setUploading(false);
     }
   }
 
   function renderPhoto(index) {
-    const uploadErrorKey = `photo-${index}`;
-    let photoDescription = `Company photo ${index + 1}`;
-
-    if (!photoUrls[index]) {
-      photoDescription = 'Default workplace illustration';
-    }
-
-    function savePhotoUrl(url) {
-      changePhoto(index, url);
-    }
-
-    function handlePhotoChange(event) {
-      const file = event.target.files?.[0];
-
-      if (file) {
-        const preview = URL.createObjectURL(file);
-        savePhotoUrl(preview);
-        void uploadImage(file, uploadErrorKey, savePhotoUrl);
-      }
-    }
-
-    async function removePhoto(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const currentUrl = photoUrls[index];
-      if (!currentUrl) return;
-
-      const filename = currentUrl.split('/').pop();
-      try {
-        if (companyId && filename) {
-          await deleteCompanyImage(companyId, filename);
-        }
-      } catch (err) {
-        console.error('Failed to delete image from storage:', err);
-      }
-      changePhoto(index, '');
-    }
-
+    const field = `photoUrls.${index}`;
     return (
       <div key={index}>
         <label className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-[#FF8C42]">
           <img
             src={photoUrls[index] || defaultWorkplacePhoto}
-            alt={photoDescription}
+            alt={photoUrls[index] ? `Company photo ${index + 1}` : 'Default workplace illustration'}
             className="absolute inset-0 h-full w-full object-cover"
           />
           {!photoUrls[index] && (
@@ -287,21 +209,21 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             accept="image/jpeg,image/png"
             className="sr-only"
             disabled={uploading || isSubmitting}
-            onChange={handlePhotoChange}
+            onChange={(event) => uploadImage(event, field)}
           />
         </label>
         {photoUrls[index] && (
           <button
             type="button"
             disabled={uploading || isSubmitting}
-            onClick={removePhoto}
+            onClick={() => removePhoto(index)}
             className="mt-2 text-sm text-red-600 hover:text-red-800 font-medium cursor-pointer"
           >
             Remove photo
           </button>
         )}
-        {(errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]) && (
-          <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[uploadErrorKey]}</p>
+        {(errors.photoUrls?.[index]?.message || uploadErrors[field]) && (
+          <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
         )}
       </div>
     );
@@ -321,12 +243,12 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
                 accept="image/jpeg,image/png"
                 className="sr-only"
                 disabled={uploading || isSubmitting}
-                onChange={handleLogoChange}
+                onChange={(event) => uploadImage(event, 'logoUrl')}
               />
             </label>
           </div>
-          {(errors.logoUrl?.message || uploadErrors.logo) && (
-            <p className="mt-1 text-xs text-red-500">{errors.logoUrl?.message || uploadErrors.logo}</p>
+          {(errors.logoUrl?.message || uploadErrors.logoUrl) && (
+            <p className="mt-1 text-xs text-red-500">{errors.logoUrl?.message || uploadErrors.logoUrl}</p>
           )}
         </div>
       </section>
@@ -376,23 +298,15 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
 export function SocialLinksForm() {
   const { register, formState: { errors, isSubmitting } } = useFormContext();
 
-  function renderSocialPlatform(platform) {
-    return (
-      <TextField
-        key={platform.key}
-        label={platform.label}
-        field={register(`socialLinks.${platform.index}`)}
-        placeholder={platform.placeholder}
-        error={errors.socialLinks?.[platform.index]?.message}
-      />
-    );
-  }
-
   return (
     <fieldset disabled={isSubmitting} className="flex flex-col gap-4 lg:flex-row lg:gap-8">
       <SectionHeader title="Social Links" subtitle="Add the full HTTPS address for each of your company social profiles." />
       <div className="flex-1 space-y-6">
-        {SOCIAL_PLATFORMS.map(renderSocialPlatform)}
+        {SOCIAL_PLATFORMS.map((platform) => (
+          <TextField key={platform.key} label={platform.label}
+            field={register(`socialLinks.${platform.index}`)} placeholder={platform.placeholder}
+            error={errors.socialLinks?.[platform.index]?.message} />
+        ))}
       </div>
     </fieldset>
   );
