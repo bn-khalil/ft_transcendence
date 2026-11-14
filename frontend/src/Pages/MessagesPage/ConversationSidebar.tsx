@@ -40,7 +40,7 @@ export default function ConversationSidebar({
                             <div className="relative h-10 w-10 shrink-0">
                                 <img src={conv.avatar} alt="" className="w-full h-full rounded-full object-cover" />
                                 <span title={conv.online ? "Online" : "Offline"}
-                                      className={`absolute h-3 w-3 rounded-full bottom-0 right-0 ${conv.online ? "bg-green-700" : "bg-gray-400"}`}>
+                                      className={`absolute h-2.5 w-2.5 rounded-full bottom-0 right-0.5 ${conv.online ? "bg-emerald-500" : "bg-gray-400"}`}>
                                 </span>
                             </div>
                             <div className="hidden min-w-0 flex-1 sm:block">
