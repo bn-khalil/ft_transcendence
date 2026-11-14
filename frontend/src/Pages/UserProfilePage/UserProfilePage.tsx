@@ -49,7 +49,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./../AuthPages/userStore.ts";
 import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
 import { Title } from "@tremor/react";
-import cover from "../../assets/cover.jpg"
+import cover from "../../assets/cover.png"
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -476,7 +476,7 @@ export default function UserProfilePage() {
                 <div className="min-w-0 space-y-5">
                     <div className="overflow-hidden border border-gray-200 bg-white">
                         <div className="relative h-36 overflow-hidden ">
-                            <img src={cover}></img>
+                            <img src={cover} className="h-full w-full object-cover object-[center_30%]"></img>
                         </div>
                         <div className="p-4 sm:p-6">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
