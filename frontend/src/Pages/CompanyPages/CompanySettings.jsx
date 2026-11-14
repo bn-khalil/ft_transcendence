@@ -1,27 +1,26 @@
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { updateCompanyProfile } from '../../network/lib/company';
-import { useCompany } from './CompanyProvider';
+import { updateCompanyProfile, deleteCompany } from '../../network/lib/company';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
 
 function CompanySettings() {
   const navigate = useNavigate();
-  const { company, setCompany } = useCompany();
+  const { company } = useCompanyStore();
   const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
   const form = useCompanyForm(company);
-  const saving = form.formState.isSubmitting;
+  const busy = form.uploading || form.formState.isSubmitting;
 
   async function saveProfile(values) {
     setSaveError('');
 
     try {
       const { data } = await updateCompanyProfile({ ...values, id: company.id});
-      setCompany(data);
+      useCompanyStore.setState({ company: data });
       useUserStore.getState().setUserValue('isComplete', data.isComplete);
       navigate('/company/profile', { replace: isOnboarding });
     } catch {
@@ -30,68 +29,26 @@ function CompanySettings() {
   }
 
   function showInvalidSection(errors) {
-    if (!isOnboarding && errors.socialLinks) {
-      setActiveTab('Social Links');
-    } else {
-      setActiveTab('Overview');
+    setActiveTab(!isOnboarding && errors.socialLinks ? 'Social Links' : 'Overview');
+  }
+
+  async function handleDeleteCompany() {
+    if (!window.confirm('Are you sure you want to delete this company? All job offers and company data will be permanently deleted.')) {
+      return;
+    }
+    try {
+      await deleteCompany(company.id);
+      handleLogout('/accounts/login');
+    } catch {
+      setSaveError('Could not delete company. Please try again.');
     }
   }
 
-  function handleLogout() {
+  function handleLogout(path = '/') {
     localStorage.removeItem('token');
     useUserStore.persist.clearStorage();
     useCompanyStore.persist.clearStorage();
-    window.location.replace('/');
-  }
-
-  function getTabClassName(tab) {
-    if (activeTab === tab) {
-      return 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]';
-    }
-
-    return 'text-gray-500';
-  }
-
-  function renderTab(tab) {
-    function selectTab() {
-      setActiveTab(tab);
-    }
-
-    return (
-      <button
-        key={tab}
-        type="button"
-        disabled={form.uploading || saving}
-        onClick={selectTab}
-        className={getTabClassName(tab)}
-      >
-        {tab}
-      </button>
-    );
-  }
-
-  function renderActiveForm() {
-    if (isOnboarding || activeTab === 'Overview') {
-      return <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />;
-    }
-
-    return <SocialLinksForm />;
-  }
-
-  function getSaveButtonText() {
-    if (form.uploading) {
-      return 'Uploading image...';
-    }
-
-    if (saving) {
-      return 'Saving...';
-    }
-
-    if (isOnboarding) {
-      return 'Complete Profile';
-    }
-
-    return 'Save Changes';
+    window.location.replace(path);
   }
 
   return (
@@ -106,21 +63,40 @@ function CompanySettings() {
 
         {!isOnboarding && (
           <div className="mb-2 flex gap-4 border-b border-gray-200 pb-3 sm:gap-8">
-            {['Overview', 'Social Links'].map(renderTab)}
+            {['Overview', 'Social Links'].map((tab) => (
+              <button key={tab} type="button" disabled={busy} onClick={() => setActiveTab(tab)}
+                className={activeTab === tab ? 'border-b-2 border-[#FF8C42] font-bold text-[#1a1a2e]' : 'text-gray-500'}>
+                {tab}
+              </button>
+            ))}
           </div>
         )}
 
         {saveError && <p role="alert" className="mb-4 text-sm text-red-600">{saveError}</p>}
 
-        {renderActiveForm()}
+        {isOnboarding || activeTab === 'Overview' ? (
+          <CompanyDetailsForm companyId={company.id} uploading={form.uploading} setUploading={form.setUploading} />
+        ) : <SocialLinksForm />}
 
-        <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between">
-          <button type="submit" disabled={saving || form.uploading} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60">
-            {getSaveButtonText()}
+        <div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-between sm:items-center">
+          <button type="submit" disabled={busy} className="bg-[#FF8C42] px-8 py-3 text-white disabled:opacity-60 cursor-pointer font-medium">
+            {busy ? 'Please wait...' : isOnboarding ? 'Complete Profile' : 'Save Changes'}
           </button>
-          <button type="button" onClick={handleLogout} className="bg-red-600 px-8 py-3 text-white">
-            Logout
-          </button>
+          <div className="flex gap-4">
+            {!isOnboarding && (
+              <button
+                type="button"
+                onClick={handleDeleteCompany}
+                disabled={busy}
+                className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium"
+              >
+                Delete Company
+              </button>
+            )}
+            <button type="button" onClick={() => handleLogout()} className="bg-gray-600 hover:bg-gray-700 px-6 py-3 text-white cursor-pointer font-medium">
+              Logout
+            </button>
+          </div>
         </div>
       </form>
     </FormProvider>
