@@ -1,8 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Clock, Search, UserPlus2Icon, Users } from "lucide-react";
-import { Link } from "react-router-dom";
-import { axiosClient } from "../../network/apiClient"; // your real path
-import { getFriendShip, searchUsers } from "../../network/lib/user";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  getFollowers,
+  getFriendShip,
+  getUserProfileWithID,
+  searchUsers,
+  sendReq,
+  accept as acceptReq,
+  unfollow as unfollowReq,
+  unblock as unblockReq,
+} from "../../network/lib/user"; // use the real export names of accept / unfollow / unblock
 import { HttpStatusCode } from "axios";
 import { BACK_URL } from "../../Pages/AuthPages/global";
 
@@ -20,22 +28,36 @@ interface Person {
 function FriendsList() {
   const [people, setPeople] = useState<Person[]>([]);
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
-  // useEffect (()=>{
-  //   const getAllFollowers = async () => {
-  //     try {
-  //       const response = await getAllFollowers()
-  //       if (response && response.status == HttpStatusCode.Ok)
-  //           setPeople(response.data);
-  //     } catch (error) {}
-  //   }
-  //   getAllFollowers();
-  // },[])
+  const getAllFollowers = async () => {
+    try {
+      const response = await getFollowers()
+      if (response && response.status == HttpStatusCode.Ok){
+          const profiles = await Promise.all(
+            response.data.map(async (id: string) => {
+              try {
+                const res = await getUserProfileWithID({ id });
+                return { ...res.data, id, status: "ACCEPTED" };
+              } catch (error) {
+                return null;
+              }
+            })
+          );
+        setPeople(profiles.filter(Boolean));
+        }
+    } catch (error) {}
+  }
+  useEffect (()=>{
+    getAllFollowers();
+  },[])
 
   const handleUserSearch = async (e: any) => {
     e.preventDefault();
-    if (!search)
+    if (!search){
+      getAllFollowers();
       return;
+    }
     try {
       const response = await searchUsers({ val: search });
       if (response && response.status == HttpStatusCode.Created) {
@@ -59,42 +81,34 @@ function FriendsList() {
 
   const connect = async (id: string) => {
     try {
-      await axiosClient.post("/friends/request", { targetId: id });
+      await sendReq(id);
       setStatus(id, "PENDING");
-    } catch (err) {
-      console.error("Failed to send request", err);
-    }
+    } catch (err) {}
   };
 
   const accept = async (id: string) => {
     try {
-      await axiosClient.put("/friends/accept", { targetId: id });
+      await acceptReq(id);
       setStatus(id, "ACCEPTED");
-    } catch (err) {
-      console.error("Failed to accept request", err);
-    }
+    } catch (err) {}
   };
 
   const unfollow = async (id: string) => {
     try {
-      await axiosClient.delete("/friends/unfollow", { data: { targetId: id } });
+      await unfollowReq(id);
       setStatus(id, "NONE");
-    } catch (err) {
-      console.error("Failed to unfollow", err);
-    }
+    } catch (err) {}
   };
 
   const unblock = async (id: string) => {
     try {
-      await axiosClient.put("/friends/unblock", { targetId: id });
-      setStatus(id, "NONE");
-    } catch (err) {
-      console.error("Failed to unblock", err);
-    }
+      await unblockReq(id);
+      setStatus(id, "ACCEPTED");
+    } catch (err) {}
   };
 
   return (
-    <div className="w-[80%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
+    <div className="w-full md:w-[70%] xl:w-[70%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-lg font-black text-slate-900">People</h2>
@@ -129,9 +143,9 @@ function FriendsList() {
           {people.map((p) => (
             <div
               key={p.id}
-              className=" border border-slate-200  p-4 flex items-center justify-between gap-4 hover:bg-global/5 cursor-pointer transition-shadow"
+              className=" border bg-white border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-global/5 cursor-pointer transition-shadow"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {p.image ? (
                   <img
                     src={!p.image ? '../../../public/profile.jpeg' : `${BACK_URL}/public/${p.image}`}
@@ -139,8 +153,8 @@ function FriendsList() {
                   />
                 ) : (
                   <span className="h-12 w-12 rounded-full bg-global/14 text-global font-bold flex items-center justify-center shrink-0">
-                    {p.firstname.charAt(0).toUpperCase()}
-                    {p.lastname.charAt(0).toUpperCase()}
+                    {p.firstname?.charAt(0).toUpperCase()}
+                    {p.lastname?.charAt(0).toUpperCase()}
                   </span>
                 )}
 
@@ -152,7 +166,7 @@ function FriendsList() {
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto shrink-0 [&>*]:whitespace-nowrap">
                 <Link
                   to={`/users/${p.id}/profile`}
                   className="flex-1 text-center px-3 py-2 border border-slate-200 text-slate-600 hover:border-global hover:text-global font-semibold text-xs transition-colors"
