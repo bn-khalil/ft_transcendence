@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PaginationComponent from '../../Components/Common/PaginationComponent';
-import { getAllCompanies } from '../../Services/CompanyService';
+import { getAllCompanies } from '../../network/lib/company';
 import defaultCompanyImage from '../../assets/default-workplace.svg';
 
 export default function CompaniesPage() {
