@@ -8,7 +8,7 @@ import { HttpStatusCode } from 'axios';
 import CompanySection from '../../Sections/OfferSections/CompanySection';
 import SimilarJobsSection from '../../Sections/OfferSections/SimilarJobSection';
 import ApplaySection from '../../Sections/OfferSections/ApplaySection';
-import { getCompanyById } from '../../network/lib/company';
+import { getCompanyById } from '../../Services/CompanyService';
 import { getApply } from '../../Services/ApplicationServices';
 import useUserStore from '../AuthPages/userStore';
 
