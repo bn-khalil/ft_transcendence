@@ -15,6 +15,7 @@ export const getFeedPosts = async (params?: {
   limit?: number;
   cursor?: string;
   authorId?: string;
+  tab?: string;
 }) => {
   try {
     const response = await apiClient.get<FeedPage>("/posts", { params });
@@ -135,7 +136,6 @@ export const uploadAttachments = async (postId: string, files: File[]) => {
     const response = await apiClient.post<FeedAttachment[]>(
       `/posts/${postId}/attachments`,
       formData,
-      { headers: { "Content-Type": "multipart/form-data" } }
     );
     return response;
   } catch (error: any) {

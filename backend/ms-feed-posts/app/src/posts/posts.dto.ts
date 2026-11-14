@@ -1,12 +1,12 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, Min, IsInt, Max, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, Min, IsInt, Max, IsUUID, IsIn } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 export class CreatePostDto {
+  @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @IsNotEmpty()
   @MaxLength(2000)
-  content: string;
+  content?: string = '';
 }
 
 export class UpdatePostDto {
@@ -35,4 +35,12 @@ export class ListPostsQueryDto
   @IsOptional()
   @IsUUID()
   authorId?: string;
+
+  @IsOptional()
+  @IsIn(['all', 'friends', 'trending'])
+  tab?: 'all' | 'friends' | 'trending' = 'all';
+
+  @IsOptional()
+  @IsString()
+  friendIds?: string;
 }
