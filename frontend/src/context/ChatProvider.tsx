@@ -8,10 +8,15 @@ import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
 
 const ChatContext = createContext(null);
+
 export const useChat = ()=> useContext(ChatContext);
 
 export default function ChatProvider(){
     const profileId = useUserStore((state)=> state.user.id);
+    const [unreadState, setUnredState] = useState({
+        activeUserId: null,
+        users: {}
+    });
     const [chat, setChat] = useState({
         client: null,
         socketConnected: false,
@@ -19,8 +24,25 @@ export default function ChatProvider(){
 
     useEffect(()=>{
         setChat({client: null, socketConnected: false});
+        setUnredState({activeUserId: null, users: {}});
         if (!profileId || !localStorage.getItem("token"))
             return ;
+        function markUnread(message){
+            if (message.type || !message.id || !message.senderId || String(message.reciverId) !== String(profileId))
+                return ;
+            const senderId = String(message.senderId);
+            setUnredState(prev => {
+                if(prev.activeUserId === senderId)
+                    return prev;
+                return {
+                    ...prev,
+                    users: {
+                        ...prev.users,
+                        [senderId]: true,
+                    }
+                }
+            })
+        }
         let active = true;
         const update = (connected)=>{
             if (active)
@@ -43,6 +65,7 @@ export default function ChatProvider(){
                 socket.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
                     try{
                         const message = JSON.parse(frame.body);
+                        markUnread(message);
                         if (!message.type && message.id && message.reciverId === String(profileId) && !message.delivered)
                         {
                             socket.publish({
@@ -60,6 +83,7 @@ export default function ChatProvider(){
                         if (!active || !socket.connected)
                             return;
                         data.forEach(message => {
+                            markUnread(message);
                             socket.publish({
                                 destination:"/app/chat.delivered", 
                                 body: JSON.stringify({messageId: message.id})
@@ -87,7 +111,7 @@ export default function ChatProvider(){
     }, [profileId]);
 
     return (
-        <ChatContext.Provider value={chat}>
+        <ChatContext.Provider value={{...chat, unreadState, setUnredState, hasUnreadMessages: Object.values(unreadState.users).some(Boolean)}}>
             <Outlet/>
         </ChatContext.Provider>
     )

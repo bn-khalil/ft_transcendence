@@ -1,4 +1,4 @@
-import { Building2, FileText, Home, List, MessageSquare, Search, User, Users, Users2 } from 'lucide-react'
+import { Building2, FileText, Home, LayoutDashboard, List, MessageSquare, Newspaper, Search, User, Users, Users2 } from 'lucide-react'
 
 export const navItems = [
     {
@@ -13,9 +13,9 @@ export const navItems = [
 
 export const sidebarItems = [
   {
-    name: "Dashboard",
+    name: "Home",
     icon: <Home className="w-5 h-5 font-bold" />,
-    url: "/dashboard",
+    url: "/home",
   },
   {
     name: "Messages",
@@ -48,8 +48,13 @@ export const sidebarItems = [
 export const sidebarItemsCompany = [
   {
     name: "Dashboard",
-    icon: <Home className="w-5 h-5 font-bold" />,
+    icon: <LayoutDashboard className="w-5 h-5" />,
     url: "/company/dashboard",
+  },
+  {
+    name: "Feed",
+    icon: <Newspaper className="w-5 h-5" />,
+    url: "/company/home",
   },
   {
     name: "Messages",
@@ -87,10 +92,11 @@ export const jobTypesLabel = [
 ];
 
 export const titles: Record<string, string> = {
-  "/dashboard": "Dashboard",
+  "/home": "Home",
   "/@me/chats": "Messages",
   "/@me/applications": "My Applications",
   "/jobs": "Find Jobs",
   "/companies": "Browse Companies",
   "/@me/profile": "Profile",
+  
 };
