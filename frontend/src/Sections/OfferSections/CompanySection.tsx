@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { getCompanyById } from "../../Services/CompanyService";
 import { HttpStatusCode } from "axios";
 import type { CompanyData, Offer } from "../../Services/Types";
 import { DEFAULT_LOGO, defaultWorkplacePhoto } from "../../Pages/CompanyPages/SharedCompanyForm";
