@@ -53,9 +53,6 @@ public record CompanyUpdateDto(
     }
 
     private static String trim(String value) {
-        if (value == null) {
-            return null;
-        }
-        return value.trim();
+        return value == null ? null : value.trim();
     }
 }

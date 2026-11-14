@@ -301,8 +301,8 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
           <p className="text-[10px] text-gray-400 text-center">
             By sending the request you confirm that you accept our{" "}
-            <span className="text-orange-500 underline cursor-pointer">Terms of Service</span> and{" "}
-            <span className="text-orange-500 underline cursor-pointer">Privacy Policy</span>
+            <a href="/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline cursor-pointer">Terms of Service</a> and{" "}
+            <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline cursor-pointer">Privacy Policy</a>
           </p>
         </form>
       </div>

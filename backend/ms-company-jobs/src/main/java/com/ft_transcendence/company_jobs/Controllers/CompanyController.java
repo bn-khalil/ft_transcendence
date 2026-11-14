@@ -26,14 +26,14 @@ public class CompanyController {
 
     @PostMapping("/init")
     public CompanyResponseDto initializeCompany(@RequestBody InitCompanyDto dto) {
-        Company company = companyService.initializeCompany(UUID.fromString(dto.authId().trim()));
-        return CompanyMapper.toDto(company);
+        return CompanyMapper.toDto(
+                companyService.initializeCompany(UUID.fromString(dto.authId().trim()))
+        );
     }
 
     @GetMapping("/owner/{ownerId}")
     public CompanyResponseDto getCompanyByOwner(@PathVariable UUID ownerId) {
-        Company company = companyService.getCurrentCompany(ownerId);
-        return CompanyMapper.toDto(company);
+        return CompanyMapper.toDto(companyService.getCurrentCompany(ownerId));
     }
 
     @GetMapping
@@ -69,8 +69,12 @@ public class CompanyController {
 
     @GetMapping("/{id}/upload-image/{filename}")
     public ResponseEntity<byte[]> getImage(@PathVariable UUID id, @PathVariable String filename) {
-        byte[] image = companyService.getImage(id, filename);
         var type = filename.endsWith(".png")? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
-        return ResponseEntity.ok().contentType(type).body(image);
+        return ResponseEntity.ok().contentType(type).body(companyService.getImage(id, filename));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCompany(@PathVariable UUID id) {
+        companyService.deleteCompany(id);
+        return ResponseEntity.noContent().build();
     }
 }
