@@ -5,6 +5,6 @@ export class CreatePostDto {
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(2000)
+  @MaxLength(3000)
   content?: string = '';
 }
