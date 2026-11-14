@@ -150,6 +150,7 @@ export function usePostComments(postId: string, enabled: boolean) {
       const res = await getComments(postId, {
         limit: 20,
         cursor: pageParam as string | undefined,
+        parentId: null,
       });
       return res.data;
     },
@@ -159,11 +160,32 @@ export function usePostComments(postId: string, enabled: boolean) {
   });
 }
 
-export function useCreateComment(postId: string) {
+export function useCommentReplies(postId: string, commentId: string, enabled: boolean) {
+  return useInfiniteQuery<CommentPage>({
+    queryKey: ["feed", "replies", commentId, getAuthIdFromToken() ?? "anon"],
+    queryFn: async ({ pageParam }) => {
+      const res = await getComments(postId, {
+        limit: 20,
+        cursor: pageParam as string | undefined,
+        parentId: commentId,
+      });
+      return res.data;
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    enabled,
+  });
+}
+
+export function useCreateComment(postId: string, parentId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateCommentBody) => createComment(postId, body),
+    mutationFn: (body: CreateCommentBody) =>
+      createComment(postId, { ...body, ...(parentId ? { parentId } : {}) }),
     onSuccess: () => {
+      if (parentId) {
+        qc.invalidateQueries({ queryKey: ["feed", "replies", parentId] });
+      }
       qc.invalidateQueries({ queryKey: commentsKey(postId) });
       qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
@@ -186,7 +208,7 @@ export function useUpdateComment(postId: string) {
   });
 }
 
-export function useDeleteComment(postId: string) {
+export function useDeleteComment(postId: string, parentId?: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (commentId: string) => deleteComment(postId, commentId),
@@ -252,6 +274,9 @@ export function useDeleteComment(postId: string) {
       }
     },
     onSettled: () => {
+      if (parentId) {
+        qc.invalidateQueries({ queryKey: ["feed", "replies", parentId] });
+      }
       qc.invalidateQueries({ queryKey: commentsKey(postId) });
       qc.invalidateQueries({ queryKey: ["feed", "posts"] });
     },
