@@ -41,6 +41,7 @@ import {
     updateExperience,
     updateSkill,
 } from "../../network/lib/user.ts";
+
 import { FaLess } from "react-icons/fa";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -48,6 +49,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./../AuthPages/userStore.ts";
 import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
 import { Title } from "@tremor/react";
+import cover from "../../assets/cover.jpg"
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -473,7 +475,9 @@ export default function UserProfilePage() {
             <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
                 <div className="min-w-0 space-y-5">
                     <div className="overflow-hidden border border-gray-200 bg-white">
-                        <div className="relative h-36 overflow-hidden bg-[#FFE8D4]"/>
+                        <div className="relative h-36 overflow-hidden ">
+                            <img src={cover}></img>
+                        </div>
                         <div className="p-4 sm:p-6">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="flex min-w-0 items-end gap-3">
