@@ -3,6 +3,8 @@ package com.ex.mschat.controller;
 import com.ex.mschat.dto.FriendActionDto;
 import com.ex.mschat.entity.FriendSystem;
 import com.ex.mschat.service.FriendSystemService;
+import com.ex.mschat.service.NotificationService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -31,16 +33,10 @@ public class FriendSystemController {
         return ResponseEntity.ok("sent to company");
     }
 
-    @DeleteMapping("/follow_company")
-    public ResponseEntity<Void> unfollowCompany(@Valid @RequestBody FriendActionDto dto) {
+    @DeleteMapping("/unfollow_company")
+    public ResponseEntity<String> unfollowCompany(@Valid @RequestBody FriendActionDto dto){
         friendSystemService.unfollowCompany(dto.getSourceId(), dto.getTargetId());
-        return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping("/follow_company")
-    public ResponseEntity<Boolean> isFollowingCompany(
-            @RequestParam String sourceId, @RequestParam String targetId) {
-        return ResponseEntity.ok(friendSystemService.isFollowingCompany(sourceId, targetId));
+        return ResponseEntity.ok("user :" + dto.getSourceId() + " unfollowed company :" + dto.getTargetId());
     }
 
     @PutMapping("/accept")

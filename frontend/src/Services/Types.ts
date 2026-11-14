@@ -346,3 +346,31 @@ export interface CompanySettingsProps {
 }
 
 export type TabName = 'Overview' | 'Social Links';
+
+export interface Notification {
+  id: "notification-uuid",
+  recipientId: "receiving-profile-id",
+  actorId: "sender-profile-id",
+  type: "FOLLOW_REQUEST" | "CONNECTION_ACCEPTED",
+  message: string,
+  link: string,
+  createdAt: Date,
+  readAt: Date
+}
+
+export interface CompanyDto {
+  id:string;
+  name: string;
+  description?: string;
+  logoUrl?: string;
+  bio?: string;
+  url?: string;
+  socialLinks: string[];
+  photoUrls: string[];
+  industry?: string;
+}
+
+export interface CompanySectionProp {
+  offer?: Offer,
+  company?: CompanyData
+}

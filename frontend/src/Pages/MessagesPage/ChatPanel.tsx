@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { useEffect } from "react";
 import {
+    Check,
+    CheckCheck,
     MoreVertical,
     Paperclip,
     Send,
@@ -37,18 +39,27 @@ function ChatAttachment({ fileUrl, fileType }) {
         };
     }, [fileUrl]);
 
+    function openViewer() {
+        setZoom(1);
+        setOpen(true);
+    }
+
+    function closeViewer() {
+        setOpen(false);
+        setZoom(1);
+    }
     if (!url) return null;
 
     return fileType === "IMAGE" ? (
         <>
-            <button type="button" onClick={()=> setOpen(true)} aria-label="Expand image">
+            <button type="button" onClick={openViewer} aria-label="Expand image">
                 <img src={url} alt="attachment"
                     className="max-h-64 max-w-full rounded-lg object-contain" />
             </button>
-            <Modal open={open} onClose={() => setOpen(false)}>
+            <Modal open={open} onClose={closeViewer}>
                 <div className="fixed inset-0 flex flex-col bg-[#0b141a] text-white outline-none">
                     <div className="flex h-14 shrink-0 items-center justify-between bg-[#202c33] px-5">
-                        <button type="button" onClick={() => setOpen(false)}
+                        <button type="button" onClick={closeViewer}
                                 aria-label="Close viewer" className="text-2xl hover:text-gray-300">
                             ×
                         </button>
@@ -59,10 +70,21 @@ function ChatAttachment({ fileUrl, fileType }) {
                         </div>
                     </div>
 
-                    <div className="flex flex-1 items-center justify-center overflow-auto p-6">
-                        <img src={url} alt={displayName}
-                            style={{ transform: `scale(${zoom})` }}
-                            className="max-h-full max-w-full object-contain transition-transform" />
+                    <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+                        <div
+                            className="p-6"
+                            style={{
+                                width: `${zoom * 100}%`,
+                                height: `${zoom * 100}%`,
+                            }}
+                        >
+                            <img
+                                src={url}
+                                alt={displayName}
+                                draggable={false}
+                                className="block h-full w-full object-contain"
+                            />
+                        </div>
                     </div>
                 </div>
             </Modal>
@@ -89,13 +111,17 @@ export default function ChatPanel({
                                       onCancelFile,
                                       onSend,
                                       socketConnected,
+                                      hasMore,
+                                      loadingOlder,
+                                      onLoadOlder
                                   }) {
-
     const [menuOpen, setMenuOpen] = useState(false);
     if (!activeConversation) {
         return (
-            <div className="flex-1 flex items-center justify-center text-gray-400">
-                Select a conversation to start messaging.
+            <div className="flex min-w-0 flex-1 items-center justify-center px-3 py-6 text-center text-gray-400">
+                <p className="min-w-0 max-w-full text-sm [overflow-wrap:anywhere]">
+                    Select a conversation to start messaging.
+                </p>
             </div>
         );
     }
@@ -108,6 +134,11 @@ export default function ChatPanel({
                 <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-gray-800">{activeConversation.name}</div>
                     <div className="text-xs text-gray-500">{activeConversation.title}</div>
+                    <div className={`text-xs ${
+                        activeConversation.online ? "text-green-600" : "text-gray-400"
+                    }`}>
+                        {activeConversation.online ? "Online" : "Offline"}
+                    </div>
                 </div>
                 <div className="ml-auto relative">
                     <button
@@ -134,7 +165,17 @@ export default function ChatPanel({
                 {!loadingMessages && !messages.length && (
                     <div className="text-center text-gray-400 m-auto text-[13px]">No messages yet.</div>
                 )}
-
+                {hasMore && !loadingMessages && (
+                    <div className="flex shrink-0 justify-center pb-3">
+                        <button
+                            type="button"
+                            onClick={onLoadOlder}
+                            disabled={loadingOlder}
+                            className="rounded-full border border-gray-200 px-4 py-1.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50">
+                            {loadingOlder ? "Loading..." : "Load older meassages"}
+                        </button>
+                    </div>
+                )}
                 {messages.map((msg) => {
                     const isMe = msg.senderId === String(currentUserId);
                 
@@ -151,12 +192,22 @@ export default function ChatPanel({
 
                                 {msg.content && <div>{msg.content}</div>}
                             </div>
-                            <span className="text-[10px] text-gray-400 mt-0.5 px-0.5">{formatTime(msg.createdAt)}</span>
-                            {isMe &&
-                                <span className="text-[10px] text-gray-400 mt-0.5 px-0.5">
-                                    {msg.delivered ? "Delivered" : "Sent"}
+                            <div className="mt-0.5 flex items-center gap-1 px-0.5 text-gray-400">
+                                <span className="text-[10px]">
+                                    {formatTime(msg.createdAt)}
                                 </span>
-                            }
+
+                                {isMe && (
+                                    <span
+                                        title={msg.delivered ? "Delivered" : "Sent"}
+                                        aria-label={msg.delivered ? "Delivered" : "Sent"}
+                                    >
+                                        {msg.delivered
+                                            ? <CheckCheck size={14} aria-hidden="true" />
+                                            : <Check size={14} aria-hidden="true" />}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     );
                 })}
@@ -184,14 +235,13 @@ export default function ChatPanel({
 
                 <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
                     <input type="file" ref={fileInputRef} onChange={onFileSelect} className="hidden" accept="image/*,.pdf,.doc,.docx" />
-                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center">
+                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center hover:cursor-pointer">
                         <Paperclip size={19} className="text-gray-500" />
                     </button>
                     <input
                         type="text"
                         placeholder={isUploading ? "Uploading file..." : "Type your message..."}
                         value={inputValue}
-                        maxLength={4000}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), onSend())}
                         disabled={isUploading}
@@ -202,7 +252,7 @@ export default function ChatPanel({
                         onClick={onSend}
                         disabled={sendDisabled}
                         className={`rounded-md px-3 py-2 flex items-center justify-center transition-colors ${
-                            sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600"
+                            sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600 hover:cursor-pointer"
                         }`}
                     >
                         {isUploading ? <span className="text-white text-xs">...</span> : <Send size={17} className="text-white" />}
