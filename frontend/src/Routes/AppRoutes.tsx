@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import LegalPage from '../Pages/PublicPages/LegalPage';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
 import PageNotFound from '../Pages/PublicPages/PageNotFound.tsx';
@@ -11,7 +12,7 @@ import ProfileSettings from '../Pages/AuthPages/ProfileSettings.tsx';
 import LoginSettings from '../Pages/AuthPages/LoginSettings.tsx';
 import UserApplicationPage from '../Pages/ApplicationPages/UserApplicationPage.tsx';
 import UserLayout from '../Components/Layout/UserLayout.tsx';
-import CompanyLayout from '../Components/Layout/CompanyLayout.jsx';
+import CompanyLayout from '../Components/Layout/CompanyLayout.tsx';
 import CompanyApplicationPage from '../Pages/ApplicationPages/CompanyApplicationPage.tsx';
 import ListCompanyPage from '../Pages/OfferPages/ListCompanyPage.tsx';
 import ApplicationDetails from '../Pages/ApplicationPages/ApplicationDetails.tsx';
@@ -139,6 +140,8 @@ function AppRoutes() {
         <MessageProvider>
             <BrowserRouter>
                 <Routes>
+                    <Route path="/privacy-policy" element={<LegalPage kind="privacy" />} />
+                    <Route path="/terms-of-service" element={<LegalPage kind="terms" />} />
 
                     <Route element={<ProtectedSignin />}>
                         <Route path="/accounts/login" element={<Signin />} />
