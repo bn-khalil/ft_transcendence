@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { uploadCompanyImage, deleteCompanyImage } from '../../network/lib/company';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
 
-// Shared form rules and default values.
 export { defaultWorkplacePhoto };
 
 export const DEFAULT_LOGO = defaultWorkplacePhoto;
@@ -103,7 +102,6 @@ function createCompanyProfileValues(company = {}) {
   };
 }
 
-// Shared inputs.
 function SectionHeader({ title, subtitle }) {
   return (
     <div className="shrink-0 lg:w-64">
@@ -158,7 +156,6 @@ export function useCompanyForm(company) {
   return { ...form, uploading, setUploading };
 }
 
-// Form sections reused by settings and onboarding.
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
