@@ -82,6 +82,4 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
     ORDER BY of.createdAt desc 
     """)
     Page<OfferListDto> getOffers(@Param("companyId") UUID companyId, Pageable pageable);
-
-    List<Offer> findAllByCompanyId(UUID companyId);
 }
