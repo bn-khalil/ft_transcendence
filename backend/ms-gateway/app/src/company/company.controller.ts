@@ -86,7 +86,7 @@ export class CompanyController {
   @Delete(':id')
   @HttpCode(204)
   @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY, Role.ADMIN)
+  @Roles(Role.COMPANY)
   async deleteCompany(@Param('id') id: string, @Req() req: CompanyRequest) {
     await this.checkOwner(id, req.user);
     await this.api.delete(`/companies/${encodeURIComponent(id)}`);
@@ -94,7 +94,7 @@ export class CompanyController {
 
   @Get(':id/offers')
   @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY, Role.ADMIN)
+  @Roles(Role.COMPANY)
   async getOffers(
     @Param('id') id: string,
     @Query() query: object,
@@ -110,7 +110,7 @@ export class CompanyController {
 
   @Get(':id/applications')
   @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY, Role.ADMIN)
+  @Roles(Role.COMPANY)
   async getApplications(
     @Param('id') id: string,
     @Query() query: object,
@@ -165,7 +165,6 @@ export class CompanyController {
   }
 
   private async checkOwner(id: string, user: CompanyRequest['user']) {
-    if (user.role === Role.ADMIN) return;
     const company = await this.getCompany(id);
     if (company.ownerId !== user.id) {
       throw new ForbiddenException('This company belongs to another user');
