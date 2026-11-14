@@ -28,7 +28,7 @@ export default function Gettoken() {
 							if (response.data.isComplete == false)
 								navigate("/form")
 							else
-								navigate("/dashboard")
+								navigate("/home")
 						})
 						.catch(() => {
 						})
