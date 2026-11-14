@@ -49,7 +49,7 @@ export default function Role() {
 
       const profile =
         currentRole === "COMPANY"
-          ? await getCompanyProfile(auth.data.id)
+          ? await getCompanyProfile()
           : await getUserProfile();
 
       const isComplete = profile?.data?.isComplete ?? true;
