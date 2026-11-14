@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronLeft } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
 import type { BasicInfoErrors, CreateOffer, OfferDtailErrors } from '../../Services/Types';
@@ -10,7 +10,6 @@ import { createOffer } from '../../Services/OfferServices';
 import { useMessage } from '../../context/MessageContext';
 import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
 import useCompanyStore from '../AuthPages/Companystore';
-import { getAllCompanies } from '../../network/lib/company';
 
 function CreateOfferPage() {
     const navigate = useNavigate();
@@ -21,23 +20,7 @@ function CreateOfferPage() {
     const [lon, setLon] = useState<number>(0);
     const [lat, setLat] = useState<number>(0);
     const {showMessage} = useMessage();
-    const company = useCompanyStore((state) => state.company);
-    const [companiesList, setCompaniesList] = useState<any[]>([]);
-    const [selectedCompanyId, setSelectedCompanyId] = useState<string>(company?.id || '');
-
-    useEffect(() => {
-        if (!company?.id) {
-            getAllCompanies().then((res: any) => {
-                const list = res?.data?.content || [];
-                setCompaniesList(list);
-                if (list.length > 0) {
-                    setSelectedCompanyId(list[0].id);
-                }
-            }).catch(() => {});
-        } else {
-            setSelectedCompanyId(company.id);
-        }
-    }, [company]);
+    const company = useCompanyStore((state) => state.company)
 
     const validateBasicInfo = (): boolean => {
           const result = basicInfoSchema.safeParse({
@@ -142,7 +125,7 @@ function CreateOfferPage() {
                 longitude: 0,
                 offerResponsibilities: offer?.offerResponsibilities ?? [],
                 offerRequirements: offer?.offerRequirements ?? [],
-                companyId: company?.id || selectedCompanyId,
+                companyId: company.id,
             };
             if (!validateOfferDetails())
               return;
@@ -171,27 +154,7 @@ function CreateOfferPage() {
           <CreateOfferStepSection currentStep={currentStep} />
 
           {currentStep === 1 ? (
-            <>
-              {!company?.id && companiesList.length > 0 && (
-                <div className="border border-slate-200 rounded-lg p-4 bg-slate-50">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Select Target Company (Admin mode)
-                  </label>
-                  <select
-                    value={selectedCompanyId}
-                    onChange={(e) => setSelectedCompanyId(e.target.value)}
-                    className="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white"
-                  >
-                    {companiesList.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name || 'Company ' + c.id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <BasicInfo offer={offer} setOffer={setOffer} errors={errors}/>
-            </>
+            <BasicInfo offer={offer} setOffer={setOffer} errors={errors}/>
           ) : (
             <OfferDetailInfo offer={offer} setOffer={setOffer} errors={errorsDetails} />
           )}
