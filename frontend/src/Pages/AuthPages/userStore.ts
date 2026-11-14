@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-type Role = "USER" | "COMPANY" | "ADMIN";
+type Role = "USER" | "COMPANY";
 
 interface User {
   id: string;
