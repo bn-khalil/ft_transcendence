@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AlertTriangle, FileText, Loader2, Users, TrendingUp, Globe, ArrowUp } from "lucide-react";
 import useUserStore from "../AuthPages/userStore";
+import { useChat } from "../../context/ChatProvider";
 import { useFeedPosts } from "./useFeedQueries";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FeedTab } from "../../Services/FeedTypes";
@@ -21,6 +22,7 @@ export default function FeedPage() {
   const [newPostsAvailable, setNewPostsAvailable] = useState(false);
   const newestPostIdRef = useRef<string | null>(null);
   const qc = useQueryClient();
+  const { client, socketConnected } = useChat() as any;
 
   const {
     data,
@@ -64,6 +66,26 @@ export default function FeedPage() {
     const interval = setInterval(checkForNewPosts, 60_000);
     return () => clearInterval(interval);
   }, [checkForNewPosts]);
+
+  // Refetch feed on mount so counts are fresh after navigating back
+  useEffect(() => {
+    qc.invalidateQueries({ queryKey: ["feed", "posts"] });
+  }, []);
+
+  // Real-time new posts via WebSocket notifications
+  useEffect(() => {
+    if (!client || !socketConnected) return;
+    const sub = client.subscribe("/user/queue/notifications", (frame: any) => {
+      try {
+        const n = JSON.parse(frame.body);
+        if (n.type === "NEW_POST") setNewPostsAvailable(true);
+        if (n.type === "LIKE_POST" || n.type === "COMMENT_POST") {
+          qc.invalidateQueries({ queryKey: ["feed", "posts"] });
+        }
+      } catch {}
+    });
+    return () => sub.unsubscribe();
+  }, [client, socketConnected]);
 
   const handleRefresh = () => {
     newestPostIdRef.current = null;
