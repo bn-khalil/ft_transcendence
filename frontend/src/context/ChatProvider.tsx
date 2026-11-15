@@ -82,7 +82,7 @@ export default function ChatProvider(){
                             });
 
                         }
-                    }catch(error){}
+                    }catch{}
                 });
                 axiosClient.get("chat/pending")
                     .then(({data}) => {
@@ -97,7 +97,7 @@ export default function ChatProvider(){
                         });
                     }
                     )
-                    .catch();
+                    .catch(() => {});
                 update(true);
             },
             onWebSocketClose: () => update(false),
