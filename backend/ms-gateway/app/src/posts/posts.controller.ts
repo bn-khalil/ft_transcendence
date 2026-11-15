@@ -30,6 +30,7 @@ import { Roles } from '../authorization/roles.decorator';
 import { Role } from '../authorization/role.enum';
 import { CreatePostDto } from './create-post.dto';
 import { UpdatePostDto } from './update-post.dto';
+import { CreateCommentDto } from './create-comment.dto';
 import { MAX_UPLOAD_REQUEST_BYTES, UploadRequestStream } from './upload-request.stream';
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
@@ -94,7 +95,7 @@ export class PostsController {
   async getPosts(@Query() query: Record<string, string>, @Req() req) {
     const params = { ...query };
 
-    if (query.tab === 'friends') {
+    if (query.tab === 'friends' || !query.tab || query.tab === 'all') {
       try {
         const userId = await this.getUserProfileId(req.user.id);
         if (!userId) {
@@ -186,13 +187,14 @@ export class PostsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req,
   ) {
-    const result = await this.forward<{ liked: boolean; postAuthorId: string }>(
+    const result = await this.forward<{ liked: boolean; postAuthorId: string; postAuthorRole: string | null }>(
       this.httpService.post(`${FEED_URL}/${id}/like`, {}, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
 
     if (result.liked && result.postAuthorId && result.postAuthorId !== req.user.id) {
+      const postLink = result.postAuthorRole === 'COMPANY' ? `/company/posts/${id}` : `/posts/${id}`;
       Promise.all([
         this.getActorProfile(req.user.id, req.user.role),
         this.getUserProfileId(result.postAuthorId),
@@ -203,7 +205,7 @@ export class PostsController {
           actor.id,
           'LIKE_POST',
           `${actor.name} liked your post`,
-          `/posts/${id}`,
+          postLink,
         );
       });
     }
@@ -214,14 +216,17 @@ export class PostsController {
   @Post(':id/comments')
   async createComment(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: Record<string, unknown>,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: CreateCommentDto,
     @Req() req,
   ) {
-    const result = await this.forward<{ postAuthorId: string }>(
+    const result = await this.forward<{ postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }>(
       this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
-        headers: { 'X-User-Id': req.user.id },
+        headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
+
+    const postLink = result.postAuthorRole === 'COMPANY' ? `/company/posts/${id}` : `/posts/${id}`;
 
     if (result.postAuthorId && result.postAuthorId !== req.user.id) {
       Promise.all([
@@ -234,7 +239,23 @@ export class PostsController {
           actor.id,
           'COMMENT_POST',
           `${actor.name} commented on your post`,
-          `/posts/${id}`,
+          postLink,
+        );
+      });
+    }
+
+    if (result.parentCommentAuthorId && result.parentCommentAuthorId !== req.user.id && result.parentCommentAuthorId !== result.postAuthorId) {
+      Promise.all([
+        this.getActorProfile(req.user.id, req.user.role),
+        this.getUserProfileId(result.parentCommentAuthorId),
+      ]).then(([actor, recipientProfileId]) => {
+        if (!actor || !recipientProfileId) return;
+        this.sendNotification(
+          recipientProfileId,
+          actor.id,
+          'REPLY_COMMENT',
+          `${actor.name} replied to your comment`,
+          postLink,
         );
       });
     }
@@ -256,7 +277,8 @@ export class PostsController {
   updateComment(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
-    @Body() body: Record<string, unknown>,
+    @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+    body: CreateCommentDto,
     @Req() req,
   ) {
     return this.forward(
