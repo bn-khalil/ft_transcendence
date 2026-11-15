@@ -44,7 +44,7 @@ import {
 } from "../../network/lib/user.ts";
 
 import { FaLess } from "react-icons/fa";
-import { z } from "zod";
+import { email, z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./../AuthPages/userStore.ts";
@@ -52,6 +52,7 @@ import ConfirmationDialog from "../../Components/Common/ConfirmationDialog.tsx";
 import { Title } from "@tremor/react";
 import cover from "../../assets/cover.png"
 import { axiosClient } from "../../network/apiClient.ts";
+import { getAuthProfileWithID } from "../../network/lib/auth.ts";
 
 const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
 const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
@@ -157,7 +158,9 @@ export default function UserProfilePage() {
                 :  getUserProfile());
 
             const user = userResponse.data;
-            setProfile(user);
+            const accRes = await getAuthProfileWithID({id: user.authId})
+                .catch((error)=> setError(error));
+            setProfile({...user, email: accRes?.data?.email ?? ""});
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
                 : getExperiences({id}))
@@ -898,7 +901,6 @@ export default function UserProfilePage() {
                                 <button
                                     type="submit"
                                     className={buttonStyle}
-                                    // onClick={saveData}
                                     disabled={saving}
 
                                 >
