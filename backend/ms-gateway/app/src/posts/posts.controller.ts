@@ -124,6 +124,24 @@ export class PostsController {
     return post;
   }
 
+  private async getActorName(authorAuthId: string, role: string | null): Promise<string> {
+    try {
+      if (role === 'COMPANY') {
+        const res = await firstValueFrom(
+          this.httpService.get(`${COMPANY_URL}/companies/owner/${authorAuthId}`),
+        );
+        return res.data?.name || 'A company';
+      }
+      const user = await firstValueFrom(
+        this.userClient.send<{ firstname?: string; lastname?: string; username?: string }>({ cmd: 'profile' }, authorAuthId),
+      );
+      const name = [user?.firstname, user?.lastname].filter(Boolean).join(' ') || user?.username;
+      return name || 'Someone';
+    } catch {
+      return 'Someone';
+    }
+  }
+
   private async notifyFriendsNewPost(
     authorAuthId: string,
     post: { id: string; authorRole?: string | null },
@@ -141,6 +159,7 @@ export class PostsController {
       if (!friendIds.length) return;
 
       const link = `/posts/${post.id}`;
+      const actorName = await this.getActorName(authorAuthId, post.authorRole ?? null);
 
       await Promise.all(
         friendIds.map(recipientId =>
@@ -149,7 +168,7 @@ export class PostsController {
               recipientId,
               actorId,
               type: 'NEW_POST',
-              message: 'Your connection shared a new post',
+              message: `${actorName} shared a new post`,
               link,
             }),
           ).catch(() => {}),
