@@ -16,7 +16,6 @@ async function bootstrap(): Promise<void> {
   await app.listen(3000);
 }
 
-bootstrap().catch((error: unknown) => {
-  console.error('Feed service failed to start:', error);
+bootstrap().catch(() => {
   process.exit(1);
 });
