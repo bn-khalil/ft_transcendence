@@ -245,6 +245,16 @@ export class PostsService {
         await this.postRepository.remove(post);
     }
 
+    async deleteAllByAuthor(authorId: string): Promise<void> {
+        await this.postRepository.delete({ authorId });
+    }
+
+    async purgeUserContent(authorId: string): Promise<void> {
+        await this.commentsService.deleteAllCommentsByAccount(authorId);
+        await this.likeRepository.delete({ accountId: authorId });
+        await this.postRepository.delete({ authorId });
+    }
+
     async updatePostById(id: string, updatePostDto: UpdatePostDto, authorId: string): Promise<PostResponse> {
         const post = await this.findPostOrFail(id);
         if (!post.authorId || !authorId || post.authorId !== authorId) {

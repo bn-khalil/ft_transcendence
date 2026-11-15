@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import LegalPage from '../Pages/PublicPages/LegalPage';
 import SearchOfferPage from "../Pages/OfferPages/SearchOfferPage.tsx";
 import LandingPage from '../Pages/PublicPages/LandingPage.tsx';
@@ -114,11 +114,6 @@ function RoleRoute1() {
 }
 
 
-function CompanyPostToUserRedirect() {
-    const { id } = useParams<{ id: string }>();
-    return <Navigate to={`/posts/${id}`} replace />;
-}
-
 function ProtectedSignin() {
 
     const user = useUserStore((state) => state.user)
@@ -185,7 +180,6 @@ function AppRoutes() {
                                 <Route path="/users/:id/profile" element={<UserProfilePage />} />
                                 <Route path='/home' element={<FeedPage />} />
                                 <Route path='/posts/:id' element={<PostDetailPage />} />
-                                <Route path='/company/posts/:id' element={<CompanyPostToUserRedirect />} />
                                 <Route path='/settings' element={<ProfileSettings />} />
                                 <Route path='/help-center' element={<HelpCenter />} />
                                 <Route path='/job/:id' element={<OfferPage />} />

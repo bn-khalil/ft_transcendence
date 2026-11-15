@@ -5,12 +5,18 @@ import { AuthGuard } from '@nestjs/passport';
 import { AuthNestGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
 import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } from './dto/create-auth.dto';
+import { HttpService } from '@nestjs/axios';
 
+const FEED_URL = 'http://ms-feed-posts:3000/posts';
 
 @Controller('auth')
 export class AuthController {
 
-  constructor(@Inject('AUTH_SERVICE') private readonly client: ClientProxy, private jwtService: JwtService) { }
+  constructor(
+    @Inject('AUTH_SERVICE') private readonly client: ClientProxy,
+    private jwtService: JwtService,
+    private readonly httpService: HttpService,
+  ) { }
 
   @Post('signin')
   async signIn(@Body() Data: SignInDto) {
@@ -74,6 +80,11 @@ export class AuthController {
   @Delete('delete')
   async remove(@Req() req) {
     try {
+      await firstValueFrom(
+        this.httpService.delete(`${FEED_URL}/by-author`, {
+          headers: { 'X-User-Id': req.user.id },
+        }),
+      ).catch(() => {});
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {
       throw new BadRequestException(error.message);
