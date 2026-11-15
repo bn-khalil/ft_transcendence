@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
 import { Check, Clock, Search, UserPlus2Icon, Users } from "lucide-react";
 import { Link } from "react-router-dom";
-import {
-  getFollowers,
-  getFriendShip,
-  getUserProfileWithID,
-  searchUsers,
-  sendReq,
-  accept as acceptReq,
-  unfollow as unfollowReq,
-  unblock as unblockReq,
-} from "../../network/lib/user"; // use the real export names of accept / unfollow / unblock
+import {getFollowers, getFriendShip, getUserProfileWithID, searchUsers, sendReq, accept as acceptReq, unfollow as unfollowReq, unblock as unblockReq,
+} from "../../network/lib/user";
 import { HttpStatusCode } from "axios";
 import { BACK_URL } from "../../Pages/AuthPages/global";
 
