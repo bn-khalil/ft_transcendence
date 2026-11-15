@@ -4,6 +4,7 @@ export interface CommentResponse {
   id: string;
   postId: string;
   accountId: string;
+  authorRole: string | null;
   parentId: string | null;
   content: string;
   createdAt: string;
@@ -16,6 +17,7 @@ export function toCommentResponse(comment: CommentEntity, replyCount?: number): 
     id: comment.id,
     postId: comment.postId,
     accountId: comment.accountId,
+    authorRole: comment.authorRole ?? null,
     parentId: comment.parentId ?? null,
     content: comment.content,
     createdAt: comment.createdAt.toISOString(),
