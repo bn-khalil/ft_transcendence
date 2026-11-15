@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   Inject,
@@ -6,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -36,7 +38,15 @@ export class NotificationsController{
             }));
         return response.data;
     }
-
+    @Post()
+    async create(@Req() req, @Body() body){
+        const userId = await this.getUser(req.user.id);
+        const response = await firstValueFrom(this.httpService.post(
+            `http://ms-chat:8080/api/notifications`,
+            { ...body, actorId: userId },
+        ));
+        return response.data;
+    }
     @Patch(':id/read')
     async markRead(@Req() req, @Param('id', ParseUUIDPipe) id: string){
         const userId = await this.getUser(req.user.id);
