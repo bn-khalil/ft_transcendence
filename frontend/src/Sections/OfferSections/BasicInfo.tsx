@@ -6,6 +6,7 @@ import { DatePicker } from '../../Components/Common/DatePicker';
 import { format } from 'date-fns';
 import Checkbox from '../../Components/Common/Checkbox';
 import { formatLabel } from './ListOffersSection';
+import { da } from 'date-fns/locale';
 
 
 function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
@@ -29,7 +30,9 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
         setOffer((prev: CreateOffer)=>({...prev, offerCategories: updated}))
 	};
 
-    const selectOfferDate = (date: Date) => {
+    const selectOfferDate = (date?: Date) => {
+        if (!date)
+            return;
         const formattedDay: string = format(date, "yyyy-MM-dd HH:mm:ss");
         setOffer((prev: CreateOffer)=>({...prev, offerEndsAt: formattedDay}))
     }
@@ -53,8 +56,8 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                         <div className=" space-y-1.5">
                             <input
                                 type="text"
-                                placeholder="e.g. Software Engineer"
-                                value={offer?.offerTitle}
+                                placeholder="e.g. Job title"
+                                value={offer?.offerTitle ?? ""}
                                 onChange={(e) => setOffer((prev: CreateOffer) => ({ ...prev, offerTitle: e.target.value }))}
                                 className={`w-[50%] px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
                                     errors?.offerTitle ? 'border-red-400 focus:border-red-400' : 'border-gray-200 focus:border-global'
@@ -79,7 +82,7 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             <input
                                 type="text"
                                 placeholder="e.g Job City"
-                                value={offer?.offerCityName}
+                                value={offer?.offerCityName ?? ""}
                                 onChange={(e) => setOffer((prev: CreateOffer) => ({ ...prev, offerCityName: e.target.value }))}
                                 className={`w-[50%] px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
                                     errors?.offerCityName ? 'border-red-400 focus:border-red-400' : 'border-gray-200 focus:border-global'
@@ -102,8 +105,7 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             </p>
                         </div>
                         <div className="space-y-2">
-                            <DatePicker selectedDay={offer?.offerEndsAt} setSelectedDay={selectOfferDate}/>
-                        </div>
+                        <DatePicker selectedDay={offer?.offerEndsAt} setSelectedDay={selectOfferDate} error={errors?.offerEndsAt}/>                        </div>
                     </div>
 
 
