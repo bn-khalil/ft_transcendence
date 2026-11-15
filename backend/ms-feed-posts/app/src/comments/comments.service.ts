@@ -15,7 +15,7 @@ export class CommentsService {
     private readonly postRepository: Repository<PostEntity>,
   ) {}
 
-  async createComment(postId: string, accountId: string, content: string, parentId?: string): Promise<CommentResponse & { postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }> {
+  async createComment(postId: string, accountId: string, content: string, authorRole: string | null, parentId?: string): Promise<CommentResponse & { postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
@@ -28,7 +28,9 @@ export class CommentsService {
       parentCommentAuthorId = parent.accountId;
     }
 
-    const comment = this.commentRepository.create({ postId, accountId, content, parentId: parentId ?? null });
+    const validRoles = ['USER', 'COMPANY'];
+    const sanitizedRole = authorRole && validRoles.includes(authorRole) ? authorRole : null;
+    const comment = this.commentRepository.create({ postId, accountId, authorRole: sanitizedRole, content, parentId: parentId ?? null });
     const savedComment = await this.commentRepository.save(comment);
     return { ...toCommentResponse(savedComment), postAuthorId: post.authorId, postAuthorRole: post.authorRole, parentCommentAuthorId };
   }
