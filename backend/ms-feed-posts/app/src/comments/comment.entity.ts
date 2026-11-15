@@ -12,6 +12,9 @@ export class CommentEntity {
   @Column('uuid')
   accountId: string;
 
+  @Column({ type: 'varchar', length: 50, nullable: true, default: null })
+  authorRole: string | null;
+
   @Column({ type: 'uuid', nullable: true, default: null })
   parentId: string | null;
 
