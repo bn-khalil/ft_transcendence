@@ -10,10 +10,10 @@ export class AttachmentsEntity
     @Column({unique: true})
     objectKey: string;
 
-    @Column()
+    @Column({ length: 255 })
     originalName: string;
 
-    @Column()
+    @Column({ length: 100 })
     mimeType: string;
 
     @Column({type: 'integer'})

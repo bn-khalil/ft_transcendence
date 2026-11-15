@@ -39,6 +39,7 @@ export class CommentsController {
 
   @Patch('posts/:postId/comments/:commentId')
   async updateComment(
+    @Param('postId', ParseUUIDPipe) _postId: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Headers('x-user-id') userId: string,
     @Body() updateCommentDto: UpdateCommentDto,

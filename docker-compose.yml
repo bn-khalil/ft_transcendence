@@ -129,6 +129,7 @@ services:
       MINIO_USE_SSL: "false"
       MINIO_USER: ${MINIO_USER}
       MINIO_PASS: ${MINIO_PASS}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
       FEED_ATTACHMENTS_BUCKET: feed-attachments
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/health"]

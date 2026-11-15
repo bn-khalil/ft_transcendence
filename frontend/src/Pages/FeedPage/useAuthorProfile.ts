@@ -132,5 +132,14 @@ export function useAuthorProfile(
     };
   }
 
-  return data ?? null;
+  if (!data) return null;
+
+  if (user.role === "COMPANY" && data.role === "USER" && data.profileUrl) {
+    return {
+      ...data,
+      profileUrl: data.profileUrl.replace("/users/", "/company/users/"),
+    };
+  }
+
+  return data;
 }
