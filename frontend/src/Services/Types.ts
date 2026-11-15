@@ -374,3 +374,21 @@ export interface CompanySectionProp {
   offer?: Offer,
   company?: CompanyData
 }
+
+export interface AppNotification {
+  id: string;
+  recipientId: string;
+  actorId: string;
+  type: string;
+  message: string;
+  link: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface SendNotification {
+  recipientId: string;
+  type: string;
+  message: string;
+  link: string;
+}
