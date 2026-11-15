@@ -13,10 +13,8 @@ const ChatContext = createContext(null);
 export const useChat = ()=> useContext(ChatContext);
 
 export default function ChatProvider(){
-    const user = useUserStore((state)=> state.user);
-    const companyId = useCompanyStore((state) => state.company.id);
-    const role = user.role;
-    const profileId = role === "COMPANY" ? companyId : role === "USER" ? user.id : "";
+    const role = useUserStore((state)=> state.user.role);
+    const profileId = useUserStore((state)=> state.user.id);
     const [unreadState, setUnredState] = useState({
         activeUserId: null,
         users: {}
@@ -66,9 +64,9 @@ export default function ChatProvider(){
             onConnect: () => {
                 if (!active)
                     return ;
-                if(role === "COMPANY"){
+                if (role === "COMPANY") {
                     update(true);
-                    return ;
+                    return;
                 }
                 socket.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
                     try{
