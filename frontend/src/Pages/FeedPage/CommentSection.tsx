@@ -11,6 +11,7 @@ interface CommentSectionProps {
 export default function CommentSection({ post }: CommentSectionProps) {
   const [expanded, setExpanded] = useState(false);
   const [newComment, setNewComment] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const commentsQuery = usePostComments(post.id, expanded);
   const createMutation = useCreateComment(post.id);
@@ -18,9 +19,15 @@ export default function CommentSection({ post }: CommentSectionProps) {
   const handleSubmit = async () => {
     const trimmed = newComment.trim();
     if (!trimmed) return;
-    await createMutation.mutateAsync({ content: trimmed });
-    setNewComment("");
-    if (!expanded) setExpanded(true);
+    setSubmitError(null);
+    try {
+      await createMutation.mutateAsync({ content: trimmed });
+      setNewComment("");
+      if (!expanded) setExpanded(true);
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message;
+      setSubmitError(typeof msg === "string" ? msg : "Failed to post comment.");
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -65,6 +72,10 @@ export default function CommentSection({ post }: CommentSectionProps) {
           )}
         </button>
       </div>
+
+      {submitError && (
+        <p className="text-xs text-red-500 mt-1 px-1">{submitError}</p>
+      )}
 
       {allComments.length > 0 && (
         <div className="mt-3 space-y-1">
