@@ -33,18 +33,12 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
                 String token = header.getFirstNativeHeader("Authorization");
                 if (token == null || !token.startsWith("Bearer "))
                     throw new IllegalArgumentException();
-
                 Map<?, ?> account = gateway.get().uri("/auth/profile")
-                    .header("Authorization", token)
-                    .retrieve()
-                    .body(Map.class);
+                    .header("Authorization", token).retrieve().body(Map.class);
                 if (account == null)
-                    throw new IllegalArgumentException("Account not found");
-                String profilePath = switch (String.valueOf(account.get("role"))){
-                    case "USER" -> "/users/profile";
-                    case "COMPANY" -> "/company/profile";
-                    default -> throw new IllegalArgumentException("Unsupported role");
-                };
+                    throw new IllegalArgumentException();
+                String profilePath = "COMPANY".equals(account.get("role"))
+                    ? "/company/profile" : "/users/profile";
                 Map<?, ?> profile = gateway.get().uri(profilePath)
                     .header("Authorization", token).retrieve().body(Map.class);
                 if (profile == null || !(profile.get("id") instanceof String id) || id.isBlank())
