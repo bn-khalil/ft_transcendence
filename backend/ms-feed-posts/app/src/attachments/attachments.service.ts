@@ -8,7 +8,6 @@ import { PostEntity } from "../posts/posts.entity";
 import * as limits from './attachments.constants';
 import {fileTypeFromBuffer} from 'file-type'
 import {randomUUID} from 'node:crypto';
-import type { Readable } from 'node:stream';
 
 export interface AttachmentResponse {
     id: string;
@@ -18,10 +17,13 @@ export interface AttachmentResponse {
     url: string;
 }
 
+const PRESIGN_EXPIRY_SECONDS = 24 * 60 * 60; // 1 day
+
 @Injectable()
 export class AttachmentsService implements OnModuleInit
 {
     private readonly client: Client;
+    private readonly publicClient: Client;
     private readonly bucketName: string;
     private readonly logger = new Logger(AttachmentsService.name);
     constructor(
@@ -33,12 +35,27 @@ export class AttachmentsService implements OnModuleInit
         private readonly dataSource: DataSource,
     ){
         this.bucketName = this.configService.getOrThrow<string>('FEED_ATTACHMENTS_BUCKET');
+        const accessKey = this.configService.getOrThrow<string>('MINIO_USER');
+        const secretKey = this.configService.getOrThrow<string>('MINIO_PASS');
+        // Internal client — used for uploads, object deletion, cleanup
         this.client = new Client({
             endPoint: this.configService.getOrThrow<string>('MINIO_ENDPOINT'),
             port: Number(this.configService.getOrThrow<string>('MINIO_PORT')),
             useSSL: this.configService.getOrThrow<string>('MINIO_USE_SSL') === 'true',
-            accessKey: this.configService.getOrThrow<string>('MINIO_USER'),
-            secretKey: this.configService.getOrThrow<string>('MINIO_PASS'),
+            accessKey,
+            secretKey,
+            region: 'us-east-1',
+        });
+        // Public client — signs presigned URLs with the browser-reachable hostname.
+        // Region is set explicitly so the SDK never makes a network discovery request.
+        const publicUrl = new URL(this.configService.getOrThrow<string>('MINIO_PUBLIC_URL'));
+        this.publicClient = new Client({
+            endPoint: publicUrl.hostname,
+            port: Number(publicUrl.port) || (publicUrl.protocol === 'https:' ? 443 : 80),
+            useSSL: publicUrl.protocol === 'https:',
+            accessKey,
+            secretKey,
+            region: 'us-east-1',
         });
     }
     async onModuleInit(): Promise<void>
@@ -57,7 +74,7 @@ export class AttachmentsService implements OnModuleInit
         postId: string,
         authorId: string,
         files: { buffer: Buffer; originalname: string }[],
-    ): Promise<AttachmentsEntity[]> {
+    ): Promise<AttachmentResponse[]> {
         if (!files.length) {
             throw new BadRequestException('Provide at least one file');
         }
@@ -103,7 +120,8 @@ export class AttachmentsService implements OnModuleInit
                         size: metadata.size,
                     }));
                 }
-                return attachments.save(records);
+                const saved = await attachments.save(records);
+                return Promise.all(saved.map(a => this.toAttachmentResponse(a)));
             });
         } catch (error) {
             const cleanup = await Promise.allSettled(
@@ -131,7 +149,7 @@ export class AttachmentsService implements OnModuleInit
         const incoming: { originalName: string; mimeType: string; size: number }[] = [];
         for (const file of files) {
             const inspected = await this.inspectFIle(file.buffer);
-            incoming.push({ originalName: file.originalname, ...inspected });
+            incoming.push({ originalName: file.originalname.slice(0, 255), ...inspected });
         }
         const existing = await this.attachmentsRepository.find({ where: { post: { id: postId } } });
         this.validatePostLimits(existing, incoming);
@@ -192,13 +210,18 @@ export class AttachmentsService implements OnModuleInit
         return file;
     }
 
-    toAttachmentResponse(attachment: AttachmentsEntity, postId: string): AttachmentResponse {
+    async toAttachmentResponse(attachment: AttachmentsEntity): Promise<AttachmentResponse> {
+        const url = await this.publicClient.presignedGetObject(
+            this.bucketName,
+            attachment.objectKey,
+            PRESIGN_EXPIRY_SECONDS,
+        );
         return {
             id: attachment.id,
             originalName: attachment.originalName,
             mimeType: attachment.mimeType,
             size: attachment.size,
-            url: `/posts/${postId}/attachments/${attachment.id}/download`,
+            url,
         };
     }
 
@@ -207,7 +230,7 @@ export class AttachmentsService implements OnModuleInit
             where: { post: { id: postId } },
             order: { createdAt: 'ASC' },
         });
-        return attachments.map(a => this.toAttachmentResponse(a, postId));
+        return Promise.all(attachments.map(a => this.toAttachmentResponse(a)));
     }
 
     async getBulkAttachments(postIds: string[]): Promise<Map<string, AttachmentResponse[]>> {
@@ -221,25 +244,26 @@ export class AttachmentsService implements OnModuleInit
             .getMany();
 
         const map = new Map<string, AttachmentResponse[]>();
-        for (const a of attachments) {
+        await Promise.all(attachments.map(async a => {
             const pid = a.post?.id ?? (a as any).postId;
-            if (!pid) continue;
+            if (!pid) return;
             const list = map.get(pid) ?? [];
-            list.push(this.toAttachmentResponse(a, pid));
+            list.push(await this.toAttachmentResponse(a));
             map.set(pid, list);
-        }
+        }));
         return map;
     }
 
-    async getFileStream(attachmentId: string): Promise<{ stream: Readable; mimeType: string; originalName: string; size: number }> {
-        const attachment = await this.attachmentsRepository.findOneBy({ id: attachmentId });
-        if (!attachment) throw new NotFoundException('Attachment not found');
-        const stream = await this.client.getObject(this.bucketName, attachment.objectKey);
-        return {
-            stream,
-            mimeType: attachment.mimeType,
-            originalName: attachment.originalName,
-            size: attachment.size,
-        };
+    async cleanupOrphanedPost(postId: string): Promise<void> {
+        try {
+            const count = await this.attachmentsRepository.count({ where: { post: { id: postId } } });
+            if (count === 0) {
+                await this.postsRepository.delete({ id: postId });
+                this.logger.log(`Deleted orphaned post ${postId} after failed attachment upload`);
+            }
+        } catch (err) {
+            this.logger.error(`Failed to cleanup orphaned post ${postId}`, err);
+        }
     }
+
 }
