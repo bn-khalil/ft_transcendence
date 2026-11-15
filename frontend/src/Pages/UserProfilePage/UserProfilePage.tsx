@@ -240,7 +240,7 @@ export default function UserProfilePage() {
     }
 
     const image = !profile.image
-        ? '../public/profile.jpeg'
+        ? '/profile.jpeg'
         : `${BACK_URL}/public/${profile.image}`;
 
     const fields = {
