@@ -50,11 +50,9 @@ export default function CompanyFollowButton({ companyId }) {
             message: "Followed you",
             link: `/users/${user.id}`
         });
-        console.log(res)
       }
       setFollowing(!following);
     } catch(error) {
-      console.log(error)
       setFollowing(null);
       setError("Could not update follow status. Retry to check the saved state.");
     } finally {

@@ -126,9 +126,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       try {
         await axiosClient.patch(`/notifications/${n.id}/read`);
         load();
-      } catch (err) {
-        console.error("Failed to mark notification as read", err);
-      }
+      } catch (err) {}
     }
     setOpen(false);
     navigate(n.link ?? '/feed');
