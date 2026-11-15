@@ -13,6 +13,7 @@ import z from "zod";
 
 const messageShema = z.string().max(4000, "Message cannot exceed 4000 characters");
 export default function MessagesPage() {
+    const avatar = "/profile.jpeg";
     const profileId = useUserStore((state) => state.user.id);
     const {client, socketConnected, unreadState, setUnredState} = useChat();
     const activeConversationRef = useRef(null);
@@ -57,7 +58,7 @@ export default function MessagesPage() {
                     userId: targetId,
                     online,
                     name: `User ${targetId}`,
-                    avatar: "",
+                    avatar: avatar,
                     title: "",
                     time: "",
                     preview: "No messages yet",
@@ -76,7 +77,7 @@ export default function MessagesPage() {
                     const fullName = `${fName} ${lName}`.trim();
 
                     conversation.name = fullName || conversation.name;
-                    conversation.avatar = resolveImageUrl(profile?.image);
+                    conversation.avatar = resolveImageUrl(profile?.image) || avatar;
                     conversation.title = profile?.headline;
                    
                     const latest = msgRes.data[0];
@@ -245,7 +246,7 @@ export default function MessagesPage() {
                     online: presenceRes.data,
                     name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
                         || `User ${userId}`,
-                    avatar: resolveImageUrl(res.data?.image),
+                    avatar: resolveImageUrl(res.data?.image) || avatar,
                     title: res.data?.headline,
                     time: "",
                     preview: "No messages yet",
@@ -312,7 +313,7 @@ export default function MessagesPage() {
                                     userId: id,
                                     online: presenceRes.data,
                                     name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
-                                    avatar: resolveImageUrl(data.image),
+                                    avatar: resolveImageUrl(data.image) || avatar,
                                     title: data.headline,
                                     preview: displayContent,
                                     time: formatConversationTime(incoming.createdAt),
