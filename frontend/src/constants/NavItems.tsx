@@ -1,5 +1,4 @@
 import { Building2, FileText, Home, LayoutDashboard, List, MessageSquare, Newspaper, Search, User, Users2 } from 'lucide-react'
-
 export const navItems = [
     {
         name: "find-jobs",
