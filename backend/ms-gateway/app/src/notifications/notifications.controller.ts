@@ -61,7 +61,6 @@ export class NotificationsController{
         let userId: string;
         if (req.user.role === 'USER'){
             userId = await this.getUser(req.user.id);
-            console.log(userId);
         }
         else
             userId = await this.getCompanyId(req.user.id);
