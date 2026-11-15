@@ -208,6 +208,7 @@ function AppRoutes() {
                                     <Route path='/company/application/:id/details' element={<ApplicationDetails />} />
                                     <Route path='/company/offer/create' element={<CreateOfferPage />} />
                                     <Route path='/company/profile' element={<CompanyProfile />} />
+                                    <Route path="/users/:id" element={<UserProfilePage />} />
                                 </Route>
                             </Route>
                         </Route>
