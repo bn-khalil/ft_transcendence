@@ -56,6 +56,17 @@ export class PostsController {
     }
   }
 
+  private async getCompanyProfileId(authId: string): Promise<string | null> {
+    try {
+      const res = await firstValueFrom(
+        this.httpService.get(`${COMPANY_URL}/companies/owner/${authId}`),
+      );
+      return res.data?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   private async getAuthIdFromProfileId(profileId: string): Promise<string | null> {
     try {
       const user = await firstValueFrom(this.userClient.send<{ authId: string }>({ cmd: 'profile_id' }, profileId));
@@ -118,7 +129,9 @@ export class PostsController {
     post: { id: string; authorRole?: string | null },
   ): Promise<void> {
     try {
-      const actorId = await this.getUserProfileId(authorAuthId);
+      const actorId = post.authorRole === 'COMPANY'
+        ? await this.getCompanyProfileId(authorAuthId)
+        : await this.getUserProfileId(authorAuthId);
       if (!actorId) return;
 
       const friendsRes = await firstValueFrom(
@@ -127,9 +140,7 @@ export class PostsController {
       const friendIds: string[] = friendsRes.data ?? [];
       if (!friendIds.length) return;
 
-      const link = post.authorRole === 'COMPANY'
-        ? `/company/posts/${post.id}`
-        : `/posts/${post.id}`;
+      const link = `/posts/${post.id}`;
 
       await Promise.all(
         friendIds.map(recipientId =>
