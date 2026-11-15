@@ -7,17 +7,8 @@ import { useChat } from "../../context/ChatProvider";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { axiosClient } from "../../network/apiClient";
 import { timeAgo } from '../../utils/timeUtils';
+import type { AppNotification } from '../../Services/Types';
 
-interface AppNotification {
-  id: string;
-  recipientId: string;
-  actorId: string;
-  type: string;
-  message: string;
-  link: string;
-  createdAt: string;
-  readAt: string | null;
-}
 
 const names: Record<string, string> = {};
 
@@ -37,25 +28,18 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
   }, [notification.actorId]);
 
   let Icon = Bell;
-  let content: React.ReactNode = notification.message;
+  let content = (
+        <>
+          <span className="font-bold text-slate-900">{name}</span> {notification.message}.
+        </>
+      );
 
-  if (notification.type === "FOLLOW_REQUEST") {
+  if (notification.type === "FOLLOW") {
     Icon = UserPlus2Icon;
-    if (name)
-      content = (
-        <>
-          <span className="font-bold text-slate-900">{name}</span> sent you a connection request.
-        </>
-      );
-  } else if (notification.type === "CONNECTION_ACCEPTED") {
-    Icon = UserCheck;
-    if (name)
-      content = (
-        <>
-          <span className="font-bold text-slate-900">{name}</span> accepted your connection request.
-        </>
-      );
+  } else if (notification.type === "CREATE_OFFER") {
+    Icon = Briefcase;
   }
+
 
   return (
     <li className="">
@@ -132,6 +116,8 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
     else if (link.startsWith('/users/')) link = `/company${link}`;
     navigate(link);
   };
+
+  console.log(items);
 
   return (
     <header className="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between">
