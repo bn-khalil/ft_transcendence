@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Building2, User, Check, X, Loader2, FileText,
   Download, MoreHorizontal, Pencil, Trash2, Link2,
@@ -97,7 +97,9 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const authId = getAuthIdFromToken();
   const isOwner = !!post.authorId && post.authorId === authId;
   const role = useUserStore((s) => s.user.role);
-  const postDetailPath = role === "COMPANY" ? `/company/posts/${post.id}` : `/posts/${post.id}`;
+  const { pathname } = useLocation();
+  const isCompanyContext = role === "COMPANY" || pathname.startsWith("/company/");
+  const postDetailPath = isCompanyContext ? `/company/posts/${post.id}` : `/posts/${post.id}`;
 
   const [showComments, setShowComments] = useState(defaultShowComments);
   const [editing, setEditing] = useState(false);
