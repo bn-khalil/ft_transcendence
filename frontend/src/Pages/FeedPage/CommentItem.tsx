@@ -37,7 +37,7 @@ export default function CommentItem({
   const canDelete = isCommentOwner || isPostOwner;
 
   const navigate = useNavigate();
-  const author = useAuthorProfile(comment.accountId, null);
+  const author = useAuthorProfile(comment.accountId, comment.authorRole ?? null);
   const goToProfile = () => { if (author?.profileUrl) navigate(author.profileUrl); };
 
   const [editing, setEditing] = useState(false);
