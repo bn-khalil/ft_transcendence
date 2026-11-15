@@ -16,11 +16,13 @@ import { formatDistanceToNow } from "date-fns";
 import type { FeedComment } from "../../Services/FeedTypes";
 import { useUpdateComment, useDeleteComment, useCreateComment, useCommentReplies } from "./useFeedQueries";
 import { useAuthorProfile, getAuthIdFromToken } from "./useAuthorProfile";
+import { useFeedNotify } from "./useFeedNotify";
 
 interface CommentItemProps {
   comment: FeedComment;
   postId: string;
   postAuthorId: string;
+  postAuthorRole?: string | null;
   isReply?: boolean;
 }
 
@@ -28,9 +30,11 @@ export default function CommentItem({
   comment,
   postId,
   postAuthorId,
+  postAuthorRole = null,
   isReply = false,
 }: CommentItemProps) {
   const authId = getAuthIdFromToken();
+  const { notify, actorName } = useFeedNotify();
   const isCommentOwner = !!comment.accountId && comment.accountId === authId;
   const isPostOwner = !!postAuthorId && postAuthorId === authId;
   const canEdit = isCommentOwner;
@@ -39,6 +43,8 @@ export default function CommentItem({
   const navigate = useNavigate();
   const author = useAuthorProfile(comment.accountId, comment.authorRole ?? null);
   const goToProfile = () => { if (author?.profileUrl) navigate(author.profileUrl); };
+
+  if (author?.isDeleted) return null;
 
   const [editing, setEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
@@ -102,6 +108,10 @@ export default function CommentItem({
       setReplyContent("");
       setReplying(false);
       setShowReplies(true);
+      // Notify the comment author (not self, not post author — they get COMMENT_POST already)
+      if (comment.accountId && comment.accountId !== authId && comment.accountId !== postAuthorId) {
+        notify(comment.accountId, comment.authorRole ?? null, "REPLY_COMMENT", `${actorName} replied to your comment`, postId, postAuthorRole);
+      }
     } catch (err: any) {
       const msg = err?.message || err?.response?.data?.message;
       setReplyError(typeof msg === "string" ? msg : "Failed to post reply. Try again.");
