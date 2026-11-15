@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Profiler, useEffect, useState } from "react";
-import {useNavigate, Link, useParams, data } from "react-router-dom";
+import { useNavigate, Link, useParams, data } from "react-router-dom";
 import { BACK_URL } from "../AuthPages/global.ts";
 import {
     Briefcase,
@@ -11,6 +11,7 @@ import {
     Pencil,
     Phone,
     Plus,
+    Sparkles,
     UserPlus,
     UserRound,
     Users,
@@ -54,23 +55,29 @@ import cover from "../../assets/cover.png"
 import { axiosClient } from "../../network/apiClient.ts";
 import { getAuthProfileWithID } from "../../network/lib/auth.ts";
 
-const buttonStyle = "border border-gray-200 p-1.5 text-orange-500 hover:bg-orange-50";
-const inputStyle = "w-full border border-gray-200 p-3 text-sm outline-none focus:border-orange-400";
+const buttonStyle = "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border border-gray-200 bg-white text-gray-500 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const primaryActionStyle = "inline-flex min-h-10 items-center justify-center gap-2 rounded-none bg-orange-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+const secondaryActionStyle = "inline-flex min-h-10 items-center justify-center gap-2 rounded-none border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+const inputStyle = "w-full rounded-none border border-gray-200 bg-gray-50/60 px-3.5 py-3 text-sm text-gray-800 outline-none transition-colors placeholder:text-gray-400 focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100";
 const textWrap = "min-w-0 max-w-full [overflow-wrap:anywhere]";
 
-function Card({ owner, title, add, onAction, children }) {
+function Card({ owner, title, add, onAction, children, icon: Icon, count }) {
     return (
-        <div className="min-w-0 overflow-hidden border border-gray-200 bg-white p-5">
-            <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
+        <section className="min-w-0 rounded-none border border-gray-200/80 bg-white p-5 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08)] sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    {Icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-orange-50 text-orange-500"><Icon size={17} aria-hidden="true" /></span>}
+                    <h2 className="text-[15px] font-bold tracking-tight text-gray-900">{title}</h2>
+                    {count !== undefined && <span className="rounded-none bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-500">{count}</span>}
+                </div>
                 {owner &&
-                    <button type="button" onClick={onAction} className={buttonStyle}>
+                    <button type="button" onClick={onAction} className={buttonStyle} aria-label={`${add ? "Add" : "Edit"} ${title.toLowerCase()}`}>
                         {add ? <Plus size={14} /> : <Pencil size={13} />}
                     </button>
                 }
             </div>
             {children}
-        </div>
+        </section>
     );
 }
 function showDate(date) {
@@ -84,8 +91,8 @@ function showDate(date) {
 export default function UserProfilePage() {
     const text = (label) => z.string().trim().min(1, `${label} is required`).max(400, `${label} max reached`);
     const date = (label) => z.string().min(1, `${label} is required`)
-                            .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
-    const schemas ={
+        .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
+    const schemas = {
         about: z.object({
             about: text("About")
         }),
@@ -98,7 +105,7 @@ export default function UserProfilePage() {
             from: date("Start Date"),
             to: date("End Date"),
             about: text("Description")
-        }).refine((data) => data.to >= data.from,{
+        }).refine((data) => data.to >= data.from, {
             path: ["to"],
             message: "End date must be on or after the start date"
         }),
@@ -146,7 +153,7 @@ export default function UserProfilePage() {
     const role = useUserStore((state) => state.user.role);
     const owner = !id;
     const [online, setOnline] = useState(false);
-    
+
     async function loadPage() {
         try {
 
@@ -154,28 +161,27 @@ export default function UserProfilePage() {
             setError("");
 
             const userResponse = await (id
-                ?  getUserProfileWithID({ id })
-                :  getUserProfile());
+                ? getUserProfileWithID({ id })
+                : getUserProfile());
 
             const user = userResponse.data;
-            const accRes = await getAuthProfileWithID({id: user.authId})
-                .catch((error)=> setError(error));
-            setProfile({...user, email: accRes?.data?.email ?? ""});
+            const accRes = await getAuthProfileWithID({ id: user.authId })
+                .catch((error) => setError(error));
+            setProfile({ ...user, email: accRes?.data?.email ?? "" });
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
-                : getExperiences({id}))
+                : getExperiences({ id }))
 
             const skillsResponse = await (owner
                 ? getSkillsByUser()
-                : getSkills({id}))
-            
+                : getSkills({ id }))
+
             if (!owner) {
-                if (role === "USER")
-                {
+                if (role === "USER") {
                     try {
                         const response = await getFriendShip(user.id);
                         setFriendShip(response.data);
-                    } catch(e) {
+                    } catch (e) {
                         setFriendShip("ERROR");
                     }
                 }
@@ -186,7 +192,7 @@ export default function UserProfilePage() {
 
             const educationsResponse = await (owner
                 ? getEducationsByUser()
-                : getEducations({id}))
+                : getEducations({ id }))
 
             setExperiences(owner
                 ? experiencesResponse.data
@@ -197,21 +203,21 @@ export default function UserProfilePage() {
             setEducations(owner
                 ? educationsResponse.data
                 : educationsResponse.data);
-            
+
 
         } catch (error) {
-            setError(error.response?.data?.message  || "This profile could not be loaded.");
+            setError(error.response?.data?.message || "This profile could not be loaded.");
         } finally {
             setLoading(false);
         }
     }
     function openDialog(name, item = {}) {
         const data = { ...item };
-        
+
         if (data.from) {
             data.from = data.from.slice(0, 10);
         }
-        
+
         if (data.to) {
             data.to = data.to.slice(0, 10);
         }
@@ -227,19 +233,37 @@ export default function UserProfilePage() {
     useEffect(() => {
         const isOner = id && logedInUserId != null && String(logedInUserId) === String(id);
 
-        if (isOner){
-            navigate("/@me/profile", {replace: true});
+        if (isOner) {
+            navigate("/@me/profile", { replace: true });
             return;
         }
         loadPage();
     }, [id, logedInUserId, navigate]);
 
     if (loading) {
-        return <div className="m-6 h-64 animate-pulse bg-gray-100" />;
+        return (
+            <div className="min-h-full bg-[#f7f8fa] p-4 sm:p-6 lg:p-8" role="status" aria-label="Loading profile">
+                <div className="mx-auto max-w-[1210px] animate-pulse space-y-6">
+                    <div className="overflow-hidden rounded-none border border-gray-200 bg-white">
+                        <div className="h-40 bg-orange-100/50 sm:h-44" />
+                        <div className="space-y-3 px-6 pb-8">
+                            <div className="relative -mt-12 mb-4 h-24 w-24 rounded-none border-4 border-white bg-gray-200" />
+                            <div className="h-5 w-48 rounded-none bg-gray-100" />
+                            <div className="h-3 w-64 max-w-full rounded-none bg-gray-100" />
+                        </div>
+                    </div>
+                    <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                        <div className="h-52 rounded-none border border-gray-200 bg-white" />
+                        <div className="h-40 rounded-none border border-gray-200 bg-white" />
+                    </div>
+                    <span className="sr-only">Loading profile...</span>
+                </div>
+            </div>
+        );
     }
 
     if (error) {
-        return <p className="p-6 text-red-500">{error}</p>;
+        return <div className="m-4 rounded-none border border-red-100 bg-red-50 px-6 py-5 text-sm text-red-600 sm:m-8" role="alert">{error}</div>;
     }
 
     const image = !profile.image
@@ -426,259 +450,263 @@ export default function UserProfilePage() {
         if (friendShip !== "NONE" || actionLoading) return;
 
         setActionLoading(true)
-        try{
+        try {
             await sendReq(profile.id);
             setFriendShip("PENDING");
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
-    async function cancelFollow(){
+    async function cancelFollow() {
         setActionLoading(true);
-        try{
+        try {
             await unfollow(profile.id);
             setFriendShip("NONE");
-        }catch{
+        } catch {
             setFriendShip("PENDING");
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
-    async function acceptFollow(){
+    async function acceptFollow() {
         setActionLoading(true);
-        try{
+        try {
             await accept(profile.id);
             setFriendShip("ACCEPTED");
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
     async function removeFollow() {
         setActionLoading(true);
-        try{
+        try {
             await unfollow(profile.id);
             setFriendShip("NONE");
             setMoreOpen(false);
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
-    async function blockFriend(){
+    async function blockFriend() {
         setActionLoading(true);
-        try{
+        try {
             await block(profile.id);
             setFriendShip("UNBLOCK");
             setMoreOpen(false);
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
-    async function unblockFriend(){
+    async function unblockFriend() {
         setActionLoading(true);
-        try{
+        try {
             await unblock(profile.id);
             setFriendShip("ACCEPTED");
-        }finally{
+        } finally {
             setActionLoading(false);
         }
     }
     return (
-        <div className="min-h-screen bg-white p-4 sm:p-8">
-            <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-                <div className="min-w-0 space-y-5">
-                    <div className="overflow-hidden border border-gray-200 bg-white">
-                        <div className="relative h-36 overflow-hidden ">
-                            <img src={cover} className="h-full w-full object-cover object-[center_30%]"></img>
-                        </div>
-                        <div className="p-4 sm:p-6">
-                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ">
-                                <div className="flex min-w-0 items-end gap-3">
-                                    <div className="self-start relative -mt-12 z-10 h-20 w-20 shrink-0 rounded-full border-4 border-white bg-sky-500 text-white sm:h-24 sm:w-24">
-                                        {image ? (
-                                            <>
-                                                <img
-                                                    src={image}
-                                                    alt={`${profile.firstname}'s profile`}
-                                                    className="h-full w-full object-cover rounded-full"
-                                                />
-                                                {!owner && (
-                                                    <span title={online ? "Online" : "Offline"}
-                                                        className={`absolute h-3.5 w-3.5 rounded-full bottom-0 right-2 ${online ? "bg-emerald-500" : "bg-gray-400"}`}>
-                                                    </span>
-                                                    )
-                                                }
-                                            </>
-                                        ) : (
-                                            <div className="flex h-full w-full items-center justify-center">
-                                                <UserRound size={36} />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="min-w-0 flex-1 pb-1">
-                                        <h1 className={`${textWrap} text-lg font-bold sm:text-xl`}>
-                                            {profile.firstname} {profile.lastname}
-                                        </h1>
-                                        <p className={`${textWrap} text-sm text-gray-600`}>
-                                            {profile.headline || "Add your professional title"}
-                                        </p>
-
-                                        {profile.location && (
-                                            <p className="flex min-w-0 items-start gap-1 text-xs text-gray-400">
-                                                <MapPin size={14} className="mt-0.5 shrink-0" />
-                                                <span className={textWrap}>{profile.location}</span>
-                                            </p>
-                                        )}
-
-                                        {profile.isComplete && (
-                                            <span className="mt-2 inline-block bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-600">
-                                                OPEN FOR OPPORTUNITIES
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="flex gap-2 sm:justify-end">
-          
-                                    {owner ? (
+        <div className="min-h-full bg-[#fcfafa] p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto grid min-w-0 max-w-[1210px] grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:gap-6">
+                <section className="min-w-0 rounded-none border border-gray-200/80 bg-white shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08)] lg:col-span-2">
+                    <div className="relative h-36 overflow-hidden rounded-none bg-orange-50 sm:h-44">
+                        <img src={cover} alt="" className="h-full w-full object-cover object-center" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-orange-100/30 to-transparent" aria-hidden="true" />
+                    </div>
+                    <div className="px-5 pb-6 sm:px-7 sm:pb-7">
+                        <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+                            <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
+                                <div className="relative z-10 -mt-12 h-24 w-24 shrink-0 self-start rounded-full border-[5px] border-white bg-orange-100 text-orange-600 shadow-sm sm:-mt-10 sm:h-28 sm:w-28">
+                                    {image ? (
                                         <>
-                                            <span onClick={()=>navigate("/@me/mynetwork/followers")} className="text-gray-900 font-semibold flex items-center gap-2 cursor-pointer ">
-                                                <Users className="w-4 h-4"/>
-                                                Network
-                                            </span>
-                                            <Link
-                                                to="/settings"
-                                                className="border border-orange-300 px-4 py-2 text-xs font-semibold text-orange-500"
-                                            >
-                                                Edit Profile
-                                            </Link>
+                                            <img
+                                                src={image}
+                                                alt={`${profile.firstname}'s profile`}
+                                                className="h-full w-full object-cover rounded-full"
+                                            />
+                                            {!owner && (
+                                                <span title={online ? "Online" : "Offline"}
+                                                    className={`absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-white ${online ? "bg-emerald-500" : "bg-gray-400"}`}>
+                                                </span>
+                                            )
+                                            }
                                         </>
                                     ) : (
-                                        <>
-                                            {["NONE", "PENDING", "PENDING_RECEIVED", "ACCEPTED"].includes(friendShip) && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => navigate("/@me/chats", {
-                                                        state: { targetUserId: profile.id }
-                                                    })}
-                                                    className="flex items-center gap-2 whitespace-nowrap border border-orange-400 px-4 py-2 text-xs font-semibold text-orange-500 hover:bg-orange-50"
-                                                >
-                                                    <MessageCircle size={15} />
-                                                    Message
-                                                </button>
-                                            )}
+                                        <div className="flex h-full w-full items-center justify-center">
+                                            <UserRound size={36} />
+                                        </div>
+                                    )}
+                                </div>
 
-                                            {friendShip === "NONE" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={sentFollow}
-                                                    disabled={actionLoading}
-                                                    className="flex items-center gap-2 whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
-                                                >
-                                                    <UserPlus size={15} />
-                                                    Follow
-                                                </button>
-                                            )}
+                                <div className="min-w-0 flex-1 sm:pt-5">
+                                    <h1 className={`${textWrap} text-2xl font-bold tracking-tight text-gray-900 sm:text-[28px] sm:leading-tight`}>
+                                        {profile.firstname} {profile.lastname}
+                                    </h1>
+                                    <p className={`${textWrap} mt-1.5 text-sm leading-relaxed text-gray-500`}>
+                                        {profile.headline || "Add your professional title"}
+                                    </p>
 
-                                            {friendShip === "PENDING" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={()=>setConfirmationC({
-                                                        title: `Cancel follow request?`,
-                                                        message: `Cancel your follow request to ${profile.firstname}?`,
-                                                        action: cancelFollow,
-                                                    })}
-                                                    disabled={actionLoading}
-                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
-                                                >
-                                                    Pending
-                                                </button>
-                                            )}
+                                    {profile.location && (
+                                        <p className="mt-3 flex min-w-0 items-start gap-1.5 text-xs text-gray-500">
+                                            <MapPin size={14} className="mt-0.5 shrink-0 text-gray-400" />
+                                            <span className={textWrap}>{profile.location}</span>
+                                        </p>
+                                    )}
 
-                                            {friendShip === "PENDING_RECEIVED" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={acceptFollow}
-                                                    disabled={actionLoading}
-                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
-                                                >
-                                                    Accept
-                                                </button>
-                                            )}
-
-                                            {friendShip === "ACCEPTED" && (
-                                                <div className="relative">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setMoreOpen(!moreOpen)}
-                                                        disabled={actionLoading}
-                                                        className="whitespace-nowrap bg-gray-100 px-4 py-2 text-xs font-semibold hover:bg-gray-200"
-                                                    >
-                                                        More
-                                                    </button>
-
-                                                    {moreOpen && (
-                                                        <div className="absolute right-0 bottom-full z-20 mb-1 min-w-32 border border-gray-200 bg-white py-1 shadow-lg">
-                                                            <button
-                                                                type="button"
-                                                                onClick={removeFollow}
-                                                                disabled={actionLoading}
-                                                                className="block w-full px-3 py-2 text-left text-xs hover:bg-gray-50"
-                                                            >
-                                                                Unfollow
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={()=> setConfirmationC({
-                                                                    title: `Block User`,
-                                                                    message: `Are you sure you want to block ${profile.firstname}?`,
-                                                                    action: blockFriend,
-                                                                })}
-                                                                disabled={actionLoading}
-                                                                className="block w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50"
-                                                            >
-                                                                Block
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-
-                                            {friendShip === "UNBLOCK" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={unblockFriend}
-                                                    disabled={actionLoading}
-                                                    className="whitespace-nowrap bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
-                                                >
-                                                    Unblock
-                                                </button>
-                                            )}
-
-                                            {friendShip === "ERROR" && (
-                                                <p className="text-xs text-red-600">
-                                                    Could not load friendship status.
-                                                </p>
-                                            )}
-                                        </>
+                                    {profile.isComplete && (
+                                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-none border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Open for opportunities
+                                        </span>
                                     )}
                                 </div>
                             </div>
+
+                            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-gray-100 pt-4 xl:border-0 xl:pt-0">
+
+                                {owner ? (
+                                    <>
+                                        <button type="button" onClick={() => navigate("/@me/mynetwork/followers")} className={secondaryActionStyle}>
+                                            <Users className="w-4 h-4" />
+                                            Network
+                                        </button>
+                                        <Link
+                                            to="/settings"
+                                            className={primaryActionStyle}
+                                        >
+                                            <Pencil size={13} />
+                                            Edit Profile
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        {["NONE", "PENDING", "PENDING_RECEIVED", "ACCEPTED"].includes(friendShip) && (
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate("/@me/chats", {
+                                                    state: { targetUserId: profile.id }
+                                                })}
+                                                className={secondaryActionStyle}
+                                            >
+                                                <MessageCircle size={15} />
+                                                Message
+                                            </button>
+                                        )}
+
+                                        {friendShip === "NONE" && (
+                                            <button
+                                                type="button"
+                                                onClick={sentFollow}
+                                                disabled={actionLoading}
+                                                className={primaryActionStyle}
+                                            >
+                                                <UserPlus size={15} />
+                                                Follow
+                                            </button>
+                                        )}
+
+                                        {friendShip === "PENDING" && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setConfirmationC({
+                                                    title: `Cancel follow request?`,
+                                                    message: `Cancel your follow request to ${profile.firstname}?`,
+                                                    action: cancelFollow,
+                                                })}
+                                                disabled={actionLoading}
+                                                className={secondaryActionStyle}
+                                            >
+                                                Pending
+                                            </button>
+                                        )}
+
+                                        {friendShip === "PENDING_RECEIVED" && (
+                                            <button
+                                                type="button"
+                                                onClick={acceptFollow}
+                                                disabled={actionLoading}
+                                                className={primaryActionStyle}
+                                            >
+                                                Accept
+                                            </button>
+                                        )}
+
+                                        {friendShip === "ACCEPTED" && (
+                                            <div className="relative">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setMoreOpen(!moreOpen)}
+                                                    disabled={actionLoading}
+                                                    className={secondaryActionStyle}
+                                                >
+                                                    More
+                                                </button>
+
+                                                {moreOpen && (
+                                                    <div className="absolute right-0 bottom-full z-20 mb-2 min-w-40 rounded-none border border-gray-200 bg-white p-1 shadow-lg">
+                                                        <button
+                                                            type="button"
+                                                            onClick={removeFollow}
+                                                            disabled={actionLoading}
+                                                            className="block w-full rounded-none px-3 py-2.5 text-left text-xs font-medium text-gray-600 hover:bg-gray-50"
+                                                        >
+                                                            Unfollow
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setConfirmationC({
+                                                                title: `Block User`,
+                                                                message: `Are you sure you want to block ${profile.firstname}?`,
+                                                                action: blockFriend,
+                                                            })}
+                                                            disabled={actionLoading}
+                                                            className="block w-full rounded-none px-3 py-2.5 text-left text-xs font-medium text-red-600 hover:bg-red-50"
+                                                        >
+                                                            Block
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {friendShip === "UNBLOCK" && (
+                                            <button
+                                                type="button"
+                                                onClick={unblockFriend}
+                                                disabled={actionLoading}
+                                                className={secondaryActionStyle}
+                                            >
+                                                Unblock
+                                            </button>
+                                        )}
+
+                                        {friendShip === "ERROR" && (
+                                            <p className="text-xs text-red-600">
+                                                Could not load friendship status.
+                                            </p>
+                                        )}
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </div>
+                </section>
 
-                    <Card owner={owner} title="About Me" onAction={() => openDialog("about", {about: profile.about})}>
-                        <p className={`${textWrap} whitespace-pre-wrap text-sm leading-6 text-gray-600`}>{profile.about || "No information added yet."}</p>
+                <div className="min-w-0 space-y-5 lg:space-y-6">
+                    <Card owner={owner} title="About me" icon={UserRound} onAction={() => openDialog("about", { about: profile.about })}>
+                        <p className={`${textWrap} whitespace-pre-wrap text-sm leading-7 text-gray-600`}>{profile.about || "No information added yet."}</p>
                     </Card>
 
                     <Card
                         owner={owner}
-                        title="Experiences"
+                        title="Experience"
+                        icon={Briefcase}
+                        count={experiences.length}
                         add
                         onAction={() => openDialog("experience")}
                     >
                         {!experiences.length && (
-                            <p className="text-sm text-gray-400">
+                            <p className="rounded-none border border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center text-sm text-gray-400">
                                 No experience added yet.
                             </p>
                         )}
@@ -686,14 +714,14 @@ export default function UserProfilePage() {
                         {experiences.map((item) => (
                             <div
                                 key={item.id}
-                                className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
+                                className="relative flex gap-3 border-b border-gray-100 py-6 first:pt-0 last:border-0 last:pb-0 sm:gap-4"
                             >
-                                <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white shadow-sm">
+                                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-orange-100 bg-orange-50 text-orange-500 sm:h-11 sm:w-11">
                                     <Briefcase size={20} />
                                 </div>
 
-                                <div className="min-w-0 flex-1 pr-9">
-                                    <h3 className={`${textWrap} text-sm font-semibold text-gray-800`}>
+                                <div className={`min-w-0 flex-1 ${owner ? "pr-9" : ""}`}>
+                                    <h3 className={`${textWrap} text-sm font-bold text-gray-800`}>
                                         {item.title}
                                     </h3>
 
@@ -727,7 +755,7 @@ export default function UserProfilePage() {
                                     <button
                                         type="button"
                                         onClick={() => openDialog("experience", item)}
-                                        className="absolute right-0 top-5 border border-gray-200 p-1.5 text-orange-500 hover:border-orange-300 hover:bg-orange-50"
+                                        className={`${buttonStyle} absolute right-0 top-0`}
                                         title="Edit experience"
                                     >
                                         <Pencil size={13} />
@@ -739,12 +767,14 @@ export default function UserProfilePage() {
 
                     <Card
                         owner={owner}
-                        title="Educations"
+                        title="Education"
+                        icon={GraduationCap}
+                        count={educations.length}
                         add
                         onAction={() => openDialog("education")}
                     >
                         {!educations.length && (
-                            <p className="text-sm text-gray-400">
+                            <p className="rounded-none border border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center text-sm text-gray-400">
                                 No education added yet.
                             </p>
                         )}
@@ -752,14 +782,14 @@ export default function UserProfilePage() {
                         {educations.map((item) => (
                             <div
                                 key={item.id}
-                                className="relative flex gap-4 border-b border-gray-100 py-5 first:pt-0 last:border-0 last:pb-0"
+                                className="relative flex gap-3 border-b border-gray-100 py-6 first:pt-0 last:border-0 last:pb-0 sm:gap-4"
                             >
-                                <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center bg-[#85293b] text-white shadow-sm">
+                                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-indigo-100 bg-indigo-50 text-indigo-500 sm:h-11 sm:w-11">
                                     <GraduationCap size={20} />
                                 </div>
 
-                                <div className="min-w-0 flex-1 pr-9">
-                                    <h3 className={`${textWrap} text-sm font-semibold text-gray-800`}>
+                                <div className={`min-w-0 flex-1 ${owner ? "pr-9" : ""}`}>
+                                    <h3 className={`${textWrap} text-sm font-bold text-gray-800`}>
                                         {item.school}
                                     </h3>
 
@@ -782,7 +812,7 @@ export default function UserProfilePage() {
                                     <button
                                         type="button"
                                         onClick={() => openDialog("education", item)}
-                                        className="absolute right-0 top-5 border border-gray-200 p-1.5 text-orange-500 hover:border-orange-300 hover:bg-orange-50"
+                                        className={`${buttonStyle} absolute right-0 top-0`}
                                         title="Edit education"
                                     >
                                         <Pencil size={13} />
@@ -792,16 +822,17 @@ export default function UserProfilePage() {
                         ))}
                     </Card>
 
-                    <Card owner={owner} title="Skills" add onAction={() => openDialog("skill")}>
-                        {!skills.length && <p className="text-sm text-gray-400">No skills added yet.</p>}
+                    <Card owner={owner} title="Skills" icon={Sparkles} count={skills.length} add onAction={() => openDialog("skill")}>
+                        {!skills.length && <p className="rounded-none border border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center text-sm text-gray-400">No skills added yet.</p>}
                         <div className="flex flex-wrap gap-2">
-                            {skills.map((item) => <div key={item.id} className="flex min-w-0 max-w-full items-center gap-1">
-                                <span className={`${textWrap} bg-orange-50 px-2 py-1 text-xs text-orange-500`}>{item.name}</span>
+                            {skills.map((item) => <div key={item.id} className={`flex min-w-0 max-w-full items-center gap-2 rounded-none border border-orange-100 bg-orange-50/60 py-1.5 pl-3 ${owner ? "pr-1.5" : "pr-3"}`}>
+                                <span className={`${textWrap} text-xs font-medium text-gray-700`}>{item.name}</span>
                                 {owner &&
                                     <button
                                         type="button"
                                         onClick={() => openDialog("skill", item)}
-                                        className={buttonStyle}
+                                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-orange-400 transition-colors hover:bg-orange-100 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                                        aria-label={`Edit ${item.name}`}
                                     >
                                         <Pencil size={13} />
                                     </button>
@@ -811,64 +842,69 @@ export default function UserProfilePage() {
                     </Card>
                 </div>
 
-                <div className="min-w-0 space-y-5">
-                    <Card owner={owner} title="Additional Details" onAction={()=> {owner && navigate("/settings")}}>
+                <aside className="min-w-0 lg:sticky lg:top-6">
+                    <Card owner={owner} title="Contact details" icon={Mail} onAction={() => { owner && navigate("/settings") }}>
                         <div className="space-y-5 text-gray-500">
                             {profile.number &&
-                                <div className="flex min-w-0 gap-3">
-                                    <Phone size={15} className="shrink-0" />
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-gray-50 text-gray-400"><Phone size={15} /></span>
                                     <div className="min-w-0">
-                                        <p className="text-[10px]">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                                             Phone
                                         </p>
-                                        <p className={`${textWrap} text-xs`}>
+                                        <p className={`${textWrap} mt-1 text-xs font-medium leading-5 text-gray-700`}>
                                             {profile.number}
                                         </p>
                                     </div>
                                 </div>
                             }
                             {profile.email ?
-                                <div className="flex min-w-0 gap-3">
-                                    <Mail size={15} className="shrink-0" />
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-gray-50 text-gray-400"><Mail size={15} /></span>
                                     <div className="min-w-0">
-                                        <p className="text-[10px]">
+                                        <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                                             Email
                                         </p>
-                                        <p className={`${textWrap} text-xs`}>
-                                            {profile.email  }
+                                        <p className={`${textWrap} mt-1 text-xs font-medium leading-5 text-gray-700`}>
+                                            {profile.email}
                                         </p>
                                     </div>
                                 </div>
-                            : <p className="text-sm text-gray-400">No email added yet.</p>}
+                                : <p className="text-xs leading-5 text-gray-400">No email added yet.</p>}
                         </div>
                     </Card>
-                </div>
+                </aside>
             </div>
             {dialog && !confirmatioC && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/40 p-4 backdrop-blur-sm"
                     onClick={closeDialog}
                 >
                     <div
-                        className="w-full max-w-md bg-white p-6 shadow-xl"
+                        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-none border border-gray-100 bg-white p-5 shadow-2xl sm:p-7"
                         onClick={(event) => event.stopPropagation()}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="profile-edit-title"
                     >
-                        <div className="mb-5 flex justify-between">
-                            <h2 className="font-semibold">
+                        <div className="mb-6 flex items-center justify-between gap-4 border-b border-gray-100 pb-5">
+                            <h2 id="profile-edit-title" className="text-lg font-bold capitalize tracking-tight text-gray-900">
                                 {dialog === "about" || dialogData.id ? "Edit" : "Add"} {dialog}
                             </h2>
 
-                            <button type="button" onClick={closeDialog}>
-                                <X/>
+                            <button type="button" onClick={closeDialog} className={buttonStyle} aria-label="Close dialog">
+                                <X size={16} />
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit(saveData)} noValidate className="space-y-3">
+                        <form onSubmit={handleSubmit(saveData)} noValidate className="space-y-4">
                             {fields[dialog]?.map(([name, placeholder, type = "text"]) => (
                                 <div key={name}>
+                                    <label htmlFor={`profile-${dialog}-${name}`} className="mb-1.5 block text-xs font-semibold text-gray-600">{placeholder}</label>
                                     {type === "textArea" ? (
                                         <textarea
                                             {...register(name)}
+                                            id={`profile-${dialog}-${name}`}
                                             placeholder={placeholder}
                                             className={inputStyle}
                                             rows={4}
@@ -876,6 +912,7 @@ export default function UserProfilePage() {
                                     ) : (
                                         <input
                                             {...register(name)}
+                                            id={`profile-${dialog}-${name}`}
                                             type={type}
                                             placeholder={placeholder}
                                             className={inputStyle}
@@ -889,18 +926,18 @@ export default function UserProfilePage() {
                                     )}
                                 </div>
                             ))}
-                            <div className="mt-5 flex justify-end gap-2">
+                            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-5">
                                 <button
                                     type="button"
                                     onClick={closeDialog}
-                                    className="border px-4 py-2 text-sm"
+                                    className={secondaryActionStyle}
                                 >
                                     Cancel
                                 </button>
 
                                 <button
                                     type="submit"
-                                    className={buttonStyle}
+                                    className={primaryActionStyle}
                                     disabled={saving}
 
                                 >
@@ -909,34 +946,36 @@ export default function UserProfilePage() {
                                 {dialogData.id && dialog !== "about" && (
                                     <button
                                         type="button"
-                                        onClick={()=> setConfirmationC({
+                                        onClick={() => setConfirmationC({
                                             title: `Remove ${dialog}`,
                                             message: `This ${dialog} will be renoved from you profile.`,
                                             action: removeData,
                                         })}
                                         disabled={removing}
-                                        className="border border-red-300 px-4 py-2 text-sm text-red-500 disabled:opacity-50"
+                                        className="inline-flex min-h-10 items-center justify-center rounded-none border border-red-100 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-600 transition-colors hover:border-red-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {removing ? "Removing..." : "Remove"}
                                     </button>
                                 )}
                             </div>
-                            {dialogError && <p className="mt-4 text-sm text-red-500">
+                            {dialogError && <p className="mt-4 rounded-none border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-5 text-red-600" role="alert">
                                 {dialogError}
                             </p>}
                         </form>
                     </div>
                 </div>
             )}
-            {confirmatioC && 
+            {confirmatioC &&
                 <ConfirmationDialog title={confirmatioC.title}
-                                    message={confirmatioC.message}
-                                    onCancel={()=>setConfirmationC(null)}
-                                    onConfirm={()=>{const action = confirmatioC.action;
-                                                    setConfirmationC(null);
-                                                    action();
-                                    }} >
-                </ConfirmationDialog>}
+                    message={confirmatioC.message}
+                    onCancel={() => setConfirmationC(null)}
+                    onConfirm={() => {
+                        const action = confirmatioC.action;
+                        setConfirmationC(null);
+                        action();
+                    }} >
+                </ConfirmationDialog>
+            }
         </div>
     );
 }
