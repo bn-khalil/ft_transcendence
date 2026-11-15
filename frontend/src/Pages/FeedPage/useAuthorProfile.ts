@@ -11,6 +11,7 @@ export interface AuthorProfile {
   image: string | null;
   role: "USER" | "COMPANY";
   profileUrl: string | null;
+  isDeleted?: boolean;
 }
 
 export function getAuthIdFromToken(): string | null {
@@ -65,17 +66,7 @@ export function useAuthorProfile(
             profileUrl: c.id ? `/companies/${c.id}` : null,
           };
         } catch {
-          try {
-            const res = await getAuthProfileWithID({ id: authorId });
-            return {
-              name: res.data.username || "Company",
-              image: null,
-              role: "COMPANY",
-              profileUrl: null,
-            };
-          } catch {
-            return null;
-          }
+          return { name: "Deleted account", image: null, role: "COMPANY", profileUrl: null, isDeleted: true };
         }
       }
 
@@ -92,17 +83,8 @@ export function useAuthorProfile(
           profileUrl: p.id ? `/users/${p.id}/profile` : null,
         };
       } catch {
-        try {
-          const res = await getAuthProfileWithID({ id: authorId });
-          return {
-            name: res.data.username || "User",
-            image: null,
-            role: "USER",
-            profileUrl: null,
-          };
-        } catch {
-          return null;
-        }
+        // ms-user profile not found — account was deleted
+        return { name: "Deleted account", image: null, role: "USER", profileUrl: null, isDeleted: true };
       }
     },
     enabled: !!authorId && !isCurrentUser,
@@ -135,9 +117,10 @@ export function useAuthorProfile(
   if (!data) return null;
 
   if (user.role === "COMPANY" && data.role === "USER" && data.profileUrl) {
+    // Company section has /users/:id (no /profile suffix)
     return {
       ...data,
-      profileUrl: data.profileUrl.replace("/users/", "/company/users/"),
+      profileUrl: data.profileUrl.replace(/\/profile$/, ""),
     };
   }
 

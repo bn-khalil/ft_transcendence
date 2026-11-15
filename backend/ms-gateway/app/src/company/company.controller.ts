@@ -95,6 +95,11 @@ export class CompanyController {
   @Roles(Role.COMPANY)
   async deleteCompany(@Param('id') id: string, @Req() req: CompanyRequest) {
     await this.checkOwner(id, req.user);
+    this.api
+      .delete('http://ms-feed-posts:3000/posts/by-author', {
+        headers: { 'X-User-Id': req.user.id },
+      })
+      .catch(() => {});
     await this.api.delete(`/companies/${encodeURIComponent(id)}`);
   }
 
