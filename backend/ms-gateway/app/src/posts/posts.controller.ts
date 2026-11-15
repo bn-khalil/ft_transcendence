@@ -222,7 +222,7 @@ export class PostsController {
   ) {
     const result = await this.forward<{ postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }>(
       this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
-        headers: { 'X-User-Id': req.user.id },
+        headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
 
