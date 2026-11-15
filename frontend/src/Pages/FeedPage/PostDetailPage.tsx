@@ -19,6 +19,8 @@ export default function PostDetailPage() {
       return res.data;
     },
     enabled: !!id,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   return (
