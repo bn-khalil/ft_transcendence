@@ -11,8 +11,6 @@ import useUserStore from "../AuthPages/userStore";
 import PostActions from "./PostActions";
 import CommentSection from "./CommentSection";
 
-const BASE_URL = "https://localhost";
-
 function shortTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const s = Math.floor(diff / 1000);
@@ -50,9 +48,9 @@ function AttachmentGallery({ attachments }: { attachments: FeedAttachment[] }) {
           }`}
         >
           {images.map((img) => (
-            <a key={img.id} href={`${BASE_URL}${img.url}`} target="_blank" rel="noopener noreferrer" className="block">
+            <a key={img.id} href={img.url} target="_blank" rel="noopener noreferrer" className="block">
               <img
-                src={`${BASE_URL}${img.url}`}
+                src={img.url}
                 alt={img.originalName}
                 className="w-full h-auto max-h-80 object-cover hover:opacity-90 transition-opacity"
                 loading="lazy"
@@ -63,7 +61,7 @@ function AttachmentGallery({ attachments }: { attachments: FeedAttachment[] }) {
       )}
 
       {videos.map((vid) => (
-        <video key={vid.id} src={`${BASE_URL}${vid.url}`} controls preload="metadata" className="w-full max-h-96 rounded-xl bg-black" />
+        <video key={vid.id} src={vid.url} controls preload="metadata" className="w-full max-h-96 rounded-xl bg-black" />
       ))}
 
       {docs.length > 0 && (
@@ -71,7 +69,7 @@ function AttachmentGallery({ attachments }: { attachments: FeedAttachment[] }) {
           {docs.map((doc) => (
             <a
               key={doc.id}
-              href={`${BASE_URL}${doc.url}`}
+              href={doc.url}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 p-2.5 border border-gray-100 rounded-xl hover:bg-gray-50 transition-colors"
@@ -106,6 +104,7 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const [editContent, setEditContent] = useState(post.content);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -130,8 +129,14 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const handleSave = async () => {
     const trimmed = editContent.trim();
     if (!trimmed || trimmed === post.content) { setEditing(false); return; }
-    await updateMutation.mutateAsync({ id: post.id, body: { content: trimmed } });
-    setEditing(false);
+    setEditError(null);
+    try {
+      await updateMutation.mutateAsync({ id: post.id, body: { content: trimmed } });
+      setEditing(false);
+    } catch (err: any) {
+      const msg = err?.message || err?.response?.data?.message;
+      setEditError(typeof msg === "string" ? msg : "Failed to save. Try again.");
+    }
   };
 
   const wasEdited = new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000;
@@ -214,6 +219,7 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
               rows={4}
               className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-global resize-none"
             />
+            {editError && <p className="text-xs text-red-500 mt-1">{editError}</p>}
             <div className="flex items-center justify-between mt-2">
               <span className="text-xs text-gray-400">{editContent.length}/3000</span>
               <div className="flex gap-2">
