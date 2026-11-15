@@ -35,13 +35,30 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
 	} else {
 		if (names[notification.actorId])
 		  return;
-	
+
 		getUserProfileWithID({ id: notification.actorId })
 		  .then(({ data }: any) => {
-			names[notification.actorId] = `${data.firstname} ${data.lastname}`;
-			setName(names[notification.actorId]);
+			const resolved = [data.firstname, data.lastname].filter(Boolean).join(" ") || data.username || "";
+			if (resolved) {
+			  names[notification.actorId] = resolved;
+			  setName(resolved);
+			} else {
+			  getCompanyById(notification.actorId)
+				.then(({ data: c }: any) => {
+				  names[notification.actorId] = c.name || "";
+				  setName(c.name || "");
+				})
+				.catch(() => {});
+			}
 		  })
-		  .catch(() => {});
+		  .catch(() => {
+			getCompanyById(notification.actorId)
+			  .then(({ data }: any) => {
+				names[notification.actorId] = data.name || "";
+				setName(data.name || "");
+			  })
+			  .catch(() => {});
+		  });
 	}
 
   }, [notification.actorId]);
