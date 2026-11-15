@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { UserPlus, UserCheck } from "lucide-react";
 import { followCompany, getCompanyFollowStatus, unfollowCompany } from "../../network/lib/company";
-import { sendReq } from "../../network/lib/user";
+import { sendNotification, sendReq } from "../../network/lib/user";
+import useUserStore from "../AuthPages/userStore";
 
 export default function CompanyFollowButton({ companyId }) {
   const [following, setFollowing] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+	const user = useUserStore((state) => state.user)
+
 
   function loadStatus() {
     let active = true;
@@ -41,11 +44,17 @@ export default function CompanyFollowButton({ companyId }) {
       }
       else {
         await followCompany(companyId);
-        const res = await sendReq(companyId);
-        console.log(res);
+        const res = await sendNotification({
+            recipientId: companyId,
+            type: "FOLLOW",
+            message: "Followed you",
+            link: `/users/${user.id}`
+        });
+        console.log(res)
       }
       setFollowing(!following);
-    } catch {
+    } catch(error) {
+      console.log(error)
       setFollowing(null);
       setError("Could not update follow status. Retry to check the saved state.");
     } finally {

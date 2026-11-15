@@ -28,6 +28,19 @@ export class FriendSystemController {
             throw new NotFoundException("the profile not found");
         return user.id;
     }
+
+    private async getCompanyId(authId: string): Promise<string> {
+        const response = await firstValueFrom(
+            this.httpService.get(
+                `http://company-jobs-service:9001/api/v1/companies/owner/${authId}`,
+            ),
+        );
+
+        if (!response.data?.id)
+            throw new NotFoundException('Company Not Found');
+
+        return response.data.id;
+    }
     private async friendAction(path: string, method: 'PUT' | 'POST' | 'DELETE', authId: string, targetId: string){
         const sourceId = await this.getUser(authId);
         const response = await firstValueFrom(this.httpService.request(
@@ -89,7 +102,11 @@ export class FriendSystemController {
     }
     @Get("followers")
     async followers(@Req() req){
-        const userId = await this.getUser(req.user.id);
+        let userId: string;
+        if (req.user.role === 'USER')
+            userId = await this.getUser(req.user.id);
+        else
+            userId = await this.getCompanyId(req.user.id);
         const respone = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/friends/${userId}/users`));
         return respone.data;
     }
