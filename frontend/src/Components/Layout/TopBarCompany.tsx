@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"; // merge with your react-router-dom import
 import { useChat } from "../../context/ChatProvider";
 import { getUserProfileWithID } from "../../network/lib/user";
+import { getCompanyById } from "../../Services/CompanyService";
 import { axiosClient } from "../../network/apiClient";
 import { timeAgo } from '../../utils/timeUtils';
 import type { AppNotification } from '../../Services/Types';
@@ -21,10 +22,25 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
       return;
     getUserProfileWithID({ id: notification.actorId })
       .then(({ data }: any) => {
-        names[notification.actorId] = `${data.firstname} ${data.lastname}`;
-        setName(names[notification.actorId]);
+        const resolved = [data.firstname, data.lastname].filter(Boolean).join(" ") || data.username || "";
+        if (resolved) {
+          names[notification.actorId] = resolved;
+          setName(resolved);
+        } else {
+          return getCompanyById(notification.actorId).then(({ data: c }: any) => {
+            names[notification.actorId] = c.name || "";
+            setName(c.name || "");
+          }).catch(() => {});
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        getCompanyById(notification.actorId)
+          .then(({ data }: any) => {
+            names[notification.actorId] = data.name || "";
+            setName(data.name || "");
+          })
+          .catch(() => {});
+      });
   }, [notification.actorId]);
 
   let Icon = Bell;
@@ -110,7 +126,11 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       }
     }
     setOpen(false);
-    navigate(n.link);
+    // Company users need company-prefixed routes; convert USER-only paths
+    let link = n.link ?? '/company/home';
+    if (link.startsWith('/posts/')) link = `/company${link}`;
+    else if (link.startsWith('/users/')) link = `/company${link}`;
+    navigate(link);
   };
 
   console.log(items);

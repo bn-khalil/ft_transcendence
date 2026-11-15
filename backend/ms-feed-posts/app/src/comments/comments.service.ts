@@ -108,6 +108,10 @@ export class CommentsService {
     return toCommentResponse(updatedComment);
   }
 
+  async deleteAllCommentsByAccount(accountId: string): Promise<void> {
+    await this.commentRepository.delete({ accountId });
+  }
+
   async deleteComment(commentId: string, accountId: string, postId?: string): Promise<void> {
     const comment = await this.findCommentOrFail(commentId);
 

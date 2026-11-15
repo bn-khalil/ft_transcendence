@@ -69,6 +69,14 @@ export class postsController {
   }
 
   @HttpCode(204)
+  @Delete('by-author')
+  purgeUserContent(@Headers('x-user-id') authorId: string) {
+    if (!isUUID(authorId))
+      throw new UnauthorizedException('author identity is required');
+    return this.postsService.purgeUserContent(authorId);
+  }
+
+  @HttpCode(204)
   @Delete(':id')
   deletePostById(
     @Param('id', new ParseUUIDPipe()) id: string,
