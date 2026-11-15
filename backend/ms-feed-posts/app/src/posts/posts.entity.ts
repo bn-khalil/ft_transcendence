@@ -22,7 +22,7 @@ export class PostEntity {
   @Column({ type: 'varchar', length: 16, nullable: true })
   authorRole: string | null;
 
-  @Column({ type: 'varchar', length: 2000, default: '' })
+  @Column({ type: 'varchar', length: 3000, default: '' })
   content: string;
 
   @CreateDateColumn({type: 'timestamp', precision: 3})
