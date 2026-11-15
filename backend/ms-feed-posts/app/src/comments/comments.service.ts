@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { CommentEntity } from './comment.entity';
 import { PostEntity } from '../posts/posts.entity';
 import { isUUID } from 'class-validator';
@@ -15,20 +15,24 @@ export class CommentsService {
     private readonly postRepository: Repository<PostEntity>,
   ) {}
 
-  async createComment(postId: string, accountId: string, content: string, parentId?: string): Promise<CommentResponse & { postAuthorId: string }> {
+  async createComment(postId: string, accountId: string, content: string, authorRole: string | null, parentId?: string): Promise<CommentResponse & { postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }> {
     const post = await this.postRepository.findOneBy({ id: postId });
     if (!post) throw new NotFoundException('Post not found');
 
+    let parentCommentAuthorId: string | null = null;
     if (parentId) {
       const parent = await this.commentRepository.findOneBy({ id: parentId });
       if (!parent) throw new NotFoundException('Parent comment not found');
       if (parent.postId !== postId) throw new BadRequestException('Parent comment does not belong to this post');
       if (parent.parentId !== null) throw new BadRequestException('Replies cannot be nested more than one level');
+      parentCommentAuthorId = parent.accountId;
     }
 
-    const comment = this.commentRepository.create({ postId, accountId, content, parentId: parentId ?? null });
+    const validRoles = ['USER', 'COMPANY'];
+    const sanitizedRole = authorRole && validRoles.includes(authorRole) ? authorRole : null;
+    const comment = this.commentRepository.create({ postId, accountId, authorRole: sanitizedRole, content, parentId: parentId ?? null });
     const savedComment = await this.commentRepository.save(comment);
-    return { ...toCommentResponse(savedComment), postAuthorId: post.authorId };
+    return { ...toCommentResponse(savedComment), postAuthorId: post.authorId, postAuthorRole: post.authorRole, parentCommentAuthorId };
   }
 
   async getComments(postId: string, limit: number, cursor?: string, parentId?: string | null): Promise<CommentPage> {
@@ -74,7 +78,7 @@ export class CommentsService {
 
   async getLatestComments(postId: string, limit = 3): Promise<CommentResponse[]> {
     const latestComments = await this.commentRepository.find({
-      where: { postId, parentId: null } as any,
+      where: { postId, parentId: IsNull() },
       order: { createdAt: 'DESC', id: 'DESC' },
       take: limit,
     });

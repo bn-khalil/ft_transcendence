@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import { AlertTriangle, FileText, Loader2, Users, TrendingUp, Globe, ArrowUp } from "lucide-react";
 import { useFeedPosts } from "./useFeedQueries";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,8 @@ const TABS: { id: FeedTab; label: string; icon: React.ReactNode }[] = [
 ];
 
 export default function FeedPage() {
+  const { pathname } = useLocation();
+  const isCompany = pathname.startsWith("/company/");
   const [tab, setTab] = useState<FeedTab>("all");
   const [newPostsAvailable, setNewPostsAvailable] = useState(false);
   const newestPostIdRef = useRef<string | null>(null);
@@ -81,23 +84,25 @@ export default function FeedPage() {
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
       <PostComposer />
 
-      {/* Tab bar */}
-      <div className="bg-white border border-gray-200 flex rounded-lg overflow-hidden">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-              tab === t.id
-                ? "bg-global text-white"
-                : "text-gray-500 hover:bg-gray-50"
-            }`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Tab bar — hidden on company pages */}
+      {!isCompany && (
+        <div className="bg-white border border-gray-200 flex rounded-lg overflow-hidden">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                tab === t.id
+                  ? "bg-global text-white"
+                  : "text-gray-500 hover:bg-gray-50"
+              }`}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {newPostsAvailable && (
         <button

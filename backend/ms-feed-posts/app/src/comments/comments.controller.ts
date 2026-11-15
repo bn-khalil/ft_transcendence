@@ -17,10 +17,11 @@ export class CommentsController {
   async createComment(
     @Param('postId', ParseUUIDPipe) postId: string,
     @Headers('x-user-id') userId: string,
+    @Headers('x-user-role') userRole: string,
     @Body() createCommentDto: CreateCommentDto,
   ): Promise<CommentResponse> {
     if (!userId || !isUUID(userId)) throw new UnauthorizedException();
-    return this.commentsService.createComment(postId, userId, createCommentDto.content, createCommentDto.parentId);
+    return this.commentsService.createComment(postId, userId, createCommentDto.content, userRole || null, createCommentDto.parentId);
   }
 
   @Get('posts/:postId/comments')
@@ -39,6 +40,7 @@ export class CommentsController {
 
   @Patch('posts/:postId/comments/:commentId')
   async updateComment(
+    @Param('postId', ParseUUIDPipe) _postId: string,
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Headers('x-user-id') userId: string,
     @Body() updateCommentDto: UpdateCommentDto,
