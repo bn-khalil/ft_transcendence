@@ -126,7 +126,9 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       }
     }
     setOpen(false);
-    navigate(n.link);
+    // Company users must use /company/posts/:id; convert plain /posts/:id links
+    const link = n.link?.startsWith('/posts/') ? `/company${n.link}` : n.link;
+    navigate(link);
   };
 
   return (
