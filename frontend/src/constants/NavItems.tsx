@@ -54,7 +54,7 @@ export const sidebarItemsCompany = [
   {
     name: "Feed",
     icon: <Newspaper className="w-5 h-5" />,
-    url: "/company/home",
+    url: "/feed",
   },
   {
     name: "All Applications",

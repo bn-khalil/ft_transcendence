@@ -134,6 +134,20 @@ function ProtectedSignin() {
     return <Outlet />;
 }
 
+// Loads company profile only for COMPANY users; passes through for USER users.
+function SmartCompanyProvider() {
+    const user = useUserStore((state) => state.user);
+    if (user.role === "COMPANY") return <CompanyProvider />;
+    return <Outlet />;
+}
+
+// Renders the correct layout shell based on role.
+function RoleBasedLayout() {
+    const user = useUserStore((state) => state.user);
+    if (user.role === "COMPANY") return <CompanyLayout />;
+    return <UserLayout />;
+}
+
 
 function AppRoutes() {
     return (
@@ -168,9 +182,21 @@ function AppRoutes() {
                         <Route path="/role" element={<Role />} />
                     </Route>
 
+                    {/* /posts/:id — shared between USER and COMPANY */}
+                    <Route element={<SmartCompanyProvider />}>
+                        <Route element={<RoleRoute allowedRoles={["USER", "COMPANY"]} />}>
+                            <Route element={<ChatProvider />}>
+                                <Route element={<RoleBasedLayout />}>
+                                    <Route path='/posts/:id' element={<PostDetailPage />} />
+                                </Route>
+                            </Route>
+                        </Route>
+                    </Route>
+
                     <Route element={<RoleRoute allowedRoles={["USER"]} />}>
                         <Route element={<ChatProvider/>}>
                             <Route element={<UserLayout />}>
+                                <Route path='/home' element={<FeedPage />} />
                                 <Route path='/@me/applications' element={<UserApplicationPage />} />
                                 <Route path='/jobs' element={<SearchOfferPage className='xl:w-[90%]' />} />
                                 <Route path='/companies' element={<CompaniesPage />} />
@@ -178,8 +204,6 @@ function AppRoutes() {
                                 <Route path='/@me/chats' element={<MessagesPage />} />
                                 <Route path='/@me/profile' element={<UserProfilePage />} />
                                 <Route path="/users/:id/profile" element={<UserProfilePage />} />
-                                <Route path='/home' element={<FeedPage />} />
-                                <Route path='/posts/:id' element={<PostDetailPage />} />
                                 <Route path='/settings' element={<ProfileSettings />} />
                                 <Route path='/help-center' element={<HelpCenter />} />
                                 <Route path='/job/:id' element={<OfferPage />} />
@@ -195,13 +219,11 @@ function AppRoutes() {
                         <Route element={<ChatProvider/>}>
                             <Route path='/company/onboarding' element={<CompanySettings />} />
                             <Route element={<RoleRoute allowedRoles={["COMPANY"]} />}>
-                                {/* and the once here for company  */}
                                 <Route element={<CompanyLayout />}>
+                                    <Route path='/feed' element={<FeedPage />} />
                                     <Route path='/applications' element={<CompanyApplicationPage />} />
                                     <Route path='/company/offers' element={<ListCompanyPage />} />
                                     <Route path='/company/dashboard' element={<CompanyDashboard />} />
-                                    <Route path='/company/home' element={<FeedPage />} />
-                                    <Route path='/company/posts/:id' element={<PostDetailPage />} />
                                     <Route path='/company/chats' />
                                     <Route path='/company/settings' element={<CompanySettings />} />
                                     <Route path='/company/help-center' element={<HelpCenter />} />
