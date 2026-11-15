@@ -114,6 +114,8 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const updateMutation = useUpdatePost();
   const deleteMutation = useDeletePost();
 
+  if (author?.isDeleted && !isOwner) return null;
+
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
