@@ -82,9 +82,7 @@ export default function ChatProvider(){
                             });
 
                         }
-                    }catch(error){
-                        console.error("Invalid chat event:", error);
-                    }
+                    }catch(error){}
                 });
                 axiosClient.get("chat/pending")
                     .then(({data}) => {
@@ -99,10 +97,7 @@ export default function ChatProvider(){
                         });
                     }
                     )
-                    .catch((error) => {
-                        console.error("Could not recover pending messages:", error);
-                    }
-                );
+                    .catch();
                 update(true);
             },
             onWebSocketClose: () => update(false),
