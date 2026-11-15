@@ -1,55 +1,61 @@
 import { useEffect, useState } from "react";
-import { Bell, Menu, UserCheck, UserGroup, UserPlus2Icon} from "lucide-react";
+import { Bell, Briefcase, Menu, UserCheck, UserGroup, UserPlus2Icon} from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { titles } from "../../constants/NavItems";
 import { useChat } from "../../context/ChatProvider";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { axiosClient } from "../../network/apiClient";
 import { timeAgo } from "../../utils/timeUtils";
+import type { AppNotification } from "../../Services/Types";
+import { getCompanyById } from "../../Services/CompanyService";
 
-interface AppNotification {
-  id: string;
-  recipientId: string;
-  actorId: string;
-  type: string;
-  message: string;
-  link: string;
-  createdAt: string;
-  readAt: string | null;
-}
+
 
 const names: Record<string, string> = {};
+
+const icons: Record<string, any> = {
+  FOLLOW_REQUEST: UserPlus2Icon,
+  CONNECTION_ACCEPTED: UserCheck,
+  CREATE_OFFER: Briefcase,
+};
 
 function NotificationRow({ notification, onOpen }: { notification: AppNotification; onOpen: (n: AppNotification) => void }) {
   const [name, setName] = useState(names[notification.actorId] ?? "");
   const unread = notification.readAt === null;
+	console.log(notification)
 
   useEffect(() => {
-    if (names[notification.actorId])
-      return;
-    getUserProfileWithID({ id: notification.actorId })
-      .then(({ data }: any) => {
-        names[notification.actorId] = `${data.firstname} ${data.lastname}`;
-        setName(names[notification.actorId]);
-      })
-      .catch(() => {});
+	if (notification.type === "CREATE_OFFER"){
+		getCompanyById(notification.actorId)
+        .then(({ data }: any) => {
+          names[notification.actorId] = data.name;
+          setName(names[notification.actorId]);
+        })
+        .catch(() => {});
+	} else {
+		if (names[notification.actorId])
+		  return;
+	
+		getUserProfileWithID({ id: notification.actorId })
+		  .then(({ data }: any) => {
+			names[notification.actorId] = `${data.firstname} ${data.lastname}`;
+			setName(names[notification.actorId]);
+		  })
+		  .catch(() => {});
+	}
+
   }, [notification.actorId]);
 
-  const Icon = notification.type === "FOLLOW_REQUEST" ?
-    	UserPlus2Icon : notification.type === "CONNECTION_ACCEPTED" ?
-		 UserCheck : Bell;
+  const Icon = icons[notification.type] ?? Bell;
 
-  const text = notification.type === "FOLLOW_REQUEST" ? "sent you a connection request." : notification.type === "CONNECTION_ACCEPTED"
-        ? "accepted your connection request."
-        : null;
-
-  const content = name && text ? (
-      <>
-        <span className="font-bold text-slate-900">{name}</span> {text}
-      </>
-    ) : (
-      notification.message
-    );
+  const content = name ? (
+    <>
+      <span className="font-bold text-slate-900 block">{name}</span>
+      {notification.message}
+    </>
+  ) : (
+    notification.message
+  );
 
   return (
     <li className="">

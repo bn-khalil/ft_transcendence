@@ -142,6 +142,7 @@ export default function UserProfilePage() {
     const [confirmatioC, setConfirmationC] = useState(null);
 
     const logedInUserId = useUserStore((state) => state.user.id);
+    const role = useUserStore((state) => state.user.role);
     const owner = !id;
     const [online, setOnline] = useState(false);
     
@@ -166,11 +167,14 @@ export default function UserProfilePage() {
                 : getSkills({id}))
             
             if (!owner) {
-                try {
-                    const response = await getFriendShip(user.id);
-                    setFriendShip(response.data);
-                } catch(e) {
-                    setFriendShip("ERROR");
+                if (role === "USER")
+                {
+                    try {
+                        const response = await getFriendShip(user.id);
+                        setFriendShip(response.data);
+                    } catch(e) {
+                        setFriendShip("ERROR");
+                    }
                 }
                 axiosClient.get(`/chat/presence/${user.id}`)
                     .then((res) => setOnline(res.data))
