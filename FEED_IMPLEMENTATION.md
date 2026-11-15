@@ -23,7 +23,7 @@ The gateway is the only public entrypoint. It:
 - Validates request bodies with DTOs
 - Forwards requests to `ms-feed-posts` using `HttpService` (axios)
 - Calls `ms-chat` for friend lists and notifications
-- Calls `ms-user` via RabbitMQ for profile lookups
+- Calls `ms-user` via **NestJS TCP transport** for profile lookups
 
 `ms-feed-posts` is a pure internal service — it has no authentication. The gateway proves identity by injecting `X-User-Id` and `X-User-Role` as trusted headers.
 
