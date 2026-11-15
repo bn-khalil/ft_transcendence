@@ -202,6 +202,7 @@ export interface OfferDtailProps {
 export interface BasicInfoErrors {
   offerTitle?: string;
   offerCityName?: string;
+  offerEndsAt?: string;
   jobType?: string;
   offerCategories?: string;
 }
