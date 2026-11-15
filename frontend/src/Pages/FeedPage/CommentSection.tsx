@@ -29,7 +29,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
       setNewComment("");
       if (!expanded) setExpanded(true);
       if (post.authorId && post.authorId !== authId) {
-        notify(post.authorId, post.authorRole, "COMMENT_POST", `${actorName} commented on your post`, post.id, post.authorRole);
+        notify(post.authorId, post.authorRole, "COMMENT_POST", `${actorName} commented on your post`, post.id);
       }
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message;
@@ -87,7 +87,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
       {allComments.length > 0 && (
         <div className="mt-3 space-y-1">
           {allComments.map((c) => (
-            <CommentItem key={c.id} comment={c} postId={post.id} postAuthorId={post.authorId} postAuthorRole={post.authorRole} />
+            <CommentItem key={c.id} comment={c} postId={post.id} postAuthorId={post.authorId} />
           ))}
         </div>
       )}
