@@ -31,7 +31,7 @@ function ChatAttachment({ fileUrl, fileType }) {
             objectUrl = URL.createObjectURL(data);
             if (cancelled) URL.revokeObjectURL(objectUrl);
             else setUrl(objectUrl);
-        }).catch(console.error);
+        }).catch(() => {});
 
         return () => {
             cancelled = true;
