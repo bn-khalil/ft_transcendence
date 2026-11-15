@@ -1,4 +1,5 @@
 // @ts-nocheck
+import type { SendNotification } from "../../Services/Types";
 import { axiosClient } from "../apiClient";
 
 const url = "/users"
@@ -107,4 +108,8 @@ export function block(targetId)
 export function unblock(targetId)
 {
     return axiosClient.put(`/friends/unblock`, {targetId});
+}
+export function sendNotification(notification: SendNotification)
+{
+    return axiosClient.post(`/notifications`, notification);
 }
