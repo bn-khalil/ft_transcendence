@@ -1,8 +1,8 @@
-import { Bell, Briefcase, Menu, Plus, UserCheck, UserPlus2Icon } from 'lucide-react'
+import { Bell, Briefcase, Menu, Plus, UserGroup, UserPlus2Icon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import useCompanyStore from '../../Pages/AuthPages/Companystore'
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; // merge with your react-router-dom import
+import { useNavigate } from "react-router-dom";
 import { useChat } from "../../context/ChatProvider";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { getCompanyById } from "../../Services/CompanyService";
@@ -102,7 +102,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
         setItems(data.items);
         setUnreadCount(data.unreadCount);
       })
-      .catch((err: any) => {});
+      .catch();
 
   useEffect(() => {
     load();
@@ -150,7 +150,9 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
           </h1>
       </div>
       <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
+	  		<UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
         <div className="relative">
+
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
