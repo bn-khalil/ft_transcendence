@@ -24,40 +24,26 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
   const unread = notification.readAt === null;
 
   useEffect(() => {
+	if (names[notification.actorId] !== undefined) return;
+	names[notification.actorId] = "";
+
 	if (notification.type === "CREATE_OFFER"){
 		getCompanyById(notification.actorId)
         .then(({ data }: any) => {
-          names[notification.actorId] = data.name;
+          names[notification.actorId] = data.name || "";
           setName(names[notification.actorId]);
         })
         .catch(() => {});
 	} else {
-		if (names[notification.actorId])
-		  return;
-
 		getUserProfileWithID({ id: notification.actorId })
 		  .then(({ data }: any) => {
 			const resolved = [data.firstname, data.lastname].filter(Boolean).join(" ") || data.username || "";
 			if (resolved) {
 			  names[notification.actorId] = resolved;
 			  setName(resolved);
-			} else {
-			  getCompanyById(notification.actorId)
-				.then(({ data: c }: any) => {
-				  names[notification.actorId] = c.name || "";
-				  setName(c.name || "");
-				})
-				.catch(() => {});
 			}
 		  })
-		  .catch(() => {
-			getCompanyById(notification.actorId)
-			  .then(({ data }: any) => {
-				names[notification.actorId] = data.name || "";
-				setName(data.name || "");
-			  })
-			  .catch(() => {});
-		  });
+		  .catch(() => {});
 	}
 
   }, [notification.actorId]);
@@ -126,7 +112,7 @@ function TopBarUser({ onToggle }: { onToggle: any }) {
         setItems(data.items);
         setUnreadCount(data.unreadCount);
       })
-      .catch();
+      .catch(() => {});
 
   useEffect(() => {
     load();

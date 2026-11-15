@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useChat } from "../../context/ChatProvider";
 import { getUserProfileWithID } from "../../network/lib/user";
-import { getCompanyById } from "../../Services/CompanyService";
 import { axiosClient } from "../../network/apiClient";
 import { timeAgo } from '../../utils/timeUtils';
 import type { AppNotification } from '../../Services/Types';
@@ -18,29 +17,18 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
   const unread = notification.readAt === null;
 
   useEffect(() => {
-    if (names[notification.actorId])
+    if (names[notification.actorId] !== undefined)
       return;
+    names[notification.actorId] = "";
     getUserProfileWithID({ id: notification.actorId })
       .then(({ data }: any) => {
         const resolved = [data.firstname, data.lastname].filter(Boolean).join(" ") || data.username || "";
         if (resolved) {
           names[notification.actorId] = resolved;
           setName(resolved);
-        } else {
-          return getCompanyById(notification.actorId).then(({ data: c }: any) => {
-            names[notification.actorId] = c.name || "";
-            setName(c.name || "");
-          }).catch(() => {});
         }
       })
-      .catch(() => {
-        getCompanyById(notification.actorId)
-          .then(({ data }: any) => {
-            names[notification.actorId] = data.name || "";
-            setName(data.name || "");
-          })
-          .catch(() => {});
-      });
+      .catch(() => {});
   }, [notification.actorId]);
 
   let Icon = Bell;
@@ -126,7 +114,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       try {
         await axiosClient.patch(`/notifications/${n.id}/read`);
         load();
-      } catch (err) {}
+      } catch {}
     }
     setOpen(false);
     navigate(n.link ?? '/feed');
