@@ -1,8 +1,5 @@
-import { Bold, Italic, Link2, List, Smile } from 'lucide-react'
-import React from 'react'
 import TextArea from '../../Components/Common/TextArea'
 import type { CreateOffer, OfferDetailInfoProps, OfferDtailProps } from '../../Services/Types'
-
 
 
 function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
@@ -76,14 +73,11 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
 
         <div className="flex flex-col w-full h-full mt4 divide-y divide-gray-200">
             {
-                inputFields.map((e)=>
-                    <TextArea OfferDetailInfo={e}/>
+                inputFields.map((e, idx)=>
+                    <TextArea key={idx} OfferDetailInfo={e}/>
                 )
             }
-        
         </div>
-
-
     </>
   )
 }

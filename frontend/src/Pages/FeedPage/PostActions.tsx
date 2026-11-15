@@ -20,14 +20,14 @@ export default function PostActions({ post, onToggleComments, showComments }: Po
       onSuccess: (response: any) => {
         const liked = response?.data?.liked;
         if (liked && post.authorId && post.authorId !== authId) {
-          notify(post.authorId, post.authorRole, "LIKE_POST", `${actorName} liked your post`, post.id, post.authorRole);
+          notify(post.authorId, post.authorRole, "LIKE_POST", `${actorName} liked your post`, post.id);
         }
       },
     });
   };
 
   return (
-    <div className="flex items-center gap-5 px-5 pb-4">
+    <div className="flex items-center gap-5 px-5 pt-3 pb-4">
       <button
         onClick={handleLike}
         className="flex items-center gap-1.5 text-sm transition-colors hover:text-global cursor-pointer"
