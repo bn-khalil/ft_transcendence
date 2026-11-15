@@ -6,13 +6,17 @@ import SockJS from "sockjs-client";
 import useUserStore from "../Pages/AuthPages/userStore";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
+import useCompanyStore from "../Pages/AuthPages/Companystore";
 
 const ChatContext = createContext(null);
 
 export const useChat = ()=> useContext(ChatContext);
 
 export default function ChatProvider(){
-    const profileId = useUserStore((state)=> state.user.id);
+    const user = useUserStore((state)=> state.user);
+    const companyId = useCompanyStore((state) => state.company.id);
+    const role = user.role;
+    const profileId = role === "COMPANY" ? companyId : role === "USER" ? user.id : "";
     const [unreadState, setUnredState] = useState({
         activeUserId: null,
         users: {}
@@ -62,6 +66,10 @@ export default function ChatProvider(){
             onConnect: () => {
                 if (!active)
                     return ;
+                if(role === "COMPANY"){
+                    update(true);
+                    return ;
+                }
                 socket.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
                     try{
                         const message = JSON.parse(frame.body);
@@ -108,7 +116,7 @@ export default function ChatProvider(){
             active = false;
             socket.deactivate();
         }
-    }, [profileId]);
+    }, [profileId, role]);
 
     return (
         <ChatContext.Provider value={{...chat, unreadState, setUnredState, hasUnreadMessages: Object.values(unreadState.users).some(Boolean)}}>
