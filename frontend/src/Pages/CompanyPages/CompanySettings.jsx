@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { updateCompanyProfile, deleteCompany } from '../../network/lib/company';
+import { deleteUser } from '../../network/lib/auth';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
@@ -38,6 +39,7 @@ function CompanySettings() {
     }
     try {
       await deleteCompany(company.id);
+      await deleteUser();
       handleLogout('/accounts/login');
     } catch {
       setSaveError('Could not delete company. Please try again.');
