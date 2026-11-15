@@ -65,32 +65,6 @@ export class PostsController {
     }
   }
 
-  private async getActorProfile(authId: string, role: string): Promise<{ id: string; name: string } | null> {
-    try {
-      if (role === 'COMPANY') {
-        const res = await firstValueFrom(
-          this.httpService.get<{ id: string; name?: string }>(`${COMPANY_URL}/companies/owner/${authId}`),
-        );
-        if (!res.data?.id) return null;
-        return { id: res.data.id, name: res.data.name || 'Company' };
-      }
-      const user = await firstValueFrom(
-        this.userClient.send<{ id: string; firstname?: string; lastname?: string }>({ cmd: 'profile' }, authId),
-      );
-      if (!user?.id) return null;
-      const name = [user.firstname, user.lastname].filter(Boolean).join(' ') || 'Someone';
-      return { id: user.id, name };
-    } catch {
-      return null;
-    }
-  }
-
-  private sendNotification(recipientId: string, actorId: string, type: string, message: string, link: string): void {
-    firstValueFrom(
-      this.httpService.post(CHAT_NOTIFICATIONS_URL, { recipientId, actorId, type, message, link }),
-    ).catch(() => { /* notification failure is non-critical */ });
-  }
-
   @Get()
   async getPosts(@Query() query: Record<string, string>, @Req() req) {
     const params = { ...query };
@@ -125,22 +99,68 @@ export class PostsController {
 
 
   @Post()
-  createPost(
+  async createPost(
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
     body: CreatePostDto,
     @Req() req,
   ) {
-    return this.forward(
+    const post = await this.forward<{ id: string; authorRole?: string | null }>(
       this.httpService.post(FEED_URL, body, {
         headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
+    this.notifyFriendsNewPost(req.user.id, post).catch(() => {});
+    return post;
+  }
+
+  private async notifyFriendsNewPost(
+    authorAuthId: string,
+    post: { id: string; authorRole?: string | null },
+  ): Promise<void> {
+    try {
+      const actorId = await this.getUserProfileId(authorAuthId);
+      if (!actorId) return;
+
+      const friendsRes = await firstValueFrom(
+        this.httpService.get<string[]>(`${CHAT_FRIENDS_URL}/${actorId}/users`),
+      );
+      const friendIds: string[] = friendsRes.data ?? [];
+      if (!friendIds.length) return;
+
+      const link = post.authorRole === 'COMPANY'
+        ? `/company/posts/${post.id}`
+        : `/posts/${post.id}`;
+
+      await Promise.all(
+        friendIds.map(recipientId =>
+          firstValueFrom(
+            this.httpService.post(CHAT_NOTIFICATIONS_URL, {
+              recipientId,
+              actorId,
+              type: 'NEW_POST',
+              message: 'Your connection shared a new post',
+              link,
+            }),
+          ).catch(() => {}),
+        ),
+      );
+    } catch {}
   }
 
   @Get(':id')
   getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
     return this.forward(
       this.httpService.get(`${FEED_URL}/${id}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
+  }
+
+  @HttpCode(204)
+  @Delete('my-data')
+  deleteMyData(@Req() req) {
+    return this.forward(
+      this.httpService.delete(`${FEED_URL}/by-author`, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
@@ -183,84 +203,29 @@ export class PostsController {
   }
 
   @Post(':id/like')
-  async toggleLike(
+  toggleLike(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req,
   ) {
-    const result = await this.forward<{ liked: boolean; postAuthorId: string; postAuthorRole: string | null }>(
+    return this.forward(
       this.httpService.post(`${FEED_URL}/${id}/like`, {}, {
         headers: { 'X-User-Id': req.user.id },
       }),
     );
-
-    if (result.liked && result.postAuthorId && result.postAuthorId !== req.user.id) {
-      const postLink = result.postAuthorRole === 'COMPANY' ? `/company/posts/${id}` : `/posts/${id}`;
-      Promise.all([
-        this.getActorProfile(req.user.id, req.user.role),
-        this.getUserProfileId(result.postAuthorId),
-      ]).then(([actor, recipientProfileId]) => {
-        if (!actor || !recipientProfileId) return;
-        this.sendNotification(
-          recipientProfileId,
-          actor.id,
-          'LIKE_POST',
-          `${actor.name} liked your post`,
-          postLink,
-        );
-      });
-    }
-
-    return result;
   }
 
   @Post(':id/comments')
-  async createComment(
+  createComment(
     @Param('id', ParseUUIDPipe) id: string,
     @Body(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
     body: CreateCommentDto,
     @Req() req,
   ) {
-    const result = await this.forward<{ postAuthorId: string; postAuthorRole: string | null; parentCommentAuthorId: string | null }>(
+    return this.forward(
       this.httpService.post(`${FEED_URL}/${id}/comments`, body, {
         headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
-
-    const postLink = result.postAuthorRole === 'COMPANY' ? `/company/posts/${id}` : `/posts/${id}`;
-
-    if (result.postAuthorId && result.postAuthorId !== req.user.id) {
-      Promise.all([
-        this.getActorProfile(req.user.id, req.user.role),
-        this.getUserProfileId(result.postAuthorId),
-      ]).then(([actor, recipientProfileId]) => {
-        if (!actor || !recipientProfileId) return;
-        this.sendNotification(
-          recipientProfileId,
-          actor.id,
-          'COMMENT_POST',
-          `${actor.name} commented on your post`,
-          postLink,
-        );
-      });
-    }
-
-    if (result.parentCommentAuthorId && result.parentCommentAuthorId !== req.user.id && result.parentCommentAuthorId !== result.postAuthorId) {
-      Promise.all([
-        this.getActorProfile(req.user.id, req.user.role),
-        this.getUserProfileId(result.parentCommentAuthorId),
-      ]).then(([actor, recipientProfileId]) => {
-        if (!actor || !recipientProfileId) return;
-        this.sendNotification(
-          recipientProfileId,
-          actor.id,
-          'REPLY_COMMENT',
-          `${actor.name} replied to your comment`,
-          postLink,
-        );
-      });
-    }
-
-    return result;
   }
 
   @Get(':id/comments')
