@@ -26,12 +26,6 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
        try {
             var header = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
             var command = header.getCommand();
-            System.out.println("BEGING Header  -------------------------------------------------------------------------");
-            System.out.println(header);
-            System.out.println("END Header  -------------------------------------------------------------------------");
-            System.out.println("BEGING Message  -------------------------------------------------------------------------");
-            System.out.println(message);
-            System.out.println("END Message  -------------------------------------------------------------------------");
             if (command == null || command == StompCommand.DISCONNECT) {
                 return message;
             }
@@ -39,20 +33,26 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
                 String token = header.getFirstNativeHeader("Authorization");
                 if (token == null || !token.startsWith("Bearer "))
                     throw new IllegalArgumentException();
-                Map<?, ?> profile = gateway.get().uri("/users/profile")
+
+                Map<?, ?> account = gateway.get().uri("/auth/profile")
+                    .header("Authorization", token)
+                    .retrieve()
+                    .body(Map.class);
+                if (account == null)
+                    throw new IllegalArgumentException("Account not found");
+                String profilePath = switch (String.valueOf(account.get("role"))){
+                    case "USER" -> "/users/profile";
+                    case "COMPANY" -> "/company/profile";
+                    default -> throw new IllegalArgumentException("Unsupported role");
+                };
+                Map<?, ?> profile = gateway.get().uri(profilePath)
                     .header("Authorization", token).retrieve().body(Map.class);
-                System.out.println("BEGING PROFILE  -------------------------------------------------------------------------");
-                System.out.println(profile);
-                System.out.println("END PROFILE  -------------------------------------------------------------------------");
                 if (profile == null || !(profile.get("id") instanceof String id) || id.isBlank())
                     throw new IllegalArgumentException();
                 header.setUser(()-> id);
 
             }else{
                 var user = header.getUser();
-                System.out.println("BEGING User  -------------------------------------------------------------------------");
-                System.out.println(user.getName());
-                System.out.println("END User  -------------------------------------------------------------------------");
                 if(user == null)
                     throw new IllegalArgumentException();
                 boolean allowed = switch(command){
