@@ -1,11 +1,14 @@
-import { Link } from 'react-router-dom';
-import { Settings, Flame, Users, Factory } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Settings, Flame, Users, Factory, UserGroup } from 'lucide-react';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 import CompanyFollowButton from './CompanyFollowButton';
 import useCompanyStore from '../AuthPages/Companystore';
 import { DEFAULT_LOGO, defaultWorkplacePhoto } from './SharedCompanyForm';
 
 export function CompanyProfileView({ company, viewer }) {
+
+  const navigate = useNavigate();
+  
   if (!company) {
     return <div className="flex min-h-screen items-center justify-center">Loading company profile...</div>;
   }
@@ -52,6 +55,8 @@ export function CompanyProfileView({ company, viewer }) {
               </div>
             </div>
           </div>
+          <UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
+    
           {viewer === 'company' ? (
             <Link to="/company/settings" className="flex w-full items-center justify-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm font-bold text-[#FF8C42] hover:bg-orange-50 md:w-auto">
               <Settings size={16} /> Profile Settings
