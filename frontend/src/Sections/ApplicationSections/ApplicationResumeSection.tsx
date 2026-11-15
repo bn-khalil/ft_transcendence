@@ -25,7 +25,6 @@ function ApplicationResumeSection({ application }: { application?: Application }
           setUrl(response.data.url);
         }
       } catch (err) {
-        console.error("Failed to load resume url", err);
         if (!cancelled) setError(true);
       } finally {
         if (!cancelled) setLoading(false);
