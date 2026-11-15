@@ -1,4 +1,4 @@
-import { Building2, FileText, Home, LayoutDashboard, List, MessageSquare, Newspaper, Search, User, Users, Users2 } from 'lucide-react'
+import { Building2, FileText, Home, LayoutDashboard, List, MessageSquare, Newspaper, Search, User, Users2 } from 'lucide-react'
 
 export const navItems = [
     {
