@@ -116,6 +116,11 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
     return () => subscription.unsubscribe();
   }, [client, socketConnected]);
 
+  useEffect(() => {
+    const interval = setInterval(load, 30_000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleOpen = async (n: AppNotification) => {
     if (n.readAt === null) {
       try {
