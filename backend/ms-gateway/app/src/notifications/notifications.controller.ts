@@ -29,27 +29,57 @@ export class NotificationsController{
         return user.id;
     }
 
+    private async getCompanyId(authId: string): Promise<string> {
+        const response = await firstValueFrom(
+            this.httpService.get(
+                `http://company-jobs-service:9001/api/v1/companies/owner/${authId}`,
+            ),
+        );
+
+        if (!response.data?.id)
+            throw new NotFoundException('Company Not Found');
+
+        return response.data.id;
+    }
+
     @Get()
     async list(@Req() req){
-        const userId = await this.getUser(req.user.id);
+        let userId: string;
+        if (req.user.role === 'USER')
+            userId = await this.getUser(req.user.id);
+        else
+            userId = await this.getCompanyId(req.user.id);
         const response = await firstValueFrom(this.httpService.get(`http://ms-chat:8080/api/notifications`,
             {
                 headers: {'X-Notification-User-Id': userId}
             }));
         return response.data;
     }
+
     @Post()
     async create(@Req() req, @Body() body){
-        const userId = await this.getUser(req.user.id);
-        const response = await firstValueFrom(this.httpService.post(
-            `http://ms-chat:8080/api/notifications`,
-            { ...body, actorId: userId },
-        ));
-        return response.data;
+        let userId: string;
+        if (req.user.role === 'USER'){
+            userId = await this.getUser(req.user.id);
+            console.log(userId);
+        }
+        else
+            userId = await this.getCompanyId(req.user.id);
+        const data = { ...body, actorId: userId };
+        try {
+            const response = await firstValueFrom(this.httpService.post(
+                `http://ms-chat:8080/api/notifications`, data
+            ));
+            return response.data;
+        } catch (error) {}
     }
     @Patch(':id/read')
     async markRead(@Req() req, @Param('id', ParseUUIDPipe) id: string){
-        const userId = await this.getUser(req.user.id);
+        let userId: string;
+        if (req.user.role === 'USER')
+            userId = await this.getUser(req.user.id);
+        else
+            userId = await this.getCompanyId(req.user.id);
         const response = await firstValueFrom(this.httpService.patch(`http://ms-chat:8080/api/notifications/${id}/read`,
             {},
             {
