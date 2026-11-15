@@ -1,13 +1,13 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import {
   Building2, User, Check, X, Loader2, FileText,
-  Download, MoreHorizontal, Pencil, Trash2, Link2,
+  Download, MoreHorizontal, Pencil, Trash2, Link2, Play,
+  ChevronLeft, ChevronRight,
 } from "lucide-react";
 import type { FeedPost, FeedAttachment } from "../../Services/FeedTypes";
 import { useUpdatePost, useDeletePost } from "./useFeedQueries";
 import { useAuthorProfile, getAuthIdFromToken } from "./useAuthorProfile";
-import useUserStore from "../AuthPages/userStore";
 import PostActions from "./PostActions";
 import CommentSection from "./CommentSection";
 
@@ -30,42 +30,217 @@ function formatSize(bytes: number) {
   return `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
+function MediaLightbox({
+  items,
+  startIndex,
+  onClose,
+}: {
+  items: FeedAttachment[];
+  startIndex: number;
+  onClose: () => void;
+}) {
+  const [index, setIndex] = useState(startIndex);
+  const item = items[index];
+  const isVideo = item.mimeType.startsWith("video/");
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") setIndex((i) => Math.max(0, i - 1));
+      if (e.key === "ArrowRight") setIndex((i) => Math.min(items.length - 1, i + 1));
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [items.length, onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center"
+      onClick={onClose}
+    >
+      <button
+        onClick={(e) => { e.stopPropagation(); onClose(); }}
+        className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors z-10"
+      >
+        <X className="w-5 h-5" />
+      </button>
+
+      {items.length > 1 && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white/80 text-sm font-medium bg-black/40 px-3 py-1 rounded-full pointer-events-none">
+          {index + 1} / {items.length}
+        </div>
+      )}
+
+      {index > 0 && (
+        <button
+          onClick={(e) => { e.stopPropagation(); setIndex((i) => i - 1); }}
+          className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+      )}
+
+      <div
+        className="max-w-[90vw] max-h-[90vh] flex items-center justify-center"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {isVideo ? (
+          <video
+            key={item.url}
+            src={item.url}
+            controls
+            autoPlay
+            className="max-w-[90vw] max-h-[90vh] rounded-lg"
+          />
+        ) : (
+          <img
+            src={item.url}
+            alt={item.originalName}
+            className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg"
+          />
+        )}
+      </div>
+
+      {index < items.length - 1 && (
+        <button
+          onClick={(e) => { e.stopPropagation(); setIndex((i) => i + 1); }}
+          className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      )}
+
+      {items.length > 1 && (
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2">
+          {items.map((_, i) => (
+            <button
+              key={i}
+              onClick={(e) => { e.stopPropagation(); setIndex(i); }}
+              className={`rounded-full transition-all ${i === index ? "w-5 h-2 bg-white" : "w-2 h-2 bg-white/40 hover:bg-white/60"}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MediaItem({
+  item,
+  extraCount,
+  onClick,
+  className,
+  style,
+}: {
+  item: FeedAttachment;
+  extraCount?: number;
+  onClick?: () => void;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const isVideo = item.mimeType.startsWith("video/");
+  return (
+    <div
+      className={`relative overflow-hidden bg-black cursor-pointer ${className ?? ""}`}
+      style={style}
+      onClick={onClick}
+    >
+      {isVideo ? (
+        <>
+          <video
+            src={item.url}
+            muted
+            preload="metadata"
+            className="w-full h-full object-cover pointer-events-none"
+          />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-12 h-12 bg-black/50 rounded-full flex items-center justify-center hover:bg-black/70 transition-colors">
+              <Play className="w-5 h-5 text-white ml-0.5" />
+            </div>
+          </div>
+        </>
+      ) : (
+        <img
+          src={item.url}
+          alt={item.originalName}
+          loading="lazy"
+          className="w-full h-full object-cover hover:opacity-90 transition-opacity"
+        />
+      )}
+      {!!extraCount && extraCount > 0 && (
+        <div className="absolute inset-0 bg-black/55 flex items-center justify-center hover:bg-black/65 transition-colors">
+          <span className="text-white text-2xl font-semibold">+{extraCount}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AttachmentGallery({ attachments }: { attachments: FeedAttachment[] }) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   if (!attachments.length) return null;
 
-  const images = attachments.filter((a) => a.mimeType.startsWith("image/"));
-  const videos = attachments.filter((a) => a.mimeType.startsWith("video/"));
+  const media = attachments.filter(
+    (a) => a.mimeType.startsWith("image/") || a.mimeType.startsWith("video/")
+  );
   const docs = attachments.filter(
     (a) => !a.mimeType.startsWith("image/") && !a.mimeType.startsWith("video/")
   );
 
-  return (
-    <div className="mb-3 space-y-2">
-      {images.length > 0 && (
-        <div
-          className={`grid gap-1 rounded-xl overflow-hidden ${
-            images.length === 1 ? "grid-cols-1" : images.length === 2 ? "grid-cols-2" : "grid-cols-3"
-          }`}
-        >
-          {images.map((img) => (
-            <a key={img.id} href={img.url} target="_blank" rel="noopener noreferrer" className="block">
-              <img
-                src={img.url}
-                alt={img.originalName}
-                className="w-full h-auto max-h-80 object-cover hover:opacity-90 transition-opacity"
-                loading="lazy"
-              />
-            </a>
-          ))}
+  const renderGrid = () => {
+    if (!media.length) return null;
+    const total = media.length;
+    const show = media.slice(0, 4);
+    const extra = total - 4;
+
+    if (total === 1) {
+      return (
+        <div className="w-full aspect-video">
+          <MediaItem item={show[0]} className="w-full h-full" onClick={() => setLightboxIndex(0)} />
         </div>
+      );
+    }
+
+    if (total === 2) {
+      return (
+        <div className="grid grid-cols-2 gap-0.5" style={{ height: 260 }}>
+          <MediaItem item={show[0]} className="w-full h-full" onClick={() => setLightboxIndex(0)} />
+          <MediaItem item={show[1]} className="w-full h-full" onClick={() => setLightboxIndex(1)} />
+        </div>
+      );
+    }
+
+    if (total === 3) {
+      return (
+        <div className="grid grid-cols-2 gap-0.5" style={{ height: 288 }}>
+          <MediaItem item={show[0]} className="w-full h-full row-span-2" style={{ gridRow: '1 / 3' }} onClick={() => setLightboxIndex(0)} />
+          <MediaItem item={show[1]} className="w-full h-full" onClick={() => setLightboxIndex(1)} />
+          <MediaItem item={show[2]} className="w-full h-full" onClick={() => setLightboxIndex(2)} />
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-2 grid-rows-2 gap-0.5" style={{ height: 288 }}>
+        <MediaItem item={show[0]} className="w-full h-full" onClick={() => setLightboxIndex(0)} />
+        <MediaItem item={show[1]} className="w-full h-full" onClick={() => setLightboxIndex(1)} />
+        <MediaItem item={show[2]} className="w-full h-full" onClick={() => setLightboxIndex(2)} />
+        <MediaItem item={show[3]} className="w-full h-full" extraCount={extra > 0 ? extra : undefined} onClick={() => setLightboxIndex(extra > 0 ? 4 : 3)} />
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {lightboxIndex !== null && (
+        <MediaLightbox items={media} startIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} />
       )}
-
-      {videos.map((vid) => (
-        <video key={vid.id} src={vid.url} controls preload="metadata" className="w-full max-h-96 rounded-xl bg-black" />
-      ))}
-
+      {media.length > 0 && (
+        <div className="overflow-hidden">{renderGrid()}</div>
+      )}
       {docs.length > 0 && (
-        <div className="space-y-1">
+        <div className="px-5 py-2 space-y-1">
           {docs.map((doc) => (
             <a
               key={doc.id}
@@ -84,7 +259,7 @@ function AttachmentGallery({ attachments }: { attachments: FeedAttachment[] }) {
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -96,10 +271,7 @@ interface PostCardProps {
 export default function PostCard({ post, defaultShowComments = false }: PostCardProps) {
   const authId = getAuthIdFromToken();
   const isOwner = !!post.authorId && post.authorId === authId;
-  const role = useUserStore((s) => s.user.role);
-  const { pathname } = useLocation();
-  const isCompanyContext = role === "COMPANY" || pathname.startsWith("/company/");
-  const postDetailPath = isCompanyContext ? `/company/posts/${post.id}` : `/posts/${post.id}`;
+  const postDetailPath = `/posts/${post.id}`;
 
   const [showComments, setShowComments] = useState(defaultShowComments);
   const [editing, setEditing] = useState(false);
@@ -147,8 +319,8 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const isCompanyAuthor = post.authorRole === "COMPANY";
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-      <div className="p-5">
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md">
+      <div className="px-5 pt-5 pb-3">
         {/* Header */}
         <div className="flex items-start gap-3 mb-3">
           <button onClick={goToProfile} className="shrink-0 cursor-pointer">
@@ -170,7 +342,9 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
                 <Link to={postDetailPath} className="text-xs text-gray-400 hover:underline">
                   {shortTime(post.createdAt)}
                 </Link>
-                {wasEdited && <span className="text-xs text-gray-400">· edited</span>}
+                {wasEdited && (
+                  <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-400 rounded-full">edited</span>
+                )}
                 <div className="relative" ref={menuRef}>
                     <button
                       onClick={() => setMenuOpen(!menuOpen)}
@@ -250,8 +424,9 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
           </p>
         ) : null}
 
-        {post.attachments?.length > 0 && <AttachmentGallery attachments={post.attachments} />}
       </div>
+
+      {post.attachments?.length > 0 && <AttachmentGallery attachments={post.attachments} />}
 
       <PostActions
         post={post}

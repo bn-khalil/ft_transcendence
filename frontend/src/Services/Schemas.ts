@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { isValidPhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
 
 export const basicInfoSchema = z.object({
   offerTitle: z.string().trim().min(1, 'Job title is required'),
   offerCityName: z.string().trim().min(1, 'Job city is required'),
+  offerEndsAt: z.string().trim().min(1, 'End date is required')
+    .refine((value) => !isNaN(new Date(value).getTime()), 'Invalid date')
+    .refine((value) => new Date(value).getTime() > Date.now(), 'The end date must be in the future'),
   jobType: z.string().trim().min(1, 'Please select a job type'),
   offerCategories: z.array(z.string()).min(1, 'Please select at least one category'),
 });
