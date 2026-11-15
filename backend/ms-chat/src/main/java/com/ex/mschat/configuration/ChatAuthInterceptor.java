@@ -44,7 +44,6 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
                 if (profile == null || !(profile.get("id") instanceof String id) || id.isBlank())
                     throw new IllegalArgumentException();
                 header.setUser(()-> id);
-
             }else{
                 var user = header.getUser();
                 if(user == null)
