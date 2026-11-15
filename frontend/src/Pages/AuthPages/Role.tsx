@@ -58,7 +58,6 @@ export default function Role() {
         );
       }
     } catch (error) {
-      console.error("Failed to update role:", error);
     } finally {
       setLoading(false);
     }
