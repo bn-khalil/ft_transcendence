@@ -243,15 +243,22 @@ export class AttachmentsService implements OnModuleInit
             .orderBy('a.createdAt', 'ASC')
             .getMany();
 
-        const map = new Map<string, AttachmentResponse[]>();
-        await Promise.all(attachments.map(async a => {
+        // Group synchronously first to avoid concurrent map.set() overwrites
+        const grouped = new Map<string, AttachmentsEntity[]>();
+        for (const a of attachments) {
             const pid = a.post?.id ?? (a as any).postId;
-            if (!pid) return;
-            const list = map.get(pid) ?? [];
-            list.push(await this.toAttachmentResponse(a));
-            map.set(pid, list);
-        }));
-        return map;
+            if (!pid) continue;
+            if (!grouped.has(pid)) grouped.set(pid, []);
+            grouped.get(pid)!.push(a);
+        }
+
+        const entries = await Promise.all(
+            Array.from(grouped.entries()).map(async ([pid, entities]) => [
+                pid,
+                await Promise.all(entities.map(a => this.toAttachmentResponse(a))),
+            ] as [string, AttachmentResponse[]]),
+        );
+        return new Map(entries);
     }
 
     async cleanupOrphanedPost(postId: string): Promise<void> {
