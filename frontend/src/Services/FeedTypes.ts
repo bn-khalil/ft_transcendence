@@ -2,6 +2,7 @@ export interface FeedComment {
   id: string;
   postId: string;
   accountId: string;
+  authorRole: string | null;
   parentId: string | null;
   content: string;
   createdAt: string;

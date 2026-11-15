@@ -29,14 +29,14 @@ export class postsController {
     @Headers('x-user-id') viewerId: string,
   ): Promise<FeedPage> {
     const friendIds = query.friendIds
-      ? query.friendIds.split(',').filter(Boolean)
+      ? query.friendIds.split(',').filter(id => isUUID(id))
       : undefined;
 
     return this.postsService.getPosts({
       limit: query.limit ?? 20,
       cursor: query.cursor,
       authorId: query.authorId,
-      viewerId,
+      viewerId: isUUID(viewerId) ? viewerId : undefined,
       tab: query.tab ?? 'all',
       friendIds,
     });
