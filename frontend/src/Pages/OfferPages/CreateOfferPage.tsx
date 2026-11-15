@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
 import type { BasicInfoErrors, CreateOffer, OfferDtailErrors } from '../../Services/Types';
@@ -10,6 +10,7 @@ import { createOffer } from '../../Services/OfferServices';
 import { useMessage } from '../../context/MessageContext';
 import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
 import useCompanyStore from '../AuthPages/Companystore';
+import { getFollowers, sendNotification } from '../../network/lib/user';
 
 function CreateOfferPage() {
     const navigate = useNavigate();
@@ -21,6 +22,18 @@ function CreateOfferPage() {
     const [lat, setLat] = useState<number>(0);
     const {showMessage} = useMessage();
     const company = useCompanyStore((state) => state.company)
+
+    const me = async () => {
+              const res = await getFollowers();
+        console.log(res)
+        if (res && res.status === HttpStatusCode.Ok){
+          console.log(res.data)
+
+        }
+    }
+    useEffect(()=>{
+      me();
+    },[]);
 
     const validateBasicInfo = (): boolean => {
           const result = basicInfoSchema.safeParse({
@@ -134,7 +147,22 @@ function CreateOfferPage() {
             const response = await createOffer(data);
             if (response && response.status == HttpStatusCode.Created){
               navigate("/company/offers");
-            	showMessage('success', "New offer created seccussful", "Create Offer")
+            	showMessage('success', "New offer created seccussful", "Create Offer");
+              const res = await getFollowers();
+              if (res && res.status === HttpStatusCode.Ok){
+                res?.data?.map( async (followerId: string)=> await sendNotification({
+                  recipientId: followerId,
+                  type: "CREATE_OFFER",
+                  message: `${company.name} has a new offer`,
+                  link: `/job/${response?.data?.id}`
+              }))
+              }
+              // const res = await sendNotification({
+              //     recipientId: companyId,
+              //     type: "FOLLOW",
+              //     message: "Followed you",
+              //     link: `/users/${user.id}`
+              // });
             }
         } catch (error: any) {
 			      const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
