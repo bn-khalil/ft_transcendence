@@ -3,6 +3,8 @@ import { Send, Loader2 } from "lucide-react";
 import type { FeedPost } from "../../Services/FeedTypes";
 import { usePostComments, useCreateComment } from "./useFeedQueries";
 import CommentItem from "./CommentItem";
+import { useFeedNotify } from "./useFeedNotify";
+import { getAuthIdFromToken } from "./useAuthorProfile";
 
 interface CommentSectionProps {
   post: FeedPost;
@@ -15,6 +17,8 @@ export default function CommentSection({ post }: CommentSectionProps) {
 
   const commentsQuery = usePostComments(post.id, expanded);
   const createMutation = useCreateComment(post.id);
+  const { notify, actorName } = useFeedNotify();
+  const authId = getAuthIdFromToken();
 
   const handleSubmit = async () => {
     const trimmed = newComment.trim();
@@ -24,6 +28,9 @@ export default function CommentSection({ post }: CommentSectionProps) {
       await createMutation.mutateAsync({ content: trimmed });
       setNewComment("");
       if (!expanded) setExpanded(true);
+      if (post.authorId && post.authorId !== authId) {
+        notify(post.authorId, post.authorRole, "COMMENT_POST", `${actorName} commented on your post`, post.id, post.authorRole);
+      }
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message;
       setSubmitError(typeof msg === "string" ? msg : "Failed to post comment.");
@@ -80,7 +87,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
       {allComments.length > 0 && (
         <div className="mt-3 space-y-1">
           {allComments.map((c) => (
-            <CommentItem key={c.id} comment={c} postId={post.id} postAuthorId={post.authorId} />
+            <CommentItem key={c.id} comment={c} postId={post.id} postAuthorId={post.authorId} postAuthorRole={post.authorRole} />
           ))}
         </div>
       )}
