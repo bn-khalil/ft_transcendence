@@ -126,14 +126,8 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       }
     }
     setOpen(false);
-    // Company users need company-prefixed routes; convert USER-only paths
-    let link = n.link ?? '/company/home';
-    if (link.startsWith('/posts/')) link = `/company${link}`;
-    else if (link.startsWith('/users/')) link = `/company${link}`;
-    navigate(link);
+    navigate(n.link ?? '/feed');
   };
-
-  console.log(items);
 
   return (
     <header className="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-8 flex items-center justify-between">

@@ -1,4 +1,5 @@
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import useUserStore from "../AuthPages/userStore";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, AlertTriangle } from "lucide-react";
 import { getPost } from "../../Services/FeedService";
@@ -8,8 +9,8 @@ import FeedSkeleton from "./FeedSkeleton";
 export default function PostDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const feedPath = pathname.startsWith("/company/") ? "/company/home" : "/home";
+  const role = useUserStore((s) => s.user.role);
+  const feedPath = role === "COMPANY" ? "/feed" : "/home";
 
   const { data: post, isLoading, isError } = useQuery({
     queryKey: ["feed", "post", id],
