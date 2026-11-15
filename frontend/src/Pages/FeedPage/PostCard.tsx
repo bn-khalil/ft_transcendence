@@ -279,6 +279,10 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [contentExpanded, setContentExpanded] = useState(false);
+  const isLongContent = !!post.content && (
+    post.content.split("\n").length > 5 || post.content.length > 300
+  );
 
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -419,9 +423,19 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
             </div>
           </div>
         ) : post.content ? (
-          <p className="text-sm text-gray-800 whitespace-pre-wrap break-words mb-3 leading-relaxed">
-            {post.content}
-          </p>
+          <div className="mb-3">
+            <p className={`text-sm text-gray-800 whitespace-pre-wrap break-words leading-relaxed${isLongContent && !contentExpanded ? " line-clamp-5" : ""}`}>
+              {post.content}
+            </p>
+            {isLongContent && (
+              <button
+                onClick={() => setContentExpanded(!contentExpanded)}
+                className="text-xs text-global font-medium hover:underline cursor-pointer mt-1"
+              >
+                {contentExpanded ? "See less" : "See more"}
+              </button>
+            )}
+          </div>
         ) : null}
 
       </div>
