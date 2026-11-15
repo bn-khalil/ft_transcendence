@@ -7,7 +7,6 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
-  Res,
   UnauthorizedException,
   UploadedFiles,
   UseInterceptors,
@@ -15,7 +14,6 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { isUUID } from 'class-validator';
 import type {} from 'multer';
-import type { Response } from 'express';
 import { AttachmentsService } from './attachments.service';
 import { AttachmentCleanupInterceptor } from './attachment-cleanup.interceptor';
 import * as limits from './attachments.constants';
@@ -52,19 +50,4 @@ export class AttachmentsController {
     return this.attachmentsService.getAttachmentsByPostId(postId);
   }
 
-  @Get(':id/download')
-  async downloadAttachment(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Res() res: Response,
-  ) {
-    const { stream, mimeType, originalName, size } = await this.attachmentsService.getFileStream(id);
-    const disposition = mimeType.startsWith('image/') ? 'inline' : 'attachment';
-    res.set({
-      'Content-Type': mimeType,
-      'Content-Length': size,
-      'Content-Disposition': `${disposition}; filename="${encodeURIComponent(originalName)}"`,
-      'Cache-Control': 'public, max-age=86400',
-    });
-    stream.pipe(res);
-  }
 }
