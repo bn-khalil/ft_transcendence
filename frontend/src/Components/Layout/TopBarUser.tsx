@@ -22,7 +22,6 @@ const icons: Record<string, any> = {
 function NotificationRow({ notification, onOpen }: { notification: AppNotification; onOpen: (n: AppNotification) => void }) {
   const [name, setName] = useState(names[notification.actorId] ?? "");
   const unread = notification.readAt === null;
-	console.log(notification)
 
   useEffect(() => {
 	if (notification.type === "CREATE_OFFER"){
