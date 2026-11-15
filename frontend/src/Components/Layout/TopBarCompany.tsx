@@ -157,7 +157,6 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
 	  		<UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
         <div className="relative">
-
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
