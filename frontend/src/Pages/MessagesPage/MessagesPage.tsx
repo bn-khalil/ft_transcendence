@@ -106,7 +106,6 @@ export default function MessagesPage() {
                             : formattedConnections;
             });
         } catch (err) {
-            console.error("Error loading conversations:", err);
             setError(err.message || "Unable to load conversations.");
         } finally {
             setLoadingConnections(false);
@@ -334,7 +333,6 @@ export default function MessagesPage() {
                         setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
                     }
                 } catch (err) {
-                    console.error("WebSocket message error:", err);
                 }
             }
         );
@@ -417,7 +415,6 @@ export default function MessagesPage() {
                 uploadedFileUrl = upload.fileUrl;
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
             } catch (err) {
-                console.error("Upload error:", err);
                 setError("Failed to upload file.");
                 setIsUploading(false);
                 return;
@@ -439,7 +436,6 @@ export default function MessagesPage() {
             handleCancelFile();
             setError("");
         } catch (err) {
-            console.error("Send message error:", err);
             setError("Unable to send message.");
         }
     }

@@ -126,7 +126,7 @@ function TopBarUser({ onToggle }: { onToggle: any }) {
         setItems(data.items);
         setUnreadCount(data.unreadCount);
       })
-      .catch((err) => console.error("Failed to load notifications", err));
+      .catch();
 
   useEffect(() => {
     load();
