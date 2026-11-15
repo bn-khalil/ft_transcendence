@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Send, Loader2 } from "lucide-react";
 import type { FeedPost } from "../../Services/FeedTypes";
 import { usePostComments, useCreateComment } from "./useFeedQueries";
+import { useQueryClient } from "@tanstack/react-query";
+import { useChat } from "../../context/ChatProvider";
 import CommentItem from "./CommentItem";
 import { useFeedNotify } from "./useFeedNotify";
 import { getAuthIdFromToken } from "./useAuthorProfile";
@@ -19,6 +21,22 @@ export default function CommentSection({ post }: CommentSectionProps) {
   const createMutation = useCreateComment(post.id);
   const { notify, actorName } = useFeedNotify();
   const authId = getAuthIdFromToken();
+  const { client, socketConnected } = useChat() as any;
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    if (!client || !socketConnected || !expanded) return;
+    const sub = client.subscribe("/user/queue/notifications", (frame: any) => {
+      try {
+        const n = JSON.parse(frame.body);
+        if (n.type === "COMMENT_POST" && n.link === `/posts/${post.id}`) {
+          qc.invalidateQueries({ queryKey: ["feed", "comments", post.id] });
+          qc.invalidateQueries({ queryKey: ["feed", "posts"] });
+        }
+      } catch {}
+    });
+    return () => sub.unsubscribe();
+  }, [client, socketConnected, expanded, post.id]);
 
   const handleSubmit = async () => {
     const trimmed = newComment.trim();

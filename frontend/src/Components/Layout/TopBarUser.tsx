@@ -133,11 +133,16 @@ function TopBarUser({ onToggle }: { onToggle: any }) {
   }, [socketConnected]);
 
   useEffect(() => {
-    if (!client || !socketConnected) 
+    if (!client || !socketConnected)
 		return;
     const subscription = client.subscribe("/user/queue/notifications", () => load());
     return () => subscription.unsubscribe();
   }, [client, socketConnected]);
+
+  useEffect(() => {
+    const interval = setInterval(load, 30_000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleOpen = async (n: AppNotification) => {
     if (n.readAt === null) {

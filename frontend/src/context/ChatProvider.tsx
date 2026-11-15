@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, useState} from "react";
 import { Outlet } from "react-router";
 import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import useUserStore from "../Pages/AuthPages/userStore";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
@@ -14,7 +13,9 @@ export const useChat = ()=> useContext(ChatContext);
 
 export default function ChatProvider(){
     const role = useUserStore((state)=> state.user.role);
-    const profileId = useUserStore((state)=> state.user.id);
+    const userProfileId = useUserStore((state)=> state.user.id);
+    const companyId = useCompanyStore((state) => state.company?.id);
+    const profileId = role === "COMPANY" ? companyId : userProfileId;
     const [unreadState, setUnredState] = useState({
         activeUserId: null,
         users: {}
@@ -106,7 +107,6 @@ export default function ChatProvider(){
             onWebSocketClose: () => update(false),
             onStompError: ()=> {
                 update(false);
-                socket.deactivate();
             },
         });
         socket.activate();
