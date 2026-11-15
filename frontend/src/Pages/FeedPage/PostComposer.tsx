@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Loader2, User, Building2, Paperclip, X, Image, Film, FileText } from "lucide-react";
+import { Loader2, User, Building2, Paperclip, X, Image, Film, FileText, Plus } from "lucide-react";
 import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { useCreatePost } from "./useFeedQueries";
@@ -46,9 +46,15 @@ function resolveImage(image: string | undefined | null): string | null {
 }
 
 function fileIcon(type: string) {
-  if (type.startsWith("image/")) return <Image className="w-3.5 h-3.5 text-green-600" />;
-  if (type.startsWith("video/")) return <Film className="w-3.5 h-3.5 text-purple-600" />;
-  return <FileText className="w-3.5 h-3.5 text-red-600" />;
+  if (type.startsWith("image/")) return <Image className="w-5 h-5 text-green-500" />;
+  if (type.startsWith("video/")) return <Film className="w-5 h-5 text-purple-500" />;
+  return <FileText className="w-5 h-5 text-red-500" />;
+}
+
+function fileBg(type: string) {
+  if (type.startsWith("video/")) return "bg-purple-50";
+  if (type.startsWith("application/")) return "bg-red-50";
+  return "bg-gray-50";
 }
 
 interface FilePreview {
@@ -62,6 +68,7 @@ export default function PostComposer() {
   const [content, setContent] = useState("");
   const [files, setFiles] = useState<FilePreview[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const createMutation = useCreatePost();
 
@@ -118,15 +125,28 @@ export default function PostComposer() {
 
   const avatarSrc = isCompany ? resolveImage(company.logoUrl) : resolveImage(user.image);
 
+  const isActive = focused || !!content || files.length > 0;
+
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+    <div className={`bg-white rounded-2xl border shadow-sm p-4 transition-all duration-200 ${
+      isActive ? "border-global/30 shadow-global/5" : "border-gray-100"
+    }`}>
       <div className="flex gap-3">
+        {/* Avatar */}
         <div className="shrink-0">
           {avatarSrc ? (
-            <img src={avatarSrc} alt="" className={`w-10 h-10 rounded-full object-cover ${isCompany ? "ring-2 ring-blue-500" : ""}`} />
+            <img
+              src={avatarSrc}
+              alt=""
+              className={`w-10 h-10 rounded-full object-cover ${isCompany ? "ring-2 ring-blue-400/60" : ""}`}
+            />
           ) : (
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isCompany ? "bg-blue-100" : "bg-gray-100"}`}>
-              {isCompany ? <Building2 className="w-5 h-5 text-blue-600" /> : <User className="w-5 h-5 text-gray-500" />}
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+              isCompany ? "bg-blue-100" : "bg-gray-100"
+            }`}>
+              {isCompany
+                ? <Building2 className="w-5 h-5 text-blue-500" />
+                : <User className="w-5 h-5 text-gray-400" />}
             </div>
           )}
         </div>
@@ -136,37 +156,55 @@ export default function PostComposer() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Start a thread..."
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder="Share something with your network..."
             maxLength={3000}
-            rows={content ? 3 : 1}
-            className="w-full text-sm text-gray-800 placeholder-gray-400 outline-none resize-none bg-transparent py-2 leading-relaxed"
+            rows={isActive ? 3 : 1}
+            className="w-full text-sm text-gray-800 placeholder-gray-400 outline-none resize-none bg-transparent py-2 leading-relaxed transition-all duration-200"
             aria-label="Post content"
           />
 
+          {/* File thumbnail previews */}
           {files.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-1 mb-2">
+            <div className="flex flex-wrap gap-2 mt-2 mb-3">
               {files.map((fp, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-1.5 bg-gray-100 rounded-full px-3 py-1.5 text-xs text-gray-700"
+                  className="relative group w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-gray-100"
                 >
                   {fp.previewUrl ? (
-                    <img src={fp.previewUrl} alt="" className="w-4 h-4 rounded-full object-cover" />
+                    <img
+                      src={fp.previewUrl}
+                      alt={fp.file.name}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
-                    fileIcon(fp.file.type)
+                    <div className={`w-full h-full flex flex-col items-center justify-center gap-1.5 p-2 ${fileBg(fp.file.type)}`}>
+                      {fileIcon(fp.file.type)}
+                      <span className="text-[9px] text-gray-400 truncate w-full text-center leading-tight">
+                        {fp.file.name.length > 10 ? fp.file.name.slice(0, 9) + "…" : fp.file.name}
+                      </span>
+                    </div>
                   )}
-                  <span className="max-w-[120px] truncate">
-                    {fp.file.name.length > 16 ? fp.file.name.slice(0, 14) + "…" : fp.file.name}
-                  </span>
                   <button
                     onClick={() => removeFile(i)}
-                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                    className="absolute top-1 right-1 w-5 h-5 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     aria-label={`Remove ${fp.file.name}`}
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-2.5 h-2.5" />
                   </button>
                 </div>
               ))}
+              {files.length < MAX_FILES && (
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 hover:border-global/50 hover:bg-global/5 flex items-center justify-center transition-all duration-150 cursor-pointer group shrink-0"
+                  title="Add more"
+                >
+                  <Plus className="w-5 h-5 text-gray-300 group-hover:text-global transition-colors" />
+                </button>
+              )}
             </div>
           )}
 
@@ -201,7 +239,7 @@ export default function PostComposer() {
             <button
               onClick={handleSubmit}
               disabled={createMutation.isPending || (!content.trim() && files.length === 0) || !!submitError}
-              className="px-5 py-1.5 bg-global hover:bg-global-hover text-white text-sm font-semibold rounded-full transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-2"
+              className="px-5 py-1.5 bg-global hover:bg-global-hover text-white text-sm font-semibold rounded-full transition-all duration-150 disabled:opacity-50 cursor-pointer flex items-center gap-2 shadow-sm hover:shadow-md"
             >
               {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Post
