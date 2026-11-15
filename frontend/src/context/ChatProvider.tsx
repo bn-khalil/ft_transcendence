@@ -6,6 +6,7 @@ import SockJS from "sockjs-client";
 import useUserStore from "../Pages/AuthPages/userStore";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
+import useCompanyStore from "../Pages/AuthPages/Companystore";
 
 const ChatContext = createContext(null);
 
