@@ -16,7 +16,7 @@ function TextArea({OfferDetailInfo}:{OfferDetailInfo:OfferDetailInfoProps}) {
                         OfferDetailInfo.error ? 'border-red-400' : 'border-gray-200'
                     }`}>
                     <textarea
-                        value={OfferDetailInfo.value ?? ''}
+                        value={OfferDetailInfo.value ?? ""}
                         maxLength={500}
                         onChange={(e)=>OfferDetailInfo.setValue(e.target.value)}
                         rows={6} 

@@ -4,5 +4,5 @@ export const ENDPOINTS = {
 
 export const STOMP_DESTINATIONS = {
     sendMessage: "/app/chat",
-    receiveMessages: (userId) => `/topic/messages.${userId}`,
+    receiveMessages: (userId: any) => `/topic/messages.${userId}`,
 };
