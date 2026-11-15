@@ -1,4 +1,3 @@
-import { useLocation } from "react-router-dom";
 import { sendNotification, getUserByAuthId } from "../../network/lib/user";
 import { getCompanyByOwnerAuthId } from "../../network/lib/company";
 import useUserStore from "../AuthPages/userStore";
@@ -7,8 +6,7 @@ import useCompanyStore from "../AuthPages/Companystore";
 export function useFeedNotify() {
   const user = useUserStore((s) => s.user);
   const { company } = useCompanyStore();
-  const { pathname } = useLocation();
-  const isCompanyContext = user.role === "COMPANY" || pathname.startsWith("/company/");
+  const isCompanyContext = user.role === "COMPANY";
 
   const actorName = isCompanyContext
     ? (company.name || "Company")
@@ -20,9 +18,8 @@ export function useFeedNotify() {
     type: string,
     message: string,
     postId: string,
-    postAuthorRole: string | null,
   ) => {
-    const link = postAuthorRole === "COMPANY" ? `/company/posts/${postId}` : `/posts/${postId}`;
+    const link = `/posts/${postId}`;
     (async () => {
       try {
         let recipientId: string | undefined;
