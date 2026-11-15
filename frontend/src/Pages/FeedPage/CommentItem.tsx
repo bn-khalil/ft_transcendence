@@ -22,7 +22,6 @@ interface CommentItemProps {
   comment: FeedComment;
   postId: string;
   postAuthorId: string;
-  postAuthorRole?: string | null;
   isReply?: boolean;
 }
 
@@ -30,7 +29,6 @@ export default function CommentItem({
   comment,
   postId,
   postAuthorId,
-  postAuthorRole = null,
   isReply = false,
 }: CommentItemProps) {
   const authId = getAuthIdFromToken();
@@ -110,7 +108,7 @@ export default function CommentItem({
       setShowReplies(true);
       // Notify the comment author (not self, not post author — they get COMMENT_POST already)
       if (comment.accountId && comment.accountId !== authId && comment.accountId !== postAuthorId) {
-        notify(comment.accountId, comment.authorRole ?? null, "REPLY_COMMENT", `${actorName} replied to your comment`, postId, postAuthorRole);
+        notify(comment.accountId, comment.authorRole ?? null, "REPLY_COMMENT", `${actorName} replied to your comment`, postId);
       }
     } catch (err: any) {
       const msg = err?.message || err?.response?.data?.message;
