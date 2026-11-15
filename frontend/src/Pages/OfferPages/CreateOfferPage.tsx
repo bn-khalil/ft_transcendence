@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronLeft } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
 import type { BasicInfoErrors, CreateOffer, OfferDtailErrors } from '../../Services/Types';
@@ -23,22 +23,11 @@ function CreateOfferPage() {
     const {showMessage} = useMessage();
     const company = useCompanyStore((state) => state.company)
 
-    const me = async () => {
-              const res = await getFollowers();
-        console.log(res)
-        if (res && res.status === HttpStatusCode.Ok){
-          console.log(res.data)
-
-        }
-    }
-    useEffect(()=>{
-      me();
-    },[]);
-
     const validateBasicInfo = (): boolean => {
           const result = basicInfoSchema.safeParse({
             offerTitle: offer?.offerTitle ?? "",
             offerCityName: offer?.offerCityName ?? "",
+            offerEndsAt: offer?.offerEndsAt ?? "",
             jobType: offer?.jobType ?? "",
             offerCategories: offer?.offerCategories ?? [],
           });
@@ -48,6 +37,7 @@ function CreateOfferPage() {
             setErrors({
                 offerTitle: formatted.offerTitle?.[0],
                 offerCityName: formatted.offerCityName?.[0],
+                offerEndsAt: formatted.offerEndsAt?.[0],
                 jobType: formatted.jobType?.[0],
                 offerCategories: formatted.offerCategories?.[0],
             });
@@ -131,7 +121,7 @@ function CreateOfferPage() {
                 offerBio: offer?.offerBio ?? '',
                 jobType: offer?.jobType ?? '',
                 offerCityName: offer?.offerCityName ?? '',
-                offerEndsAt: offer?.offerEndsAt ?? new Date(),
+                offerEndsAt: offer?.offerEndsAt,
                 offerCategories: offer?.offerCategories ?? [],
                 offerAdditions: offer?.offerAdditions ?? [],
                 latitude: 0,
@@ -157,12 +147,6 @@ function CreateOfferPage() {
                   link: `/job/${response?.data?.id}`
               }))
               }
-              // const res = await sendNotification({
-              //     recipientId: companyId,
-              //     type: "FOLLOW",
-              //     message: "Followed you",
-              //     link: `/users/${user.id}`
-              // });
             }
         } catch (error: any) {
 			      const errorMsg: string = error?.message || 'Failed to create offer. Please try again.'
