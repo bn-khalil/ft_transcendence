@@ -88,7 +88,6 @@ export default function MessagesPage() {
                     }
                     
                 } catch (err) {
-                    console.warn(`Failed to load details for user ${targetId}`, err);
                 }
 
                 return conversation;
