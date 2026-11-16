@@ -62,6 +62,12 @@ public class FriendSystemController {
         return ResponseEntity.ok("unblocked");
     }
 
+    @DeleteMapping("/{id}/all")
+    public ResponseEntity<Void> removeAllConnections(@PathVariable String id){
+        friendSystemService.removeAllConnections(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{userId}/users")
     public ResponseEntity<List<String>> getUserConnections(@PathVariable String userId){
         List<String> connections = friendSystemService.getUserConnections(userId);

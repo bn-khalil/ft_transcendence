@@ -8,12 +8,14 @@ import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } fro
 import { HttpService } from '@nestjs/axios';
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
+const FRIENDS_URL = 'http://ms-chat:8080/api/friends';
 
 @Controller('auth')
 export class AuthController {
 
   constructor(
     @Inject('AUTH_SERVICE') private readonly client: ClientProxy,
+    @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
     private jwtService: JwtService,
     private readonly httpService: HttpService,
   ) { }
@@ -85,6 +87,15 @@ export class AuthController {
           headers: { 'X-User-Id': req.user.id },
         }),
       ).catch(() => {});
+      if (req.user.role === 'USER') {
+        const profile = await firstValueFrom(
+          this.userClient.send<{ id?: string }>({ cmd: 'profile' }, req.user.id),
+        ).catch(() => null);
+        if (profile?.id)
+          await firstValueFrom(
+            this.httpService.delete(`${FRIENDS_URL}/${encodeURIComponent(profile.id)}/all`),
+          ).catch(() => {});
+      }
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {
       throw new BadRequestException(error.message);

@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { getUserByAuthId } from "../../network/lib/user";
-import { getAuthProfileWithID } from "../../network/lib/auth";
 import { getCompanyByOwnerAuthId } from "../../network/lib/company";
 import { BACK_URL } from "../AuthPages/global";
 
