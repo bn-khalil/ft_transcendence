@@ -63,7 +63,6 @@ export class CommentsService {
     const hasMore = fetchedRows.length > limit;
     const pageItems = hasMore ? fetchedRows.slice(0, limit) : fetchedRows;
 
-    // Attach reply counts for top-level comments
     let replyCounts = new Map<string, number>();
     if (parentId === undefined || parentId === null) {
       replyCounts = await this.getBulkReplyCounts(pageItems.map(c => c.id));

@@ -17,7 +17,7 @@ export interface AttachmentResponse {
     url: string;
 }
 
-const PRESIGN_EXPIRY_SECONDS = 24 * 60 * 60; // 1 day
+const PRESIGN_EXPIRY_SECONDS = 24 * 60 * 60;
 
 @Injectable()
 export class AttachmentsService implements OnModuleInit
@@ -37,7 +37,6 @@ export class AttachmentsService implements OnModuleInit
         this.bucketName = this.configService.getOrThrow<string>('FEED_ATTACHMENTS_BUCKET');
         const accessKey = this.configService.getOrThrow<string>('MINIO_USER');
         const secretKey = this.configService.getOrThrow<string>('MINIO_PASS');
-        // Internal client — used for uploads, object deletion, cleanup
         this.client = new Client({
             endPoint: this.configService.getOrThrow<string>('MINIO_ENDPOINT'),
             port: Number(this.configService.getOrThrow<string>('MINIO_PORT')),
@@ -46,8 +45,6 @@ export class AttachmentsService implements OnModuleInit
             secretKey,
             region: 'us-east-1',
         });
-        // Public client — signs presigned URLs with the browser-reachable hostname.
-        // Region is set explicitly so the SDK never makes a network discovery request.
         const publicUrl = new URL(this.configService.getOrThrow<string>('MINIO_PUBLIC_URL'));
         this.publicClient = new Client({
             endPoint: publicUrl.hostname,
@@ -243,7 +240,6 @@ export class AttachmentsService implements OnModuleInit
             .orderBy('a.createdAt', 'ASC')
             .getMany();
 
-        // Group synchronously first to avoid concurrent map.set() overwrites
         const grouped = new Map<string, AttachmentsEntity[]>();
         for (const a of attachments) {
             const pid = a.post?.id ?? (a as any).postId;

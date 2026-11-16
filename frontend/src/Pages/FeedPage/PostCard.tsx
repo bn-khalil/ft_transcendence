@@ -325,7 +325,6 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md">
       <div className="px-5 pt-5 pb-3">
-        {/* Header */}
         <div className="flex items-start gap-3 mb-3">
           <button onClick={goToProfile} className="shrink-0 cursor-pointer">
             {author?.image ? (
@@ -391,7 +390,6 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
           </div>
         </div>
 
-        {/* Content */}
         {editing ? (
           <div className="mb-3">
             <textarea

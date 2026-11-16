@@ -106,7 +106,6 @@ export default function CommentItem({
       setReplyContent("");
       setReplying(false);
       setShowReplies(true);
-      // Notify the comment author (not self, not post author — they get COMMENT_POST already)
       if (comment.accountId && comment.accountId !== authId && comment.accountId !== postAuthorId) {
         notify(comment.accountId, comment.authorRole ?? null, "REPLY_COMMENT", `${actorName} replied to your comment`, postId);
       }

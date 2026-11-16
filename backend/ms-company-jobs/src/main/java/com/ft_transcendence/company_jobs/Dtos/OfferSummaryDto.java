@@ -20,7 +20,6 @@ public record OfferSummaryDto(
     String companyLogo,
     Long applicationsCount
 ) {
-    // Constructor matching the string_agg query:
     public OfferSummaryDto(
         UUID id,
         String offerTitle,

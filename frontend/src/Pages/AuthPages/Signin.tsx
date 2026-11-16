@@ -75,12 +75,10 @@ export default function Signin() {
 	return (
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
-			{/* Left */}
 			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
 				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
 			</div>
 
-			{/* Right */}
 			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
 				<div className="w-full max-w-102">
 
