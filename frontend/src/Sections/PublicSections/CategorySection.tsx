@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { CategoryCard } from "../../Components/Common/CategoryCard";
-import { ArrowBigRight, ArrowRight } from "lucide-react";
-import { categoryItems, listCategories } from "../../constants/Filters";
+import { ArrowRight } from "lucide-react";
+import { categoryItems } from "../../constants/Filters";
 
 export function CategorySection () {
     return (

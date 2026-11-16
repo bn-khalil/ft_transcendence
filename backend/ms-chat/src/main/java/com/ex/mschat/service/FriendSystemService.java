@@ -179,6 +179,11 @@ public class FriendSystemService {
         }
         ).orElse("NONE");
     }
+    @Transactional
+    public void removeAllConnections(String id) {
+        friendSystemRepository.deleteAllByParticipant(id);
+    }
+
     public List<String> getUserConnections(String userId) {
         List<FriendSystem> connections = friendSystemRepository.findAcceptedConnection(userId);
         return connections.stream().map(connection

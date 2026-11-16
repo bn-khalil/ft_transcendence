@@ -25,7 +25,7 @@ export default function FormPage() {
 	let navigate = useNavigate();
 	const user = useUserStore((state) => state.user)
 	const setUserValue = useUserStore((state) => state.setUserValue)
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
+	const { register, formState: { errors }, handleSubmit } = useForm({ resolver: zodResolver(schema), })
 
 	useEffect(() => {
 		getUserProfile()

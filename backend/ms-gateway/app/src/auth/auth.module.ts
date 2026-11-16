@@ -20,6 +20,14 @@ import { HttpModule } from '@nestjs/axios';
           port: 3000,
         },
       },
+      {
+        name: 'USER_SERVICE',
+        transport: Transport.TCP,
+        options: {
+          host: 'ms-user',
+          port: 3000,
+        },
+      },
     ]),
     JwtModule.register({
       global: true,

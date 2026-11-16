@@ -20,8 +20,8 @@ export default function Gettoken() {
 			.then((response) => {
 				setUserValue('role', response.data.role)
 				setUserValue('gAuth', response.data.gAuth)
-				response.data.role == "USER"
-					? getUserProfile()
+				if (response.data.role == "USER")
+					getUserProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
@@ -32,7 +32,8 @@ export default function Gettoken() {
 						})
 						.catch(() => {
 						})
-					: getCompanyProfile()
+				else if (response.data.role == "COMPANY")
+					getCompanyProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
@@ -40,6 +41,8 @@ export default function Gettoken() {
 								navigate("/company/onboarding")
 							else
 								navigate("/company/dashboard")
+						})
+						.catch(() => {
 						})
 			})
 			.catch(() => {

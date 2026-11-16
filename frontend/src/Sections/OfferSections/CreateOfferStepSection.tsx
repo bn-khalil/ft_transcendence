@@ -1,5 +1,4 @@
 import { Briefcase, FileText } from 'lucide-react'
-import React from 'react'
 
 function CreateOfferStepSection({currentStep}:{currentStep: number}) {
   return (

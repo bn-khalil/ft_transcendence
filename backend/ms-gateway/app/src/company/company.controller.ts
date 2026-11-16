@@ -100,6 +100,9 @@ export class CompanyController {
         headers: { 'X-User-Id': req.user.id },
       })
       .catch(() => {});
+    await this.api
+      .delete(`http://ms-chat:8080/api/friends/${encodeURIComponent(id)}/all`)
+      .catch(() => {});
     await this.api.delete(`/companies/${encodeURIComponent(id)}`);
   }
 
