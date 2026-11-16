@@ -25,6 +25,7 @@ function CompanyFollowersPage() {
             response.data.map(async (id: string) => {
               try {
                 const res = await getUserProfileWithID({ id });
+                if (!res.data?.id) return null;
                 return { ...res.data, id };
               } catch (error) {
                 return null;

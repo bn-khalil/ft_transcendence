@@ -85,12 +85,15 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [open, setOpen] = useState(false);
 
-  const load = () => axiosClient.get<{ items: AppNotification[]; unreadCount: number }>("/notifications")
+  const load = () => {
+    if (!localStorage.getItem("token")) return;
+    axiosClient.get<{ items: AppNotification[]; unreadCount: number }>("/notifications")
       .then(({ data }) => {
         setItems(data.items);
-        setUnreadCount(data.unreadCount);
+        setUnreadCount(data.items.filter((n) => n.readAt === null).length);
       })
-      .catch();
+      .catch(() => {});
+  };
 
   useEffect(() => {
     load();

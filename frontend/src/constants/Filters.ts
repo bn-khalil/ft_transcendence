@@ -11,7 +11,6 @@ import {
   Coins,
   HeartPulse,
   BarChart3,
-  type LucideIcon,
 } from "lucide-react";
 
 export interface CategoryItem {
