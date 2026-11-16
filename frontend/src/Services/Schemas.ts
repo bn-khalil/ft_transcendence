@@ -3,7 +3,7 @@ import { isValidPhoneNumber } from "libphonenumber-js";
 
 
 export const basicInfoSchema = z.object({
-  offerTitle: z.string().trim().min(1, 'Job title is required'),
+  offerTitle: z.string().trim().min(1, 'Job title is required').max(160, 'Maximum 160 characters allowed'),
   offerCityName: z.string().trim().min(1, 'Job city is required'),
   offerEndsAt: z.string().trim().min(1, 'End date is required')
     .refine((value) => !isNaN(new Date(value).getTime()), 'Invalid date')
@@ -13,12 +13,13 @@ export const basicInfoSchema = z.object({
 });
 
 export const offerDetailSchema = z.object({
-  offerBio: z.string().trim().min(1, 'Job description is required'),
-  offerResponsibilities: z.array(z.string()).refine(
+  offerBio: z.string().trim().min(1, 'Job description is required').max(500, 'Maximum 500 characters allowed'),
+  offerResponsibilities: z.array(z.string().max(500, "Each item must be at most 500 characters")).refine(
     (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
     'Please provide at least one responsibilities'
   ),
-  offerRequirements: z.array(z.string()).refine(
+  offerAdditions: z.array(z.string().max(500, 'Each nice-to-have must be at most 500 characters')),
+  offerRequirements: z.array(z.string().max(500, "Each item must be at most 500 characters")).refine(
     (reqs) => reqs && reqs.length > 0 && reqs[0]?.trim() !== '',
     'Please provide at least one requirement'
   ),
