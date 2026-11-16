@@ -5,21 +5,14 @@ import {getFollowers, getFriendShip, getUserProfileWithID, searchUsers, sendReq,
 } from "../../network/lib/user";
 import { HttpStatusCode } from "axios";
 import { BACK_URL } from "../../Pages/AuthPages/global";
+import useUserStore from "../../Pages/AuthPages/userStore";
+import type { Person, Status } from "../../Services/Types";
 
-type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;
-
-interface Person {
-  id: string;
-  firstname: string;
-  lastname: string;
-  headline: string;
-  image: string;
-  status: Status;
-}
 
 function FriendsList() {
   const [people, setPeople] = useState<Person[]>([]);
   const [search, setSearch] = useState("");
+  const user = useUserStore((state) => state.user)
 
   const getAllFollowers = async () => {
     try {
@@ -99,6 +92,84 @@ function FriendsList() {
     } catch (err) {}
   };
 
+  const handleConnection = (p: Person) => {
+    if (p.id === user.id)
+      return null;
+    switch (p.status){
+      case "PENDING":
+        return (
+          <button
+            type="button"
+            disabled
+            className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
+          >
+            <Clock className="w-4 h-4" />
+            Pending
+          </button>
+        );
+
+      case "PENDING_RECEIVED":
+        return (
+          <button
+            type="button"
+            onClick={() => accept(p.id)}
+            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
+          >
+            <Check className="w-4 h-4" />
+            Accept
+          </button>
+        );
+
+      case "ACCEPTED":
+        return (
+          <button
+            type="button"
+            onClick={() => unfollow(p.id)}
+            className="group flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-global text-global font-semibold text-xs transition-colors"
+          >
+            <span className="flex items-center gap-1.5">
+              <Check className="w-4 h-4" />
+              Unfollow
+            </span>
+          </button>
+        );
+
+      case "UNBLOCK":
+        return (
+          <button
+            type="button"
+            onClick={() => unblock(p.id)}
+            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-rose-400 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold text-xs transition-colors"
+          >
+            Unblock
+          </button>
+        );
+
+      case "UNAVAILABLE":
+        return (
+          <button
+            type="button"
+            disabled
+            className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
+          >
+            Unavailable
+          </button>
+        );
+
+      default:
+        return (
+          <button
+            type="button"
+            onClick={() => connect(p.id)}
+            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
+          >
+            <UserPlus2Icon className="w-4 h-4" />
+            Connect
+          </button>
+        );
+    }
+  }
+
   return (
     <div className="w-full md:w-[70%] xl:w-[70%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -166,71 +237,7 @@ function FriendsList() {
                   View profile
                 </Link>
 
-                {p.status === "NONE" && (
-                  <button
-                    type="button"
-                    onClick={() => connect(p.id)}
-                    className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
-                  >
-                    <UserPlus2Icon className="w-4 h-4" />
-                    Connect
-                  </button>
-                )}
-
-                {p.status === "PENDING" && (
-                  <button
-                    type="button"
-                    disabled
-                    className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
-                  >
-                    <Clock className="w-4 h-4" />
-                    Pending
-                  </button>
-                )}
-
-                {p.status === "PENDING_RECEIVED" && (
-                  <button
-                    type="button"
-                    onClick={() => accept(p.id)}
-                    className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
-                  >
-                    <Check className="w-4 h-4" />
-                    Accept
-                  </button>
-                )}
-
-                {p.status === "ACCEPTED" && (
-                  <button
-                    type="button"
-                    onClick={() => unfollow(p.id)}
-                    className="group flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-global text-global font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <Check className="w-4 h-4" />
-                      Unfollow
-                    </span>
-                  </button>
-                )}
-
-                {p.status === "UNBLOCK" && (
-                  <button
-                    type="button"
-                    onClick={() => unblock(p.id)}
-                    className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-rose-400 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold text-xs transition-colors"
-                  >
-                    Unblock
-                  </button>
-                )}
-
-                {p.status === "UNAVAILABLE" && (
-                  <button
-                    type="button"
-                    disabled
-                    className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
-                  >
-                    Unavailable
-                  </button>
-                )}
+                {handleConnection(p)}
               </div>
             </div>
           ))}
