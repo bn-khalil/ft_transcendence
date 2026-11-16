@@ -49,9 +49,9 @@ public record OfferDto(
         @Max(value = 180, message = "Longitude must be between -180 and 180")
         Double longitude,
         LocalDateTime offerStartAt,
-        List<String> offerResponsibilities,
-        List<String> offerAdditions,
-        List<String> offerRequirements
+        List<@Size(max = 500, message = "Responsibility must be at most 500 characters") String> offerResponsibilities,
+        List<@Size(max = 500, message = "Nice-to-have must be at most 500 characters") String> offerAdditions,
+        List<@Size(max = 500, message = "Requirement must be at most 500 characters") String> offerRequirements
 
 ) {
 }
