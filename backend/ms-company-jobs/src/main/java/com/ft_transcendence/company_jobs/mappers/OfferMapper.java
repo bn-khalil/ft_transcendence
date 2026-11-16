@@ -18,6 +18,7 @@ public class OfferMapper {
                 .offerCityName(offer.getOfferCityName())
                 .offerBio(offer.getOfferBio())
                 .offerEndsAt(offer.getOfferEndsAt())
+                .offerStartAt(offer.getCreatedAt())
                 .jobType(offer.getOfferJobType())
                 .offerRequirements(offer.getOfferRequirements())
                 .offerCategories(offer.getOfferCategories())

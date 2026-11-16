@@ -1,6 +1,7 @@
 package com.ft_transcendence.company_jobs.repositories;
 
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
+import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -12,14 +13,26 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-// @Repository
+@Repository
 public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecificationExecutor<Offer> {
     @Query("""
-    SELECT o FROM Offer o
+    SELECT new com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto(
+        o.id,
+        o.offerTitle,
+        o.offerBio,
+        o.offerJobType,
+        o.offerCityName,
+        o.offerEndsAt,
+        (SELECT CAST(function('string_agg', cat, ',') AS string) FROM o.offerCategories cat),
+        c.name,
+        c.logoUrl,
+        (SELECT COUNT(a) FROM Application a WHERE a.offer.id = o.id)
+    )
+    FROM Offer o
+    LEFT JOIN Company c ON o.company.id = c.id
     WHERE (:hasSearch = false OR (
         LOWER(o.offerTitle) LIKE LOWER(:pattern)
         OR LOWER(o.offerBio) LIKE LOWER(:pattern)
@@ -46,7 +59,7 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         END ASC,
         o.createdAt DESC
     """)
-    Page<Offer> searchOffers(
+    Page<OfferSummaryDto> searchOffers(
             @Param("hasSearch") boolean hasSearch,
             @Param("pattern") String pattern,
             @Param("jobTypes") List<JobTypes> jobTypes,
@@ -54,13 +67,6 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
             @Param("userLon") Double longitude,
             @Param("userLat") Double latitude,
             Pageable pageable);
-
-//    String offerTitle,
-//    LocalDateTime datePosted,
-//    LocalDateTime dueDate,
-//    JobTypes jobType,
-//    long applications,
-//    UUID offerId
 
     @Query("""
     SELECT new com.ft_transcendence.company_jobs.Dtos.OfferListDto(

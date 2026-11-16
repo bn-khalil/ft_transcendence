@@ -1,7 +1,8 @@
 import axios from "axios";
+import { BACK_URL } from "../Pages/AuthPages/global";
 
 export const axiosClient = axios.create({
-  baseURL: `http://127.0.0.1:3000`,
+  baseURL: `${BACK_URL}`,
 });
 
 axiosClient.interceptors.request.use((config) => {

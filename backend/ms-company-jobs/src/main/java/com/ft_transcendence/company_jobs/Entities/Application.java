@@ -12,7 +12,7 @@ import java.util.UUID;
 @Builder
 @Entity
 @Table(name = "applications")
-@AllArgsConstructor
+@AllArgsConstructor 
 @NoArgsConstructor
 public class Application extends BaseEntity {
 
@@ -21,10 +21,12 @@ public class Application extends BaseEntity {
     private Offer offer;
 
     @Column(nullable = false)
-    private Long userId;
+    private UUID userId;
+
+    @OneToOne(mappedBy = "application", cascade = CascadeType.REMOVE)
+    private Interview interview;
 
     @ManyToOne
-//    @JoinColumn(nullable = false, name = "company_id")
     private Company company;
 
     @Enumerated(EnumType.STRING)
@@ -37,14 +39,12 @@ public class Application extends BaseEntity {
     @Column(nullable = false)
     private String applicationPhone;
 
-//    @Column(nullable = false)
     private String resumeStoragePath;
 
     @ElementCollection
     @CollectionTable(name = "application_urls", joinColumns = @JoinColumn(name = "application_id"))
     private List<String> applicationUrls;
 
-//    @Column(nullable = false)
     private String fullName;
 
     @Column

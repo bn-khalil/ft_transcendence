@@ -18,6 +18,10 @@ export async function updateUserRole(data: any) {
     return await axiosClient.post(`${url}/updaterole`, data);
 }
 
+export async function updateUserName(data: any) {
+    return await axiosClient.post(`${url}/updateUserName`, data);
+}
+
 export async function updateUserEmail(data: any) {
     return await axiosClient.post(`${url}/updateEmail`, data);
 }

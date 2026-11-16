@@ -1,19 +1,23 @@
 import { useForm } from "react-hook-form";
 import { updateUserPassword } from "../../network/lib/auth";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const schema = z.object({
+  newPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+  oldPassword: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+});
 
 export default function UpdatePassword() {
-	const { register, formState: { errors }, handleSubmit } = useForm()
+	const { register, formState: { errors }, handleSubmit, setError } = useForm({resolver: zodResolver(schema),})
 
 	const onSubmit = (data: any) => {
 		updateUserPassword({ oldPassword: data.oldPassword, newPassword: data.newPassword })
-			.then((response) => {
+			.then(() => {
 			})
 			.catch((error) => {
-				console.error(error);
+				setError("newPassword", {message: error.response.data.message});
 			})
-			.finally(() => {
-				console.log("Request completed");
-			});
 	}
 
 	return (
@@ -33,27 +37,16 @@ export default function UpdatePassword() {
 
 				<form
 					onSubmit={handleSubmit(onSubmit)}
-					className="w-full max-w-[360px] space-y-3"
+					className="w-full max-w-90 space-y-3"
 				>
 
-					{/* Old Password */}
 					<div>
 						<label className="mb-2 block text-xs font-semibold">
 							Old Password
 						</label>
 
 						<input
-							{...register("oldPassword", {
-								required: "old password is required",
-								minLength: {
-									value: 8,
-									message: "old password must be at least 8 characters",
-								},
-								maxLength: {
-									value: 20,
-									message: "old password must not exceed 20 characters",
-								},
-							})}
+							{...register("oldPassword")}
 							type="password"
 							placeholder="Enter your old password"
 							className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -70,24 +63,13 @@ export default function UpdatePassword() {
 						)}
 					</div>
 
-					{/* New Password */}
 					<div>
 						<label className="mb-2 block text-xs font-semibold">
 							New Password
 						</label>
 
 						<input
-							{...register("newPassword", {
-								required: "new password is required",
-								minLength: {
-									value: 8,
-									message: "new password must be at least 8 characters",
-								},
-								maxLength: {
-									value: 20,
-									message: "new password must not exceed 20 characters",
-								},
-							})}
+							{...register("newPassword")}
 							type="password"
 							placeholder="Enter your new password"
 							className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"
@@ -102,12 +84,13 @@ export default function UpdatePassword() {
 								{errors.newPassword.message}
 							</p>
 						)}
+		
 					</div>
 
 					<input
 						type="submit"
 						value="Change Password"
-						className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white cursor-pointer hover:bg-orange-500 transition"
+						className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
 					/>
 
 				</form>
@@ -115,81 +98,5 @@ export default function UpdatePassword() {
 			</div>
 
 		</div>
-		// <div className="py-6 border-b border-slate-200 font-medium w-full">
-
-		//   <div className="w-full flex flex-col lg:flex-row lg:items-start justify-between gap-8">
-
-		//     <div className="w-full lg:w-1/3">
-		//       <p className="text-xl text-slate-900 font-bold tracking-tight px-8">New Password</p>
-		//       <p className="tracking-widest mt-2 px-8">Manage your password to make </p>
-		//       <p className="tracking-widest mt-2 px-8">sure it is safe</p>
-		//     </div>
-
-
-		//     <form onSubmit={handleSubmit(onSubmit)} className="w-full lg:w-2/3 flex flex-col gap-6">
-
-		//       <div className="w-full flex flex-col items-start gap-2">
-
-		//         <label className="text-lg font-bold tracking-tight" >Old Password</label>
-		//         <input
-		//           {...register("oldPassword", {
-		//             required: "old password is required",
-		//             minLength: {
-		//               value: 8,
-		//               message: "old password must be at least 8 characters",
-		//             },
-
-		//             maxLength: {
-		//               value: 20,
-		//               message: "old password must not exceed 20 characters",
-		//             },
-		//           })}
-		//           type="password"
-		//           className="w-full md:max-w-160 h-14 border border-gray-500 px-4 placeholder:text-gray-400 text-lg tracking-tight"
-		//           placeholder="Enter Your Old Password"
-		//         />
-		//         {errors.oldPassword && (
-		//           <p role="alert" className="text-red-400 text-sm">
-		//             {errors.oldPassword.message}
-		//           </p>
-		//         )}
-
-		//       </div>
-
-		//       <div className="w-full flex flex-col items-start gap-2">
-
-		//         <label className="text-lg font-bold tracking-tight"> New Password</label>
-		//         <input
-		//           {...register("newPassword", {
-		//             required: "new password is required",
-		//             minLength: {
-		//               value: 8,
-		//               message: "new password must be at least 8 characters",
-		//             },
-
-		//             maxLength: {
-		//               value: 20,
-		//               message: "new password must not exceed 20 characters",
-		//             },
-		//           })}
-		//           type="password"
-		//           className="w-full h-14 md:max-w-160 border border-gray-500 px-4 placeholder:text-gray-400 text-lg tracking-tight"
-		//           placeholder="Enter Your New Password"
-		//         />
-		//         {errors.newPassword && (
-		//           <p role="alert" className="text-red-400 text-sm">
-		//             {errors.newPassword.message}
-		//           </p>
-		//         )}
-
-		//       </div>
-
-		//       <input type="submit" className="bg-orange-400 text-white font-bold w-full sm:w-50 h-14 cursor-pointer text-lg font-bold tracking-tight" value="Change Password"/>
-
-		//     </form>
-
-		//   </div>
-
-		// </div>
 	)
 }

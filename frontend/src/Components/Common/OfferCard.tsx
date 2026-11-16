@@ -1,57 +1,64 @@
 
 import { useNavigate } from 'react-router-dom'
-import type { Offer } from '../../Services/Types'
+import type {OfferCardProps } from '../../Services/Types'
 import Button from './Button'
-import useDataStore from '../../Pages/AuthPages/store'
-
-export interface OfferCardProps{
-  onClick: any,
-  offer:Offer
-}
+import { Briefcase, Users } from 'lucide-react'
+import { formatLabel } from '../../Sections/OfferSections/ListOffersSection'
+import useUserStore from '../../Pages/AuthPages/userStore'
 
 
 
-function OfferCard({offer, onClick}:OfferCardProps) {
-  const user = useDataStore(state=>state)
-  const navigate = useNavigate();
+function OfferCard({offer}:OfferCardProps) {
+    const user = useUserStore((state) => state.user)
+    const navigate = useNavigate();
 
-  return (
-    <div className="cursor-pointer w-full border border-gray-200 p-5 md:p-6 flex justify-between gap-6 hover:shadow-md transition-all" onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}>
-      
-      <div className="flex items-start gap-4">
-        {/* <div className={`w-12 h-12 max-md:w-6 max-md:h-6 text-white font-bold rounded-none flex items-center justify-center text-sm`}>
-          {offer.companyId}
-        </div> */}
+    return (
+      <div
+        className="cursor-pointer w-full border bg-white border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 hover:shadow-sm hover:bg-[#fffbf9] hover:border-global/35 duration-300 transition-all"
+        onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}
+      >
 
-        <div className="space-y-2 ">
-          <h3 className="font-bold text-lg text-gray-900 max-md:text-sm">{offer.offerTitle}</h3>
-          <p className="text-xs font-extralight text-gray-500 max-md:text-[10px]">
-            company  <span className="text-gray-300 mx-1">•</span>  {offer.offerCityName}
-          </p>
+        <div className="flex items-start gap-3 sm:gap-4 flex-1">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-global/5 rounded-sm shadow-xs overflow-hidden flex items-center justify-center">
+            {
+              offer && offer.companyLogo ?
+              <img className='w-full h-full object-cover' src={offer.companyLogo} alt={offer.companyName}/>
+              :
+              <Briefcase className='text-global'/>
+            }
+          </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            <div className="border-r border-gray-200 pr-2 py-1">
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold max-md:text-[8px] max-md:px- rounded-full">
-                {offer.jobType}
+          <div className="space-y-2">
+            <h3 className="font-bold text-sm md:text-base text-gray-900 ">{offer.offerTitle}</h3>
+            <p className="text-xs flex items-center gap-x-2 gap-y-1 font-extralight text-gray-500 max-md:text-[10px]">
+              <span className="">{offer.companyName}</span>
+              <span className="bg-black/50 w-1 h-1 rounded-full"></span>
+              <span className="">{offer.offerCityName}</span>
+            </p>
+
+            <div className="flex items-center gap-2 pt-1">
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-semibold max-md:text-[8px] max-md:px-2 rounded-full whitespace-nowrap">
+                {formatLabel(offer.offerJobType)}
+              </span>
+              <div className="border-r h-5 border-gray-200"></div>
+              <span className="px-3 py-1 bg-global/5 text-global text-[10px] max-md:text-[8px] max-md:px-2 font-bold rounded-full whitespace-nowrap">
+                {formatLabel(offer.offerCategories[0])}
               </span>
             </div>
-            <span className="px-3 py-1 border border-global text-global text-xs max-md:text-[8px] max-md:px-2 font-bold rounded-full">
-              {offer.offerCategories[0]}
-            </span>
           </div>
         </div>
-      </div>
 
-      <div className="text-xs">
-        <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
-        <p className="pt-2 text-center font-bold max-md:text-[10px]">
-          <span className='mr-1 text-black max-md:text-[10px]'>14</span>
-            application
-        </p>
-      </div>
+        <div className="text-xs shrink-0 flex sm:flex-col items-center sm:items-stretch justify-between sm:justify-center gap-3 border-t border-gray-100 pt-3 sm:border-t-0 sm:pt-0">
+          <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
+          <div className="flex items-center justify-center gap-1.5 text-slate-700 text-xs 2xl:text-sm font-semibold sm:mt-3">
+            <Users className="w-3.5 h-3.5 text-slate-500" />
+            <span>{offer.applicationsCount ?? 0}</span>
+            <span className="text-slate-500 font-normal">applicants</span>
+          </div>
+        </div>
 
-    </div>
-  )
+      </div>
+    )
 }
 
 export default OfferCard

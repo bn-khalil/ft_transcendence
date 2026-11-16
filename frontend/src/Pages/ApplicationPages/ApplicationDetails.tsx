@@ -1,60 +1,48 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto } from "../../Services/Types";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import type { Application, InterviewDto, UserObject } from "../../Services/Types";
+import { useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
-import { ArrowLeft, Globe, Mail, MessageSquareText, Smartphone, Star } from "lucide-react";
-import { FaInstagram, FaTwitter } from "react-icons/fa";
+import { ArrowLeft, CircleUser, Mail, MessageSquareText, Smartphone } from "lucide-react";
 import ApplicationInfoSection from "../../Sections/ApplicationSections/ApplicationInfoSection";
 import ApplicationResumeSection from "../../Sections/ApplicationSections/ApplicationResumeSection";
-import subject from "../../../subject.pdf"
 import ApplicationProcess from "../../Sections/ApplicationSections/ApplicationProcess";
-import useDataStore from "../AuthPages/store";
 import { getUserProfileWithID } from "../../network/lib/user";
 import { statues } from "../../constants/Filters";
 import { getInterviewWithApplicationId } from "../../Services/InterviewService";
-
-// import {  
-//   ChevronDown, 
-//   Star, 
-//   MessageSquare, 
-//   Mail, 
-//   Smartphone, 
-//   Instagram, 
-//   Twitter, 
-//   Globe 
-// } from 'lucide-react';
-
+import { formatDistanceToNow } from 'date-fns';
+import { getAuthProfileWithID } from "../../network/lib/auth";
+import ApplicationInterviewSection from "../../Sections/ApplicationSections/ApplicationInterviewSection";
+import { formatLabel } from "./CompanyApplicationPage";
 
 
 function ApplicationDetails() {
 
     const [application, setApplication] = useState<Application>();
-    const [loading, setLoading] = useState(true);
-    const [userLoadoing, setUserLoading] = useState(true);
     const {id} = useParams();
     const navigate = useNavigate();
     const [navTab, setNavTab] = useState('profile');
-    const [stage, setStage] = useState<number>(0);
-    const [user, setUser] = useState();
+    const [user, setUser] = useState<UserObject>();
     const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
     const [interview, setInterview] = useState<InterviewDto>();
 
-
     const applicationDetails = async () => {
-
         try {
-            if (!id)
-                return; 
+            if (!id){
+                navigate("/applications");
+                return;
+            }
             const response = await getApplication(id);
             if (response && response.status == HttpStatusCode.Ok){
                 setApplication(response.data)
                 getInterview(response?.data?.id);
-                setLoading(false)
                 getUser(response?.data?.userId)
                 handleStage(response?.data?.reviewProcess);
-            }
-        } catch (error: any) {}
+            }else
+                navigate("/applications");
+        } catch (error: any) {
+                navigate("/applications");
+        }
     }
 
     const getInterview = async(applicationId: string)=> {
@@ -74,9 +62,10 @@ function ApplicationDetails() {
             const response = await getUserProfileWithID({id: id});
             if (response && response.status == HttpStatusCode.Ok){
                 setUser(response?.data);
-                console.log(response)
+                const res = await getAuthProfileWithID({id: response.data.authId})
+                if (res && res.status == HttpStatusCode.Ok)
+                    setUser(p => p ? { ...p, email: res.data.email } : p);
             }
-            
         } catch (error: any) {}
     }
 
@@ -84,7 +73,6 @@ function ApplicationDetails() {
         statues.map((status, idx)=>{
         if (status === reviewProcess)
             setCurrentStageIndex(idx);
-            setStage(idx)
         })
     }
 
@@ -93,15 +81,18 @@ function ApplicationDetails() {
     },[]) 
 
     const navigateTabs = () => {
+        if (!user || !application)
+            return ;
+
         switch(navTab){
             case 'profile':
-                return <ApplicationInfoSection/>
+                return <ApplicationInfoSection user={user} application={application}/>
             case 'resume':
-                return <ApplicationResumeSection pdf={subject}/>
+                return <ApplicationResumeSection application={application}/>
             case 'progress':
-                return <ApplicationProcess interview={interview} setInterview={setInterview} setStage={setStage} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
-            default :
-                return <ApplicationInfoSection/>
+                return <ApplicationProcess interview={interview} setInterview={setInterview} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
+            default:
+                return <ApplicationInterviewSection application={application}/>
         }
     }
 
@@ -117,14 +108,22 @@ function ApplicationDetails() {
         <div className="grid row-span-14 grid-cols-1  w-full h-full lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-4 xl:col-span-3.5 border h-full border-gray-200 p-4 space-y-6">
                 <div className="flex items-center gap-4">
-                        <img
-                        src={user && user?.image}
-                        alt="Jerome Bell"
-                        className="w-16 h-16 rounded-full object-cover shrink-0"
-                        />
+                    {
+                        user?.image ? (
+                            <img
+                            src={ `https://localhost/public/` + user?.image}
+                            className="w-16 h-16 rounded-full object-cover"
+                            />
+                        ):(
+                            <CircleUser className="w-16 h-16 text-gray-300"/>
+                        )
+                    }
+   
                     <div>
-                    <h2 className="text-lg font-bold text-slate-900 tracking-wider">{user && user?.username}</h2>
-                    <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5">Product Designer</p>
+                    <h2 className="text-lg font-bold text-slate-900 tracking-wider capitalize">
+                        {user ? `${user.firstname} ${user.lastname}` : ''}
+                    </h2>                        
+                        <p className="text-xs text-gray-400 tracking-wider font-medium mt-0.5 capitalize"> {formatLabel(application?.reviewProcess)}</p>
                     <div className="flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-slate-700">
                     </div>
                     </div>
@@ -133,11 +132,15 @@ function ApplicationDetails() {
                 <div className="bg-global/5 p-4 ">
                     <div className="flex items-center justify-between text-xs text-gray-400 mb-3 border-b border-gray-200 pb-3">
                         <span className="font-medium text-gray-500">Applied Jobs</span>
-                        <span>2 days ago</span>
+                        <span>
+                            {application?.createdAt 
+                                ? formatDistanceToNow(new Date(application.createdAt), { addSuffix: true }) 
+                                : 'N/A'}
+                        </span>
                     </div>
                 
-                    <h3 className="text-sm font-bold text-slate-900">Product Development</h3>
-                    <p className="text-xs text-gray-400 mt-1">Marketing • Full-Time</p>
+                    <h3 className="text-sm font-bold text-slate-900 capitalize">{user?.headline}</h3>
+                    <p className="text-xs text-gray-400 mt-1"> {user?.location} • {user?.lastname}</p>
                 </div>
 
 
@@ -177,7 +180,7 @@ function ApplicationDetails() {
                                 <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
                                 <div>
                                 <p className="text-gray-400 font-medium">Email</p>
-                                <p className="text-slate-800 tracking-wider mt-0.5">jeromeBell45@email.com</p>
+                                <p className="text-slate-800 tracking-wider mt-0.5">{user?.email}</p>
                             </div>
                             </div>
 
@@ -185,37 +188,7 @@ function ApplicationDetails() {
                                 <Smartphone className="w-5 h-5 text-gray-400 mt-0.5" />
                                 <div>
                                     <p className="text-gray-400 font-medium">Phone</p>
-                                    <p className="text-slate-800 tracking-wider mt-0.5">+44 1245 572 135</p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <FaInstagram className="w-5 h-5 text-gray-400 mt-0.5" />
-                                <div>
-                                    <p className="text-gray-400 font-medium">Instagram</p>
-                                    <Link to="#" className="text-global tracking-wider hover:underline mt-2">
-                                        instagram.com/jeromebell
-                                    </Link>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <FaTwitter className="w-5 h-5 text-gray-400 mt-0.5" />
-                                <div>
-                                    <p className="text-gray-400 font-medium">Twitter</p>
-                                    <Link to="#" className="text-global tracking-wider hover:underline mt-2">
-                                        twitter.com/jeromebell
-                                    </Link>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <Globe className="w-5 h-5 text-gray-400 mt-0.5" />
-                                <div>
-                                    <p className="text-gray-400 font-medium">Website</p>
-                                    <Link to="#" className="text-global tracking-wider hover:underline mt-2">
-                                        www.jeromebell.com
-                                    </Link>
+                                    <p className="text-slate-800 tracking-wider mt-0.5">{user?.number}</p>
                                 </div>
                             </div>
                         </div>
@@ -229,7 +202,7 @@ function ApplicationDetails() {
                     { id: 'profile', label: 'Applicant Profile' },
                     { id: 'resume', label: 'Resume' },
                     { id: 'progress', label: 'Hiring Progress' },
-                    { id: 'schedule', label: 'Interview Schedule' },
+                    { id: 'interview', label: 'Interview Schedule' },
                     ].map((tab) => (
                     <button
                         key={tab.id}
@@ -245,9 +218,7 @@ function ApplicationDetails() {
                     ))}
                 </div>
                 <hr className="text-gray-200" />
-                {
-                    navigateTabs()
-                }
+                {navigateTabs()}
             </div>
 
         </div>

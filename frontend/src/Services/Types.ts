@@ -36,6 +36,19 @@ export interface FilterSectionType{
     children: React.ReactNode
 }
 
+export interface OfferDto {
+  id: string;
+  offerTitle: string;
+  offerBio: string;
+  offerJobType: string;
+  offerCityName: string;
+  offerEndsAt: Date;
+  offerCategories: string[];
+  companyName: string,
+  companyLogo: string,
+  applicationsCount: number
+}
+
 export interface Offer {
   id: string;
   offerTitle: string;
@@ -43,13 +56,19 @@ export interface Offer {
   jobType: string;
   offerCityName: string;
   offerEndsAt: Date;
+  offerStartAt: Date;
   offerCategories: string[];
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities?: string[];
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
+}
+
+export interface OfferCardProps{
+  onClick: any,
+  offer:OfferDto
 }
 
 export interface CreateOffer {
@@ -62,7 +81,7 @@ export interface CreateOffer {
   offerAdditions: string[];
   latitude: number;
   longitude: number;
-  offerResponsibilities: string;
+  offerResponsibilities: string[];
   offerRequirements: string[];
   companyId: string;
 }
@@ -86,13 +105,14 @@ export interface City {
 export interface AppaySectionProps {
   close: boolean,
   onClose?: ()=>void,
-  offer?: Offer
+  offer?: Offer,
+  company?: CompanyData
 }
 
 export interface Application {
-  id: string,
+  id?: string,
   offerId: string,
-  userId: number,
+  userId: string,
   reviewProcess: "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   applicationEmail: string,
   applicationPhone: string,
@@ -104,7 +124,11 @@ export interface Application {
   isInInterview: boolean,
   isRejected: boolean,
   isHired: boolean,
-  companyId: string
+  companyId: string,
+  createdAt?: Date,
+  interviewDto?: InterviewDto,
+  CompanyName?: string,
+  CompanyPhoto?: string,
 }
 
 export interface ApplicationsList {
@@ -115,7 +139,7 @@ export interface ApplicationsList {
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
   offerId :String,
   companyId :String,
-  applicationI :String
+  applicationId :String
 }
 
 export interface ApplicationsCompany {
@@ -123,13 +147,14 @@ export interface ApplicationsCompany {
   userPhoto :string,
   offerTitle :string,
   appliedDate :Date,
-  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
+  status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" ,
   offerId :String,
   companyId :String,
   applicationId :String
 }
 
 export interface OfferList {
+  id: string
   offerTitle: string,
   datePosted: Date,
   dueDate: Date,
@@ -162,14 +187,12 @@ export interface OfferDetailInfoProps{
 
 export interface BasicIntoProps {
     offer?: CreateOffer,
-    // handleJobTypesChange:any,
     setOffer: any,
     errors?: BasicInfoErrors,
 }
 
 export interface OfferDtailProps {
     offer?: CreateOffer,
-    // handleJobTypesChange:any,
     setOffer: any,
     errors?: OfferDtailErrors,
 }
@@ -177,6 +200,7 @@ export interface OfferDtailProps {
 export interface BasicInfoErrors {
   offerTitle?: string;
   offerCityName?: string;
+  offerEndsAt?: string;
   jobType?: string;
   offerCategories?: string;
 }
@@ -202,4 +226,178 @@ export interface InterviewDto {
   location?: string,
   notes?: string,
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED"
+}
+
+import type { FC } from 'react';
+
+export type ToastType = 'success' | 'error';
+
+export interface ToastState {
+  show: boolean;
+  message: string;
+  type: ToastType;
+}
+
+export interface CompanyData {
+  id?: string;
+  name?: string;
+  description: string;
+  logoUrl: string;
+  url: string;
+  bio: string;
+  companyOffers: string;
+  companyTeam: string;
+  companyContact?: string;
+  socialLinks: string[];
+  photoUrls: string[];
+  industry: string;
+  employees: string;
+  foundedDate: string;
+}
+
+export interface User {
+  fullName: string;
+  email: string;
+  avatar: string;
+}
+
+export interface UserObject {
+  id: string;
+  email: string,
+  firstname: string;
+  lastname: string;
+  image: string;
+  number: string;
+  date: Date;
+  gender: string;
+  headline: string;
+  location: string;
+  about: string;
+  isComplete: boolean;
+}
+
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export interface SidebarItemProps {
+  icon: FC;
+  label: string;
+  active?: boolean;
+  badge?: number;
+  onClick?: () => void;
+}
+
+export interface SidebarProps {
+  user?: User;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export interface TopBarProps {
+  company: CompanyData | null;
+  loading: boolean;
+  onOpenSidebar: () => void;
+}
+
+export interface SectionHeaderProps {
+  title: string;
+  subtitle: string;
+}
+
+export interface SelectFieldProps {
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+}
+
+export interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+}
+
+export interface OverviewTabProps {
+  data: any;
+  onChange: (field: string, value: any) => void;
+  onSave: () => void;
+  saving: boolean;
+  showToast?: (message: string, type?: ToastType) => void;
+  hideSaveButton?: boolean;
+}
+
+export interface SocialLinksTabProps {
+  data: any;
+  onChange: (field: string, value: any) => void;
+  onSave: () => void;
+  hideSaveButton?: boolean;
+}
+
+export interface CompanySettingsProps {
+  companyId?: string;
+  currentUser?: User;
+}
+
+export type TabName = 'Overview' | 'Social Links';
+
+export interface Notification {
+  id: "notification-uuid",
+  recipientId: "receiving-profile-id",
+  actorId: "sender-profile-id",
+  type: "FOLLOW_REQUEST" | "CONNECTION_ACCEPTED",
+  message: string,
+  link: string,
+  createdAt: Date,
+  readAt: Date
+}
+
+export interface CompanyDto {
+  id:string;
+  name: string;
+  description?: string;
+  logoUrl?: string;
+  bio?: string;
+  url?: string;
+  socialLinks: string[];
+  photoUrls: string[];
+  industry?: string;
+}
+
+export interface CompanySectionProp {
+  offer?: Offer,
+  company?: CompanyData
+}
+
+export interface AppNotification {
+  id: string;
+  recipientId: string;
+  actorId: string;
+  type: string;
+  message: string;
+  link: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface SendNotification {
+  recipientId: string;
+  type: string;
+  message: string;
+  link: string;
+}
+
+export type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;
+
+export interface Person {
+  id: string;
+  firstname: string;
+  lastname: string;
+  headline: string;
+  image: string;
+  status: Status;
 }

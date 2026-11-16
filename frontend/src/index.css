@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+.font-display {
+  font-family: 'Syne', sans-serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
 @theme {
 
   --color-global: #f97316;
