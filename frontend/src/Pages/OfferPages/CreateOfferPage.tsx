@@ -53,6 +53,7 @@ function CreateOfferPage() {
 
     const validateOfferDetails = (): boolean => {
         const result = offerDetailSchema.safeParse({
+            offerAdditions: offer?.offerAdditions ?? [],
             offerBio: offer?.offerBio ?? "",
             offerResponsibilities: offer?.offerResponsibilities ?? [],
             offerRequirements: offer?.offerRequirements ?? [],
@@ -62,6 +63,7 @@ function CreateOfferPage() {
             const formatted = result.error.flatten().fieldErrors;
             setErrorsDetails({
                 offerBio: formatted.offerBio?.[0],
+                offerAdditions: formatted.offerAdditions?.[0],
                 offerResponsibilities: formatted.offerResponsibilities?.[0],
                 offerRequirements: formatted.offerRequirements?.[0],
             });
