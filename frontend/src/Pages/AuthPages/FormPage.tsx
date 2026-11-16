@@ -14,7 +14,7 @@ const schema = z.object({
 	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
 	gender: z.enum(["male", "female"]),
-	date: z.string().date().trim().refine((date) => {
+	date: z.string().trim().min(1, "Date of birth is required").date("Invalid date").refine((date) => {
 		const age = new Date().getFullYear() - new Date(date).getFullYear();
 		return age >= 18 && age <= 60;
 	}, "Age must be between 18 and 60 years"),
