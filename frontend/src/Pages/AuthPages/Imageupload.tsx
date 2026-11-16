@@ -13,11 +13,9 @@ const schema = z.object({
 			(files) => {
 				if (files.length === 0) return true;
 
-				return ["image/jpeg", "image/png", "image/webp"].includes(
-					files[0].type
-				);
+				return ["image/jpeg", "image/png"].includes(files[0].type);
 			},
-			"Only JPG, PNG, and WebP are allowed"
+			"Only JPG and PNG are allowed"
 		)
 		.refine(
 			(files) => {
@@ -96,7 +94,7 @@ export default function Imageupload() {
 						</p>
 
 						<p className="mt-2 text-[11px] text-gray-400">
-							SVG, PNG, JPG or GIF (max. 400 x 400px)
+							JPG or PNG (max. 5MB)
 						</p>
 
 						<input
