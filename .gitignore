@@ -54,6 +54,7 @@ frontend/*.local
 /build
 /databases
 uploads
+*.tsbuildinfo
 
 # Logs
 logs
