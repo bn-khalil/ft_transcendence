@@ -29,6 +29,7 @@ function FriendsList() {
             response.data.map(async (id: string) => {
               try {
                 const res = await getUserProfileWithID({ id });
+                if (!res.data?.id) return null;
                 return { ...res.data, id, status: "ACCEPTED" };
               } catch (error) {
                 return null;

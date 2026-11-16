@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
@@ -8,7 +8,6 @@ import UpdateUserName from "./UpdateUserName";
 
 
 export default function LoginSettings() {
-	let navigate = useNavigate();
 
 	const [show, setShow] = useState(false);
 

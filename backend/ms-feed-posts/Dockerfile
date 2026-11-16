@@ -4,5 +4,4 @@ RUN npm i -g @nestjs/cli
 RUN npm i -g @nestjs/axios
 WORKDIR /ms-feed-posts
 COPY app/ .
-CMD npm i && npm run start:dev
-# CMD npm i && npm run build && npm run start:prod
+CMD npm i && npm run build && npm run start:prod

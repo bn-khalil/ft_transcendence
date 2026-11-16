@@ -178,12 +178,19 @@ export class PostsController {
   }
 
   @Get(':id')
-  getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
-    return this.forward(
-      this.httpService.get(`${FEED_URL}/${id}`, {
-        headers: { 'X-User-Id': req.user.id },
-      }),
-    );
+  async getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
+    try {
+      return await this.forward(
+        this.httpService.get(`${FEED_URL}/${id}`, {
+          headers: { 'X-User-Id': req.user.id },
+        }),
+      );
+    } catch (error) {
+      // A deleted post is an expected outcome (stale links), not a request failure.
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return { notFound: true };
+      throw error;
+    }
   }
 
   @HttpCode(204)

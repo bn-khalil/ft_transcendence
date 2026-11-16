@@ -20,6 +20,7 @@ function UserApplicationPage() {
   const navigate =  useNavigate();
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
+    if (!state.id) return;
     try {
       const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
@@ -34,7 +35,7 @@ function UserApplicationPage() {
 
   useEffect(()=>{
     listAllApplications(0);
-  },[])
+  },[state.id])
 
   const handleNavigatePages = ({page}: {page: number})=> {
       switch(category){
