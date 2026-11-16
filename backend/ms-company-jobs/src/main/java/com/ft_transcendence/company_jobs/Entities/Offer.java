@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Offer extends BaseEntity{
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = 160)
     private String offerTitle;
 
     @Column(nullable = false, columnDefinition = "TEXT")
@@ -38,14 +38,17 @@ public class Offer extends BaseEntity{
 
     @ElementCollection
     @CollectionTable(name = "offer_resposibilities", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
     private List<String> offerResponsibilities;
 
     @ElementCollection
     @CollectionTable(name = "offer_additions", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
     private List<String> offerAdditions;
 
     @ElementCollection
     @CollectionTable(name = "offer_requirements", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
     private List<String> offerRequirements;
 
     @Column(nullable = false)
