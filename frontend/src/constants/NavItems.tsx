@@ -1,5 +1,4 @@
-import { Building2, FileText, Home, List, MessageSquare, Search, User, Users, Users2 } from 'lucide-react'
-
+import { Building2, FileText, Home, LayoutDashboard, List, MessageSquare, Newspaper, Search, User, Users2 } from 'lucide-react'
 export const navItems = [
     {
         name: "find-jobs",
@@ -13,9 +12,9 @@ export const navItems = [
 
 export const sidebarItems = [
   {
-    name: "Dashboard",
+    name: "Home",
     icon: <Home className="w-5 h-5 font-bold" />,
-    url: "/dashboard",
+    url: "/home",
   },
   {
     name: "Messages",
@@ -48,17 +47,16 @@ export const sidebarItems = [
 export const sidebarItemsCompany = [
   {
     name: "Dashboard",
-    icon: <Home className="w-5 h-5 font-bold" />,
+    icon: <LayoutDashboard className="w-5 h-5" />,
     url: "/company/dashboard",
   },
   {
-    name: "Messages",
-    icon: <MessageSquare className="w-5 h-5 font-bold" />,
-    url: "/company/chats",
-    badge: 1,
+    name: "Feed",
+    icon: <Newspaper className="w-5 h-5" />,
+    url: "/feed",
   },
   {
-    name: "My Applications",
+    name: "All Applications",
     icon: <Users2 className="w-5 h-5 font-bold" />,
     url: "/applications",
   },
@@ -85,3 +83,13 @@ export const jobTypesLabel = [
   { label: 'Remote', value: 'REMOTE', checked: false },
   { label: 'Internship', value: 'INTERNSHIP', checked: false },
 ];
+
+export const titles: Record<string, string> = {
+  "/home": "Home",
+  "/@me/chats": "Messages",
+  "/@me/applications": "My Applications",
+  "/jobs": "Find Jobs",
+  "/companies": "Browse Companies",
+  "/@me/profile": "Profile",
+  
+};

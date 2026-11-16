@@ -14,7 +14,6 @@ import java.util.UUID;
 public record OfferDto(
         UUID id,
 
-        // in production should be notnull
         @NotNull(message = "Company cannot be empty or blank")
         UUID companyId,
 
@@ -23,7 +22,7 @@ public record OfferDto(
         String offerTitle,
 
         @NotBlank(message = "Offer description cannot be empty or blank")
-        @Size(max = 4000, message = "Maximum length for description is 4000 characters")
+        @Size(max = 500, message = "Maximum length for description is 500 characters")
         String offerBio,
 
         @NotNull(message = "Empty offer job type")
@@ -48,9 +47,10 @@ public record OfferDto(
         @Min(value = -180, message = "Longitude must be between -180 and 180")
         @Max(value = 180, message = "Longitude must be between -180 and 180")
         Double longitude,
+        LocalDateTime offerStartAt,
+        List<@Size(max = 500, message = "Responsibility must be at most 500 characters") String> offerResponsibilities,
+        List<@Size(max = 500, message = "Nice-to-have must be at most 500 characters") String> offerAdditions,
+        List<@Size(max = 500, message = "Requirement must be at most 500 characters") String> offerRequirements
 
-        String offerResponsibilities,
-        List<String> offerAdditions,
-        List<String> offerRequirements
 ) {
 }

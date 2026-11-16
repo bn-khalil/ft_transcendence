@@ -48,5 +48,6 @@ import { diskStorage } from 'multer';
   ],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [ClientsModule]
 })
 export class UsersModule { }

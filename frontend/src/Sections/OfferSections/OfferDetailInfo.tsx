@@ -1,8 +1,5 @@
-import { Bold, Italic, Link2, List, Smile } from 'lucide-react'
-import React from 'react'
 import TextArea from '../../Components/Common/TextArea'
 import type { CreateOffer, OfferDetailInfoProps, OfferDtailProps } from '../../Services/Types'
-
 
 
 function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
@@ -12,7 +9,7 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
     }
 
     const handleResponsibilities = (res: string) => {
-        setOffer((prev: CreateOffer)=>({...prev, offerResponsibilities: res}))
+        setOffer((prev: CreateOffer)=>({...prev, offerResponsibilities: res.split(',')}))
     }
 
     const handleRequirements = (res: string) => {
@@ -22,6 +19,7 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
     const handleNiceToHave = (res: string) => {
         setOffer((prev: CreateOffer)=>({...prev, offerAdditions: res.split(',')}))
     }
+
 
     const inputFields: OfferDetailInfoProps[] = [
         {
@@ -48,9 +46,10 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
             title: "Responsibilities",
             desc: "Outline the core responsibilities of the position",
             palaceholder: "Enter job responsibilities",
-            charSize: offer?.offerResponsibilities?.length ?? 0,
-            value: offer?.offerResponsibilities,
+            charSize: offer?.offerResponsibilities?.join(',')?.length ?? 0,
+            value: offer?.offerResponsibilities?.join(','),
             setValue: handleResponsibilities,
+            message: "Please separate Requirements by (,)",
             error: errors?.offerResponsibilities
         },
         {
@@ -74,14 +73,11 @@ function OfferDetailInfo({offer, setOffer, errors}:OfferDtailProps) {
 
         <div className="flex flex-col w-full h-full mt4 divide-y divide-gray-200">
             {
-                inputFields.map((e)=>
-                    <TextArea OfferDetailInfo={e}/>
+                inputFields.map((e, idx)=>
+                    <TextArea key={idx} OfferDetailInfo={e}/>
                 )
             }
-        
         </div>
-
-
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 
 export function InReviewStage() {
@@ -18,21 +19,13 @@ export function InReviewStage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-xs text-gray-400">Review Date</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">12 Aug, 2026</p>
+          <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
         </div>
         <div>
           <p className="text-xs text-gray-400">Review Status</p>
           <span className="inline-block mt-2 px-3 py-2 bg-amber-50 text-amber-600 rounded-full text-xs font-semibold">
             Under Screening
           </span>
-        </div>
-        <div>
-          <p className="text-xs text-gray-400">Assigned Recruiter</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">Maria Kelly</p>
-        </div>
-        <div>
-          <p className="text-xs text-gray-400">Match Score</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">85% Match</p>
         </div>
       </div>
 

@@ -1,18 +1,27 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Inject, UseGuards, Req, Res, BadRequestException, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Inject, UseGuards, Req, Res, BadRequestException } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthNestGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
+import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } from './dto/create-auth.dto';
+import { HttpService } from '@nestjs/axios';
 
+const FEED_URL = 'http://ms-feed-posts:3000/posts';
+const FRIENDS_URL = 'http://ms-chat:8080/api/friends';
 
 @Controller('auth')
 export class AuthController {
 
-  constructor(@Inject('AUTH_SERVICE') private readonly client: ClientProxy, private jwtService: JwtService) { }
+  constructor(
+    @Inject('AUTH_SERVICE') private readonly client: ClientProxy,
+    @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
+    private jwtService: JwtService,
+    private readonly httpService: HttpService,
+  ) { }
 
   @Post('signin')
-  async signIn(@Body() Data: any) {
+  async signIn(@Body() Data: SignInDto) {
     try {
       const user = await firstValueFrom(this.client.send({ cmd: 'signin' }, Data))
       const token = await this.jwtService.sign({ id: user.id, role: user.role });
@@ -23,7 +32,7 @@ export class AuthController {
   }
 
   @Post('signup')
-  async signUp(@Body() Data: any) {
+  async signUp(@Body() Data: SignUpDto) {
     try {
       return await firstValueFrom(this.client.send({ cmd: 'signup' }, Data));
     } catch (error) {
@@ -42,8 +51,8 @@ export class AuthController {
   async googleAuthRedirect(@Req() req, @Res() res) {
     try {
       const user = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
-      const token = this.jwtService.sign({ id: user.id, role: user.role });
-      return res.redirect(`http://127.0.0.1:5173/gettoken?token=${token}`);
+      const token = await this.jwtService.sign({ id: user.id, role: user.role });
+      return await res.redirect(`http://localhost/gettoken?token=${token}`);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -73,6 +82,20 @@ export class AuthController {
   @Delete('delete')
   async remove(@Req() req) {
     try {
+      await firstValueFrom(
+        this.httpService.delete(`${FEED_URL}/by-author`, {
+          headers: { 'X-User-Id': req.user.id },
+        }),
+      ).catch(() => {});
+      if (req.user.role === 'USER') {
+        const profile = await firstValueFrom(
+          this.userClient.send<{ id?: string }>({ cmd: 'profile' }, req.user.id),
+        ).catch(() => null);
+        if (profile?.id)
+          await firstValueFrom(
+            this.httpService.delete(`${FRIENDS_URL}/${encodeURIComponent(profile.id)}/all`),
+          ).catch(() => {});
+      }
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {
       throw new BadRequestException(error.message);
@@ -81,8 +104,7 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updateEmail')
-  async updateEmail(@Req() req, @Body() body: any) {
-    
+  async updateEmail(@Req() req, @Body() body: EmailDto) {
     try {
       const id = req.user.id;
       const email = body.email;
@@ -94,8 +116,7 @@ export class AuthController {
 
   @UseGuards(AuthNestGuard)
   @Post('updateRole')
-  async updateRole(@Req() req, @Body() body: any) {
-    
+  async updateRole(@Req() req, @Body() body: RoleDto) {
     try {
       const id = req.user.id;
       const role = body.role;
@@ -108,8 +129,21 @@ export class AuthController {
   }
 
   @UseGuards(AuthNestGuard)
+  @Post('updateUserName')
+  async updateUserName(@Req() req, @Body() body: UserNameDto) {
+    try {
+      const id = req.user.id;
+      const username = body.username;
+      const user = await firstValueFrom(this.client.send({ cmd: 'updateUserName' }, { id, username }));
+      return user;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  @UseGuards(AuthNestGuard)
   @Post('updatePassword')
-  async updatePassword(@Req() req, @Body() body: any) {
+  async updatePassword(@Req() req, @Body() body: PasswordDto) {
     try {
       const id = req.user.id;
       const oldPassword = body.oldPassword;

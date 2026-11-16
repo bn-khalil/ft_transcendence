@@ -3,36 +3,24 @@ import { FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
 import { applicationProcess } from "../../constants/NavItems"
 import PaginationComponent from "../../Components/Common/PaginationComponent";
 import { useEffect, useState } from "react";
-import type { Application, ApplicationsList, Page } from "../../Services/Types";
+import type { ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
 import { HttpStatusCode } from "axios";
 import { format } from "date-fns";
-import useDataStore from "../AuthPages/store";
+import { useNavigate } from "react-router";
+import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
+import useUserStore from "../AuthPages/userStore";
 
-const getStatusStyle = (status: Application['reviewProcess']) => {
-      switch (status) {
-      case 'IN_REVIEW':
-        return 'border-[#fbbf24] text-[#d97706] bg-[#fffbeb]/50';
-      case 'SHORTLISTED':
-        return 'border-[#fb923c] text-[#ea580c] bg-[#fff7ed]/50';
-      case 'REJECTED':
-        return 'border-[#f87171] text-[#dc2626] bg-[#fef2f2]/50';
-      case 'HIRED':
-        return 'border-[#4ade80] text-[#16a34a] bg-[#f0fdf4]/50';
-      case 'INTERVIEW':
-        return 'border-[#38bdf8] text-[#0284c7] bg-[#f0f9ff]/50';
-      default:
-        return 'border-gray-200 text-gray-600 bg-gray-50';
-    }
-};
 
 function UserApplicationPage() {
   const[applications, setApplications] = useState<ApplicationsList[]>([]);
   const [page, setPage] = useState<Page>();
   const [category, setCategory] = useState("");
-  const state = useDataStore(state=>state);
+  const state = useUserStore((state) => state.user)
+  const navigate =  useNavigate();
 
   const listAllApplications = async (pageNumber = 0, category?: string) =>{
+    if (!state.id) return;
     try {
       const response = await getApplicationsByUser(state.id, {
           page: pageNumber,
@@ -47,7 +35,7 @@ function UserApplicationPage() {
 
   useEffect(()=>{
     listAllApplications(0);
-  },[])
+  },[state.id])
 
   const handleNavigatePages = ({page}: {page: number})=> {
       switch(category){
@@ -98,14 +86,14 @@ function UserApplicationPage() {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 bg-white">
       <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, {state.firstname}</h1>
       <p className=" tracking-widest mt-2 px-8">Here is job applications status</p>
       <div className="">
         <nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
           {
-            applicationProcess.map((e)=>
-              <span className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
+            applicationProcess.map((e, idx)=>
+              <span key={idx} className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
                 {e}
               </span>
             )
@@ -113,18 +101,6 @@ function UserApplicationPage() {
         </nav>
         <div className="p-8">
           <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Applications History</h1>
-
-
-          {/* <div className="">
-            <div className=" grid grid-rows-3">
-              <span>#</span>
-              <span>Company Names</span>
-              <span>Roles</span>
-              <span>Date Applied</span>
-              <span>Status</span>
-            </div>
-          </div> */}
-
 
       <div className="w-full mt-5 h-[62vh] flex flex-col justify-between">
         <table className="w-full text-left text-xs">
@@ -144,10 +120,7 @@ function UserApplicationPage() {
             {
               applications && applications.length > 0 ? (
                 applications.map((item, idx) => (
-                  <tr 
-                    // key={item.id}
-                    className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'}
-                  >
+                  <tr key={idx} className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'} onClick={()=>navigate(`/@me/applications/${item.applicationId}/details`)}>
                     <td className="py-4 px-4 text-slate-500">{idx}</td>
   
                     <td className="py-4 px-4">
@@ -207,8 +180,8 @@ function UserApplicationPage() {
   
                     <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
                     <td className="py-4 px-4">
-                      <span className={`inline-block px-3 py-1 rounded-full border text-[11px] font-medium ${getStatusStyle(item.status)}`}>
-                        {item.status}
+                      <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-medium ${getStatusStyle(item.status)}`}>
+                        {formatLabel(item.status)}
                       </span>
                     </td>
                     <td className="py-4 px-4 text-right">
