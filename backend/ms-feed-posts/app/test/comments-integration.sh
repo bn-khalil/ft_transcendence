@@ -69,7 +69,6 @@ check "whitespace-only content returns 400" "400" "$HTTP_400_WS"
 
 echo ""
 echo "=== 6. List comments (paginated) ==="
-# Create more comments
 for i in 2 3 4 5; do
   docker exec feed-posts-service curl -s -X POST "$FEED/posts/$POST_ID/comments" \
     -H "Content-Type: application/json" -H "X-User-Id: $USER1" \
@@ -176,7 +175,6 @@ check "recentComments are newest first" "DESC" "$RECENT_ORDER"
 
 echo ""
 echo "=== 17. Cascade delete — post deletion removes comments ==="
-# Create a temp post with a comment
 TEMP_POST=$(docker exec feed-posts-service curl -s -X POST "$FEED/posts" \
   -H "Content-Type: application/json" -H "X-User-Id: $USER1" -H "X-User-Role: USER" \
   -d '{"content":"Will be deleted"}')

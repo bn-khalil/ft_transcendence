@@ -16,5 +16,4 @@ public record ApplicationCompanyDto(
         UUID offerId,
         UUID companyId,
         UUID applicationId
-        // userid
 ) {}

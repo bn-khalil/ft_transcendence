@@ -36,7 +36,6 @@ export default function FeedPage() {
 
   const posts = data?.pages.flatMap((p) => p.items) ?? [];
 
-  // Track the newest post id once the feed loads
   useEffect(() => {
     const firstId = data?.pages[0]?.items[0]?.id;
     if (firstId && !newestPostIdRef.current) {
@@ -44,13 +43,11 @@ export default function FeedPage() {
     }
   }, [data]);
 
-  // Reset indicator when tab changes
   useEffect(() => {
     newestPostIdRef.current = null;
     setNewPostsAvailable(false);
   }, [tab]);
 
-  // Poll for new posts every 60s
   const checkForNewPosts = useCallback(async () => {
     if (!newestPostIdRef.current) return;
     try {
@@ -67,12 +64,10 @@ export default function FeedPage() {
     return () => clearInterval(interval);
   }, [checkForNewPosts]);
 
-  // Refetch feed on mount so counts are fresh after navigating back
   useEffect(() => {
     qc.invalidateQueries({ queryKey: ["feed", "posts"] });
   }, []);
 
-  // Real-time new posts via WebSocket notifications
   useEffect(() => {
     if (!client || !socketConnected) return;
     const sub = client.subscribe("/user/queue/notifications", (frame: any) => {
@@ -105,7 +100,6 @@ export default function FeedPage() {
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
       <PostComposer />
 
-      {/* Tab bar — hidden on company pages */}
       {!isCompany && (
         <div className="bg-white border border-gray-100 shadow-sm flex gap-1 rounded-2xl p-1">
           {TABS.map((t) => (

@@ -85,7 +85,6 @@ public class CompanyServiceImpl implements CompanyService {
         try {
             return companyRepository.save(company);
         } catch (DataIntegrityViolationException exception) {
-            // Another request may have created this owner's company first.
             return companyRepository.findFirstByOwnerId(ownerId).orElseThrow(() -> exception);
         }
     }
