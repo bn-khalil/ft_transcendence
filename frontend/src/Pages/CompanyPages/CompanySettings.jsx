@@ -6,6 +6,7 @@ import { deleteUser } from '../../network/lib/auth';
 import useCompanyStore from '../AuthPages/Companystore';
 import useUserStore from "./../AuthPages/userStore.ts";
 import { CompanyDetailsForm, SocialLinksForm, useCompanyForm } from './SharedCompanyForm';
+import ConfirmationDialog from '../../Components/Common/ConfirmationDialog';
 
 function CompanySettings() {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ function CompanySettings() {
   const isOnboarding = !company.isComplete;
   const [activeTab, setActiveTab] = useState('Overview');
   const [saveError, setSaveError] = useState('');
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const form = useCompanyForm(company);
   const busy = form.uploading || form.formState.isSubmitting;
 
@@ -34,9 +36,7 @@ function CompanySettings() {
   }
 
   async function handleDeleteCompany() {
-    if (!window.confirm('Are you sure you want to delete this company? All job offers and company data will be permanently deleted.')) {
-      return;
-    }
+    setConfirmingDelete(false);
     try {
       await deleteCompany(company.id);
       await deleteUser();
@@ -88,7 +88,7 @@ function CompanySettings() {
             {!isOnboarding && (
               <button
                 type="button"
-                onClick={handleDeleteCompany}
+                onClick={() => setConfirmingDelete(true)}
                 disabled={busy}
                 className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium"
               >
@@ -100,6 +100,14 @@ function CompanySettings() {
             </button>
           </div>
         </div>
+        {confirmingDelete && (
+          <ConfirmationDialog
+            title="Delete company"
+            message="Are you sure you want to delete this company? All job offers and company data will be permanently deleted."
+            onConfirm={handleDeleteCompany}
+            onCancel={() => setConfirmingDelete(false)}
+          />
+        )}
       </form>
     </FormProvider>
   );
