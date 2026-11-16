@@ -35,7 +35,6 @@ export default function LoginSettings() {
 
 			<div className="px-4 sm:px-6 lg:px-8">
 
-				{/* Tabs */}
 				<nav className="flex gap-8 border-b border-gray-200 pt-6">
 					<Link
 						to="/settings"
@@ -50,7 +49,6 @@ export default function LoginSettings() {
 					</span>
 				</nav>
 
-				{/* Basic Information */}
 				<section className="border-b border-gray-200 py-5">
 					<h2 className="text-sm font-semibold text-[#27324a]">
 						Basic Information
@@ -61,16 +59,12 @@ export default function LoginSettings() {
 					</p>
 				</section>
 
-				{/* username */}
 				<UpdateUserName />
 
-				{/* Email */}
 				<UpdateEmail />
 
-				{/* Password */}
 				<UpdatePassword />
 
-				{/* Close Account */}
 				<div className="flex justify-between items-center">
 					<div className="border-gray-200 py-4">
 						<button type="button" onClick={() => logout()} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">

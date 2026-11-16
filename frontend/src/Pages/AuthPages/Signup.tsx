@@ -43,16 +43,13 @@ export default function Signup() {
 	return (
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
-			{/* Left */}
 			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
 				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
 			</div>
 
-			{/* Right */}
 			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
 				<div className="w-full max-w-102">
 
-					{/* Role */}
 					<div className="flex justify-center mb-7">
 						<div className="flex text-sm font-semibold">
 							<button
@@ -85,7 +82,6 @@ export default function Signup() {
 						Get more opportunities
 					</h1>
 
-					{/* Google */}
 					<button
 						onClick={handleClick}
 						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
@@ -94,7 +90,6 @@ export default function Signup() {
 						Sign Up with Google
 					</button>
 
-					{/* Divider */}
 					<div className="flex items-center gap-4 my-7">
 						<div className="flex-1 h-px bg-[#d8d8ef]" />
 						<span className="text-sm text-gray-400 whitespace-nowrap">
@@ -108,7 +103,6 @@ export default function Signup() {
 						className="w-full space-y-5"
 					>
 
-						{/* Username */}
 						<div>
 							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
 								{role == 'USER' ? 'Username' : 'Company Name'}
@@ -129,7 +123,6 @@ export default function Signup() {
 							)}
 						</div>
 
-						{/* Email */}
 						<div>
 							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
 								Email Address
@@ -149,7 +142,6 @@ export default function Signup() {
 							)}
 						</div>
 
-						{/* Password */}
 						<div>
 							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
 								Password
@@ -178,7 +170,6 @@ export default function Signup() {
 
 					</form>
 
-					{/* Bottom */}
 					<div className="mt-6 space-y-6">
 						<p className="text-sm text-gray-500">
 							Already have an account?{" "}

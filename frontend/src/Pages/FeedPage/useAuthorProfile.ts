@@ -82,7 +82,6 @@ export function useAuthorProfile(
           profileUrl: p.id ? `/users/${p.id}/profile` : null,
         };
       } catch {
-        // ms-user profile not found — account was deleted
         return { name: "Deleted account", image: null, role: "USER", profileUrl: null, isDeleted: true };
       }
     },
@@ -116,7 +115,6 @@ export function useAuthorProfile(
   if (!data) return null;
 
   if (user.role === "COMPANY" && data.role === "USER" && data.profileUrl) {
-    // Company section has /users/:id (no /profile suffix)
     return {
       ...data,
       profileUrl: data.profileUrl.replace(/\/profile$/, ""),

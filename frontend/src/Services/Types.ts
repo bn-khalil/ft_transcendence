@@ -187,14 +187,12 @@ export interface OfferDetailInfoProps{
 
 export interface BasicIntoProps {
     offer?: CreateOffer,
-    // handleJobTypesChange:any,
     setOffer: any,
     errors?: BasicInfoErrors,
 }
 
 export interface OfferDtailProps {
     offer?: CreateOffer,
-    // handleJobTypesChange:any,
     setOffer: any,
     errors?: OfferDtailErrors,
 }
@@ -337,7 +335,6 @@ export interface SocialLinksTabProps {
   data: any;
   onChange: (field: string, value: any) => void;
   onSave: () => void;
-  // saving: boolean;
   hideSaveButton?: boolean;
 }
 
