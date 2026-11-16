@@ -117,8 +117,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       try {
         await axiosClient.patch(`/notifications/${n.id}/read`);
         load();
-      } catch (err) {
-      }
+      } catch {}
     }
     setOpen(false);
     navigate(n.link ?? '/feed');

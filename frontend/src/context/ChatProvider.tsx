@@ -97,8 +97,7 @@ export default function ChatProvider(){
                         });
                     }
                     )
-                    .catch(() => {}
-                );
+                    .catch(() => {});
                 update(true);
             },
             onWebSocketClose: () => update(false),
