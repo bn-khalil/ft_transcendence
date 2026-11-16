@@ -4,6 +4,7 @@ import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public record ApplicationDto(
         UUID offerId,
 
         @NotNull(message = "User id cannot be empty or blank")
-        Long userId,
+        UUID userId,
 
         @NotNull(message = "Application should have status")
         ApplicationStatus reviewProcess,
@@ -26,7 +27,7 @@ public record ApplicationDto(
 
         @NotBlank(message = "phone cannot be empty or blank")
         @Pattern(
-                regexp = "^\\+?[1-9]\\d{1,14}$",
+                regexp = "^\\+?\\d{7,15}$",
                 message = "Phone number must be a valid international format (e.g. +212612345678)"
         )
         String applicationPhone,
@@ -44,6 +45,7 @@ public record ApplicationDto(
         Boolean isInReview,
         Boolean isInShortList,
         Boolean isInInterview,
-        Boolean isRejected
+        Boolean isRejected,
+        LocalDateTime createdAt
 ) {
 }

@@ -1,25 +1,6 @@
-
 import { useState } from "react";
 import { ChevronDown, Mail } from "lucide-react";
-
-const FAQS = [
-  {
-    q: "How do I apply for jobs?",
-    a: "Browse listings in 'Find Jobs' and submit your profile or CV directly to the posting company."
-  },
-  {
-    q: "Are reviews and salaries anonymous?",
-    a: "Yes, all company feedback and salary submissions are strictly anonymous."
-  },
-  {
-    q: "How do companies post listings?",
-    a: "Create a company account, visit your dashboard, and click 'Post a Job'."
-  },
-  {
-    q: "How do I update my profile or credentials?",
-    a: "Go to your Account Settings to edit your public profile, resume, or password."
-  }
-];
+import { FAQS } from "../../constants/faqs";
 
 export default function HelpCenter() {
   const [open, setOpen] = useState<number | null>(null);
@@ -35,12 +16,12 @@ export default function HelpCenter() {
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 cursor-pointer">
         {FAQS.map((faq, idx) => (
-          <div key={idx} className="bg-white border border-gray-200">
+          <div key={idx} className="bg-white border border-gray-200 cursor-pointer">
             <button
               onClick={() => setOpen(open === idx ? null : idx)}
-              className="w-full p-4 text-left font-semibold text-sm md:text-base flex justify-between items-center text-slate-900"
+              className="w-full cursor-pointer p-4 text-left font-semibold text-sm md:text-base flex justify-between items-center text-slate-900"
             >
               <span>{faq.q}</span>
               <ChevronDown

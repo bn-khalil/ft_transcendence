@@ -1,30 +1,56 @@
-import { useState } from "react";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Clock, MapPin } from "lucide-react";
 import { DatePicker } from "../../Components/Common/DatePicker";
+import Button from "../../Components/Common/Button";
+import type { InterviewDto } from "../../Services/Types";
 
 export interface InterviewStageProps{
-  setIntervivewDate: any, 
-  setLocation:any,
-  location?: string,
+  onClick?: any,
+  setIntervivewDate?: any, 
+  setLocation?:any,
+  location: string,
   interviewDate?: Date,
   note?: string,
   setNote?: any,
+  interview: InterviewDto | undefined 
 }
 
-export function InterviewStage({setIntervivewDate, setLocation,location, interviewDate, note, setNote}: InterviewStageProps) {
+export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview}: InterviewStageProps) {
+
+  const handleDayChange = (day?: Date) => {
+    if (!day) {
+      setIntervivewDate(undefined);
+      return;
+    }
+    const newDate = new Date(day);
+    newDate.setHours(
+      interviewDate ? interviewDate.getHours() : 9,
+      interviewDate ? interviewDate.getMinutes() : 0
+    );
+    setIntervivewDate(newDate);
+  };
+
+  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!interviewDate || !e.target.value)
+      return;
+
+    const [hours, minutes] = e.target.value.split(":");
+    const newDate = new Date(interviewDate);
+    newDate.setHours(Number(hours), Number(minutes));
+    setIntervivewDate(newDate);
+  };
 
   return (
     <div className="space-y-6">
 
-      <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex items-center justify-between">
+      <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-global shrink-0" />
           <p className="text-xs text-global font-medium">
             Candidate profile is awaiting your manual evaluation and screening.
           </p>
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-global/10 text-global rounded-xs">
+        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-global/10 text-global rounded-xs w-fit">
           Stage 3 / 4
         </span>
       </div>
@@ -35,7 +61,7 @@ export function InterviewStage({setIntervivewDate, setLocation,location, intervi
           <div className="flex items-center gap-2 mt-1">
             <CalendarIcon className="w-4 h-4 text-global shrink-0" />
             <p className="text-sm font-semibold text-gray-700">
-              {interviewDate ? format(interviewDate, "dd MMM, yyyy") : "Not scheduled yet"}
+              {interviewDate ? format(interviewDate, "dd MMM, yyyy, HH:mm") : "Not scheduled yet"}
             </p>
           </div>
         </div>
@@ -58,18 +84,17 @@ export function InterviewStage({setIntervivewDate, setLocation,location, intervi
         </div>
       </div>
 
-      <div className="border-t flex w-full justify-between  border-gray-100 pt-5 space-y-4">
-        <div>
-          
+      <div className="border-t flex flex-col md:flex-row w-full justify-between gap-6 border-gray-100 pt-5">
+        <div className="w-full md:flex-1">
           <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2">
             Enter Interview Location / Meeting Link *
           </label>
           <input
             type="text"
             placeholder="e.g. Enter address for interview location"
-            value={location}
+            value={location ?? ""}
             onChange={(e) => setLocation(e.target.value)}
-            className="w-full  px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
           />
 
           <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-7">
@@ -78,20 +103,39 @@ export function InterviewStage({setIntervivewDate, setLocation,location, intervi
           <input
             type="text"
             placeholder="Add notes if needed"
-            value={note}
+            value={note ?? ""}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full  px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
           />
         </div>
 
-        <div>
+        <div className="w-full md:w-auto">
           <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-3">
             Select Interview Date *
           </label>
-          <DatePicker selectedDay={interviewDate} setSelectedDay={setIntervivewDate} />
+          <div className="overflow-x-auto">
+            <DatePicker selectedDay={interviewDate} setSelectedDay={handleDayChange} />
+          </div>
+
+          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-5">
+            Select Interview Time *
+          </label>
+          <input
+            type="time"
+            disabled={!interviewDate}
+            value={interviewDate ? format(interviewDate, "HH:mm") : ""}
+            onChange={handleTimeChange}
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 focus:outline-none focus:border-global disabled:bg-gray-50 disabled:cursor-not-allowed"
+            />
+          {!interviewDate && (
+            <p className="text-xs text-gray-400 mt-1">Please pick a date first.</p>
+          )}
         </div>
       </div>
 
+          {
+            <Button value={!interview ? `Book Interview` : `Edit Interview`} className="mt-5" onClick={onClick} />
+          }
     </div>
   );
 }

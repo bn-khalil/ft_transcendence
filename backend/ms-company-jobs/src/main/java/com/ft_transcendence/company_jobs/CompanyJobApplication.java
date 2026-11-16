@@ -2,31 +2,21 @@ package com.ft_transcendence.company_jobs;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.ft_transcendence.company_jobs.Dtos.ApplicationDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
-import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
-import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @SpringBootApplication
 public class CompanyJobApplication {
@@ -54,24 +44,9 @@ public class CompanyJobApplication {
 
 
            List<Company> existingCompanies = companyRepository.findAll();
-           Company activeCompany;
-
-           if (existingCompanies.isEmpty()) {
-               System.out.println("default company data...");
-               Company defaultCompany = new Company();
-               defaultCompany.setName("test");
-               defaultCompany.setDescription("description test");
-               defaultCompany.setIndustry("tech");
-               defaultCompany.setEmployees("1 - 50");
-               defaultCompany.setFoundedDate("2021-07-31");
-               activeCompany = companyService.createCompany(defaultCompany);
-           } else {
-               System.out.println("deja kayna");
-               activeCompany = existingCompanies.get(0);
-           }
-
-           System.out.println(activeCompany.getId());
-
+           Company activeCompany = existingCompanies.isEmpty()
+                   ? companyRepository.save(new Company())
+                   : existingCompanies.get(0);
 
           Faker fake = new Faker();
 
