@@ -88,7 +88,6 @@ export class PostsService {
             pageItems = entities.sort((a, b) => (idOrder.get(a.id) ?? 0) - (idOrder.get(b.id) ?? 0));
             nextCursorValue = hasMore ? encodeOffsetCursor(offset + limit) : null;
         } else if (tab === 'all' && friendIds?.length) {
-            // Friends-first: own posts + friends at top, then everyone else, each group chronological
             const viewerId = options.viewerId;
             const friendRankExpr = viewerId
                 ? `CASE WHEN post.authorId IN (:...friendIds) OR post.authorId = :viewerId THEN 0 ELSE 1 END`

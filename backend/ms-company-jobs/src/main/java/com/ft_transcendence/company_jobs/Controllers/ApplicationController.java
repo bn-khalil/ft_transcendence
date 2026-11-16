@@ -12,7 +12,6 @@ import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-// import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -109,12 +108,8 @@ public class ApplicationController {
     }
 
     
-//    @GetMapping("/users/me/applications")
 
-//    @GetMapping("/users/me/applications/{applicationId}")
 
-//    @GetMapping("/company/{companyId}/applications")
 
-//    @GetMapping("/company/{companyId}/offers/{offerId}/applications")
 
 }

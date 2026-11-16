@@ -132,7 +132,6 @@ export default function PostComposer() {
       isActive ? "border-global/30 shadow-global/5" : "border-gray-100"
     }`}>
       <div className="flex gap-3">
-        {/* Avatar */}
         <div className="shrink-0">
           {avatarSrc ? (
             <img
@@ -165,7 +164,6 @@ export default function PostComposer() {
             aria-label="Post content"
           />
 
-          {/* File thumbnail previews */}
           {files.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-2 mb-3">
               {files.map((fp, i) => (
