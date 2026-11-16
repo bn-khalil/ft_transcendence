@@ -6,5 +6,7 @@ public enum Categories {
     MARKETING,
     BUSINESS,
     ENGINEERING,
-    FINANCE
+    FINANCE,
+    HEALTHCARE,
+    DATA_ANALYTICS
 }

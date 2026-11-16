@@ -3,14 +3,14 @@ import Logo from '../Common/Logo'
 import { Menu, X } from 'lucide-react';
 import Button from '../Common/Button';
 import { navItems } from '../../constants/NavItems';
-import { useNavigate } from 'react-router-dom';
-import useDataStore from '../../Pages/AuthPages/store';
+import { Link, useNavigate } from 'react-router-dom';
+import useUserStore from '../../Pages/AuthPages/userStore';
 
 
 function Header() {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
-    const user = useDataStore(state=>state)
+    const user = useUserStore((state) => state.user)
 
     return (
         <header className={`w-full fixed z-100 border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>
@@ -21,19 +21,19 @@ function Header() {
                     <ul className="hidden md:flex items-center pl-8">
                         {navItems.map((ele, idx) => (
                             <li key={idx} className="px-3">
-                                <a href={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
+                                <Link to={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
                                     {ele.name}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>
                 </div>
 
                 <div className="hidden md:flex items-center gap-4">
-                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={(e)=>navigate('/accounts/login')}>
-                        Login
+                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={()=>navigate('/accounts/login')}>
+                        Log In
                     </button>
-                    <Button value='Sing In' onClick={()=>navigate('/accounts/register')}/>
+                    <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
                 </div>
 
                 <button
@@ -49,13 +49,13 @@ function Header() {
                     <ul>
                         {navItems.map((ele, idx) => (
                             <li key={idx}>
-                                <a
-                                    href={ele.path}
+                                <Link
+                                    to={ele.path}
                                     className="block py-2 hover:text-global transition-colors"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     {ele.name}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>
@@ -63,10 +63,10 @@ function Header() {
                     <hr className="border-gray-100 my-2" />
 
                     <div className="flex flex-col gap-2 pt-1">
-                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={(e)=>navigate('/signin')}>
-                            Login
+                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={()=>navigate('/accounts/login')}>
+                            Log In
                         </button>
-                        <Button value='Sing In' onClick={()=>navigate('signup')}/>
+                        <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
                     </div>
                 </div>
             ): "" }

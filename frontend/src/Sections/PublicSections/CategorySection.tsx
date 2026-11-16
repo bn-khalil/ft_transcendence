@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CategoryCard } from "../../Components/Common/CategoryCard";
-import { ArrowBigRight, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { categoryItems } from "../../constants/Filters";
 
 export function CategorySection () {
     return (
@@ -12,14 +13,11 @@ export function CategorySection () {
                 </Link>
             </div>
             <div className="grid grid-cols-2 max-md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-15 max-md:mt-10">
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
-                <CategoryCard/>
+                {
+                    categoryItems.map((category) => (
+                        <CategoryCard key={category.name} category={category.name} Icon={category.icon} />
+                    ))
+                }
             </div>
         </div>
     )

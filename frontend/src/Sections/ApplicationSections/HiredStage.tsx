@@ -1,8 +1,16 @@
+import { format } from 'date-fns';
 import { Clock } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Application } from '../../Services/Types';
 
-export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
-  const [decision, setDecision] = useState<'hired' | 'rejected'>();
+export function HiredStage({handlEditStatus, application, handleEditInterview}: {handlEditStatus: any, application:Application, handleEditInterview:any}) {
+  const [decision, setDecision] = useState<'hired' | 'rejected' | undefined>(undefined);
+  useEffect(()=>{
+    if (application.isHired)
+      setDecision('hired');
+    else if(application.isRejected)
+      setDecision('rejected');
+  }, [application])
 
   return (
     <div className="space-y-6 ">
@@ -18,9 +26,9 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <button
+        <button 
           type="button"
-          onClick={() => (setDecision('hired'), handlEditStatus(3))}
+          onClick={() => (setDecision('hired'), handleEditInterview("COMPLETED"), handlEditStatus(3))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer  ${
             decision === 'hired'
               ? 'bg-emerald-500 text-white shadow-xs'
@@ -31,7 +39,7 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
         </button>
         <button
           type="button"
-          onClick={() => (setDecision('rejected'), handlEditStatus(4))}
+          onClick={() => (setDecision('rejected'), handleEditInterview("CANCELLED"), handlEditStatus(4))}
           className={`px-4 py-2 text-xs font-bold transition-colors cursor-pointer rounded-xs ${
             decision === 'rejected'
               ? 'bg-rose-500 text-white shadow-xs'
@@ -42,12 +50,11 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
         </button>
       </div>
 
-      {/* Dynamic details based on selection */}
       {decision === 'hired' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border border-emerald-100 bg-emerald-50/30 rounded-xs">
           <div>
             <p className="text-xs text-gray-400">Decision Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">20 Aug, 2026</p>
+            <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Final Outcome</p>
@@ -55,20 +62,12 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
               Offer Accepted
             </span>
           </div>
-          <div>
-            <p className="text-xs text-gray-400">Starting Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">01 Sept, 2026</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-400">Employment Type</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">Full-Time</p>
-          </div>
         </div>
-      ) : (
+      ) : decision === 'rejected' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border border-rose-100 bg-rose-50/30 rounded-xs">
           <div>
             <p className="text-xs text-gray-400">Decision Date</p>
-            <p className="text-sm font-semibold text-gray-700 mt-1">20 Aug, 2026</p>
+            <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Final Outcome</p>
@@ -79,11 +78,11 @@ export function HiredStage({handlEditStatus}: {handlEditStatus: any}) {
           <div className="col-span-full">
             <p className="text-xs text-gray-400">Reason for Rejection</p>
             <p className="text-sm font-medium text-gray-700 mt-1">
-              Skills did not fully match the requirements for this specific senior position.
+              Skills did not fully match the requirements for this specific position.
             </p>
           </div>
         </div>
-      )}
+      ):(<></>)}
     </div>
   );
 }
