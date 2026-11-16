@@ -2,524 +2,516 @@
 
 # HirePath
 
-A professional networking and recruitment platform: a social feed, real-time chat, job offers and application tracking, for job seekers and companies.
-
-This README describes the current implementation, the team's confirmed responsibilities, working practices and use of AI.
+A professional networking and recruitment platform for job seekers and companies, built with React, NestJS and Spring Boot.
 
 ## Table of Contents
 
 1. [Description](#description)
 2. [Instructions](#instructions)
-3. [Team Information](#team-information)
-4. [Project Management](#project-management)
-5. [Technical Stack](#technical-stack)
-6. [Architecture](#architecture)
-7. [Database Schema](#database-schema)
-8. [Features List](#features-list)
-9. [Modules](#modules)
-10. [API Reference](#api-reference)
-11. [Individual Contributions](#individual-contributions)
-12. [Resources](#resources)
-
----
+3. [Usage](#usage)
+4. [Team Information](#team-information)
+5. [Project Management](#project-management)
+6. [Technical Stack](#technical-stack)
+7. [Architecture](#architecture)
+8. [Database Schema](#database-schema)
+9. [Features List](#features-list)
+10. [Modules](#modules)
+11. [API Reference](#api-reference)
+12. [Individual Contributions](#individual-contributions)
+13. [Known Limitations](#known-limitations)
+14. [Resources](#resources)
 
 ## Description
 
-**HirePath** is a web application built for the 42 ft_transcendence project. Its goal is to connect job seekers with companies in one place: people build a profile, follow companies, apply to job offers and talk to each other, while companies publish offers and manage applicants.
+**HirePath** brings professional profiles, social interaction and recruitment into one application. Its goal is to help job seekers discover companies and opportunities, while giving companies a place to present their business and manage applicants.
 
-The application has two roles, **User** (job seeker) and **Company** (recruiter), each with its own interface. The backend is split into six services behind a single API gateway, and the whole stack starts with one command.
+The application has two roles:
+
+- **User:** builds a professional profile, connects with people, follows companies, publishes posts, chats and applies for jobs.
+- **Company:** completes a company profile, publishes posts and job offers, receives notifications, reviews applications and manages interviews.
 
 ### Key features
 
-- **Social feed**: posts with images, videos and PDFs, likes, and threaded comments
-- **Real-time chat and notifications** over WebSocket
-- **Connections**: connect with users and follow companies
-- **Job offers**: companies publish offers; users search and apply with a resume
-- **Application tracking**: from review to interview to hire
-- **Profiles** for users and companies
-- **Sign-in** with email and password, or with Google
+- Email/password registration and Google OAuth sign-in.
+- User profiles with education, experience and skills; company profiles with branding and workplace photos.
+- Company browsing, offer search, filters, location-based ordering and pagination.
+- Resume upload, application tracking, recruitment stages and interview scheduling.
+- User connection requests, blocking, and immediate company follow/unfollow.
+- Direct chat, attachments, presence, delivery acknowledgements and live notifications.
+- A social feed with media, likes, threaded comments, replies and dedicated post pages.
+- Company dashboard, account settings, Privacy Policy and Terms of Service pages.
 
----
+The backend consists of **five domain services plus one API gateway**, with a separate database for each domain service. The repository provides a Docker Compose development environment. Implemented features and remaining gaps are distinguished below; module selection is not a guarantee of evaluation points.
 
 ## Instructions
 
 ### Prerequisites
 
-| Requirement | Version |
+| Requirement | Details |
 | ----------- | ------- |
-| Docker | 20.10 or newer |
-| Docker Compose | v2 |
-| Make | any |
-| Web browser | latest Google Chrome |
+| Git | Git 2.x; access to this repository is required to clone it. |
+| Docker Engine or Docker Desktop | A running Docker daemon able to build Linux containers. |
+| Docker Compose | The plugin that provides `docker compose`; the legacy `docker-compose` command is not used. |
+| GNU Make | Make 4.x for the root Makefile. |
+| Browser | A current Chromium-based browser, such as Chrome or Brave. |
+| Network | Internet access for images, npm/Maven dependencies and Google OAuth. |
 
-The current Compose file publishes ports 80, 443, 5432, 5434, 9000, 9001 and 9999. These ports must be free on the host; 5434 and 9001 are bound to the loopback interface.
+The local documentation check used Docker Engine **29.9.3**, Compose **5.7.1**, Git **2.47.3** and GNU Make **4.4.1**. These are observed versions, not established minimum versions.
 
-### Configuration
+Node.js, Java, Maven and PostgreSQL do not need to be installed on the host for the Docker workflow. Images use Node.js **26**, Java **25**, PostgreSQL **18** for Auth/User/Feed, PostgreSQL **15** for Chat and PostgreSQL **15 + PostGIS 3.3** for Company-jobs. The PostGIS service requests `linux/amd64`; other host architectures need compatible emulation.
 
-Configuration lives in `.env.example` at the root of the repository. Edit that file before building: `make` copies it to `.env` on every run, overwriting any existing `.env`. Some containers read `.env.example` directly; other settings are passed through Compose environment variables. Use local development credentials and keep real credentials out of version control.
+Published host ports are **80, 443, 5432, 5434, 9000, 9001 and 9999**. Ports 5434 and 9001 are loopback-only bindings. Port 9001 is published in Compose, but the current NGINX configuration has no listener on it; use the HTTPS gateway for API requests.
 
-| Variable | Description |
-| -------- | ----------- |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` | Credentials for the auth, user and feed databases |
-| `DB_USER` / `DB_PASSWORD` | Credentials for the chat and company-jobs databases |
-| `JWT_SECRET` | Secret used to sign login tokens |
-| `GOOGLE_ID` / `GOOGLE_SECRET` / `GOOGLE_CALLBACK` | Google OAuth 2.0 client and callback URL |
-| `MINIO_USER` / `MINIO_PASS` | Object storage credentials |
-| `MINIO_URL` / `MINIO_PUBLIC_URL` | Internal and browser-facing addresses of the object storage |
-| `DB_NAME` / `DB_CHAT_NAME` / `DB_CHAT_HOST` | Company-jobs and chat database names and chat database host |
-| `MINIO_BUCKET_RESUMES` | Bucket used for application resumes |
-| `MS_COMPANY_JOBS_URL` | Internal company-jobs API base URL |
-
-### Build and run
+### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/bn-khalil/ft_transcendence.git
 cd ft_transcendence
+```
+
+### 2. Configure the environment
+
+Edit `.env.example` at the repository root with your local development settings, then copy it:
+
+```bash
+cp .env.example .env
+```
+
+**Current Makefile behavior:** every `make` run copies `.env.example` over `.env`. The Auth/User databases and several NestJS services also read `.env.example` directly. Editing only `.env` is therefore insufficient for this setup. Do not commit real passwords, signing secrets or OAuth client secrets.
+
+| Variables | Purpose / expected form |
+| --------- | ----------------------- |
+| `AUTH_DATABASE_HOST`, `USER_DATABASE_HOST` | Compose hostnames `auth_database` and `user_database`. |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Auth/User database settings; Feed shares the PostgreSQL credentials but uses its own database. |
+| `DB_NAME`, `DB_CHAT_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_PORT` | Company-jobs and Chat database settings; PostgreSQL uses internal port 5432. |
+| `DB_CHAT_HOST` | Chat database Compose hostname: `db-chat`. |
+| `JWT_SECRET` | Signing secret for access tokens. |
+| `GOOGLE_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK` | Google OAuth client settings; the callback must match the registered redirect URI, normally `https://localhost/auth/google/callback`. |
+| `MINIO_URL` | Internal object-storage URL, normally `http://minio:9000`. |
+| `MINIO_PUBLIC_URL` | Browser-reachable object-storage URL, normally `http://localhost:9000`. |
+| `MINIO_USER`, `MINIO_PASS` | Object-storage credentials. |
+| `MINIO_BUCKET_RESUMES` | Bucket name for resumes and company images. |
+| `MS_COMPANY_JOBS_URL` | Internal API base URL, normally `http://company-jobs-service:9001/api/v1/`. |
+| `FEED_ATTACHMENTS_BUCKET` | Feed bucket; Compose currently supplies `feed-attachments` directly to the feed container. |
+
+Other environment entries and per-service defaults are defined in `docker-compose.yml` and the service configuration files. Compose supplies the company database host and service port directly. Browser API/socket URLs also exist in frontend source; changing environment variables alone does not make remote-host deployment work.
+
+For Google login, enable the Google OAuth client and allow your test account if the consent configuration requires it. Email/password registration remains the local login option when Google credentials are unavailable.
+
+### 3. Build and start
+
+```bash
+docker compose config --quiet
 make
 ```
 
-`make` creates the database folders, copies the configuration, builds the images and starts 14 containers. The first build takes several minutes.
+`make` creates the Auth/User database directories, copies the environment file, builds the images and starts **14 services** in the foreground. Initial startup includes dependency installation, compilation and database initialization, so it can take several minutes.
 
-| What | Address |
-| ---- | ------- |
-| Application | <http://localhost> |
-| API | <https://localhost> (self-signed certificate) |
-| Object storage console | <http://localhost:9999> |
+Java images compile the services with Maven during the image build and skip tests. NestJS containers install dependencies and build before starting. The frontend container runs the Vite development server on container port 5173, mapped to host port 80.
 
-Open <https://localhost> once and accept the self-signed certificate; otherwise the application cannot reach the API.
+### 4. Check startup and open the application
 
-### Other commands
+In another terminal:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 frontend ms-gateway ms-auth ms-user ms-company-jobs ms-chat ms-feed-posts
+```
+
+| Service | Local address |
+| ------- | ------------- |
+| Frontend / landing page | [http://localhost](http://localhost) |
+| HTTPS API and socket entry point | [https://localhost](https://localhost) |
+| NGINX health endpoint | [https://localhost/nginx-health](https://localhost/nginx-health) |
+| Object-storage API | [http://localhost:9000](http://localhost:9000) |
+| Object-storage console | [http://localhost:9999](http://localhost:9999) |
+
+NGINX generates a self-signed certificate during its image build. For this local environment, open `https://localhost/nginx-health` in the browser and accept the local certificate warning before signing in. A successful health response is `healthy`; it confirms NGINX is reachable, not that every backend dependency is ready. The frontend itself is opened over HTTP on port 80.
+
+### Compilation and shutdown
+
+After the stack is running, compile the frontend without changing its source:
+
+```bash
+docker compose exec -T frontend npm run build
+```
+
+Use these lifecycle commands deliberately:
 
 | Command | Effect |
 | ------- | ------ |
-| `make clean` | Stops the containers and removes Compose-managed volumes; the auth/user bind-mounted database folders remain on disk |
-| `make re` | `clean`, then builds and starts again |
-| `make fclean` | **Warning:** removes every Docker container, image, volume and network on the machine |
+| `docker compose stop` | Stop services while retaining containers and stored data. |
+| `docker compose up -d` | Start in the background using the current configuration/images. |
+| `docker compose down` | Remove the project's containers/network while retaining named data volumes. |
+| `make clean` | Run `docker compose down -v`; named data volumes are removed, while Auth/User database bind folders remain on disk. |
+| `make re` | Run `make clean`, then rebuild/start; named-volume data is reset. |
+| `make fclean` | Machine-wide Docker cleanup: attempts to remove all containers, images, volumes and networks, including unrelated projects. |
 
-### Usage: the feed
+### Troubleshooting
 
-1. Register at <http://localhost>, choose a role and complete the profile form.
-2. Open the feed: `/home` for a user, `/feed` for a company.
-3. Write a post, optionally attach files, and publish.
-4. Like, comment and reply on any post. Open a post's own page with its timestamp link, or copy the link from the post menu.
+| Symptom | Check |
+| ------- | ----- |
+| `ERR_CONNECTION_REFUSED` | Confirm services are running and host ports 80/443 are free. Inspect the relevant container's logs. |
+| Page loads but API/socket requests fail | Check the local HTTPS certificate, gateway startup, configured URLs and socket connection. |
+| Google login fails | Check client ID/secret, allowed test users and the exact callback URL. |
+| Upload fails | Check storage credentials, bucket access and the route's upload limit; Feed and general API limits differ. |
+| Changes to environment settings have no effect | Remember the Makefile overwrite and direct `.env.example` consumers; recreate affected containers after configuration changes. |
 
-### Usage: accounts and profiles
+## Usage
 
-1. Register with email/password, or choose Google sign-in.
-2. Select the User or Company role when asked and complete onboarding.
-3. As a user, open `/@me/profile` to manage your profile, education, experience and skills. Account settings are available through `/settings` and `/LoginSettings`.
-4. The Privacy Policy and Terms of Service are available at `/privacy-policy` and `/terms-of-service`.
+Use a normal browser window and an incognito window to demonstrate two accounts. Two normal tabs share login storage.
 
-### Usage: companies
+### Job seeker journey
 
-1. As a company, complete `/company/onboarding`, then open `/company/dashboard`.
-2. Edit company information, logo and workplace photos through `/company/settings`.
-3. View the company profile at `/company/profile`; its followers shortcut appears here, not in the top bar.
-4. As a job seeker, open `/companies`, search by company name and choose **View Profile**.
-5. Follow or unfollow the company. Company follows are immediate; they do not require accepting a friend request.
+1. Register or use Google login, select the User role when asked and complete onboarding.
+2. Open `/@me/profile` to maintain profile information, education, experience and skills.
+3. Open `/companies`, search for a company and select **View Profile**. Follow or unfollow it immediately; no acceptance is needed.
+4. Open `/jobs`, apply filters, view an offer and apply with contact information and a PDF resume.
+5. Track the application through `/@me/applications` and its details page.
+6. Use `/home` for the feed, other users' profiles for connection actions and `/@me/chats` for direct messages.
 
-### Usage: offers, applications and interviews
+### Company journey
 
-1. As a company, create an offer at `/company/offer/create` and view listings at `/company/offers`.
-2. As a user, browse `/jobs`, use the search/filter controls and open an offer.
-3. Submit an application with contact information and a PDF resume. Track it through `/@me/applications`.
-4. As a company, open `/applications`, inspect an application and update its review stage or schedule an interview.
+1. Register as Company, complete `/company/onboarding` and enter `/company/dashboard`.
+2. Edit company details, logo, social links and workplace photos through `/company/settings`.
+3. Open `/company/profile` to view the owner profile and its followers shortcut. Visiting users see Follow/Unfollow instead of owner controls.
+4. Publish an offer at `/company/offer/create` and manage listings at `/company/offers`.
+5. Open `/applications`, inspect a candidate's application, update its stage and schedule an interview.
+6. Use `/feed` for posts and the notification bell for activity. Company sessions use live notifications; direct user-to-user chat is a separate flow.
 
-### Usage: connections, chat and notifications
+### Feed, settings and legal pages
 
-1. Open another user's profile and send a connection request. The recipient can accept it; users can also remove connections or block/unblock someone.
-2. Open `/@me/chats` to send messages and supported attachments to another user.
-3. Open the notification bell to see recent activity; selecting a notification marks it read and follows its link.
-4. To demonstrate live updates between two accounts, use a normal browser window and an incognito window so their login storage stays separate.
+Publish text or attach supported media, like/unlike posts, add comments/replies and open a dedicated post page from its timestamp or copied link. The feed offers All, Friends and Trending views.
 
----
+User settings are available at `/settings` and `/LoginSettings`. Company settings include a confirmation dialog for company/account deletion. Public legal pages are `/privacy-policy` and `/terms-of-service`. Selecting a notification marks it read and follows its link.
 
 ## Team Information
 
-| Login | Name | Role(s) | Responsibilities |
-| ----- | ---- | ------- | ---------------- |
-| kben-tou | Khalil Ben Touda | PM, Developer | Offers, applications and interviews in the shared company-jobs service and their frontend pages; shared notification integration |
-| akella | Amine Kella | Developer | Company management frontend and backend, company follow integration, and privacy policy and terms pages |
-| noel-baz | Noreddine El Baz | PO, Developer | Chat, relationships, notification service and user-profile frontend contributions |
-| yzoullik | Youssef Zoullikh | Tech Lead, Developer | Authentication and user management, including Google OAuth, profiles and onboarding integration |
-| olachgue | Omar | Developer | The social feed, end to end: the `ms-feed-posts` service, the feed routes in the gateway, and the feed pages in the frontend |
+| Login | Name | Assigned roles | Responsibilities |
+| ----- | ---- | -------------- | ---------------- |
+| kben-tou | Khalil Ben Touda | Project Manager, Developer | Offers, applications, interviews and their frontend/API integration; contributions to shared notifications and company-followers UI. |
+| akella | Amine Kella | Developer | Company management frontend/backend, company following/notification integration, company routing and legal pages. |
+| noel-baz | Noreddine El Baz | Product Owner, Developer | Chat, relationships and notification service; messaging, connection and user-profile frontend contributions. |
+| yzoullik | Youssef Zoullikh | Tech Lead, Developer | Authentication and user management, Google OAuth, user-profile backend and authentication/onboarding integration. |
+| olachgue | Omar | Developer | Social feed service, gateway feed routes and feed frontend; feed notifications, upload integration and shared fixes. |
 
-The team confirmed these main responsibility areas. Shared files also contain contributions and integration fixes from other members; owning a domain does not mean writing every line in it.
-
----
+These are the team's confirmed main responsibility areas. Shared services, layouts and integration files have contributions from several people. A domain assignment does not mean that one member wrote every line in it.
 
 ## Project Management
 
-| Topic | How the team worked |
-| ----- | ------------------- |
-| Work organisation | The project was divided by domain. Each developer owned one or more backend services together with the frontend pages that use them, so that people could work in parallel. |
-| Version control | One GitHub repository. Work is done on feature branches (for example `feature/feed`) and merged into the shared `release-v0.0` branch. |
-| Meetings | The team held weekly meetings. |
-| Task tracking tool | GitHub Issues. |
-| Communication channel | Discord. |
-
----
+| Topic | Team practice |
+| ----- | ------------- |
+| Task distribution | Divide work by domain, connecting backend work with the relevant frontend. Company management and recruitment share `ms-company-jobs`. |
+| Task tracking | GitHub Issues. |
+| Meetings | Weekly meetings. |
+| Communication | Discord. |
+| Version control | Feature branches and pull requests in one GitHub repository; integration into `release-v0.0`. |
+| Integration | Agree on API routes and identity types between domains, then connect shared flows such as company following, recruitment and notifications. |
 
 ## Technical Stack
 
+Versions below come from repository manifests/image tags, not the latest upstream releases. npm ranges and unpinned image tags may resolve to newer versions within their allowed ranges.
+
 ### Frontend
 
-| Technology | Use |
-| ---------- | --- |
-| React 18 + TypeScript | User interface |
-| Vite | Development server and build |
-| Tailwind CSS | Styling |
-| React Router | Routing and role-based route guards |
-| TanStack React Query | Server data, caching, infinite scrolling |
-| Zustand | Client state for the signed-in user and company |
-| Axios | HTTP requests |
-| React Hook Form + Zod | Form handling and frontend validation |
-| Tremor / Recharts | Company dashboard chart |
-| STOMP.js + SockJS | WebSocket client |
+| Technology | Version / role |
+| ---------- | -------------- |
+| React + TypeScript/JavaScript | React 18.3; TypeScript 6; component-based pages with some JSX files. |
+| Vite + Tailwind CSS | Vite 8 and Tailwind 4; development/build tooling and styling. |
+| React Router | Version 7; nested routes, layouts and role/completion guards. |
+| Zustand | Version 5; persisted current-user and company state. |
+| TanStack React Query | Version 5; feed queries, caching and cursor-based loading. |
+| Axios | Browser HTTP calls to the gateway. |
+| React Hook Form + Zod | Form handling and frontend input validation. |
+| STOMP.js + SockJS | Shared socket connection, chat and notification subscriptions. |
+| Tremor / Recharts | Company dashboard chart. |
+| Lucide / React Icons / date-fns | Icons and date presentation. |
 
-### Backend
+### Backend, data and infrastructure
 
-| Technology | Use |
-| ---------- | --- |
-| NestJS (TypeScript) | Gateway, auth, user and feed services |
-| Spring Boot (Java) | Chat and company-jobs services |
-| TypeORM / JPA (Hibernate) | Object-relational mapping |
-| Passport / JWT / bcrypt | Google login integration, signed access tokens and password hashing |
-| MinIO | Object storage for uploaded files |
-| NGINX | HTTPS termination and reverse proxy |
-| Docker Compose | Runs the whole stack |
+| Technology | Version / role |
+| ---------- | -------------- |
+| NestJS | Version 11 in Gateway/Auth/User and 12 in Feed manifests; TypeScript controllers, providers, modules and guards. |
+| Spring Boot | Version 4.1.0 with Java 25; Chat and Company-jobs services. |
+| TypeORM | NestJS domain entities, repositories and PostgreSQL mappings. |
+| Spring Data JPA / Hibernate | Java persistence, relationships and repositories; Hibernate Spatial for geographic fields. |
+| Passport, JWT, bcrypt | Google OAuth integration, signed access tokens and hashed local passwords. |
+| PostgreSQL | Separate relational databases for Auth, User, Feed and Chat. |
+| PostgreSQL + PostGIS | Company-jobs database with `geometry(Point,4326)` offer locations. |
+| MinIO client SDKs / S3-compatible storage | Files outside the relational database; the Compose service named `minio` currently runs `pgsty/silo:latest`. |
+| NGINX + OpenSSL | Local HTTPS termination, API reverse proxy and socket forwarding. |
+| Docker Compose + Make | Multi-service startup, networking, volumes and builds. |
 
-### Database
+### Major technical choices
 
-**PostgreSQL**, one instance per service (PostGIS for company-jobs).
-
-It was chosen because the data is relational — posts have comments, comments have replies, offers have applications — and needs constraints the database can enforce, such as "one like per user per post". Giving each service its own database keeps the services independent of one another.
-
-### Justification of the main choices
-
-| Choice | Reason |
-| ------ | ------ |
-| Microservices | Five developers could build, run and restart their own service without blocking the others. |
-| A single gateway | The browser uses one HTTP API, and protected routes validate the access token before calling the relevant service. Internal application services use the Docker network. |
-| NestJS for the feed | Same language as the frontend, and its module structure maps directly onto posts, comments, likes and attachments. |
-| MinIO for attachments | Files up to 50 MB do not belong in PostgreSQL, and an object store keeps the feed service stateless. |
-| React Query on the feed | It provides cursor-based infinite scrolling and targeted cache invalidation, which the feed relies on to stay up to date. |
-| Spring Boot with JPA | The chat and recruitment domains use Java services, validation DTOs and relational entities/repositories. |
-| PostGIS | Offers can store geographic points for location-based search. |
-| STOMP over SockJS | Chat and notification events share a persistent connection rather than waiting for a page refresh. |
-| Separate account and profile IDs | Login identity stays in Auth; user/company domain data stays in the service that owns it. |
-
----
+| Choice | Justification and trade-off |
+| ------ | --------------------------- |
+| React and shared components | Reuse forms, layouts and common controls while maintaining separate User/Company journeys. Client state still needs synchronization with server data. |
+| NestJS and Spring Boot | Keep the team's TypeScript and Java domains in their existing frameworks, using explicit APIs between them. This adds two build/tooling environments. |
+| Microservices and one gateway | Separate domain ownership and deployment units, with one browser API entry point. Cross-service failures and cleanup need coordination. |
+| PostgreSQL | Profiles, offers, applications and posts have relational data and benefit from constraints, joins and transactions. |
+| One database per domain service | Keep service persistence boundaries explicit. Cross-service IDs cannot be enforced with ordinary local foreign keys. |
+| PostGIS | Store geographic offer positions and support distance-aware search. |
+| Object storage | Keep resumes and media out of SQL rows; store file keys/URLs and metadata instead. Database and object deletion are separate operations. |
+| STOMP/SockJS | Deliver chat and notification events without waiting for a page reload. Reconnect and rejected-message handling remain important. |
+| React Query and Zustand | Use server-query caching for the feed and small persisted stores for session/profile state. |
 
 ## Architecture
 
-### Overview
-
-```text
-Browser ──HTTP──> Frontend (React, port 80)
-   │
-   └──HTTPS──> NGINX (port 443) ──> ms-gateway (NestJS)
-                                        │
-                ┌───────────────────────┤
-                │ TCP   ms-auth         ──> Auth PostgreSQL
-                │ TCP   ms-user         ──> User PostgreSQL
-                │ HTTP  ms-feed-posts    ──> Feed PostgreSQL
-                │ HTTP  ms-chat         ──> Chat PostgreSQL
-                └ HTTP  ms-company-jobs  ──> Company-jobs PostgreSQL/PostGIS
-
-Feed / Chat / Company-jobs ──> MinIO (files)
-Browser ──SockJS/STOMP through NGINX/gateway──> ms-chat (live events)
+```mermaid
+flowchart LR
+    browser[Browser] -->|HTTP :80| frontend[React / Vite]
+    browser -->|HTTPS :443 and socket| nginx[NGINX]
+    nginx --> gateway[NestJS API gateway]
+    gateway -->|TCP| auth[ms-auth]
+    gateway -->|TCP| user[ms-user]
+    gateway -->|HTTP| feed[ms-feed-posts]
+    gateway -->|HTTP and STOMP proxy| chat[ms-chat]
+    gateway -->|HTTP| company[ms-company-jobs]
+    auth --> authdb[(Auth PostgreSQL)]
+    user --> userdb[(User PostgreSQL)]
+    feed --> feeddb[(Feed PostgreSQL)]
+    chat --> chatdb[(Chat PostgreSQL)]
+    company --> companydb[(Company-jobs PostGIS)]
+    feed --> storage[S3-compatible object storage]
+    chat --> storage
+    company --> storage
 ```
 
-Browser API requests enter through NGINX and the gateway. Public endpoints, such as signup and offer/company listing, do not require a token; protected handlers apply authentication and, where configured, role/ownership checks. This does not mean every endpoint has a complete ownership check. MinIO file URLs and the frontend are served separately.
+The gateway has no database. Its protected handlers validate a JWT and apply role/ownership checks where implemented; public handlers include registration and company/offer listing. Auth and User expose NestJS TCP request/reply handlers. Feed, Chat and Company-jobs expose internal HTTP APIs. Socket traffic is forwarded through the gateway to Chat. Files may also be retrieved through signed object-storage URLs.
 
-| Connection | Transport | Purpose |
-| ---------- | --------- | ------- |
-| Gateway to `ms-auth` / `ms-user` | NestJS TCP request/reply | Account and profile operations |
-| Gateway to feed / chat / company-jobs | HTTP | Posts, relationships, notifications and recruitment APIs |
-| Browser to chat through NGINX/gateway | SockJS / STOMP at `/ws` | Live chat, delivery events and notifications |
-| Feed / chat / company-jobs to MinIO | Object-storage API | Media, chat attachments, company images and resumes |
+This diagram shows the main browser-to-domain paths. Services also coordinate actions such as profile creation and notification delivery; separate containers do not make those workflows independent of failures.
 
-Each data-owning service has its own database; the gateway has none. IDs passed between services are logical references, not foreign keys between databases.
-
-### Project structure
+### Repository structure
 
 ```text
 ft_transcendence/
+├── README.md
 ├── Makefile
 ├── docker-compose.yml
 ├── .env.example
 ├── frontend/src/
-│   ├── Pages/FeedPage/        # feed UI (olachgue)
-│   └── ...                    # other pages, components, routes
+│   ├── Pages/                  # Auth, user, company, offer, application, feed, chat, public pages
+│   ├── Components/             # Layouts and reusable controls
+│   ├── Routes/                 # Nested routes and access/completion guards
+│   ├── context/                # Shared chat/message state
+│   ├── network/                # API client and request helpers
+│   └── Services/               # Additional API services, types and validation schemas
 └── backend/
-    ├── gateway/               # NGINX configuration
-    ├── ms-gateway/            # API gateway — src/posts is the feed part (olachgue)
-    ├── ms-feed-posts/         # feed service (olachgue)
-    ├── ms-auth/
-    ├── ms-user/
-    ├── ms-chat/
-    └── ms-company-jobs/
+    ├── gateway/                # NGINX, not the NestJS gateway
+    ├── ms-gateway/app/src/      # Browser HTTP API and service integration
+    ├── ms-auth/app/src/         # Accounts and credentials
+    ├── ms-user/app/src/         # User profiles and profile records
+    ├── ms-feed-posts/app/src/   # Posts, comments, likes, attachments
+    ├── ms-chat/src/             # Chat, relationships, notifications
+    └── ms-company-jobs/src/     # Companies, offers, applications, interviews
 ```
-
----
 
 ## Database Schema
 
-### Feed database
+Each domain service owns a separate database. The following schema summarizes current entities and checked local column types. UUID-shaped IDs in Chat are stored as `varchar`, not PostgreSQL `uuid`. `PK` means primary key, `FK` means a foreign key within the same database, and `UQ` means unique. Dates shown as `timestamp` have no time zone; Chat's `Instant` fields use `timestamptz`.
 
-Service `ms-feed-posts`, PostgreSQL 18.
-
-```text
-posts ──1:N── attachments
-  │
-  ├──1:N── comments ──1:N── comments (replies, via parentId)
-  │
-  └──1:N── likes
-```
-
-#### Table `posts`
-
-| Field | Type | Notes |
-| ----- | ---- | ----- |
-| `id` | UUID | Primary key |
-| `authorId` | UUID | Account id of the author; indexed |
-| `authorRole` | VARCHAR(16), nullable | `USER` or `COMPANY` |
-| `content` | VARCHAR(3000) | Post text |
-| `createdAt` | TIMESTAMP(3) | Indexed together with `id` for pagination |
-| `updatedAt` | TIMESTAMP | Set on edit |
-
-#### Table `attachments`
-
-| Field | Type | Notes |
-| ----- | ---- | ----- |
-| `id` | UUID | Primary key |
-| `post` | UUID | Foreign key to `posts`, not null, deleted with the post |
-| `objectKey` | VARCHAR, unique | Location of the file in MinIO |
-| `originalName` | VARCHAR(255) | File name shown to users |
-| `mimeType` | VARCHAR(100) | |
-| `size` | INTEGER | Bytes |
-| `createdAt` | TIMESTAMP | |
-
-#### Table `comments`
-
-| Field | Type | Notes |
-| ----- | ---- | ----- |
-| `id` | UUID | Primary key |
-| `postId` | UUID | Foreign key to `posts`, deleted with the post |
-| `accountId` | UUID | Account id of the commenter |
-| `authorRole` | VARCHAR(50), nullable | `USER` or `COMPANY` |
-| `parentId` | UUID, nullable | Foreign key to `comments`; set for a reply, deleted with its parent |
-| `content` | VARCHAR(1000) | |
-| `createdAt` / `updatedAt` | TIMESTAMP(3) | |
-
-#### Table `likes`
-
-| Field | Type | Notes |
-| ----- | ---- | ----- |
-| `id` | UUID | Primary key |
-| `postId` | UUID | Foreign key to `posts`, deleted with the post |
-| `accountId` | UUID | Account id of the user who liked |
-| `createdAt` | TIMESTAMP(3) | |
-| — | Unique (`postId`, `accountId`) | One like per account per post |
-
-Author and commenter ids refer to accounts stored in the auth service. They are plain UUID columns, not database foreign keys, because each service has its own database.
-
-### Other databases
-
-| Service | Tables / entities | Data and relationships |
-| ------- | ----------------- | ---------------------- |
-| `ms-auth` | `auth` | UUID account ID, unique username/email, password hash, role and Google-login flag. Google accounts may have no local password. |
-| `ms-user` | `user`, `education`, `experience`, `skill` | A user profile has an `authId`, personal details and completion state. Education, experience and skills each belong to one user through local foreign keys with delete cascading. |
-| `ms-chat` | `chat_room`, `messages`, `friends`, `notifications` | Rooms store a unique participant pair. Messages store room/sender/receiver IDs, text, file metadata and delivery state. Relationships store participant IDs/types and `PENDING`, `ACCEPTED` or `BLOCKED` state. Notifications store recipient, actor, type, message, link, creation time and read time. These IDs are stored as strings; message/room and cross-service links are resolved by application code rather than entity foreign keys. |
-| `ms-company-jobs` | `company`, `offers`, `applications`, `interviews` and collection tables | A company has a unique Auth owner ID. Offers belong to a company; applications reference an offer and may reference a company. An application has at most one interview through the unique `applicant_id` foreign key. Social links, photos, offer lists and application URLs use collection tables. |
+### Relationships
 
 ```text
-Auth account ──logical owner/account link──> user profile or company profile
+User DB:
+  user 1 ── N education
+       1 ── N experience
+       1 ── N skill
 
-User database:       user 1 ── N education / experience / skill
-Company-jobs DB:     company 1 ── N offers 1 ── N applications 1 ── 0..1 interview
-Chat database:       room IDs / participant IDs ──logical links──> messages and profiles
-Feed database:       post 1 ── N attachments / comments / likes
+Company-jobs DB:
+  company 1 ── N offers 1 ── N applications 1 ── 0..1 interviews
+     │                            │
+     ├── N company_photo_urls     └── N application_urls
+     └── N company_social_links
+  offers 1 ── N offer_categories / offer_requirements / offer_resposibilities / offer_additions
+  applications also have an optional company FK.
+
+Feed DB:
+  posts 1 ── N attachments / likes / comments
+  comments 1 ── N replies (comments.parentId)
+
+Chat DB (application-level links, not entity FKs):
+  chat_room IDs ──> messages.chat_room_id
+  user/company profile IDs ──> friends and notifications
+  user profile IDs ──> room participants and message sender/receiver
 ```
 
-Applications identify the candidate by the user **profile** UUID. Feed authors use the **Auth account** UUID. Relationships and notifications use user/company **profile** IDs. These IDs must not be substituted for one another. For relationships, the `USER`/`COMPANY` type determines which domain an ID belongs to.
+Offers can have a nullable company association in the current entity; the diagram shows the usual recruitment flow. Each interview must reference one application, with a unique `applicant_id`. The spelling `offer_resposibilities` is the actual collection-table name.
 
----
+### Auth database — `ms-auth`
+
+Entity source: `backend/ms-auth/app/src/auth/entities/`.
+
+| Table | Key fields and data types | Relationships / constraints |
+| ----- | ------------------------- | --------------------------- |
+| `auth` | `id uuid`; `username`, `email`, `password varchar`; `role auth_role_enum`; `gAuth boolean` | PK `id`; UQ username/email. Role is USER or COMPANY and may be unset during Google onboarding. Password stores a bcrypt hash for local accounts. |
+
+### User database — `ms-user`
+
+Entity sources: `backend/ms-user/app/src/{users,educations,experiences,skills}/entities/`.
+
+| Table | Key fields and data types | Relationships / constraints |
+| ----- | ------------------------- | --------------------------- |
+| `user` | `id uuid`; `authId`, `firstname`, `lastname`, `image`, `number`, `gender`, `headline`, `location`, `about varchar`; `date timestamp`; `isComplete boolean` | PK `id`. `authId` is a logical reference to Auth, stored as varchar. |
+| `education` | `id uuid`; `degree`, `school`, `about varchar`; `from`, `to timestamp`; `user uuid` | FK `user` to user profile; delete cascade. |
+| `experience` | `id uuid`; `title`, `company`, `contract`, `location`, `about varchar`; `from`, `to timestamp`; `user uuid` | FK `user` to user profile; delete cascade. Company here is free text, not a company-domain FK. |
+| `skill` | `id uuid`; `name varchar`; `user uuid` | FK `user` to user profile; delete cascade. |
+
+### Company-jobs database — `ms-company-jobs`
+
+Entity source: `backend/ms-company-jobs/src/main/java/com/ft_transcendence/company_jobs/Entities/`. All four main entities inherit `id uuid` (PK), `created_at timestamp` and `updated_at timestamp` from `BaseEntity`.
+
+| Table | Key fields and data types | Relationships / constraints |
+| ----- | ------------------------- | --------------------------- |
+| `company` | `owner_id uuid`; `name`, `industry`, `employees`, `founded_date varchar(255)`; `description`, `bio`, `logo_url`, `url text`; `is_complete boolean` | UQ owner ID; logical link to Auth, not a cross-database FK. Founded date is stored as text and validated by the DTO. |
+| `offers` | `company_id uuid`; `offer_title varchar(160)`; `offer_bio text`; `offer_city_name`, `offer_job_type varchar(255)`; `offer_location geometry(Point,4326)`; `offer_ends_at timestamp` | Company FK; applications reference an offer. Job type is stored as a string enum. |
+| `applications` | `offer_id`, `company_id`, `user_id uuid`; `application_email`, `application_phone`, `full_name`, `description`, `resume_storage_path`, `review_process varchar(255)`; `is_hired`, `is_in_review`, `is_in_short_list`, `is_in_interview`, `is_rejected boolean` | Required offer FK, optional company FK; candidate user ID is a logical cross-service link. Removing an application cascades to its interview. |
+| `interviews` | `applicant_id uuid`; `interview_date timestamp`; `location`, `notes`, `status varchar(255)` | Required UQ application FK; at most one interview per application. |
+| `company_photo_urls` | `company_id uuid`, `photo_urls text` | Company FK; workplace-photo URLs. |
+| `company_social_links` | `company_id uuid`, `social_links text` | Company FK; social links. |
+| `application_urls` | `application_id uuid`, `application_urls varchar(255)` | Application FK; portfolio/profile links. |
+| `offer_categories` | `offer_id uuid`, `offer_categories varchar(255)` | Offer FK; string category enums. |
+| `offer_requirements` | `offer_id uuid`, `offer_requirements varchar(500)` | Offer FK; requirements list. |
+| `offer_resposibilities` | `offer_id uuid`, `offer_responsibilities varchar(500)` | Offer FK; responsibilities list. |
+| `offer_additions` | `offer_id uuid`, `offer_additions varchar(500)` | Offer FK; nice-to-haves list. |
+
+Review stages are `INIT_REVIEW`, `IN_REVIEW`, `SHORTLISTED`, `INTERVIEW`, `HIRED` and `REJECTED`. Interview status is a separate enum. PostGIS also creates extension-maintained objects such as `spatial_ref_sys`; these are not recruitment-domain tables.
+
+### Chat database — `ms-chat`
+
+Entity source: `backend/ms-chat/src/main/java/com/ex/mschat/entity/`.
+
+| Table | Key fields and data types | Relationships / constraints |
+| ----- | ------------------------- | --------------------------- |
+| `chat_room` | `id`, `participant_one_id`, `participant_two_id varchar(255)`; `created_at timestamptz` | PK `id`; UQ participant pair. Participant IDs refer to user profiles. |
+| `messages` | `id`, `chat_room_id`, `sender_id`, `reciver_id`, `file_url`, `file_type varchar(255)`; `content varchar(4000)`; `created_at timestamptz`; `delivered boolean` | PK `id`; room/profile references are stored strings resolved by application code. `reciver_id` is the current column spelling. |
+| `friends` | `id`, `relationship_key`, `follower_id`, `followed_id`, `follower_type`, `followed_type`, `blocked_by_id`, `status varchar(255)`; `created_at timestamptz` | PK `id`; UQ relationship key includes participant IDs/types. State: PENDING, ACCEPTED or BLOCKED. |
+| `notifications` | `id`, `recipient_id`, `actor_id`, `type varchar(255)`; `message`, `link varchar(1000)`; `created_at`, `read_at timestamptz` | PK `id`; null read time means unread. Recipient/actor IDs are logical profile references. |
+
+### Feed database — `ms-feed-posts`
+
+Entity sources: `backend/ms-feed-posts/app/src/{posts,comments,likes,attachments}/`.
+
+| Table | Key fields and data types | Relationships / constraints |
+| ----- | ------------------------- | --------------------------- |
+| `posts` | `id`, `authorId uuid`; `authorRole varchar(16)`; `content varchar(3000)`; `createdAt`, `updatedAt timestamp` | PK `id`; author and creation/id indexes. Author ID refers to Auth. |
+| `comments` | `id`, `postId`, `accountId`, `parentId uuid`; `authorRole varchar(50)`; `content varchar(1000)`; `createdAt`, `updatedAt timestamp` | Post FK and optional parent-comment FK; delete cascades. |
+| `likes` | `id`, `postId`, `accountId uuid`; `createdAt timestamp` | Post FK; UQ `(postId, accountId)` prevents duplicate likes. |
+| `attachments` | `id`, `postId uuid`; `objectKey varchar`; `originalName varchar(255)`; `mimeType varchar(100)`; `size integer`; `createdAt timestamp` | Post FK with delete cascade; UQ object key. Size is in bytes. |
+
+### Identity boundaries
+
+- **Auth account ID:** credentials and JWT identity; also feed authors, commenters and likes.
+- **User profile ID:** applications' candidate IDs, user relationships and direct chat.
+- **Company profile ID:** company ownership domain, offers, company follows and company notification recipients.
+
+`user.authId` and `company.owner_id` link profiles to the Auth account through application code. There are no database FKs between services. Some IDs have different SQL types even when they refer to the same UUID-shaped value. Cascade deletion of attachment metadata does not itself remove files from object storage.
 
 ## Features List
 
-### Feed
+The contributor column identifies main implementation responsibility and significant integrations, not exclusive authorship. These are implemented capabilities; remaining limitations are listed separately.
 
-Worked on by **olachgue**.
+### Accounts and profiles
 
-| Feature | Description |
-| ------- | ----------- |
-| Create a post | Text up to 3000 characters, published by a user or a company |
-| Attachments | Up to 10 images (JPEG, PNG, WebP, 5 MB each), 2 MP4 videos (50 MB each) and PDFs (10 MB each), 100 MB in total per post |
-| Edit and delete a post | Only by its author |
-| Feed tabs | All, Friends (posts from connections) and Trending |
-| Infinite scrolling | Posts load 20 at a time as the reader scrolls |
-| Likes | Like or unlike a post; one like per account |
-| Comments and replies | Threaded comments up to 1000 characters |
-| Edit a comment | Only by its author |
-| Delete a comment | By its author, or by the author of the post it is on |
-| Post page | Each post has its own page at `/posts/:id`, with a "copy link" action |
-| Live updates | Like and comment counters refresh when a notification arrives; a banner announces new posts |
-| New-post notifications | Publishing a post notifies the author's connections |
-| Like and comment notifications | The author of a post is notified |
-| Notification polling fallback | Notifications are re-fetched every 30 seconds in case the WebSocket drops |
-| Deleted accounts | Account cleanup removes posts, comments, likes and attachment records; this does not establish that MinIO objects are also removed |
-| Loading states | Skeleton placeholders while the feed loads |
+| Feature | Functionality | Main contributors |
+| ------- | ------------- | ----------------- |
+| Local registration/login | Unique username/email, bcrypt passwords and JWT access tokens. | yzoullik |
+| Google sign-in | OAuth callback, account creation/lookup and role selection. | yzoullik |
+| Onboarding and navigation | Route users by role and profile-completion state. | yzoullik; akella for company guards |
+| User profile | Personal details, photo, headline, location and about text. | yzoullik, noel-baz |
+| Education, experience, skills | Add, edit, list and remove profile records. | yzoullik, noel-baz |
+| Account settings/deletion | Username/email/password updates where supported and account cleanup. | yzoullik; shared cleanup by olachgue and akella |
+| User search | Search by first or last name; open profile pages. | yzoullik, noel-baz |
+| Shared navigation and help | Landing page, role-specific layouts and an expandable Help Center FAQ. | kben-tou; shared layout integration by other members |
 
-### Accounts and user profiles
+### Companies and recruitment
 
-Main domain: **yzoullik**, with user-profile frontend contributions from **noel-baz** and shared fixes.
-
-| Feature | Description |
-| ------- | ----------- |
-| Email/password login | Registration, bcrypt password hashing and JWT-based sign-in |
-| Google login | OAuth callback, account lookup/creation and role selection |
-| Profile onboarding | User/company role and profile completion determine the next page |
-| User profile | Personal information, image, headline, location and about text |
-| Profile records | Create, read, update and delete education, experience and skills |
-| User search | Search users by first or last name |
-| Account settings | Update username/email/password where supported; delete the account |
-
-### Company management
-
-Main domain: **akella**, with shared relationship and notification integrations.
-
-| Feature | Description |
-| ------- | ----------- |
-| Company onboarding | Initialize the owner-linked profile and complete the company form |
-| Profile settings | Edit company details, social links, logo and up to three workplace photos |
-| Images | Upload/retrieve company images through the gateway and MinIO |
-| Company directory | Search companies by name and browse paginated results |
-| Owner/visitor views | Owners see settings and followers; visiting users see Follow/Unfollow |
-| Dashboard | Offer/application totals, applications-by-day chart and offer overview |
-| Company deletion | Confirmation dialog followed by company and login-account deletion requests |
-| Legal pages | Privacy Policy and Terms of Service |
-
-### Offers, applications and interviews
-
-Main domain: **kben-tou** in the shared `ms-company-jobs` service.
-
-| Feature | Description |
-| ------- | ----------- |
-| Offer publishing | Title, description, location, job type, categories, requirements, responsibilities and nice-to-haves |
-| Offer discovery | Text, category and job-type filters, location parameters and pagination |
-| Company listings | List and delete offers through company-facing pages |
-| Applications | Submit contact details, links, additional information and a PDF resume |
-| Resume access | Request a signed MinIO URL for the uploaded resume |
-| Recruitment stages | Initial review, review, shortlist, interview, hired or rejected |
-| Interviews | Create, view, edit and delete interview details |
-| Candidate tracking | View submitted applications and their current stage |
+| Feature | Functionality | Main contributors |
+| ------- | ------------- | ----------------- |
+| Company onboarding/settings | Shared form, company validation, saved completion state and owner-linked profile. | akella |
+| Branding/contact | Logo, up to three workplace photos, website and social links; image upload/retrieval. | akella |
+| Company directory | Name search, pagination and visitor profile pages. | akella |
+| Owner profile | Settings and followers shortcut; visitor view shows Follow/Unfollow. | akella; followers screen contributions by kben-tou |
+| Company dashboard | Offer/application totals, weekday application chart and offer overview. | akella; recruitment data APIs by kben-tou |
+| Company/account deletion | Confirmation dialog, company deletion and separate login-account deletion. | akella; shared service cleanup |
+| Offer publishing/listing | Job details, categories, requirements, responsibilities, nice-to-haves and deletion. | kben-tou |
+| Offer discovery | Text/category/job-type filters, geographic ordering and pagination. | kben-tou |
+| Candidate applications | Multipart form, contact details, portfolio links, PDF resume and application tracking. | kben-tou |
+| Company review | Read applications, request resume URLs and update recruitment stages. | kben-tou |
+| Interviews | Schedule, view, edit and delete application-linked interviews. | kben-tou |
+| Legal pages | Privacy Policy and Terms of Service. | akella |
 
 ### Relationships, chat and notifications
 
-Main domain: **noel-baz**; notification triggers and company/feed integration are shared with **kben-tou**, **akella** and **olachgue**.
+| Feature | Functionality | Main contributors |
+| ------- | ------------- | ----------------- |
+| User connections | Send/accept requests, inspect relationship status and remove connections. | noel-baz |
+| Blocking | Block/unblock users and restrict messaging. | noel-baz |
+| Company follows | Immediate follow/unfollow; shared status lookup with target type COMPANY. | noel-baz; akella frontend/status integration |
+| Direct chat | Stored text messages, conversation history, cursor loading and pending-message retrieval. | noel-baz |
+| Chat attachments | Upload files and check access/ownership when sending or retrieving them. | noel-baz |
+| Presence/delivery | Profile presence and recipient delivery acknowledgements. | noel-baz |
+| Notification service | Store events, list recent items, count unread items, mark read and push after commit. | noel-baz; shared changes by kben-tou |
+| Domain notifications | Connection/follow and recruitment/feed activity linked to the relevant page. | noel-baz, kben-tou, akella, olachgue |
+| Company live sessions | Authenticate company sockets and reuse the notification subscription. | akella; shared Chat/Feed integration |
+| Polling fallback | Re-fetch notification lists every 30 seconds, checking for a token. | olachgue |
 
-| Feature | Description |
-| ------- | ----------- |
-| User connections | Send/accept requests and remove a relationship |
-| Blocking | Block/unblock a user and restrict chat interactions |
-| Company following | Follow/unfollow without a friend-request acceptance step |
-| Relationship status | Read shared friendship status with a target type |
-| Direct messages | Persist messages and deliver them through STOMP |
-| Conversation history | Load conversations, previous messages and pending messages |
-| Chat attachments | Upload and retrieve supported files through the chat service |
-| Presence and delivery | Connection presence and message-delivery events |
-| Notifications | Persist events, push updates after commit, list recent items and mark them read |
+### Social feed
 
----
+| Feature | Functionality | Main contributors |
+| ------- | ------------- | ----------------- |
+| Publish/edit/delete | Text up to 3000 characters; edits/deletion restricted to the author. | olachgue |
+| Media | JPEG/PNG/WebP images, MP4 video and PDF attachments with previews. | olachgue |
+| Feed tabs/loading | All, Friends and Trending; cursor pagination and loading states. | olachgue |
+| Likes | Toggle a like with one like per account/post. | olachgue |
+| Comments/replies | Threaded text up to 1000 characters; author editing and permitted deletion. | olachgue |
+| Post links | Dedicated post page, timestamp navigation and copy-link action. | olachgue |
+| Live refresh | Re-fetch affected feed data on activity and announce new posts with a banner. | olachgue |
+| Notifications/cleanup | Notify authors/connections and remove feed records during account cleanup. | olachgue |
+
+Feed limits are 10 images per post (5 MiB each), 2 videos (50 MiB each), PDF files up to 10 MiB each and 100 MiB total attachments per post. The NGINX feed-attachment request limit is 101 MiB. Company-image uploads have a 6 MiB proxy limit, while their Java multipart limit is 5 MiB; the general API proxy limit is 5 MiB.
 
 ## Modules
 
-### Target modules and points
+### Selection and point calculation
 
-Major = 2 points, Minor = 1 point.
+Major modules count as **2 points** and Minor modules as **1 point**. This is the team's selected scope, not an awarded score. “Present” describes code support; it does not certify every subject criterion or edge case.
 
-| # | Category | Module | Type | Points |
-| - | -------- | ------ | ---- | ------ |
-| 1 | Web | Framework for both frontend and backend | Major | 2 |
-| 2 | Web | Real-time features using WebSockets | Major | 2 |
-| 3 | Web | User interaction (chat, profiles, friends) | Major | 2 |
-| 4 | Web | ORM for the database | Minor | 1 |
-| 5 | Web | Notification system | Minor | 1 |
-| 6 | Web | File upload and management | Minor | 1 |
-| 7 | Web | Advanced search with filters, sorting and pagination | Minor | 1 |
-| 8 | User Management | Standard user management and authentication | Major | 2 |
-| 9 | User Management | Remote authentication with OAuth 2.0 | Minor | 1 |
-| 10 | User Management | Advanced permissions system | Major | 2 |
-| 11 | User Management | Organization system | Major | 2 |
-| 12 | Devops | Backend as microservices | Major | 2 |
-| | | **Total** | | **19** |
+| # | Category | Chosen module | Type | Points | Implementation status |
+| - | -------- | ------------- | ---- | ------ | --------------------- |
+| 1 | Web | Framework for both frontend and backend | Major | 2 | Present |
+| 2 | Web | Real-time features using WebSockets | Major | 2 | Present |
+| 3 | Web | User interaction: chat, profiles and friends | Major | 2 | Present |
+| 4 | Web | ORM for the database | Minor | 1 | Present |
+| 5 | Web | Notification system | Minor | 1 | Present |
+| 6 | Web | File upload and management | Minor | 1 | Present; cleanup gaps remain |
+| 7 | Web | Advanced search, filters, sorting and pagination | Minor | 1 | Present; check full subject criteria |
+| 8 | User Management | Standard user management and authentication | Major | 2 | Present |
+| 9 | User Management | Remote authentication with OAuth 2.0 | Minor | 1 | Present; requires Google configuration |
+| 10 | User Management | Advanced permissions system | Major | 2 | Partial; role/ownership checks are not complete advanced permission management |
+| 11 | User Management | Organization system | Major | 2 | Partial; single-owner company management, no membership/admin system |
+| 12 | Devops | Backend as microservices | Major | 2 | Present |
+| | | **Selected total** | | **19** | **Target, subject to evaluation** |
 
-7 Major × 2 + 5 Minor × 1 = **19 target points** (14 required). This is the team's module selection, not a verified evaluation score. Each module must satisfy the complete subject requirements. In particular, the current company model has a single owner and no organization membership/admin-role system; company profiles alone do not establish that the Organization or Advanced Permissions modules qualify.
+**Calculation:** 7 Major × 2 + 5 Minor × 1 = **19 target points**. Excluding the two partial Major modules leaves **15 potential points**, still subject to the evaluator checking the remaining modules. The project's stated target minimum is 14 points. No custom “Module of choice” is claimed.
 
-### Module details: feed part
+### Justification, implementation and contributors
 
-Written by **olachgue**. For each module the feed takes part in: why it was chosen and how the feed implements it.
-
-#### Module 1 — Framework for frontend and backend
-
-- **Why:** a structured framework on each side keeps a five-person codebase consistent.
-- **How:** `ms-feed-posts` is a NestJS application with four modules — posts, comments, likes, attachments. The feed interface is a set of React components in `frontend/src/Pages/FeedPage`.
-
-#### Module 2 — Real-time features using WebSockets
-
-- **Why:** counters and comments should change without reloading the page.
-- **How:** the feed listens to the notifications the application already receives over STOMP. When a like or comment notification arrives, the feed and the open comment section refetch their data. New posts are announced with a banner so the list does not jump under the reader.
-
-#### Module 4 — ORM
-
-- **Why:** constraints and relations are declared once, next to the code that uses them.
-- **How:** four TypeORM entities, described in [Database Schema](#database-schema). Deleting a post deletes its attachments, comments and likes through cascading foreign keys. The uniqueness of a like is enforced by the database, not only by application code.
-
-#### Module 5 — Notification system
-
-- **Why:** authors want to know when someone reacts, and connections want to know when someone posts.
-- **How:** the gateway's posts controller sends a notification to each of the author's connections when a post is created, and to the post's author on a like or a comment, for both user and company authors. Each notification links to the post's page. In the top bar, a 30-second polling fallback covers a dropped WebSocket and stops as soon as the user logs out.
-
-#### Module 6 — File upload and management
-
-- **Why:** posts need media, and large files should not be stored in the database.
-- **How:** a file travels from the browser through NGINX and the gateway to the feed service, which stores it in the MinIO bucket `feed-attachments` and keeps only its metadata in the `attachments` table. The feed service checks the type, the size and the number of files, and that the uploader is the post's author. NGINX accepts 101 MB on the feed attachment route, 6 MB on company-image uploads and 5 MB on the general API route.
-
-#### Module 7 — Advanced search with filters, sorting and pagination
-
-- **Why:** a feed grows without limit and cannot be loaded at once.
-- **How:** the feed, the comments and the replies are paginated with opaque cursors instead of page numbers, so posts published while someone is reading do not shift the pages already loaded. The All / Friends / Trending tabs filter and order the feed on the server.
-
-#### Module 10 — Advanced permissions system
-
-- **Why:** users and companies both use the feed, and nobody may alter someone else's content.
-- **How:** the gateway passes the caller's account id and role to the feed service. The service stores the author's role with each post and comment, and refuses any edit or deletion by someone who is not the author. The single exception is deliberate: a post's author may delete comments on their own post.
-
-#### Module 12 — Backend as microservices
-
-- **Why:** the feed can be built and restarted separately from the other services, while its integrations still depend on the gateway, storage and notification services.
-- **How:** `ms-feed-posts` has its own Dockerfile and its own PostgreSQL database. It listens only on the internal Docker network; the gateway is its only caller. It exposes `/health`, which Docker Compose uses to know when the service is ready.
-
-### Module details: other parts
-
-| Module | Main contributors | Why / current implementation |
-| ------ | ----------------- | ---------------------------- |
-| Frameworks | All members | Shared structure for a multi-person project: React frontend, NestJS gateway/auth/user/feed and Spring Boot chat/company-jobs. |
-| Real-time features | noel-baz; company/feed integrations by akella and olachgue | Users should receive activity without reloading. STOMP/SockJS carries chat/delivery events and user-targeted notification events. |
-| User interaction | noel-baz, yzoullik, akella | Profiles, connection requests, company follows and direct chat connect the two roles. |
-| ORM | All backend contributors | TypeORM entities describe Auth/User/Feed data; JPA entities/repositories describe Chat/Company-jobs data and local relationships. |
-| Notifications | noel-baz, kben-tou, akella, olachgue | Persist activity before pushing it. Spring notification delivery runs after transaction commit; domain code provides event triggers and links. |
-| File uploads | kben-tou, akella, noel-baz, olachgue | Store resumes and media outside relational tables using MinIO; keep object keys/URLs and metadata in service databases. |
-| Search/pagination | kben-tou, akella, yzoullik, olachgue | Keep directories and listings usable as data grows: offer filters/location, company-name search, user search and paginated/cursor lists. |
-| Standard user management | yzoullik; profile UI contributions by noel-baz | Separate login identity from profile details, hash passwords with bcrypt and issue JWTs for protected requests. |
-| OAuth 2.0 | yzoullik | Allow Google sign-in through Passport, an OAuth callback and subsequent role/profile completion. |
-| Permissions | Shared gateway/backend work | USER/COMPANY route guards, company ownership checks and feed author checks. Complete coverage and subject compliance still require verification. |
-| Organization | akella | Company initialization, owner-linked profiles, settings and deletion. Membership, invitations and organization administrator roles are not implemented. |
-| Microservices | All members | Separate containers and databases for Auth, User, Feed, Chat and Company-jobs, connected through the gateway over TCP/HTTP. |
-
----
+| # | Why this module was chosen | How it is implemented | Contributors |
+| - | -------------------------- | --------------------- | ------------ |
+| 1 | Structure the frontend and backend work across a team. | React pages; NestJS modules/controllers/providers; Spring Boot services and DTOs. | All five members |
+| 2 | Deliver activity without reloading a page. | STOMP/SockJS chat, delivery events and recipient notification subscriptions. | noel-baz; integrations by akella, kben-tou, olachgue |
+| 3 | Make HirePath a professional network as well as a job board. | User/company profiles, connection requests, company follows and direct chat. | yzoullik, noel-baz, akella |
+| 4 | Map relational data and local constraints in the application. | TypeORM in Auth/User/Feed; JPA/Hibernate in Chat/Company-jobs. | All five members |
+| 5 | Tell people about relevant activity. | Persisted events, read timestamps, page links and post-commit socket delivery. | noel-baz, kben-tou, akella, olachgue |
+| 6 | Support resumes, branding and shared media. | MinIO SDK uploads, object metadata/keys, signed URLs and per-domain validation. | kben-tou, akella, noel-baz, olachgue |
+| 7 | Keep growing directories and listings usable. | Offer keyword/type/category/location search and ordering; company name search; page/cursor-based loading. | kben-tou, akella, yzoullik, olachgue |
+| 8 | Provide persistent accounts and professional profiles. | Bcrypt credentials, JWT login, settings, profile records and onboarding. | yzoullik; profile UI by noel-baz; company integration by akella |
+| 9 | Offer an alternative to local passwords. | Passport Google login/callback and account/role completion. | yzoullik |
+| 10 | Restrict actions by identity, role and ownership. | USER/COMPANY guards, company owner checks and feed author checks; full advanced-permission criteria remain unfulfilled/unverified. | yzoullik, akella, olachgue; shared gateway work |
+| 11 | Give businesses a dedicated account and profile. | Owner-linked company onboarding, settings, dashboard and deletion; no organization invitations, member management or administrator role. | akella; recruitment integration by kben-tou |
+| 12 | Separate domain services and data ownership. | Five domain containers/databases behind one gateway, using TCP/HTTP and Docker networking. | All five members |
 
 ## API Reference
 
@@ -550,6 +542,7 @@ The browser API base URL is `https://localhost`. Protected routes require an `Au
 | POST | `/auth/signup`, `/auth/signin` | Register or obtain an access token |
 | GET | `/auth/google`, `/auth/google/callback` | Start and complete Google login |
 | GET | `/auth/profile` | Current account |
+| GET | `/auth/getUser/:id` | Account lookup |
 | POST | `/auth/updateRole`, `/auth/updateEmail`, `/auth/updateUserName`, `/auth/updatePassword` | Account settings; role changes return a new token |
 | DELETE | `/auth/delete` | Account deletion and related cleanup requests |
 | GET | `/users/profile` | Current user profile |
@@ -605,9 +598,8 @@ The browser API base URL is `https://localhost`. Protected routes require an `Au
 | GET | `/chat/presence/:userId` | Presence lookup |
 | GET / POST | `/notifications` | List/create notifications |
 | PATCH | `/notifications/:id/read` | Mark a notification read |
-Connect the SockJS client to `/ws` and provide the JWT in the STOMP `Authorization` connect header. Publish chat messages to `/app/chat` and delivery acknowledgements to `/app/chat.delivered`. User chat clients subscribe to `/topic/messages.PROFILE_ID`; notification clients subscribe to `/user/queue/notifications`.
 
----
+Connect the SockJS client to `/ws` and provide the JWT in the STOMP `Authorization` connect header. Publish chat messages to `/app/chat` and delivery acknowledgements to `/app/chat.delivered`. User chat clients subscribe to `/topic/messages.PROFILE_ID`; notification clients subscribe to `/user/queue/notifications`.
 
 ## Individual Contributions
 
@@ -626,7 +618,7 @@ Connect the SockJS client to `/ws` and provide the JWT in the STOMP `Authorizati
 | Challenge | Solution |
 | --------- | -------- |
 | **Large uploads cross three layers.** A file passes through NGINX, the gateway and the feed service, each with its own size limit, and the default limits rejected videos. | A dedicated NGINX route for attachments with a higher limit and no request buffering; the real per-type limits stay in the feed service, where the file type is known. |
-| **The feed showed stale data.** After a like or a comment, cached pages kept the old counters. | The feed queries are invalidated after each change and when a notification arrives, and the post page is never served from cache. |
+| **The feed showed stale data.** After a like or a comment, cached pages kept the old counters. | Invalidate feed queries after changes and notification events; the dedicated post query uses zero stale/cache-retention time. |
 | **Requests kept firing during logout.** Notification polling continued after the token was removed and produced 401 errors. | Polling now checks that a token exists first. |
 | **A comment could be deleted through another post.** The rule "a post's author may delete comments on their post" checked the post id given in the request, but not that the comment belonged to that post, so anyone could delete any comment by supplying the id of one of their own posts. | Reproduced against the running application with three test accounts, added the missing check, and confirmed that the request is now refused while the two legitimate deletions still work. |
 
@@ -639,6 +631,7 @@ Connect the SockJS client to `/ws` and provide the JWT in the STOMP `Authorizati
 - **Interviews:** scheduling and editing interview details linked to an application, with recruitment-stage updates.
 - **Search:** offer text/category/job-type filters, location parameters and pagination.
 - **Shared integration:** notification triggers and company-followers UI contributions. These build on the chat/notification service rather than replacing it.
+- **Shared frontend:** contributions to the landing page, layouts and Help Center FAQ page.
 
 #### Technical challenges handled in the implementation
 
@@ -735,57 +728,56 @@ Company and feed event triggers are shared integrations. The main chat, relation
 
 The main authentication and user-management domain belongs to yzoullik. Shared frontend pages and profile features also include contributions from other members.
 
----
+
+## Known Limitations
+
+This is a development project. The following points describe current behavior rather than completed fixes:
+
+- **Access control:** some offer/application/interview handlers enforce login or role without complete record-ownership checks. Frontend route guards do not replace backend ownership validation.
+- **Organization/permissions scope:** company profiles have a single owner. Organization membership, invitations and administrator-role management are not implemented; the related Major-module claims remain partial.
+- **Cross-service recovery:** signup/profile initialization and company/login-account deletion span separate requests. A failure can leave partial state; cleanup is not a distributed transaction.
+- **Validation consistency:** application description/URL limits differ between the frontend and current database, phone formatting differs between validators, and future-only interview validation can reject historical completion updates.
+- **Storage cleanup:** deleting SQL attachment records does not guarantee object deletion. There is no separate company photo-delete endpoint/control in the current version.
+- **Local deployment:** browser URLs and allowed socket origins contain localhost values; remote access requires coordinated URL, origin and OAuth changes. HTTP frontend delivery and a self-signed API certificate are development choices.
+- **Demo data:** Company-jobs currently seeds 20 generated offers on each service start, so restarts can add sample records again.
+- **Build reproducibility:** npm dependency ranges and some image tags are unpinned. Java image builds skip tests; a successful build is not proof that every user flow or module passes evaluation.
 
 ## Resources
 
-### References
+### Documentation and classic references
 
-| Topic | Link |
-| ----- | ---- |
-| NestJS | <https://docs.nestjs.com/> |
-| TypeORM | <https://typeorm.io/> |
-| React | <https://react.dev/> |
-| TanStack Query (infinite queries, cache invalidation) | <https://tanstack.com/query/latest> |
-| MinIO | <https://min.io/docs/minio/linux/index.html> |
-| PostgreSQL | <https://www.postgresql.org/docs/> |
-| NGINX WebSocket proxying | <https://nginx.org/en/docs/http/websocket.html> |
-| STOMP protocol | <https://stomp.github.io/stomp-specification-1.2.html> |
-| Docker Compose | <https://docs.docker.com/compose/> |
+| Topic | Reference | Relevant project area |
+| ----- | --------- | --------------------- |
+| React | [React documentation](https://react.dev/) | Shared components and frontend pages |
+| Routing | [React Router documentation](https://reactrouter.com/) | Nested routes, layouts and navigation |
+| Frontend state | [Zustand documentation](https://zustand.docs.pmnd.rs/) | Persisted account/company state |
+| Server queries | [TanStack Query documentation](https://tanstack.com/query/latest) | Feed fetching, caching and pagination |
+| Validation | [Zod documentation](https://zod.dev/) | Frontend schemas |
+| NestJS | [NestJS documentation](https://docs.nestjs.com/) | Gateway, Auth, User and Feed services |
+| TypeORM | [TypeORM documentation](https://typeorm.io/) | TypeScript entities, relations and repositories |
+| Spring Boot | [Spring Boot documentation](https://docs.spring.io/spring-boot/) | Chat and Company-jobs applications |
+| JPA | [Spring Data JPA reference](https://docs.spring.io/spring-data/jpa/reference/) | Java persistence |
+| WebSocket messaging | [Spring STOMP reference](https://docs.spring.io/spring-framework/reference/web/websocket/stomp.html) and [STOMP 1.2 specification](https://stomp.github.io/stomp-specification-1.2.html) | Chat and notifications |
+| SQL | [PostgreSQL manuals](https://www.postgresql.org/docs/) | Relational data, constraints and transactions |
+| Geographic data | [PostGIS documentation](https://postgis.net/documentation/) | Offer location fields and search |
+| Object storage | [MinIO Java SDK](https://github.com/minio/minio-java) and [JavaScript SDK](https://github.com/minio/minio-js) | Resumes, company images, chat and feed attachments |
+| Reverse proxy | [NGINX WebSocket proxying](https://nginx.org/en/docs/http/websocket.html) | HTTPS/socket forwarding |
+| Containers | [Docker Compose documentation](https://docs.docker.com/compose/) | Services, networking, configuration and volumes |
 
-Additional documentation for the implemented stack:
-
-| Topic | Link |
-| ----- | ---- |
-| Spring Boot | <https://docs.spring.io/spring-boot/> |
-| Spring Data JPA | <https://docs.spring.io/spring-data/jpa/reference/> |
-| Spring WebSocket/STOMP | <https://docs.spring.io/spring-framework/reference/web/websocket/stomp.html> |
-| React Router | <https://reactrouter.com/> |
-| Zustand | <https://zustand.docs.pmnd.rs/> |
-| Zod | <https://zod.dev/> |
-| PostGIS | <https://postgis.net/documentation/> |
-
-These are documentation links for the technologies present in the repository, not a claim that every member personally consulted every reference.
+These links document the technologies used; they do not imply every team member personally consulted every reference. Versioned manifests in the repository determine the project's dependencies, even when upstream documentation defaults to a newer release.
 
 ### AI usage
 
-#### Team use
+The team used AI to **understand theory in depth and debug complex problems**, including explanations of concepts/code behavior, interpreting errors and investigating possible causes. The following table connects the declared usage to tasks and project areas.
 
-The team used AI to understand the theory behind the project in depth and to debug complex problems. This includes asking for explanations of concepts and code behavior, interpreting errors and investigating possible causes of failures. This shared use applies to kben-tou, akella, noel-baz, yzoullik and olachgue; additional known uses are documented below.
+| Member / scope | Tasks supported by AI | Parts of the project |
+| -------------- | --------------------- | -------------------- |
+| kben-tou | Theory explanations and debugging complex problems. | Offers, applications, interviews and their integrations. |
+| akella | Theory explanations, code review/simplification, debugging, edge-case investigation, commit-message drafting and documentation, using Codex. | Company pages/backend, routing, follow/notification integration and this README; additional project-wide review. |
+| noel-baz | Theory explanations and debugging complex problems. | Chat, relationships, notifications and related frontend flows. |
+| yzoullik | Theory explanations and debugging complex problems. | Authentication, OAuth, user management and onboarding. |
+| olachgue | Claude assistance with debugging, access-rule review, configuration and documentation. | Feed, gateway feed routes, upload/NGINX integration, notification-name/logout fixes and the original feed README material. |
 
-#### olachgue: feed, gateway feed routes, this README
+For the feed, the recorded examples include investigating a comment-deletion ownership bug, cache refresh after notifications and upload limits across NGINX/gateway/service layers. For company work, examples include role/onboarding guards, distinguishing company profile IDs from account IDs, and connecting company notification sockets.
 
-Claude was used as an assistant for:
-
-| Task | Part of the project |
-| ---- | ------------------- |
-| Debugging | Logout requests returning 401, a broken applications URL, TypeScript build errors in the production images |
-| Code review | Audit of the feed service's access rules. It found that a comment could be deleted through another post's id; the fix and its test are described under [Individual Contributions](#individual-contributions) |
-| Configuration | NGINX WebSocket timeout and upload size limits |
-| Documentation | Drafting this README from the source code |
-
-Every suggestion was read, tested against the running application and adapted before being kept.
-
-#### akella: company management and documentation
-
-Codex was used to explain the company flow and technology choices, review and simplify company code, debug company routing and notification integration, identify edge cases, draft commit messages and write documentation. Accepted edits were kept separate from proposed changes; the author decides which changes to commit. AI assistance also included reviewing shared project code. Its suggestions and module-point estimates are not proof that a feature passes evaluation.
+AI assistance does not establish correct behavior or evaluation compliance. The retained implementation, explanations and final module claims remain the team's responsibility. This README was regenerated with Codex from the repository, checked database metadata, existing contribution notes and the team's confirmed responsibilities and working practices.
