@@ -1,1 +1,0 @@
-- **High-Level Architecture:** Present the overall system design.
