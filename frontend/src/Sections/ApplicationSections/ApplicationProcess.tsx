@@ -8,7 +8,7 @@ import { HttpStatusCode } from 'axios';
 import { editApplicationStatus } from '../../Services/ApplicationServices';
 import { statues } from '../../constants/Filters';
 import { useMessage } from '../../context/MessageContext';
-import { createOrEditInterview } from '../../Services/InterviewService';
+import { createInterView, EditInterview } from '../../Services/InterviewService';
 import { format } from 'date-fns';
 
 const STAGES = [
@@ -19,7 +19,6 @@ const STAGES = [
 ];
 
 export interface ApplicationProcessProps {
-  setStage: any,
   application?: Application,
   currentStageIndex: number,
   setCurrentStageIndex: any,
@@ -27,43 +26,24 @@ export interface ApplicationProcessProps {
   setInterview: any;
 }
 
-function ApplicationProcess({setStage, application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
+function ApplicationProcess({application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
 
   const [interviewDate, setIntervivewDate] = useState<Date>()
   const [location, setLocation] = useState('')
   const {showMessage} = useMessage();
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(interview?.notes);
+
 
   
   if (!application)
       return;
+
   const handlEditStatus = async(stage: number) => {
     try {
-        if (interview && interview.id && stage >= 2) {
-          const newStatus = stage === 3 ? "COMPLETED" : stage === 2 ? "SCHEDULED" : "CANCELLED";
-
-          const updateData: InterviewDto = {
-            ...interview,
-            location: location,
-            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
-            status: newStatus,
-            applicationId: application.id,
-            notes: note
-          };
-
-          const response = await createOrEditInterview(interview.id, updateData);
-
-          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)) {
-            setInterview(response.data);
-            showMessage(
-              "success",
-              `Interview marked as ${newStatus.toLowerCase()}.`,
-              "Interview Status"
-            );
-          }
-        }
-        const response = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
-        if (response && response.status == HttpStatusCode.Ok){
+        if (!application.id)
+            return;
+        const res = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
+        if (res && res.status == HttpStatusCode.Ok){
             showMessage(
               "success",
               `Candidate moved to ${statues[stage].replace(/_/g, " ").toLowerCase()} stage.`,
@@ -79,10 +59,40 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     }
   }
 
+  const handleEditInterview = async (status: "CANCELLED"| "COMPLETED" | "SCHEDULED") => {
+      try {
+          if (interview && interview.id ) {
+          const updateData: InterviewDto = {
+            ...interview,
+            location: location,
+            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            status: status,
+            applicationId: application.id,
+            notes: note
+          };
+
+          const response = await EditInterview(interview.id, updateData);
+
+          if (response && response.status === HttpStatusCode.Ok){
+            setInterview(response.data);
+            showMessage(
+              "success",
+              "Interview has been successfully Edited.",
+              "Interview Edit"
+            );
+          }
+        }
+      } catch (error: any) {
+            const backendMessage =
+              error?.response ||
+              "Could not update the interview. Please try again.";
+
+            showMessage("error", backendMessage, "Update Failed");
+      }
+  }
+
   const handleInterview = async (): Promise<boolean> => {
     try {
-          if (!interview)
-              return false;
           const interviewData : InterviewDto = {
             location: location,
             interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
@@ -90,43 +100,42 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
             status: "SCHEDULED",
             notes: note
           }
-          console.log(interviewData)
-          const response =  await createOrEditInterview(interview.id || '00000000-0000-0000-0000-000000000000', interviewData);
-          console.log(response)
-          if (response && (response.status === HttpStatusCode.Ok || response.status === HttpStatusCode.Created)){
+          const response =  await createInterView(interviewData);
+          if (response && (HttpStatusCode.Created)){
               setInterview(response.data)
-              showMessage(
-                "success",
-                "Interview has been successfully scheduled.",
-                "Interview Scheduled"
-              );
+              if (!application.id)
+                  return false;
+              const res = await editApplicationStatus(application.id, {reviewProcess: "INTERVIEW"});
+              if (res && res.status == HttpStatusCode.Ok){
+                showMessage(
+                  "success",
+                  "Interview has been successfully scheduled.",
+                  "Interview Scheduled"
+                );
+              }
               return true;
           }
           return false;
       } catch (error: any) {
           const backendMessage = error?.message || `Try again there was problem to select an interview`
-          showMessage("error", backendMessage, "Interview Booked");
+          showMessage("error", backendMessage, "Failed Book Interview");
           return false;
       }
   }
 
   const handleNextStep = async () => {
     if (currentStageIndex < STAGES.length - 1) {
-      if (currentStageIndex + 1 == 3) {
-        const isSuccess = await handleInterview();
-        if (!isSuccess) return;
-      }
+      if (currentStageIndex + 1 < 2) 
+        handlEditStatus(currentStageIndex + 1);
       setCurrentStageIndex(currentStageIndex + 1);
-      handlEditStatus(currentStageIndex + 1);
-      setStage(currentStageIndex + 1);
     }
   };
 
   const handleBack = () => {
     if (currentStageIndex > 0) {
+      if (currentStageIndex - 1 < 2) 
+        handlEditStatus(currentStageIndex - 1);
       setCurrentStageIndex(currentStageIndex - 1);
-      handlEditStatus(currentStageIndex - 1);
-      setStage(currentStageIndex - 1);
     }
   }
 
@@ -141,6 +150,14 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
     }
   }, [interview]);
 
+  const interviewSwetcher = () => {
+    if (!application.interviewDto)
+        handleInterview();
+    else
+        handleEditInterview("SCHEDULED");
+  }
+
+
   return (
     <div className="px-6 md:px-8 mt-4 h-full">
       <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
@@ -153,11 +170,10 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
             <button
               key={stage.label}
               type="button"
-              // onClick={() =>( setCurrentStageIndex(index), setStage(index))}
-              className={`cursor-pointer transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
+              className={`transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
                 isPassedOrActive
                   ? 'bg-global text-white'
-                  : 'bg-global/5 text-global hover:bg-global/10'
+                  : 'bg-global/5 text-global'
               }`}
             >
               {stage.label}
@@ -171,8 +187,8 @@ function ApplicationProcess({setStage, application, currentStageIndex, setCurren
 
         {currentStageIndex === 0 && <InReviewStage  />}
         {currentStageIndex === 1 && <ShortlistedStage  />}
-        {currentStageIndex === 2 && <InterviewStage note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
-        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus}/>}
+        {currentStageIndex === 2 && <InterviewStage onClick={interviewSwetcher} interview={interview} note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
+        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus} handleEditInterview={handleEditInterview} application={application}/>}
 
         <div className="pt-2  flex justify-between items-center mt-5">
           {

@@ -18,14 +18,11 @@ import java.util.List;
 @NoArgsConstructor
 public class Offer extends BaseEntity{
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 160)
     private String offerTitle;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String offerBio;
-
-    @Column
-    private String offerResponsibilities;
 
     @Column(nullable = false)
     private String offerCityName;
@@ -33,18 +30,25 @@ public class Offer extends BaseEntity{
     @Column(columnDefinition = "geometry(Point, 4326)")
     private Point offerLocation;
 
-    @ManyToOne // in production should be nullable
+    @ManyToOne
     private Company company;
 
     @OneToMany(mappedBy = "offer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private List<Application> applications;
 
     @ElementCollection
+    @CollectionTable(name = "offer_resposibilities", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
+    private List<String> offerResponsibilities;
+
+    @ElementCollection
     @CollectionTable(name = "offer_additions", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
     private List<String> offerAdditions;
 
     @ElementCollection
     @CollectionTable(name = "offer_requirements", joinColumns = @JoinColumn(name = "offer_id"))
+    @Column(length = 500)
     private List<String> offerRequirements;
 
     @Column(nullable = false)
@@ -59,7 +63,5 @@ public class Offer extends BaseEntity{
 
     @Column
     private LocalDateTime offerEndsAt;
-
-    // skills list should be added
 
 }

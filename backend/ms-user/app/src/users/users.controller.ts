@@ -1,66 +1,49 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, UnauthorizedException, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto, UpdateDto } from './dto/create-user.dto';
+import { AboutDto, SearchDto, UpdateDto } from './dto/create-user.dto';
 import { MessagePattern } from '@nestjs/microservices';
 
 @Controller('users')
-export class UsersController 
-{
-  constructor(private readonly usersService: UsersService) {}
+export class UsersController {
+  constructor(private readonly usersService: UsersService) { }
 
   @MessagePattern({ cmd: 'link' })
-  // @Post()
-  link(id : string) 
-  {
+  link(id: string) {
     return this.usersService.link(id);
   }
 
-  // @MessagePattern({ cmd: 'findAll' })
-  // @Get()
-  // findAll() 
-  // {
-  //   return this.usersService.findAll();
-  // }
-
-  // @MessagePattern({ cmd: 'findOne' })
-  // @Get()
-  // findOne(id : number)
-  // {
-  //   return this.usersService.findOne(id);
-  // }
-
-  // @Get('profile')
   @MessagePattern({ cmd: 'profile' })
-  getProfile(id : string) 
-  {
+  getProfile(id: string) {
     return this.usersService.profile(id);
   }
 
+  @MessagePattern({ cmd: 'profile_id' })
+  getProfileId(id: string) {
+    return this.usersService.profileID(id);
+  }
+
   @MessagePattern({ cmd: 'remove' })
-  // @Delete()
-  remove(id : string)
-  {
+  remove(id: string) {
     return this.usersService.remove(id);
   }
 
-  // @MessagePattern({ cmd: 'create' })
-  // @Post()
-  // create(createUserDto : CreateUserDto)
-  // {
-  //   return this.usersService.create(createUserDto);
-  // }
-
   @MessagePattern({ cmd: 'update' })
-  // @Patch()
-  update(Data : UpdateDto)
-  {
+  update(Data: UpdateDto) {
     return this.usersService.update(Data);
   }
 
   @MessagePattern({ cmd: 'uploadFile' })
-  // @Post('upload')
-  uploadFile(Data : any) 
-  {
+  uploadFile(Data: any) {
     return this.usersService.upload(Data.id, Data.file);
+  }
+
+  @MessagePattern({ cmd: 'updateAbout' })
+  updateAbout(aboutDto: AboutDto) {
+    return this.usersService.updateAbout(aboutDto);
+  }
+
+  @MessagePattern({ cmd: 'searchUsers' })
+  searchUsers(searchDto: SearchDto) {
+    return this.usersService.searchUsers(searchDto);
   }
 }

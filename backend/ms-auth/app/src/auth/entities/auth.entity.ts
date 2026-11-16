@@ -6,20 +6,20 @@ export class Auth {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ unique: true })
   username: string;
 
   @Column({ unique: true })
   email: string;
 
-  @Column({ default: 'pass' })
+  @Column({ default: null })
   password: string;
 
   @Column(
     {
       type: 'enum',
       enum: UserRole,
-      default: UserRole.USER,
+      default: null,
     }
   )
   role: string;

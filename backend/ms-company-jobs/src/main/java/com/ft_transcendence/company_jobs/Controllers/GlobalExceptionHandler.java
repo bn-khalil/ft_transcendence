@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Controllers;
 
 import com.ft_transcendence.company_jobs.Dtos.ErrorResponse;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -62,6 +64,34 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
+    @ExceptionHandler(CompanyStorageException.class)
+    public ResponseEntity<ErrorResponse> handleCompanyStorage(CompanyStorageException ex) {
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class)
+                .error("Company image storage request failed", ex);
+        ErrorResponse response = ErrorResponse.builder()
+                .statusCode(503).message(ex.getMessage()).errorCode("STORAGE_UNAVAILABLE")
+                .timestamp(LocalDateTime.now()).build();
+        return ResponseEntity.status(503).body(response);
+    }
+
+
+    @ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<ErrorResponse> handleResponseStatusException(
+			ResponseStatusException ex,
+			WebRequest request){
+	HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+	ErrorResponse errorResponse = ErrorResponse.builder()
+			.statusCode(status.value())
+			.message(ex.getReason())
+			.errorCode(status.name())
+			.timestamp(LocalDateTime.now())
+			.path(request.getDescription(false).replace("uri=", ""))
+			.build();
+	return ResponseEntity.status(status).body(errorResponse);
+	}
+
+
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalExceptions(
             Exception ex,
@@ -69,7 +99,6 @@ public class GlobalExceptionHandler {
                 
             ErrorResponse errorResponse = ErrorResponse.builder()
                 .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                //security: unexpected errors must not expose internal details
                 .message("an unexpected error occurred")
                 .errorCode("ERROR")
                 .timestamp(LocalDateTime.now())

@@ -53,5 +53,15 @@ export const createOffer = async(offer: CreateOffer) => {
     }
 }
 
+export const deleteOffer = async(offerId: string) => {
+    try {
+        const response = await apiClient.delete(`/offers/${offerId}`, )
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+
 
 

@@ -1,6 +1,5 @@
 import { Clock } from "lucide-react";
 
-// ShortlistedStage.tsx
 export function ShortlistedStage() {
   return (
     <div className="space-y-6">

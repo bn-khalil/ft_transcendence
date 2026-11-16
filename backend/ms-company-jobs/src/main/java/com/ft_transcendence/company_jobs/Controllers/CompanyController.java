@@ -1,16 +1,21 @@
 package com.ft_transcendence.company_jobs.Controllers;
-
-import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
+import com.ft_transcendence.company_jobs.Dtos.*;
 import com.ft_transcendence.company_jobs.Entities.Company;
-import com.ft_transcendence.company_jobs.Entities.Member;
+import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
+import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.services.CompanyService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
-@CrossOrigin(origins = "*")
+@RequestMapping("/companies")
 public class CompanyController {
 
     private final CompanyService companyService;
@@ -19,53 +24,57 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
-    @GetMapping("/companies/current")
-    public Company getCurrentCompany() {
-        return companyService.getCurrentCompany();
+    @PostMapping("/init")
+    public CompanyResponseDto initializeCompany(@RequestBody InitCompanyDto dto) {
+        return CompanyMapper.toDto(
+                companyService.initializeCompany(UUID.fromString(dto.authId().trim()))
+        );
     }
 
-    @PostMapping("/companies/draft")
-    public Company createDraftCompany() {
-        return companyService.createDraftCompany();
+    @GetMapping("/owner/{ownerId}")
+    public CompanyResponseDto getCompanyByOwner(@PathVariable UUID ownerId) {
+        return CompanyMapper.toDto(companyService.getCurrentCompany(ownerId));
     }
 
-    @GetMapping("/companies/{id}")
-    public Company getCompany(@PathVariable UUID id) {
-        return companyService.getCompanyById(id);
+    @GetMapping
+    public ResponsePage<CompanyResponseDto> getCompanies(
+            @RequestParam(defaultValue = "") String name,
+            @PageableDefault(size = 10) Pageable pageable) {
+        return companyService.getAllCompleteCompanies(name.trim(), pageable);
     }
 
-    @PostMapping
-    public Company createNewCompany(@RequestBody CompanyUpdateDto companyDto) {
-        return companyService.createCompany(companyDto);
+    @GetMapping("/{id}")
+    public CompanyResponseDto getCompany(@PathVariable UUID id) {
+        Company company = companyService.getCompanyById(id);
+
+        if (company == null) {
+            throw new NotFoundException("Company not found");
+        }
+        return CompanyMapper.toDto(company);
+    }
+    @PutMapping("/{id}")
+    public CompanyResponseDto updateCompany(@PathVariable UUID id, @Valid @RequestBody CompanyUpdateDto dto) {
+        return CompanyMapper.toDto(companyService.updateCompanyProfile(id, dto));
     }
 
-    @PutMapping("/companies/{id}")
-    public Company updateCompany(@PathVariable UUID id, @RequestBody CompanyUpdateDto updateDto) {
-        return companyService.updateCompanyProfile(id, updateDto);
+
+    @PostMapping("/{id}/upload-image")
+    public ImageUploadResponseDto uploadImage(@PathVariable UUID id, @RequestParam("file") MultipartFile file) {
+
+        String filename = companyService.uploadImage(id, file);
+        String url = ServletUriComponentsBuilder.fromCurrentRequest().path("/{filename}").buildAndExpand(filename).toUriString();
+
+        return new ImageUploadResponseDto(url);
     }
 
-    @PostMapping("/companies/{id}/upload-logo")
-    public String uploadLogo(@PathVariable UUID id, @RequestParam MultipartFile file) throws Exception {
-        return companyService.uploadCompanyLogo(id, file);
+    @GetMapping("/{id}/upload-image/{filename}")
+    public ResponseEntity<byte[]> getImage(@PathVariable UUID id, @PathVariable String filename) {
+        var type = filename.endsWith(".png")? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).body(companyService.getImage(id, filename));
     }
-
-    @GetMapping("/companies/{companyId}/members")
-    public List<Member> getCompanyMembers(@PathVariable UUID companyId) {
-        return companyService.getCompanyMembers(companyId);
-    }
-
-    @PostMapping("/companies/{companyId}/members/{userId}")
-    public void hireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
-        companyService.hireEmployee(companyId, userId);
-    }
-
-    @DeleteMapping("/companies/{companyId}/members/{userId}")
-    public void fireEmployee(@PathVariable UUID companyId, @PathVariable UUID userId) {
-        companyService.fireEmployee(companyId, userId);
-    }
-
-    @PostMapping("/companies/{id}/upload-photo")
-    public String uploadPhoto(@PathVariable UUID id, @RequestParam MultipartFile file) throws Exception {
-        return companyService.uploadCompanyPhoto(id, file);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCompany(@PathVariable UUID id) {
+        companyService.deleteCompany(id);
+        return ResponseEntity.noContent().build();
     }
 }

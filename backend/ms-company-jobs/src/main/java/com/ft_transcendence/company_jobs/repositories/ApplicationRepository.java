@@ -37,12 +37,10 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
         AND (:status IS NULL OR :status = ap.reviewProcess )
         ORDER BY ap.createdAt DESC 
     """)
-    Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") Long userId, @Param("status") ApplicationStatus status, Pageable pageable);
+    Page<ApplicationCompanyDto> findAllByUserId(@Param("userId") UUID userId, @Param("status") ApplicationStatus status, Pageable pageable);
 
     @Query("""
         SELECT new com.ft_transcendence.company_jobs.Dtos.ApplicationResDto(
-                "khalil ben touda",
-                "",
                 of.offerTitle,
                 ap.createdAt,
                 ap.reviewProcess,
@@ -58,4 +56,5 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
     """)
     Page<ApplicationResDto> findAllByCompanyId(@Param("companyId") UUID companyId, Pageable pageable);
 
+    boolean existsByUserIdAndOffer(UUID userId, Offer offer);
 }

@@ -18,7 +18,6 @@ public abstract class BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    //security: clients can read generated fields but cannot replace them
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private UUID id;
 
