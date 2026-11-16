@@ -118,7 +118,7 @@ export class CommentsService {
     const isCommentOwner = !!comment.accountId && !!accountId && comment.accountId === accountId;
 
     let isPostOwner = false;
-    if (!isCommentOwner && postId) {
+    if (!isCommentOwner && postId && comment.postId === postId) {
       const post = await this.postRepository.findOneBy({ id: postId });
       isPostOwner = !!post && !!post.authorId && !!accountId && post.authorId === accountId;
     }

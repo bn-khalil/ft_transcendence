@@ -2,6 +2,7 @@ package com.ex.mschat.repository;
 
 import com.ex.mschat.entity.FriendSystem;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -19,4 +20,8 @@ public interface FriendSystemRepository extends JpaRepository<FriendSystem, Stri
             "(f.followedId = :userId AND f.followerType = 'USER')) " +
             "AND f.status = 'ACCEPTED'")
     List<FriendSystem> findAcceptedConnection(String userId);
+
+    @Modifying
+    @Query("DELETE FROM FriendSystem f WHERE f.followerId = :id OR f.followedId = :id")
+    void deleteAllByParticipant(String id);
 }
