@@ -393,3 +393,14 @@ export interface SendNotification {
   message: string;
   link: string;
 }
+
+export type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;
+
+export interface Person {
+  id: string;
+  firstname: string;
+  lastname: string;
+  headline: string;
+  image: string;
+  status: Status;
+}
