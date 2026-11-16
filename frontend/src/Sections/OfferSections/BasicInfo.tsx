@@ -56,6 +56,7 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             <input
                                 type="text"
                                 placeholder="e.g. Job title"
+                                maxLength={160}
                                 value={offer?.offerTitle ?? ""}
                                 onChange={(e) => setOffer((prev: CreateOffer) => ({ ...prev, offerTitle: e.target.value }))}
                                 className={`w-[50%] px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
@@ -65,7 +66,7 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             {errors?.offerTitle ? (
                                 <p className="text-xs text-red-400 ">{errors.offerTitle}</p>
                             ) : (
-                                <p className="text-xs text-gray-400">At least 80 characters</p>
+                                <p className="text-xs text-gray-400">Maximum 160 characters</p>
                             )}
                         </div>
                     </div>
