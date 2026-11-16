@@ -2,7 +2,6 @@ import { PayloadTooLargeException } from '@nestjs/common';
 import { Transform } from 'node:stream';
 import type { TransformCallback } from 'node:stream';
 
-// File data is capped at 100 MiB by the feed; allow 1 MiB for multipart headers.
 export const MAX_UPLOAD_REQUEST_BYTES = 101 * 1024 * 1024;
 
 export class UploadRequestStream extends Transform {

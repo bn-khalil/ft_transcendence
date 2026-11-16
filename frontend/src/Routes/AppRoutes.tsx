@@ -142,14 +142,12 @@ function ProtectedSignin() {
   return <Outlet />;
 }
 
-// Loads company profile only for COMPANY users; passes through for USER users.
 function SmartCompanyProvider() {
   const user = useUserStore((state) => state.user);
   if (user.role === "COMPANY") return <CompanyProvider />;
   return <Outlet />;
 }
 
-// Renders the correct layout shell based on role.
 function RoleBasedLayout() {
   const user = useUserStore((state) => state.user);
   if (user.role === "COMPANY") return <CompanyLayout />;
@@ -182,11 +180,9 @@ function AppRoutes() {
                 element={<SearchOfferPage exetantions={true} />}
               />
               <Route path="/offer/:id" element={<OfferPage />} />
-              {/* <Route path="/brows-companies" element={<ListCompanyPage/>} /> */}
             </Route>
           </Route>
 
-          {/* this routes here should be visible to user only */}
 
           <Route element={<FormRoute />}>
             <Route path="/form" element={<Form />} />
@@ -196,7 +192,6 @@ function AppRoutes() {
             <Route path="/role" element={<Role />} />
           </Route>
 
-          {/* /posts/:id — shared between USER and COMPANY */}
           <Route
             element={
               <RoleRoute

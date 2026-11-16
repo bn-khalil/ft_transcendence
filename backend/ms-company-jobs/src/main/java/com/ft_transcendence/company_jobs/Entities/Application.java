@@ -27,7 +27,6 @@ public class Application extends BaseEntity {
     private Interview interview;
 
     @ManyToOne
-//    @JoinColumn(nullable = false, name = "company_id")
     private Company company;
 
     @Enumerated(EnumType.STRING)
@@ -40,14 +39,12 @@ public class Application extends BaseEntity {
     @Column(nullable = false)
     private String applicationPhone;
 
-//    @Column(nullable = false)
     private String resumeStoragePath;
 
     @ElementCollection
     @CollectionTable(name = "application_urls", joinColumns = @JoinColumn(name = "application_id"))
     private List<String> applicationUrls;
 
-//    @Column(nullable = false)
     private String fullName;
 
     @Column

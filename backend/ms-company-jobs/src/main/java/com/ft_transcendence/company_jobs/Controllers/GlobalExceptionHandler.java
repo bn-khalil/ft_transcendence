@@ -99,7 +99,6 @@ public class GlobalExceptionHandler {
                 
             ErrorResponse errorResponse = ErrorResponse.builder()
                 .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                //security: unexpected errors must not expose internal details
                 .message("an unexpected error occurred")
                 .errorCode("ERROR")
                 .timestamp(LocalDateTime.now())

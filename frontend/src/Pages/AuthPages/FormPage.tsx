@@ -103,10 +103,8 @@ export default function FormPage() {
 					</p>
 				</section>
 
-				{/* Profile Photo */}
 				<Imageupload />
 
-				{/* Personal Details */}
 				<section className="border-b border-gray-200 py-5">
 					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
 
@@ -116,7 +114,6 @@ export default function FormPage() {
 
 						<div className="grid gap-5 sm:grid-cols-2 max-w-90">
 
-							{/* Full Name */}
 							<div className="sm:col-span-2">
 								<label className="mb-2 block text-xs font-semibold">
 									First Name <span className="text-orange-400">*</span>
@@ -218,7 +215,6 @@ export default function FormPage() {
 								)}
 							</div>
 
-							{/* Date */}
 							<div>
 								<label className="mb-2 block text-xs font-semibold">
 									Date of Birth <span className="text-orange-400">*</span>
@@ -238,7 +234,6 @@ export default function FormPage() {
 								)}
 							</div>
 
-							{/* Gender */}
 							<div>
 								<label className="mb-2 block text-xs font-semibold">
 									Gender <span className="text-orange-400">*</span>
@@ -264,7 +259,6 @@ export default function FormPage() {
 					</div>
 				</section>
 
-				{/* Save */}
 				<div className="flex justify-end py-4">
 					<button
 						onClick={handleSubmit(onSubmit)}

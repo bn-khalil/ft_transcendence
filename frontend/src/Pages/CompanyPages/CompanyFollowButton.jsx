@@ -40,7 +40,6 @@ export default function CompanyFollowButton({ companyId }) {
     try {
       if (following) {
         await unfollowCompany(companyId);
-        // await unfollowReq(companyId);
       }
       else {
         await followCompany(companyId);

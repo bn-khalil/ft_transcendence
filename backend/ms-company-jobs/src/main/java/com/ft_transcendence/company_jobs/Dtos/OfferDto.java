@@ -14,7 +14,6 @@ import java.util.UUID;
 public record OfferDto(
         UUID id,
 
-        // in production should be notnull
         @NotNull(message = "Company cannot be empty or blank")
         UUID companyId,
 

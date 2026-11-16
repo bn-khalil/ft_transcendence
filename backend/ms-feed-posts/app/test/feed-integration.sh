@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Feed service integration tests — runs against the live container.
-# Usage: bash test/feed-integration.sh
-# Requires: feed-posts-service container running and healthy, jq installed.
 set -euo pipefail
 
 BASE="http://127.0.0.1:3000/posts"
@@ -25,7 +22,6 @@ req() {
   docker exec feed-posts-service sh -c "curl -s -w '\n%{http_code}' $*"
 }
 
-# ── Cleanup: delete all posts by USER_A and USER_B from prior runs ──
 cleanup_ids=$(docker exec feed-posts-service sh -c \
   "curl -s '$BASE?limit=50'" | jq -r ".items[] | select(.authorId==\"$USER_A\" or .authorId==\"$USER_B\") | .id")
 for cid in $cleanup_ids; do
@@ -41,11 +37,8 @@ echo "  Feed Service Integration Tests (M8)"
 echo "═══════════════════════════════════════════"
 echo ""
 
-# ────────────────────────────────────────────
 echo "── 1. Post creation & validation ──"
-# ────────────────────────────────────────────
 
-# Valid post by USER
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Hello world\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
@@ -55,7 +48,6 @@ run "Created post has correct content" [ "$(echo "$body" | jq -r '.content')" = 
 run "Created post has correct authorId" [ "$(echo "$body" | jq -r '.authorId')" = "$USER_A" ]
 run "Created post has authorRole USER" [ "$(echo "$body" | jq -r '.authorRole')" = "USER" ]
 
-# Valid post by COMPANY
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -H 'x-user-role: COMPANY' -d '{\"content\":\"We are hiring\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
@@ -63,22 +55,18 @@ POST_B_ID=$(echo "$body" | jq -r '.id')
 run "Create post (COMPANY) returns 201" [ "$code" = "201" ]
 run "Company post has authorRole COMPANY" [ "$(echo "$body" | jq -r '.authorRole')" = "COMPANY" ]
 
-# Empty content
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"\"}'")
 code=$(echo "$resp" | tail -1)
 run "Empty content rejected with 400" [ "$code" = "400" ]
 
-# Whitespace-only content
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"   \"}'")
 code=$(echo "$resp" | tail -1)
 run "Whitespace-only content rejected with 400" [ "$code" = "400" ]
 
-# Missing content
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{}'")
 code=$(echo "$resp" | tail -1)
 run "Missing content rejected with 400" [ "$code" = "400" ]
 
-# Unknown property rejected
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"text\",\"authorId\":\"fake\"}'")
 code=$(echo "$resp" | tail -1)
 run "Unknown property rejected with 400" [ "$code" = "400" ]
@@ -86,17 +74,14 @@ run "Unknown property rejected with 400" [ "$code" = "400" ]
 echo ""
 echo "── 2. Auth / identity ──"
 
-# No x-user-id header → 401
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -d '{\"content\":\"No auth text\"}'")
 code=$(echo "$resp" | tail -1)
 run "Missing x-user-id on POST → 401" [ "$code" = "401" ]
 
-# Invalid x-user-id → 401
 resp=$(req "-X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: not-a-uuid' -H 'x-user-role: USER' -d '{\"content\":\"Bad id text\"}'")
 code=$(echo "$resp" | tail -1)
 run "Invalid x-user-id on POST → 401" [ "$code" = "401" ]
 
-# No x-user-id on DELETE → 401
 resp=$(req "-X DELETE '$BASE/$POST_A_ID'")
 code=$(echo "$resp" | tail -1)
 run "Missing x-user-id on DELETE → 401" [ "$code" = "401" ]
@@ -104,17 +89,14 @@ run "Missing x-user-id on DELETE → 401" [ "$code" = "401" ]
 echo ""
 echo "── 3. Ownership ──"
 
-# User B cannot update User A's post
 resp=$(req "-X PATCH '$BASE/$POST_A_ID' -H 'Content-Type: application/json' -H 'x-user-id: $USER_B' -d '{\"content\":\"Hijack\"}'")
 code=$(echo "$resp" | tail -1)
 run "Non-owner PATCH → 403" [ "$code" = "403" ]
 
-# User B cannot delete User A's post
 resp=$(req "-X DELETE '$BASE/$POST_A_ID' -H 'x-user-id: $USER_B'")
 code=$(echo "$resp" | tail -1)
 run "Non-owner DELETE → 403" [ "$code" = "403" ]
 
-# Owner can update
 resp=$(req "-X PATCH '$BASE/$POST_A_ID' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -d '{\"content\":\"Updated content\"}'")
 code=$(echo "$resp" | tail -1)
 body=$(echo "$resp" | sed '$d')
@@ -124,17 +106,14 @@ run "Content updated correctly" [ "$(echo "$body" | jq -r '.content')" = "Update
 echo ""
 echo "── 4. Read single post / missing / bad UUID ──"
 
-# Get by ID
 resp=$(req "'$BASE/$POST_A_ID'")
 code=$(echo "$resp" | tail -1)
 run "GET existing post → 200" [ "$code" = "200" ]
 
-# Bad UUID format
 resp=$(req "'$BASE/not-a-uuid'")
 code=$(echo "$resp" | tail -1)
 run "GET bad UUID → 400" [ "$code" = "400" ]
 
-# Valid UUID, not found
 resp=$(req "'$BASE/00000000-0000-4000-a000-000000000000'")
 code=$(echo "$resp" | tail -1)
 run "GET missing post → 404" [ "$code" = "404" ]
@@ -142,13 +121,11 @@ run "GET missing post → 404" [ "$code" = "404" ]
 echo ""
 echo "── 5. Pagination basics ──"
 
-# Seed more posts for pagination testing
 for i in $(seq 1 8); do
   docker exec feed-posts-service sh -c \
     "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Page post content $i\"}'"
 done
 
-# Now we have 10 posts (2 original + 8 new). Page through with limit=3.
 page1=$(docker exec feed-posts-service sh -c "curl -s '$BASE?limit=3'")
 p1_count=$(echo "$page1" | jq '.items | length')
 p1_hasMore=$(echo "$page1" | jq '.hasMore')
@@ -161,14 +138,12 @@ page2=$(docker exec feed-posts-service sh -c "curl -s '$BASE?limit=3&cursor=$p1_
 p2_count=$(echo "$page2" | jq '.items | length')
 p2_cursor=$(echo "$page2" | jq -r '.nextCursor')
 
-# Collect IDs and check no overlap
 p1_ids=$(echo "$page1" | jq -r '.items[].id' | sort)
 p2_ids=$(echo "$page2" | jq -r '.items[].id' | sort)
 overlap=$(comm -12 <(echo "$p1_ids") <(echo "$p2_ids") | wc -l)
 run "Page 2: 3 items" [ "$p2_count" = "3" ]
 run "No overlap between page 1 and 2" [ "$overlap" -eq 0 ]
 
-# Page to the end
 all_ids=""
 cursor=""
 pages=0
@@ -194,7 +169,6 @@ run "Full pagination: got all USER_A posts (expected 9)" [ "$total" -eq 9 ]
 echo ""
 echo "── 6. Pagination edge cases ──"
 
-# Bad limit values
 resp=$(req "'$BASE?limit=0'")
 code=$(echo "$resp" | tail -1)
 run "limit=0 → 400" [ "$code" = "400" ]
@@ -211,22 +185,18 @@ resp=$(req "'$BASE?limit=abc'")
 code=$(echo "$resp" | tail -1)
 run "limit=abc → 400" [ "$code" = "400" ]
 
-# Bad cursor
 resp=$(req "'$BASE?cursor=not-valid-base64'")
 code=$(echo "$resp" | tail -1)
 run "Invalid cursor → 400" [ "$code" = "400" ]
 
-# Bad authorId
 resp=$(req "'$BASE?authorId=not-a-uuid'")
 code=$(echo "$resp" | tail -1)
 run "Invalid authorId → 400" [ "$code" = "400" ]
 
-# Unknown query param
 resp=$(req "'$BASE?foo=bar'")
 code=$(echo "$resp" | tail -1)
 run "Unknown query param → 400" [ "$code" = "400" ]
 
-# authorId filter
 filtered=$(docker exec feed-posts-service sh -c "curl -s '$BASE?limit=50&authorId=$USER_B'")
 f_count=$(echo "$filtered" | jq '.items | length')
 run "authorId filter: only USER_B posts (expected 1)" [ "$f_count" = "1" ]
@@ -234,7 +204,6 @@ run "authorId filter: only USER_B posts (expected 1)" [ "$f_count" = "1" ]
 echo ""
 echo "── 7. Equal-timestamp stress test ──"
 
-# Burst-insert 5 posts concurrently
 for i in $(seq 1 5); do
   docker exec feed-posts-service sh -c \
     "curl -s -o /dev/null -X POST '$BASE' -H 'Content-Type: application/json' -H 'x-user-id: $USER_A' -H 'x-user-role: USER' -d '{\"content\":\"Burst content $i\"}'" &
@@ -242,7 +211,6 @@ done
 wait
 sleep 1
 
-# Page through the burst posts one at a time
 burst_ids=""
 cursor=""
 steps=0
@@ -268,17 +236,14 @@ run "Equal-timestamp: no dups, no skips ($burst_total total, $burst_unique uniqu
 echo ""
 echo "── 8. Delete & cascade ──"
 
-# Owner can delete
 resp=$(req "-X DELETE '$BASE/$POST_A_ID' -H 'x-user-id: $USER_A'")
 code=$(echo "$resp" | tail -1)
 run "Owner DELETE → 204" [ "$code" = "204" ]
 
-# Deleted post returns 404
 resp=$(req "'$BASE/$POST_A_ID'")
 code=$(echo "$resp" | tail -1)
 run "Deleted post → 404" [ "$code" = "404" ]
 
-# Delete non-existent post
 resp=$(req "-X DELETE '$BASE/00000000-0000-4000-a000-000000000000' -H 'x-user-id: $USER_A'")
 code=$(echo "$resp" | tail -1)
 run "Delete missing post → 404" [ "$code" = "404" ]
@@ -286,7 +251,6 @@ run "Delete missing post → 404" [ "$code" = "404" ]
 echo ""
 echo "── 9. Empty feed ──"
 
-# Use a UUID that has no posts
 empty=$(docker exec feed-posts-service sh -c "curl -s '$BASE?authorId=00000000-0000-4000-a000-000000000099&limit=10'")
 e_count=$(echo "$empty" | jq '.items | length')
 e_hasMore=$(echo "$empty" | jq '.hasMore')
@@ -295,7 +259,6 @@ run "Empty feed: 0 items" [ "$e_count" = "0" ]
 run "Empty feed: hasMore=false" [ "$e_hasMore" = "false" ]
 run "Empty feed: nextCursor=null" [ "$e_cursor" = "null" ]
 
-# ── Cleanup test posts ──
 cleanup_ids=$(docker exec feed-posts-service sh -c \
   "curl -s '$BASE?limit=50'" | jq -r ".items[] | select(.authorId==\"$USER_A\" or .authorId==\"$USER_B\") | .id")
 for cid in $cleanup_ids; do

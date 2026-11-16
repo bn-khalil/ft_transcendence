@@ -186,7 +186,6 @@ export class PostsController {
         }),
       );
     } catch (error) {
-      // A deleted post is an expected outcome (stale links), not a request failure.
       if (error instanceof HttpException && error.getStatus() === 404)
         return { notFound: true };
       throw error;

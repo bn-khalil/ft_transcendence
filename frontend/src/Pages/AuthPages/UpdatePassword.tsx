@@ -40,7 +40,6 @@ export default function UpdatePassword() {
 					className="w-full max-w-90 space-y-3"
 				>
 
-					{/* Old Password */}
 					<div>
 						<label className="mb-2 block text-xs font-semibold">
 							Old Password
@@ -64,7 +63,6 @@ export default function UpdatePassword() {
 						)}
 					</div>
 
-					{/* New Password */}
 					<div>
 						<label className="mb-2 block text-xs font-semibold">
 							New Password

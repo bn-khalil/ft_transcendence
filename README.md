@@ -776,7 +776,7 @@ The team used AI to **understand theory in depth and debug complex problems**, i
 | akella | Theory explanations, code review/simplification, debugging, edge-case investigation, commit-message drafting and documentation, using Codex. | Company pages/backend, routing, follow/notification integration and this README; additional project-wide review. |
 | noel-baz | Theory explanations and debugging complex problems. | Chat, relationships, notifications and related frontend flows. |
 | yzoullik | Theory explanations and debugging complex problems. | Authentication, OAuth, user management and onboarding. |
-| olachgue | Claude assistance with debugging, access-rule review, configuration and documentation. | Feed, gateway feed routes, upload/NGINX integration, notification-name/logout fixes and the original feed README material. |
+| olachgue | Debugging, access-rule review, configuration and documentation. | Feed, gateway feed routes, upload/NGINX integration, notification-name/logout fixes and the original feed README material. |
 
 For the feed, the recorded examples include investigating a comment-deletion ownership bug, cache refresh after notifications and upload limits across NGINX/gateway/service layers. For company work, examples include role/onboarding guards, distinguishing company profile IDs from account IDs, and connecting company notification sockets.
 
