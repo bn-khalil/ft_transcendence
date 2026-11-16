@@ -55,7 +55,9 @@ export function CompanyProfileView({ company, viewer }) {
               </div>
             </div>
           </div>
-          <UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
+          {viewer === 'company' && (
+            <UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
+          )}
   
           {viewer === 'company' ? (
             <Link to="/company/settings" className="flex w-full items-center justify-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm font-bold text-[#FF8C42] hover:bg-orange-50 md:w-auto">
