@@ -1,4 +1,4 @@
-import { Bell, Briefcase, Menu, Plus, UserGroup, UserPlus2Icon } from 'lucide-react'
+import { Bell, Briefcase, Menu, Plus, UserPlus2Icon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import useCompanyStore from '../../Pages/AuthPages/Companystore'
 import { useEffect, useState } from "react";
@@ -144,7 +144,6 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
           </h1>
       </div>
       <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
-	  		<UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
         <div className="relative">
           <button
             type="button"
