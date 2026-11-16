@@ -165,8 +165,12 @@ export default function UserProfilePage() {
                 : getUserProfile());
 
             const user = userResponse.data;
+            if (!user?.id) {
+                setError("This user no longer exists.");
+                return;
+            }
             const accRes = await getAuthProfileWithID({ id: user.authId })
-                .catch((error) => setError(error));
+                .catch(() => null);
             setProfile({ ...user, email: accRes?.data?.email ?? "" });
             const experiencesResponse = await (owner
                 ? getExperiencesByUser()
