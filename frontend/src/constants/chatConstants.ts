@@ -1,5 +1,7 @@
+import { axiosClient } from "../network/apiClient";
+
 export const ENDPOINTS = {
-    websocket: `https://localhost:443/ws`,
+    websocket: `${axiosClient.defaults.baseURL}/ws`,
 };
 
 export const STOMP_DESTINATIONS = {

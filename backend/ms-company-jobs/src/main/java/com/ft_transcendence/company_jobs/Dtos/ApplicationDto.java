@@ -33,14 +33,21 @@ public record ApplicationDto(
         String applicationPhone,
 
         @NotBlank(message = "user full name can not be empty")
+        @Size(max = 30, message = "full name is too long (255 characters max)")
         String fullName,
 
         @NotNull(message = "company is can not be null")
         UUID companyId,
 
+        @Size(max = 500, message = "description are too long (500 characters max)")
         String description,
+        
+        @Size(max = 3, message = "You can attach a maximum of 3 URLs")
+        List<
+			@Size(max = 255, message = "Each URL cannot exceed 255 characters")
+        String>applicationUrls,
+
         String resumeStoragePath,
-        List<String>applicationUrls,
         Boolean isHired,
         Boolean isInReview,
         Boolean isInShortList,
