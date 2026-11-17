@@ -160,31 +160,11 @@ services:
       retries: 20
       start_period: 60s
     restart: unless-stopped
-  # db-chat:
-  #   image: postgres:15-alpine
-  #   container_name: db-chat
-  #   environment:
-  #     POSTGRES_DB: ${DB_CHAT_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - tranceChatDbVol:/var/lib/postgresql/data
-  #   networks:
-  #     - tranceNet
-  #   ports:
-  #     - "5433:5432"
-  #   restart: unless-stopped
 
 
   nginx:
     container_name: nginx
     image: nginx
-    # depends_on:
-    #   ms-gateway:
-    #     condition: service_healthy
-    #   ms-company-jobs:
-    #     condition: service_started
-    # env_file: .env
     build:  backend/gateway/.
     ports:
       - 443:443
@@ -193,13 +173,6 @@ services:
       - tranceNet
     volumes:
       - ./backend/gateway/default:/etc/nginx/sites-available/default:ro
-    # healthcheck:
-    #   test:
-    #     ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/nginx-health || exit 1"]
-    #   interval: 30s
-    #   timeout: 5s
-    #   retries: 3
-    #   start_period: 10s
     restart: on-failure
 
   auth_database:
@@ -239,20 +212,10 @@ services:
     image: ms-gateway
     env_file: .env.example
     build:  backend/ms-gateway/.
-    # depends_on:
-    #   ms-auth:
-    #     condition: service_healthy
-    #   ms-user:
-    #     condition: service_healthy
     networks:
       - tranceNet
     volumes:
       - ms-gateway:/ms-gateway
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/health"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
     restart: on-failure
 
   ms-auth:
@@ -267,11 +230,6 @@ services:
       - tranceNet
     volumes:
       - ms-auth:/ms-auth
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
     restart: on-failure
 
   ms-user:
@@ -286,11 +244,6 @@ services:
       - tranceNet
     volumes:
       - ms-user:/ms-user
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://127.0.0.1:3001/health"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
     restart: on-failure
 
   frontend:
@@ -298,9 +251,6 @@ services:
     image: frontend
     env_file: .env
     build:  frontend/.
-    # depends_on:
-    #   nginx:
-    #     condition: service_healthy
     ports:
       - 80:5173
     networks:
@@ -308,39 +258,6 @@ services:
     volumes:
       - frontend:/frontend
     restart: on-failure
-
-  # frontend:
-  #   driver: local  # ms-company-jobs:
-  #   container_name: company-jobs-service
-  #   image: trance-company-jobs
-  #   depends_on:
-  #     - db-company-jobs
-  #   build:
-  #     context: ./backend/ms-company-jobs
-  #   networks:
-  #     - tranceNet
-  #   environment:
-  #     DB_HOST: db-company-jobs
-  #     DB_PORT: 5432
-  #     DB_NAME: ${DB_NAME}
-  #     DB_USER: ${DB_USER}
-  #     DB_PASSWORD: ${DB_PASSWORD}
-  #   restart: unless-stopped
-
-  # db-company-jobs:
-  #   image: postgis/postgis:15-3.3-alpine
-  #   container_name: db-company-jobs
-  #   environment:
-  #     POSTGRES_DB: ${DB_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - tranceDbVol:/var/lib/postgresql/data
-  #   networks:
-  #     - tranceNet
-  #   ports:
-  #     - "5432:5432"
-  #   restart: unless-stopped
 
   db-chat:
      image: postgres:15-alpine
@@ -379,30 +296,7 @@ services:
        MINIO_USER: ${MINIO_USER}
        MINIO_PASS: ${MINIO_PASS}
      restart: unless-stopped
-  # pgadmin:
-  #   image: dpage/pgadmin4
-  #   container_name: pgadmin-web
-  #   environment:
-  #     PGADMIN_DEFAULT_EMAIL: user@example.com
-  #     PGADMIN_DEFAULT_PASSWORD: pass
-  #   ports:
-  #     - "5050:80"
-  #   networks:
-  #     - tranceNet
-  #   depends_on:
-  #     - db-company-jobs
-  #     - db-chat
 
-  # minio:
-  #     image: minio/minio:latest
-  #     container_name: minio_storage
-  #     ports:
-  #     - "9000:9000"
-  #     networks:
-  #     - tranceNet
-  #     volumes:
-  #     - minioVol:/data
-  #     command: server /data
   minio:
       image: pgsty/silo:latest
       container_name: minio_storage
