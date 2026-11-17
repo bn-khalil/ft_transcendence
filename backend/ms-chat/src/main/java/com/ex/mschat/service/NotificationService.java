@@ -65,7 +65,6 @@ public class NotificationService {
         Notification notification = repository
             .findByIdAndRecipientId(id, recipientId).orElseThrow(()->
                 new NoSuchElementException("Notification not foud"));
-            
         if (notification.getReadAt() == null){
             notification.setReadAt(Instant.now());
             repository.save(notification);
