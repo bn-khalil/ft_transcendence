@@ -120,7 +120,7 @@ function TopBarCompany({ onToggle }: { onToggle: any }) {
       } catch {}
     }
     setOpen(false);
-    navigate(n.link ?? '/feed');
+    navigate(n.link || (n.type === 'FOLLOW' ? `/users/${n.actorId}` : '/feed'));
   };
 
   return (
