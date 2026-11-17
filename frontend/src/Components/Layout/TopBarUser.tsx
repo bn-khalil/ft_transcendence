@@ -56,7 +56,9 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
       {notification.message}
     </>
   ) : (
-    notification.message
+    <>
+      {notification.message}
+    </>
   );
 
   return (
@@ -78,7 +80,7 @@ function NotificationRow({ notification, onOpen }: { notification: AppNotificati
 
         <span className="flex-1">
           <span
-            className={`block  text-sm ${
+            className={`block  text-sm  items-center${
               unread ? "text-gray-700" : "text-gray-400"
             }`}
           >

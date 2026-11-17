@@ -68,7 +68,7 @@ public class ResumeServiceImpl implements ResumeService {
                             .method(Http.Method.GET)
                             .bucket(bucketName)
                             .object(objectKey)
-                            .expiry(1, TimeUnit.DAYS)
+                            .expiry(5, TimeUnit.MINUTES)
                             .build()
             );
         } catch (Exception e) {
