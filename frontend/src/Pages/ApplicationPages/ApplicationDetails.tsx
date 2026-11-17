@@ -106,6 +106,7 @@ function ApplicationDetails() {
                 <ArrowLeft onClick={()=>navigate(-1)} className=" cursor-pointer"/>
                 <h1 className="text-lg font-bold tracking-wider">Applicant Details</h1>
             </div>
+            <span className=" underline text-global hover:text-global/80 cursor-pointer" onClick={()=> navigate(`/applications`)}>See All</span>
         </div>
 
         <div className="grid row-span-14 grid-cols-1  w-full h-full lg:grid-cols-12 gap-6 items-start">
@@ -115,7 +116,8 @@ function ApplicationDetails() {
                         user?.image ? (
                             <img
                             src={ `https://localhost:5174/public/` + user?.image}
-                            className="w-16 h-16 rounded-full object-cover"
+                            className="w-16 h-16 rounded-full object-cover cursor-pointer"
+                            onClick={()=> navigate(`/users/${user.id}/profile`)}
                             />
                         ):(
                             <CircleUser className="w-16 h-16 text-gray-300"/>
@@ -162,7 +164,7 @@ function ApplicationDetails() {
                         <div className={`${currentStageIndex >= 3?"bg-global":"bg-gray-200"}`}></div>
                     </div>
                 </div>
-
+{/* 
                 <div className="flex items-center gap-3">
                     <button className="flex-1 cursor-pointer tracking-wider py-2.5 px-3 border border-gray-200 bg-white hover:bg-global/5 text-global font-bold text-xs transition-colors">
                     Schedule Interview
@@ -170,7 +172,7 @@ function ApplicationDetails() {
                     <button className="p-2.5 border cursor-pointer border-gray-200 bg-white hover:bg-global/5 text-global transition-colors">
                     <MessageSquareText className="w-4 h-4" />
                     </button>
-                </div>
+                </div> */}
 
                 <hr className="text-gray-200"/>
 
