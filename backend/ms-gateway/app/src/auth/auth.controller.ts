@@ -148,7 +148,7 @@ export class AuthController {
       const id = req.user.id;
       const oldPassword = body.oldPassword;
       const newPassword = body.newPassword;
-      return await this.client.send({ cmd: 'updatePassword' }, { id, oldPassword, newPassword })
+      return await firstValueFrom(this.client.send({ cmd: 'updatePassword' }, { id, oldPassword, newPassword }))
     } catch (error) {
       throw new BadRequestException(error.message);
     }
