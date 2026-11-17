@@ -138,8 +138,8 @@ export default function CompanyDashboard() {
               <div key={offer.offerId} className=" pb-3 border border-gray-100 p-2 bg-global/3 ">
                 <div className="space-y-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm sm:text-base 2xl:text-lg font-bold text-slate-800  transition-colors capitalize">
-                        {offer.offerTitle}
+                        <h2 title={offer.offerTitle} className="text-sm sm:text-base 2xl:text-lg font-bold text-slate-800  transition-colors capitalize">
+                        {offer.offerTitle.length > 7 ? `${offer.offerTitle.slice(0, 7)}…` : offer.offerTitle}
                         </h2>
                     </div>
         
