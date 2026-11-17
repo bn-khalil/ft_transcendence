@@ -11,134 +11,52 @@ import type {
   LikeResponse,
 } from "./FeedTypes";
 
-export const getFeedPosts = async (params?: {
+async function feedRequest<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error: any) {
+    throw error.response?.data || "Internal Server Error";
+  }
+}
+
+export const getFeedPosts = (params?: {
   limit?: number;
   cursor?: string;
   authorId?: string;
   tab?: string;
-}) => {
-  try {
-    const response = await apiClient.get<FeedPage>("/posts", { params });
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+}) => feedRequest(() => apiClient.get<FeedPage>("/posts", { params }));
 
-export const getPost = async (id: string) => {
-  try {
-    const response = await apiClient.get<FeedPost>(`/posts/${id}`);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const getPost = (id: string) =>
+  feedRequest(() => apiClient.get<FeedPost>(`/posts/${id}`));
 
-export const createPost = async (body: CreatePostBody) => {
-  try {
-    const response = await apiClient.post<FeedPost>("/posts", body);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const createPost = (body: CreatePostBody) =>
+  feedRequest(() => apiClient.post<FeedPost>("/posts", body));
 
-export const updatePost = async (id: string, body: UpdatePostBody) => {
-  try {
-    const response = await apiClient.patch<FeedPost>(`/posts/${id}`, body);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const updatePost = (id: string, body: UpdatePostBody) =>
+  feedRequest(() => apiClient.patch<FeedPost>(`/posts/${id}`, body));
 
-export const deletePost = async (id: string) => {
-  try {
-    const response = await apiClient.delete(`/posts/${id}`);
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const deletePost = (id: string) =>
+  feedRequest(() => apiClient.delete(`/posts/${id}`));
 
-export const toggleLike = async (postId: string) => {
-  try {
-    const response = await apiClient.post<LikeResponse>(
-      `/posts/${postId}/like`
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const toggleLike = (postId: string) =>
+  feedRequest(() => apiClient.post<LikeResponse>(`/posts/${postId}/like`));
 
-export const getComments = async (
+export const getComments = (
   postId: string,
   params?: { limit?: number; cursor?: string; parentId?: string | null }
-) => {
-  try {
-    const response = await apiClient.get<CommentPage>(
-      `/posts/${postId}/comments`,
-      { params }
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+) => feedRequest(() => apiClient.get<CommentPage>(`/posts/${postId}/comments`, { params }));
 
-export const createComment = async (
-  postId: string,
-  body: CreateCommentBody
-) => {
-  try {
-    const response = await apiClient.post<FeedComment>(
-      `/posts/${postId}/comments`,
-      body
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const createComment = (postId: string, body: CreateCommentBody) =>
+  feedRequest(() => apiClient.post<FeedComment>(`/posts/${postId}/comments`, body));
 
-export const updateComment = async (
-  postId: string,
-  commentId: string,
-  body: CreateCommentBody
-) => {
-  try {
-    const response = await apiClient.patch<FeedComment>(
-      `/posts/${postId}/comments/${commentId}`,
-      body
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const updateComment = (postId: string, commentId: string, body: CreateCommentBody) =>
+  feedRequest(() => apiClient.patch<FeedComment>(`/posts/${postId}/comments/${commentId}`, body));
 
-export const deleteComment = async (postId: string, commentId: string) => {
-  try {
-    const response = await apiClient.delete(
-      `/posts/${postId}/comments/${commentId}`
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
-};
+export const deleteComment = (postId: string, commentId: string) =>
+  feedRequest(() => apiClient.delete(`/posts/${postId}/comments/${commentId}`));
 
-export const uploadAttachments = async (postId: string, files: File[]) => {
+export const uploadAttachments = (postId: string, files: File[]) => {
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
-  try {
-    const response = await apiClient.post<FeedAttachment[]>(
-      `/posts/${postId}/attachments`,
-      formData,
-    );
-    return response;
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
-  }
+  return feedRequest(() => apiClient.post<FeedAttachment[]>(`/posts/${postId}/attachments`, formData));
 };
