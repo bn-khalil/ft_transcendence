@@ -32,6 +32,10 @@ export class postsController {
       ? query.friendIds.split(',').filter(id => isUUID(id))
       : undefined;
 
+    const blockedIds = query.blockedIds
+      ? query.blockedIds.split(',').filter(id => isUUID(id))
+      : undefined;
+
     return this.postsService.getPosts({
       limit: query.limit ?? 20,
       cursor: query.cursor,
@@ -39,6 +43,7 @@ export class postsController {
       viewerId: isUUID(viewerId) ? viewerId : undefined,
       tab: query.tab ?? 'all',
       friendIds,
+      blockedIds,
     });
   }
 
