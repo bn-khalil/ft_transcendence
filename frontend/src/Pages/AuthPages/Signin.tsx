@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form"
+import { useForm } from "react-hook-form";
 import { getAuthProfile, signin } from "../../network/lib/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { getUserProfile } from "../../network/lib/user";
@@ -11,17 +11,25 @@ import authPersonImage from "../../assets/auth-person.png";
 import useUserStore from "./userStore";
 import useCompanyStore from "./Companystore";
 
-
 const schema = z.object({
 	email: z.string().email("Invalid email").trim(),
-	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+	password: z
+		.string()
+		.min(8, "Minimum 8 characters")
+		.max(20, "Max 20 char")
+		.trim(),
 });
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
+	const {
+		register,
+		formState: { errors },
+		handleSubmit,
+		setError,
+	} = useForm({ resolver: zodResolver(schema) });
 	let navigate = useNavigate();
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const setCompanyValue = useCompanyStore((state) => state.setCompanyValue)
+	const setUserValue = useUserStore((state) => state.setUserValue);
+	const setCompanyValue = useCompanyStore((state) => state.setCompanyValue);
 
 	const onSubmit = (data: any) => {
 		signin({ email: data.email, password: data.password })
