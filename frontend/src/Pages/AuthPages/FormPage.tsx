@@ -9,16 +9,16 @@ import Imageupload from "./Imageupload";
 
 
 const schema = z.object({
-	firstname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
-	lastname: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
-	headline: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
-	location: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	firstname: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	lastname: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	headline: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+	location: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
 	gender: z.enum(["male", "female"]),
 	date: z.string().trim().min(1, "Date of birth is required").date("Invalid date").refine((date) => {
 		const age = new Date().getFullYear() - new Date(date).getFullYear();
 		return age >= 18 && age <= 60;
 	}, "Age must be between 18 and 60 years"),
-	number: z.string().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").trim(),
+	number: z.string().trim().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").min(12, "Minimum 4 characters").max(20, "Max 20 char"),
 });
 
 export default function FormPage() {
