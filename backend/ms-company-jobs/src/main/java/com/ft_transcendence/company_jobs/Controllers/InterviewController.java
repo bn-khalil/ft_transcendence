@@ -30,7 +30,7 @@ public class InterviewController {
 
     @PostMapping("/interview/create")
     ResponseEntity<InterviewDto> createNewInterView(
-            @RequestBody InterviewDto interviewDto
+            @Valid @RequestBody InterviewDto interviewDto
     ){
         return ResponseEntity
                 .status(HttpStatus.CREATED)

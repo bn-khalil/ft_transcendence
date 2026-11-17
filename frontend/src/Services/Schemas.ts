@@ -78,3 +78,18 @@ export  const applicationSchema = z.object({
         "File size must not exceed 5MB"
       ),
   });
+
+
+export const interviewSchema = z.object({
+  interviewDate: z
+    .date()
+    .optional()
+    .refine((d) => !!d, "Interview date is required")
+    .refine((d) => !d || d.getTime() > Date.now(), "The interview must be in the future"),
+  location: z
+    .string()
+    .trim()
+    .min(1, "Location or meeting link is required")
+    .max(255, "Location is too long (255 characters max)"),
+  note: z.string().trim().max(500, "Notes are too long (500 characters max)").optional(),
+});
