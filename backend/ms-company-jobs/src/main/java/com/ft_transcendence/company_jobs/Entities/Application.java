@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs.Entities;
 
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.util.List;
@@ -43,12 +44,14 @@ public class Application extends BaseEntity {
 
     @ElementCollection
     @CollectionTable(name = "application_urls", joinColumns = @JoinColumn(name = "application_id"))
-    private List<String> applicationUrls;
+    private List<
+        @Size(max = 255, message = "URL cannot exceed 255 characters")
+        String
+    > applicationUrls;
 
     private String fullName;
 
-    @Column
-    
+    @Column(length = 500)
     private String description;
 
     @Column(nullable = false)

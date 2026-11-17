@@ -42,8 +42,12 @@ public record ApplicationDto(
         @Size(max = 500, message = "description are too long (500 characters max)")
         String description,
         
+        @Size(max = 3, message = "You can attach a maximum of 3 URLs")
+        List<
+			@Size(max = 255, message = "Each URL cannot exceed 255 characters")
+        String>applicationUrls,
+
         String resumeStoragePath,
-        List<String>applicationUrls,
         Boolean isHired,
         Boolean isInReview,
         Boolean isInShortList,

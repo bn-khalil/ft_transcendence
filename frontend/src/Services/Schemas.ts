@@ -30,7 +30,7 @@ export  const applicationSchema = z.object({
       .string()
       .trim()
       .min(3, "Full name must be at least 3 characters")
-      .max(50, "Full name is too long"),
+      .max(30, "Full name is too long"),
 
     email: z
       .string()
@@ -47,18 +47,21 @@ export  const applicationSchema = z.object({
     linkedInUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid LinkedIn URL")
       .or(z.literal("")),
 
     portfolioUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid portfolio URL")
       .or(z.literal("")),
       
     githubUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid GitHub URL")
       .or(z.literal("")),
 
