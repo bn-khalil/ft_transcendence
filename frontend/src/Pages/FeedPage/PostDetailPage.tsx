@@ -6,14 +6,11 @@ import { getPost } from "../../Services/FeedService";
 import PostCard from "./PostCard";
 import FeedSkeleton from "./FeedSkeleton";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export default function PostDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const role = useUserStore((s) => s.user.role);
   const feedPath = role === "COMPANY" ? "/feed" : "/home";
-  const validId = !!id && UUID_RE.test(id);
 
   const { data: post, isLoading, isError } = useQuery({
     queryKey: ["feed", "post", id],
@@ -21,7 +18,7 @@ export default function PostDetailPage() {
       const res = await getPost(id!);
       return res.data;
     },
-    enabled: validId,
+    enabled: !!id,
     retry: false,
     staleTime: 0,
     gcTime: 0,
@@ -39,7 +36,7 @@ export default function PostDetailPage() {
 
       {isLoading && <FeedSkeleton />}
 
-      {(isError || !validId) && (
+      {isError && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col items-center text-center">
           <AlertTriangle className="w-10 h-10 text-global mb-3" />
           <h3 className="text-lg font-semibold text-gray-800 mb-1">Post not found</h3>
