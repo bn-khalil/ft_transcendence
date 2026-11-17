@@ -52,9 +52,8 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable) {
-        Company company = this.companyRepository.findById(companyId).orElseThrow(
-                ()-> new NotFoundException("Company Not Found!")
-        );
+        if (!this.companyRepository.existsById(companyId))
+            throw new NotFoundException("Company Not Found!");
         Page<OfferListDto> offers = this.offerRepository.getOffers(companyId, pageable);
         return new ResponsePage<>(
                 offers.getContent(),
