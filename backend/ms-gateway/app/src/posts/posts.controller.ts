@@ -79,10 +79,12 @@ export class PostsController {
   @Get()
   async getPosts(@Query() query: Record<string, string>, @Req() req) {
     const params = { ...query };
+    delete params.blockedIds;
+
+    const userId = await this.getUserProfileId(req.user.id);
 
     if (query.tab === 'friends' || !query.tab || query.tab === 'all') {
       try {
-        const userId = await this.getUserProfileId(req.user.id);
         if (!userId) {
           params.friendIds = '';
         } else {
@@ -98,6 +100,19 @@ export class PostsController {
       } catch {
         params.friendIds = '';
       }
+    }
+
+    if (userId) {
+      try {
+        const res = await firstValueFrom(
+          this.httpService.get<string[]>(`${CHAT_FRIENDS_URL}/${userId}/blocked`),
+        );
+        const blockedProfileIds: string[] = res.data ?? [];
+        const blockedAuthIds = (
+          await Promise.all(blockedProfileIds.map(pid => this.getAuthIdFromProfileId(pid)))
+        ).filter((id): id is string => id !== null);
+        if (blockedAuthIds.length) params.blockedIds = blockedAuthIds.join(',');
+      } catch {}
     }
 
     return this.forward(

@@ -17,6 +17,12 @@ public interface FriendSystemRepository extends JpaRepository<FriendSystem, Stri
             "AND f.status = 'ACCEPTED'")
     List<FriendSystem> findAcceptedConnection(String userId);
 
+    @Query("SELECT f FROM FriendSystem f WHERE " +
+            "((f.followerId = :userId AND f.followedType = 'USER') OR " +
+            "(f.followedId = :userId AND f.followerType = 'USER')) " +
+            "AND f.status = 'BLOCKED'")
+    List<FriendSystem> findBlockedRelations(String userId);
+
     @Modifying
     @Query("DELETE FROM FriendSystem f WHERE f.followerId = :id OR f.followedId = :id")
     void deleteAllByParticipant(String id);
