@@ -476,7 +476,7 @@ Feed limits are 10 images per post (5 MiB each), 2 videos (50 MiB each), PDF fil
 
 ### Selection and point calculation
 
-The team selects **15 modules for a target of 21 points: 6 Major modules and 9 Minor modules**. The subject requires at least 14 points. A Major is worth **2 points** and a Minor **1 point**; incomplete or rejected modules earn **0 points**.
+The team selects **16 modules for a target of 22 points: 6 Major modules and 10 Minor modules**. The subject requires at least 14 points. A Major is worth **2 points** and a Minor **1 point**; incomplete or rejected modules earn **0 points**.
 
 This table records the selected scope and the current implementation separately. **Present** means the code supports the feature, **Partial** identifies a known gap, and **Proposed custom** requires acceptance of the custom scope. Every selected module must be demonstrated; the target is not an awarded score.
 
@@ -497,11 +497,9 @@ This table records the selected scope and the current implementation separately.
 | 13 | User Management | User activity analytics and insights dashboard | Minor | 1 | Company-scoped implementation: recruitment totals and a weekday application chart; demonstrate this scope as activity insights. |
 | 14 | Devops | Backend as microservices | Major | 2 | Present: five domain services, separate databases and explicit TCP/HTTP interfaces. |
 | 15 | Modules of choice | Company and recruitment management | Major | 2 | Proposed custom: company lifecycle, offers, applications, review stages and interviews; justification below. |
-| | | **Selected total** | **6 Major + 9 Minor** | **21** | **Target, subject to complete implementation and evaluation.** |
+| 16 | Modules of choice | Social feed | Minor | 1 | Proposed custom: posts, likes, threaded comments and All/Friends/Trending views. |
+| | | **Selected total** | **6 Major + 10 Minor** | **22** | **Target, subject to complete implementation and evaluation.** |
 
-**Calculation: 6 Major × 2 + 9 Minor × 1 = 12 + 9 = 21 selected points.** The frontend and backend framework Minors are counted once each; the combined framework Major is not also counted.
-
-The social feed is included in the feature list and individual contributions, but is not counted as a separate custom Minor in this selection. Adding that claim would change the target to 22 points and require a distinct justification that avoids counting the same functionality twice.
 
 ### Justification, implementation and contributors
 
@@ -522,6 +520,7 @@ The social feed is included in the feature list and individual contributions, bu
 | 13 | Help a company understand its recruitment activity. | Offer/application totals, applications grouped by weekday and a recent-offers overview in `CompanyDashboard.jsx`. | akella; recruitment data APIs by kben-tou |
 | 14 | Separate domain services and data ownership. | Five domain containers/databases behind one gateway, using TCP/HTTP and Docker networking. | All five members |
 | 15 | Connect company management to a complete recruitment workflow. | Company profile lifecycle, offer publication, candidate applications, review stages, interviews and hiring/rejection views. | akella: company domain; kben-tou: offers, applications and interviews; shared Auth/User integration by yzoullik. |
+| 16 | Let users and companies share professional updates and discuss them. | Author-managed posts, likes, threaded comments/replies, All/Friends/Trending views and cursor pagination. | olachgue |
 
 ### Custom Major: company and recruitment management
 
@@ -546,6 +545,14 @@ The implementation connects:
 **Demonstration:** create a company and offer, apply using a separate User account, open the submitted application as the company, save review-stage changes, schedule an interview and verify that the candidate can read the saved result. Use disposable records for deletion demonstrations. The access-control, validation and cross-service cleanup limitations below remain relevant to acceptance of this module.
 
 Organization invitations, adding/removing members and organization administrators are outside this custom scope and are not implemented. They would be required to claim the standard Organization module instead. The proposed custom Major still needs evaluator acceptance.
+
+### Custom Minor: social feed
+
+The feed adds professional publishing and discussion through posts, likes, threaded comments/replies and All/Friends/Trending views with cursor pagination. Authors can edit/delete their content, and database constraints prevent duplicate likes for the same account and post.
+
+**Contributor:** olachgue implemented the feed service, gateway routes and frontend. This custom Minor covers publishing, discussion and feed organization; uploads, notifications, real-time transport and ORM are supporting modules counted separately.
+
+**Demonstration:** publish a post, like it and add a reply from another account, compare the feed tabs, then edit/delete content as its author. The proposed custom Minor requires evaluator acceptance.
 
 ### Design-system evidence
 
@@ -809,7 +816,7 @@ This is a development project. The following points describe current behavior ra
 
 - **Access control:** some offer/application/interview handlers enforce login or role without complete record-ownership checks. Frontend route guards do not replace backend ownership validation.
 - **Roles and organization scope:** company profiles have a single owner. Organization membership, invitations and administrative user/role management are not implemented. The advanced-permissions selection remains partial; company/recruitment management is proposed separately as a custom Major.
-- **Module coverage:** notifications cover selected events rather than every create/update/delete action. File deletion is incomplete. The analytics Minor is company-focused, and the custom recruitment Major requires acceptance; the 21-point selection is not a verified score.
+- **Module coverage:** notifications cover selected events rather than every create/update/delete action. File deletion is incomplete. The analytics Minor is company-focused, and the custom recruitment Major and feed Minor require acceptance; the 22-point selection is not a verified score.
 - **Cross-service recovery:** signup/profile initialization and company/login-account deletion span separate requests. A failure can leave partial state; cleanup is not a distributed transaction.
 - **Validation consistency:** application description/URL limits differ between the frontend and current database, phone formatting differs between validators, and future-only interview validation can reject historical completion updates.
 - **Storage cleanup:** deleting SQL attachment records does not guarantee object deletion. There is no separate company photo-delete endpoint/control in the current version.
