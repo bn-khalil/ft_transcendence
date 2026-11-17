@@ -194,4 +194,14 @@ public class FriendSystemService {
                 return connection.getFollowerId();
         }).toList();
     }
+
+    public List<String> getBlockedUserIds(String userId) {
+        List<FriendSystem> blocked = friendSystemRepository.findBlockedRelations(userId);
+        return blocked.stream().map(relation -> {
+            if (relation.getFollowerId().equals(userId))
+                return relation.getFollowedId();
+            else
+                return relation.getFollowerId();
+        }).toList();
+    }
 }

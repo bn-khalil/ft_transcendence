@@ -70,6 +70,12 @@ public class FriendSystemController {
         List<String> connections = friendSystemService.getUserConnections(userId);
         return ResponseEntity.ok(connections);
     }
+
+    @GetMapping("/{userId}/blocked")
+    public ResponseEntity<List<String>> getBlockedUsers(@PathVariable String userId){
+        List<String> blocked = friendSystemService.getBlockedUserIds(userId);
+        return ResponseEntity.ok(blocked);
+    }
     @GetMapping("/friendship")
     public ResponseEntity<String> friendship(@RequestParam String sourceId, @RequestParam String targetId,
             @RequestParam(defaultValue = "USER") String targetType){

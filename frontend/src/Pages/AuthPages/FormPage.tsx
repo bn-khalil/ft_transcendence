@@ -18,7 +18,7 @@ const schema = z.object({
 		const age = new Date().getFullYear() - new Date(date).getFullYear();
 		return age >= 18 && age <= 60;
 	}, "Age must be between 18 and 60 years"),
-	number: z.string().trim().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").min(12, "Minimum 4 characters").max(20, "Max 20 char"),
+	number: z.string().trim().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").min(12, "Minimum 12 characters").max(20, "Max 20 char"),
 });
 
 export default function FormPage() {
@@ -30,6 +30,7 @@ export default function FormPage() {
 	useEffect(() => {
 		getUserProfile()
 			.then((response) => {
+				setUserValue('id', response.data.id)
 				setUserValue('firstname', response.data.firstname)
 				setUserValue('lastname', response.data.lastname)
 				setUserValue('gender', response.data.gender)
