@@ -48,6 +48,7 @@ public class Application extends BaseEntity {
     private String fullName;
 
     @Column
+    
     private String description;
 
     @Column(nullable = false)
