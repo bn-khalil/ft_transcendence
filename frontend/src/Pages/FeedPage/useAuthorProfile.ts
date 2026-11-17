@@ -32,7 +32,7 @@ export function getAuthIdFromToken(): string | null {
   }
 }
 
-function resolveImageUrl(image: string | undefined | null): string | null {
+export function resolveImageUrl(image: string | undefined | null): string | null {
   if (!image) return null;
   if (image.startsWith("http")) return image;
   return `${BACK_URL}/public/${image}`;
