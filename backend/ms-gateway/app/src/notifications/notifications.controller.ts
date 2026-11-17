@@ -65,6 +65,9 @@ export class NotificationsController{
         else
             userId = await this.getCompanyId(req.user.id);
         const data = { ...body, actorId: userId };
+        if (data.type === 'FOLLOW' && req.user.role === 'USER') {
+            data.link = `/users/${userId}`;
+        }
         try {
             const response = await firstValueFrom(this.httpService.post(
                 `http://ms-chat:8080/api/notifications`, data
