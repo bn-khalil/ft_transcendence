@@ -47,6 +47,8 @@ export default function Signup() {
 		window.location.href = `${BACK_URL}/auth/google`;
 	}
 
+	console.clear()
+
 	return (
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
 
