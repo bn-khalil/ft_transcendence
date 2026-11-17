@@ -3,13 +3,13 @@ import { Entity, Column, PrimaryGeneratedColumn, JoinColumn, ManyToOne, type Rel
 
 @Entity()
 export class Skill {
-	@PrimaryGeneratedColumn('uuid')
-	id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-	@Column({ default: null })
-	name: string;
+  @Column({ default: null })
+  name: string;
 
-	@ManyToOne(() => User, (user) => user.Skills, { onDelete: 'CASCADE', nullable: false, })
-	@JoinColumn({ name: 'user' })
-	user: Relation<User>;
+  @ManyToOne(() => User, (user) => user.Skills, { onDelete: 'CASCADE', nullable: false, })
+  @JoinColumn({ name: 'user' })
+  user: Relation<User>;
 }

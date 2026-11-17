@@ -48,21 +48,21 @@ const initialUser: User = {
 
 const useUserStore = create<UserStore>()(
   persist(
-	(set) => ({
-	  user: initialUser,
+    (set) => ({
+      user: initialUser,
 
-	  setUserValue: (key, value) =>
-		set((state) => ({
-		  user: {
-			...state.user,
-			[key]: value,
-		  },
-		})),
+      setUserValue: (key, value) =>
+        set((state) => ({
+          user: {
+            ...state.user,
+            [key]: value,
+          },
+        })),
 
-	}),
-	{
-	  name: "user-storage",
-	}
+    }),
+    {
+      name: "user-storage",
+    }
   )
 );
 

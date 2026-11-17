@@ -7,7 +7,7 @@ import { ROLES_KEY } from "./roles.decorator";
 export class RolesGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-  ) {}
+  ) { }
 
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles =

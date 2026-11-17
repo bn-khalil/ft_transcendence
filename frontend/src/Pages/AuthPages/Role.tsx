@@ -84,11 +84,10 @@ export default function Role() {
           {roleOptions.map((option) => (
             <label
               key={option.value}
-              className={`cursor-pointer border p-6 ${
-                role === option.value
+              className={`cursor-pointer border p-6 ${role === option.value
                   ? "border-orange-400 bg-orange-50"
                   : "border-gray-200 bg-white"
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">{option.label}</h2>
