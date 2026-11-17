@@ -178,18 +178,12 @@ export class PostsController {
   }
 
   @Get(':id')
-  async getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
-    try {
-      return await this.forward(
-        this.httpService.get(`${FEED_URL}/${id}`, {
-          headers: { 'X-User-Id': req.user.id },
-        }),
-      );
-    } catch (error) {
-      if (error instanceof HttpException && error.getStatus() === 404)
-        return { notFound: true };
-      throw error;
-    }
+  getPostById(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
+    return this.forward(
+      this.httpService.get(`${FEED_URL}/${id}`, {
+        headers: { 'X-User-Id': req.user.id },
+      }),
+    );
   }
 
   @HttpCode(204)
