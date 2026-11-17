@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { UserPlus, UserCheck } from "lucide-react";
 import { followCompany, getCompanyFollowStatus, unfollowCompany } from "../../network/lib/company";
-import { sendNotification, sendReq } from "../../network/lib/user";
-import useUserStore from "../AuthPages/userStore";
+import { sendNotification } from "../../network/lib/user";
 
 export default function CompanyFollowButton({ companyId }) {
   const [following, setFollowing] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
-	const user = useUserStore((state) => state.user)
 
 
   function loadStatus() {
@@ -43,11 +41,10 @@ export default function CompanyFollowButton({ companyId }) {
       }
       else {
         await followCompany(companyId);
-        const res = await sendNotification({
+        await sendNotification({
             recipientId: companyId,
             type: "FOLLOW",
             message: "Followed you",
-            link: `/users/${user.id}`
         });
       }
       setFollowing(!following);
