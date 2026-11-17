@@ -5,11 +5,14 @@ import { deleteUser } from "../../network/lib/auth";
 import { useState } from "react";
 import UpdateUserName from "./UpdateUserName";
 import ConfirmationDialog from "../../Components/Common/ConfirmationDialog";
+import useUserStore from "./userStore";
 
 
 export default function LoginSettings() {
 
 	const [show, setShow] = useState(false);
+
+	const user = useUserStore((state) => state.user)
 
 	function removeUser() {
 		setShow(false);
@@ -50,23 +53,28 @@ export default function LoginSettings() {
 					</span>
 				</nav>
 
-				<section className="border-b border-gray-200 py-5">
-					<h2 className="text-sm font-semibold text-[#27324a]">
-						Basic Information
-					</h2>
 
-					<p className="mt-1 text-xs text-[#68748b]">
-						This is login information that you can update anytime.
-					</p>
-				</section>
+				{
+					!user.gAuth &&
+					<>
+						<section className="border-b border-gray-200 py-5">
+							<h2 className="text-sm font-semibold text-[#27324a]">
+								Basic Information
+							</h2>
 
-				<UpdateUserName />
+							<p className="mt-1 text-xs text-[#68748b]">
+								This is login information that you can update anytime.
+							</p>
+						</section>
+						<UpdateUserName />
 
-				<UpdateEmail />
+						<UpdateEmail />
 
-				<UpdatePassword />
+						<UpdatePassword />
+					</>
+				}
 
-				<div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-end sm:items-center">
+				<div className="mt-8 flex flex-col gap-6 border-gray-200 pt-6 sm:flex-row sm:justify-end sm:items-center">
 					<div className="flex gap-4">
 						<button type="button" onClick={() => setShow(true)} className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium">
 							Delete Account

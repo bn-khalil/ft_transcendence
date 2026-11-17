@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./userStore";
 
 const schema = z.object({
-	username: z.string().min(4, "Minimum 4 characters").max(20, "Max 20 char").trim(),
+	username: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
 });
 
 export default function UpdateUserName() {

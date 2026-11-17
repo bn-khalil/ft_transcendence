@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./userStore";
 
 const schema = z.object({
-  email: z.string().email("Invalid email").trim(),
+  email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 char"),
 });
 
 export default function UpdateEmail() {
