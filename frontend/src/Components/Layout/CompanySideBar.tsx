@@ -1,13 +1,14 @@
 import { HelpCircle, Settings, X } from 'lucide-react'
 import { sidebarItemsCompany } from '../../constants/NavItems';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useCompanyStore from '../../Pages/AuthPages/Companystore';
 import { DEFAULT_LOGO } from '../../Pages/CompanyPages/SharedCompanyForm';
 
 function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any }) {
     const { company } = useCompanyStore();
-
+    const navigate = useNavigate();
+    
     return (
     <div
       className={`
@@ -64,7 +65,8 @@ function CompanySideBar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen:any 
         
           <img
             src={company.logoUrl || DEFAULT_LOGO}
-            className="w-10 h-10 rounded-full object-cover border border-white"
+            className="w-10 h-10 rounded-full object-cover border border-white  cursor-pointer"
+            onClick={()=> navigate(`/company/profile`)}
           />
             <div className="overflow-hidden text-gray-700">
                 <h4 className="text-sm font-bold capitalize tracking-widest">{company.name} </h4>
