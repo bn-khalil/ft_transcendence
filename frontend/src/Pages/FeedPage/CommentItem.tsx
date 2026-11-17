@@ -42,8 +42,6 @@ export default function CommentItem({
   const author = useAuthorProfile(comment.accountId, comment.authorRole ?? null);
   const goToProfile = () => { if (author?.profileUrl) navigate(author.profileUrl); };
 
-  if (author?.isDeleted) return null;
-
   const [editing, setEditing] = useState(false);
   const [editContent, setEditContent] = useState(comment.content);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,6 +72,8 @@ export default function CommentItem({
   useEffect(() => {
     if (replying) replyInputRef.current?.focus();
   }, [replying]);
+
+  if (author?.isDeleted) return null;
 
   const handleSave = async () => {
     const trimmed = editContent.trim();

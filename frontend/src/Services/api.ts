@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "https://localhost";
+const BASE_URL = "https://localhost:5174";
 
 export const apiClient = axios.create({
     baseURL: BASE_URL,
