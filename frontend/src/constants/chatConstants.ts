@@ -1,7 +1,7 @@
-import { BACK_URL } from "../Pages/AuthPages/global";
+import { axiosClient } from "../network/apiClient";
 
 export const ENDPOINTS = {
-    websocket: `${BACK_URL}/ws`,
+    websocket: `${axiosClient.defaults.baseURL}/ws`,
 };
 
 export const STOMP_DESTINATIONS = {
