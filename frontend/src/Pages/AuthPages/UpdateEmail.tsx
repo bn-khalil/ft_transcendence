@@ -32,6 +32,8 @@ export default function UpdateEmail() {
         setError("email", { message: error.response.data.message });
       })
   }
+  console.clear()
+
 
   return (
 
