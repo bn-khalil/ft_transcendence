@@ -1,6 +1,6 @@
 import { HelpCircle, Settings, X } from 'lucide-react';
 import { sidebarItems } from '../../constants/NavItems';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import Logo from '../Common/Logo';
 import useUserStore from '../../Pages/AuthPages/userStore';
 import { BACK_URL } from '../../Pages/AuthPages/global';
@@ -9,6 +9,7 @@ import { useChat } from '../../context/ChatProvider';
 function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
   const user = useUserStore((state) => state.user)
   const { hasUnreadMessages } = useChat() as any;
+  const navigate = useNavigate();
 
   return (
     <div
@@ -75,15 +76,14 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
         </div>
       </div>
 
-      <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50">
-
-
+      <div className="p-4 border-t border-global/15 bg-global/10 flex items-center gap-3 z-50 curosr-pointer">
         <img
           src={!user.image ? '../public/profile.jpeg' : `${BACK_URL}/public/${user.image}`}
-          className="w-10 h-10 rounded-full object-cover border border-white"
+          className="w-10 h-10 rounded-full object-cover border border-white cursor-pointer"
+          onClick={()=> navigate(`/@me/profile`)}
         />
         <div className="overflow-hidden text-gray-700">
-          <h4 className="text-sm font-bold capitalize tracking-widest">{(user.firstname + " " + user.lastname).trim()}  </h4>
+          <h4 className="text-sm font-bold capitalize tracking-widest">{user.username}  </h4>
           <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
         </div>
       </div>
