@@ -111,7 +111,7 @@ function ApplicationDetails() {
                     {
                         user?.image ? (
                             <img
-                            src={ `https://localhost/public/` + user?.image}
+                            src={ `https://localhost:5174/public/` + user?.image}
                             className="w-16 h-16 rounded-full object-cover"
                             />
                         ):(
