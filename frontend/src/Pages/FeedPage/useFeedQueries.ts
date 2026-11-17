@@ -18,6 +18,7 @@ import {
 } from "../../Services/FeedService";
 import type {
   FeedPage,
+  FeedPost,
   FeedTab,
   CommentPage,
   CreatePostBody,
@@ -106,9 +107,11 @@ export function useToggleLike() {
     mutationFn: (postId: string) => toggleLike(postId),
     onMutate: async (postId) => {
       await qc.cancelQueries({ queryKey: ["feed", "posts"] });
+      await qc.cancelQueries({ queryKey: ["feed", "post", postId] });
       const previous = qc.getQueriesData<InfiniteData<FeedPage>>({
         queryKey: ["feed", "posts"],
       });
+      const previousPost = qc.getQueryData<FeedPost>(["feed", "post", postId]);
 
       qc.setQueriesData<InfiniteData<FeedPage>>(
         { queryKey: ["feed", "posts"] },
@@ -133,17 +136,32 @@ export function useToggleLike() {
           };
         }
       );
-      return { previous };
+
+      qc.setQueryData<FeedPost>(["feed", "post", postId], (old) =>
+        old
+          ? {
+              ...old,
+              likedByMe: !old.likedByMe,
+              likeCount: old.likedByMe ? old.likeCount - 1 : old.likeCount + 1,
+            }
+          : old
+      );
+
+      return { previous, previousPost };
     },
-    onError: (_err, _postId, context) => {
+    onError: (_err, postId, context) => {
       if (context?.previous) {
         for (const [key, data] of context.previous) {
           qc.setQueryData(key, data);
         }
       }
+      if (context?.previousPost) {
+        qc.setQueryData(["feed", "post", postId], context.previousPost);
+      }
     },
-    onSettled: () => {
+    onSettled: (_data, _err, postId) => {
       qc.invalidateQueries({ queryKey: ["feed", "posts"] });
+      qc.invalidateQueries({ queryKey: ["feed", "post", postId] });
     },
   });
 }
