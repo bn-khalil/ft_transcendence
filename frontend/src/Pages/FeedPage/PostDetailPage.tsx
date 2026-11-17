@@ -6,8 +6,6 @@ import { getPost } from "../../Services/FeedService";
 import PostCard from "./PostCard";
 import FeedSkeleton from "./FeedSkeleton";
 
-class PostNotFoundError extends Error {}
-
 export default function PostDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -18,11 +16,10 @@ export default function PostDetailPage() {
     queryKey: ["feed", "post", id],
     queryFn: async () => {
       const res = await getPost(id!);
-      if ((res.data as { notFound?: boolean })?.notFound) throw new PostNotFoundError();
       return res.data;
     },
     enabled: !!id,
-    retry: (failureCount, error) => !(error instanceof PostNotFoundError) && failureCount < 1,
+    retry: false,
     staleTime: 0,
     gcTime: 0,
   });

@@ -10,6 +10,7 @@ import { statues } from '../../constants/Filters';
 import { useMessage } from '../../context/MessageContext';
 import { createInterView, EditInterview } from '../../Services/InterviewService';
 import { format } from 'date-fns';
+import { interviewSchema } from '../../Services/Schemas';
 
 const STAGES = [
   { label: 'In-Review' },
@@ -32,8 +33,7 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
   const [location, setLocation] = useState('')
   const {showMessage} = useMessage();
   const [note, setNote] = useState(interview?.notes);
-
-
+  const [errors, setErrors] = useState<{ interviewDate?: string; location?: string; note?: string }>({});
   
   if (!application)
       return;
@@ -123,6 +123,28 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
       }
   }
 
+  
+  const validateInterview = (): boolean => {
+    const result = interviewSchema.safeParse({
+      interviewDate,
+      location,
+      note: note ?? "",
+    });
+
+    if (result.success) {
+      setErrors({});
+      return true;
+    }
+
+    const fieldErrors = result.error.flatten().fieldErrors;
+    setErrors({
+      interviewDate: fieldErrors.interviewDate?.[0],
+      location: fieldErrors.location?.[0],
+      note: fieldErrors.note?.[0],
+    });
+    return false;
+  };
+
   const handleNextStep = async () => {
     if (currentStageIndex < STAGES.length - 1) {
       if (currentStageIndex + 1 < 2) 
@@ -151,12 +173,13 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
   }, [interview]);
 
   const interviewSwetcher = () => {
+    if (!validateInterview())
+        return;
     if (!application.interviewDto)
         handleInterview();
     else
         handleEditInterview("SCHEDULED");
-  }
-
+  };
 
   return (
     <div className="px-6 md:px-8 mt-4 h-full">
@@ -187,7 +210,7 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
 
         {currentStageIndex === 0 && <InReviewStage  />}
         {currentStageIndex === 1 && <ShortlistedStage  />}
-        {currentStageIndex === 2 && <InterviewStage onClick={interviewSwetcher} interview={interview} note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
+        {currentStageIndex === 2 && <InterviewStage errors={errors} onClick={interviewSwetcher} interview={interview} note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
         {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus} handleEditInterview={handleEditInterview} application={application}/>}
 
         <div className="pt-2  flex justify-between items-center mt-5">

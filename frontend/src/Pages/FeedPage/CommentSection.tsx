@@ -66,7 +66,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
 
   const allComments = expanded
     ? commentsQuery.data?.pages.flatMap((p) => p.items) ?? []
-    : post.recentComments.slice(0, MAX_PREVIEW);
+    : (post.recentComments ?? []).slice(0, MAX_PREVIEW);
 
   const hasMore = expanded
     ? commentsQuery.hasNextPage

@@ -229,6 +229,7 @@ export interface InterviewDto {
 }
 
 import type { FC } from 'react';
+import z from "zod"
 
 export type ToastType = 'success' | 'error';
 
@@ -388,7 +389,7 @@ export interface SendNotification {
   recipientId: string;
   type: string;
   message: string;
-  link: string;
+  link?: string;
 }
 
 export type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;
@@ -401,3 +402,18 @@ export interface Person {
   image: string;
   status: Status;
 }
+
+export interface InterviewStageProps{
+  onClick?: any,
+  setIntervivewDate?: any, 
+  setLocation?:any,
+  location: string,
+  interviewDate?: Date,
+  note?: string,
+  setNote?: any,
+  interview: InterviewDto | undefined,
+  errors: any
+}
+
+export const isUuid = (value?: string): value is string =>
+  z.string().uuid().safeParse(value).success;

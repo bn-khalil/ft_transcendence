@@ -2,20 +2,9 @@ import { format } from "date-fns";
 import { Calendar as CalendarIcon, Clock, MapPin } from "lucide-react";
 import { DatePicker } from "../../Components/Common/DatePicker";
 import Button from "../../Components/Common/Button";
-import type { InterviewDto } from "../../Services/Types";
+import type {InterviewStageProps } from "../../Services/Types";
 
-export interface InterviewStageProps{
-  onClick?: any,
-  setIntervivewDate?: any, 
-  setLocation?:any,
-  location: string,
-  interviewDate?: Date,
-  note?: string,
-  setNote?: any,
-  interview: InterviewDto | undefined 
-}
-
-export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview}: InterviewStageProps) {
+export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview, errors}: InterviewStageProps) {
 
   const handleDayChange = (day?: Date) => {
     if (!day) {
@@ -77,7 +66,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
           <p className="text-xs text-gray-400">Interview Location</p>
           <div className="flex items-start gap-2 mt-1">
             <MapPin className="w-4 h-4 text-global shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold text-gray-700">
+            <p className="text-sm font-semibold text-gray-700 truncate">
               {location?.trim() ? location : "Location not specified yet"}
             </p>
           </div>
@@ -93,9 +82,14 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
             type="text"
             placeholder="e.g. Enter address for interview location"
             value={location ?? ""}
-            onChange={(e) => setLocation(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
+            onChange={(e) => {
+              setLocation(e.target.value);
+            }}
+            className={`w-full px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
+              errors.location ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-global"
+            }`}
           />
+          {errors.location && <p className="text-xs text-red-400 mt-1 truncate">{errors.location}</p>}
 
           <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-7">
             ADD NOTES TO CANDIDATE
@@ -104,9 +98,14 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
             type="text"
             placeholder="Add notes if needed"
             value={note ?? ""}
-            onChange={(e) => setNote(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-global"
+            onChange={(e) => {
+              setNote(e.target.value);
+            }}
+            className={`w-full px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
+              errors.note ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-global"
+            }`}
           />
+          {errors.note && <p className="text-xs text-red-400 mt-1">{errors.note}</p>}
         </div>
 
         <div className="w-full md:w-auto">
@@ -114,7 +113,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
             Select Interview Date *
           </label>
           <div className="overflow-x-auto">
-            <DatePicker selectedDay={interviewDate} setSelectedDay={handleDayChange} />
+            <DatePicker selectedDay={interviewDate} setSelectedDay={handleDayChange} error={errors.interviewDate} />
           </div>
 
           <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-5">

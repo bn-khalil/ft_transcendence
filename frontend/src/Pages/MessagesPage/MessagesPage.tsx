@@ -57,7 +57,7 @@ export default function MessagesPage() {
                 const conversation = {
                     userId: targetId,
                     online,
-                    name: `User ${targetId}`,
+                    name: `Deleted User`,
                     avatar: avatar,
                     title: "",
                     time: "",
@@ -72,8 +72,8 @@ export default function MessagesPage() {
                         axiosClient.get(`/chat/messages/${targetId}?limit=1`)
                     ]);
                     const profile = profileRes?.data;
-                    const fName = profile?.firstname || "";
-                    const lName = profile?.lastname || "";
+                    const fName = profile?.firstname || "Deleted";
+                    const lName = profile?.lastname || "User";
                     const fullName = `${fName} ${lName}`.trim();
 
                     conversation.name = fullName || conversation.name;
@@ -243,7 +243,7 @@ export default function MessagesPage() {
                     userId,
                     online: presenceRes.data,
                     name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
-                        || `User ${userId}`,
+                        || `Deleted User`,
                     avatar: resolveImageUrl(res.data?.image) || avatar,
                     title: res.data?.headline,
                     time: "",
@@ -310,7 +310,7 @@ export default function MessagesPage() {
                                     ...existing,
                                     userId: id,
                                     online: presenceRes.data,
-                                    name: `${data.firstname || ""} ${data.lastname || ""}`.trim(),
+                                    name: `${data.firstname || "Deleted"} ${data.lastname || "User"}`.trim(),
                                     avatar: resolveImageUrl(data.image) || avatar,
                                     title: data.headline,
                                     preview: displayContent,
