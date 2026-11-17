@@ -401,3 +401,15 @@ export interface Person {
   image: string;
   status: Status;
 }
+
+export interface InterviewStageProps{
+  onClick?: any,
+  setIntervivewDate?: any, 
+  setLocation?:any,
+  location: string,
+  interviewDate?: Date,
+  note?: string,
+  setNote?: any,
+  interview: InterviewDto | undefined,
+  errors: any
+}

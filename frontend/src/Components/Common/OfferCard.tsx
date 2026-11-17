@@ -18,8 +18,8 @@ function OfferCard({offer}:OfferCardProps) {
         onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}
       >
 
-        <div className="flex items-start gap-3 sm:gap-4 flex-1">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-global/5 rounded-sm shadow-xs overflow-hidden flex items-center justify-center">
+        <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-global/5 rounded-sm shadow-xs overflow-hidden flex items-center justify-center">
             {
               offer && offer.companyLogo ?
               <img className='w-full h-full object-cover' src={offer.companyLogo} alt={offer.companyName}/>
@@ -28,15 +28,17 @@ function OfferCard({offer}:OfferCardProps) {
             }
           </div>
 
-          <div className="space-y-2">
-            <h3 className="font-bold text-sm md:text-base text-gray-900 ">{offer.offerTitle}</h3>
-            <p className="text-xs flex items-center gap-x-2 gap-y-1 font-extralight text-gray-500 max-md:text-[10px]">
-              <span className="">{offer.companyName}</span>
-              <span className="bg-black/50 w-1 h-1 rounded-full"></span>
-              <span className="">{offer.offerCityName}</span>
+          <div className="space-y-2 min-w-0">
+            <h3 title={offer.offerTitle} className="font-bold text-sm md:text-base text-gray-900 truncate">
+              {offer.offerTitle}
+            </h3>
+            <p className="text-xs flex items-center gap-x-2 gap-y-1 font-extralight text-gray-500 max-md:text-[10px] min-w-0">
+              <span className="truncate">{offer.companyName}</span>
+              <span className="bg-black/50 w-1 h-1 rounded-full shrink-0"></span>
+              <span className="truncate">{offer.offerCityName}</span>
             </p>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-semibold max-md:text-[8px] max-md:px-2 rounded-full whitespace-nowrap">
                 {formatLabel(offer.offerJobType)}
               </span>
@@ -48,7 +50,7 @@ function OfferCard({offer}:OfferCardProps) {
           </div>
         </div>
 
-        <div className="text-xs shrink-0 flex sm:flex-col items-center sm:items-stretch justify-between sm:justify-center gap-3 border-t border-gray-100 pt-3 sm:border-t-0 sm:pt-0">
+        <div className="text-xs shrink-0 flex flex-wrap sm:flex-col items-center sm:items-stretch justify-between sm:justify-center gap-3 border-t border-gray-100 pt-3 sm:border-t-0 sm:pt-0">
           <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
           <div className="flex items-center justify-center gap-1.5 text-slate-700 text-xs 2xl:text-sm font-semibold sm:mt-3">
             <Users className="w-3.5 h-3.5 text-slate-500" />
