@@ -13,8 +13,8 @@ import useCompanyStore from "./Companystore";
 
 
 const schema = z.object({
-	email: z.string().email("Invalid email").trim(),
-	password: z.string().min(8, "Minimum 8 characters").max(20, "Max 20 char").trim(),
+	email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 char"),
+	password: z.string().trim().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
 });
 
 export default function Signin() {

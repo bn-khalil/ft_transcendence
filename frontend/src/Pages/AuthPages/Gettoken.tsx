@@ -20,6 +20,8 @@ export default function Gettoken() {
 			.then((response) => {
 				setUserValue('role', response.data.role)
 				setUserValue('gAuth', response.data.gAuth)
+				setUserValue('email', response.data.email)
+				setUserValue('username', response.data.username)
 				if (response.data.role == "USER")
 					getUserProfile()
 						.then((response) => {
