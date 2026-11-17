@@ -32,13 +32,22 @@ export default function Signup() {
 				navigate("/accounts/login");
 			})
 			.catch((error) => {
-				setError("password", { message: error.response.data.message });
+				const message = error?.response?.data?.message || "Sign up failed";
+				if (message.toLowerCase().includes("email")) {
+					setError("email", { message });
+				} else if (message.toLowerCase().includes("username")) {
+					setError("username", { message });
+				} else {
+					setError("password", { message });
+				}
 			})
 	}
 
 	const handleClick = async () => {
 		window.location.href = `${BACK_URL}/auth/google`;
 	}
+
+	console.clear()
 
 	return (
 		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">

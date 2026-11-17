@@ -20,6 +20,8 @@ export default function UpdatePassword() {
 			})
 	}
 
+	console.clear()
+
 	return (
 		<div className="border-b border-gray-200 py-5">
 
