@@ -211,7 +211,7 @@ export default function UserProfilePage() {
 
 
         } catch (error) {
-            setError(error.response?.data?.message || "This profile could not be loaded.");
+            setError( "This profile could not be loaded.");
         } finally {
             setLoading(false);
         }
