@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import type { Application, InterviewDto, UserObject } from "../../Services/Types";
+import { isUuid, type Application, type InterviewDto, type UserObject } from "../../Services/Types";
 import { useNavigate, useParams } from "react-router-dom";
 import { HttpStatusCode } from "axios";
 import { getApplication } from "../../Services/ApplicationServices";
@@ -14,7 +14,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { getAuthProfileWithID } from "../../network/lib/auth";
 import ApplicationInterviewSection from "../../Sections/ApplicationSections/ApplicationInterviewSection";
 import { formatLabel } from "./CompanyApplicationPage";
-
+import { uuid } from "zod";
 
 function ApplicationDetails() {
 
@@ -28,8 +28,9 @@ function ApplicationDetails() {
 
     const applicationDetails = async () => {
         try {
-            if (!id){
-                navigate("/applications");
+            
+            if (!id || !isUuid(id)) {
+                navigate("/applications", { replace: true });
                 return;
             }
             const response = await getApplication(id);
@@ -38,9 +39,12 @@ function ApplicationDetails() {
                 getInterview(response?.data?.id);
                 getUser(response?.data?.userId)
                 handleStage(response?.data?.reviewProcess);
-            }else
+            } else{
+                console.clear();
                 navigate("/applications");
+            }
         } catch (error: any) {
+                console.clear();
                 navigate("/applications");
         }
     }
