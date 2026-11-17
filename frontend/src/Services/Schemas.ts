@@ -30,7 +30,7 @@ export  const applicationSchema = z.object({
       .string()
       .trim()
       .min(3, "Full name must be at least 3 characters")
-      .max(50, "Full name is too long"),
+      .max(30, "Full name is too long"),
 
     email: z
       .string()
@@ -47,18 +47,21 @@ export  const applicationSchema = z.object({
     linkedInUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid LinkedIn URL")
       .or(z.literal("")),
 
     portfolioUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid portfolio URL")
       .or(z.literal("")),
       
     githubUrl: z
       .string()
       .trim()
+      .max(255, "URL cannot exceed 255 characters")
       .url("Please enter a valid GitHub URL")
       .or(z.literal("")),
 
@@ -78,3 +81,18 @@ export  const applicationSchema = z.object({
         "File size must not exceed 5MB"
       ),
   });
+
+
+export const interviewSchema = z.object({
+  interviewDate: z
+    .date()
+    .optional()
+    .refine((d) => !!d, "Interview date is required")
+    .refine((d) => !d || d.getTime() > Date.now(), "The interview must be in the future"),
+  location: z
+    .string()
+    .trim()
+    .min(1, "Location or meeting link is required")
+    .max(255, "Location is too long (255 characters max)"),
+  note: z.string().trim().max(500, "Notes are too long (500 characters max)").optional(),
+});

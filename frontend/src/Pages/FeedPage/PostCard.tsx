@@ -290,8 +290,6 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const updateMutation = useUpdatePost();
   const deleteMutation = useDeletePost();
 
-  if (author?.isDeleted && !isOwner) return null;
-
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -302,8 +300,17 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
     return () => document.removeEventListener("mousedown", handleClick);
   }, [menuOpen]);
 
+  if (author?.isDeleted && !isOwner) return null;
+
   const goToProfile = () => {
     if (author?.profileUrl) navigate(author.profileUrl);
+  };
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    if (defaultShowComments) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a, input, textarea, video, img, [role='button']")) return;
+    navigate(postDetailPath);
   };
 
   const handleSave = async () => {
@@ -323,7 +330,10 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const isCompanyAuthor = post.authorRole === "COMPANY";
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md">
+    <div
+      onClick={handleCardClick}
+      className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md${!defaultShowComments ? " cursor-pointer" : ""}`}
+    >
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-start gap-3 mb-3">
           <button onClick={goToProfile} className="shrink-0 cursor-pointer">

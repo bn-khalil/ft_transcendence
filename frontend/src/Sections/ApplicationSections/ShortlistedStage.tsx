@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { Clock } from "lucide-react";
 
 export function ShortlistedStage() {
@@ -17,7 +18,6 @@ export function ShortlistedStage() {
         </span>
       </div>
 
-
       <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs">
         <p className="text-xs text-global font-medium leading-relaxed">
           The candidate has been shortlisted. Click <span className="font-bold">Move To Next Step</span> below to proceed with the interview setup and update the hiring pipeline.
@@ -27,21 +27,17 @@ export function ShortlistedStage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-xs text-gray-400">Shortlisted Date</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">14 Aug, 2026</p>
+          <p className="text-sm font-semibold text-gray-700 mt-1">{format(new Date(), "dd MMM, yyyy")}</p>
         </div>
         <div>
           <p className="text-xs text-gray-400">Status</p>
           <span className="inline-block mt-2 px-3 py-2 bg-blue-50 text-blue-400 rounded-full text-xs font-semibold">
-            Ready to Schedule
+            Ready to interview
           </span>
         </div>
         <div>
-          <p className="text-xs text-gray-400">Department</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">Engineering Team</p>
-        </div>
-        <div>
           <p className="text-xs text-gray-400">Assigned To</p>
-          <p className="text-sm font-semibold text-gray-700 mt-1">Technical Lead</p>
+          <p className="text-sm font-semibold text-gray-700 mt-1">Hiring Team</p>
         </div>
       </div>
     </div>

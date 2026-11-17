@@ -2,6 +2,7 @@ import { CheckCircle2, OctagonX, Share2 } from 'lucide-react'
 import Button from '../../Components/Common/Button'
 import type { CompanyData, Offer } from '../../Services/Types'
 import cover1 from "../../assets/cover2.svg"
+import { useNavigate } from 'react-router'
 
 export interface hereApplayProps{
     offer?: Offer,
@@ -12,7 +13,7 @@ export interface hereApplayProps{
 
 function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
     const isClosed = !!offer?.offerEndsAt && new Date(offer.offerEndsAt) < new Date();
-
+    const navigate = useNavigate();
     return (
         <section className="bg-black w-full h-75 flex flex-col justify-center md:px-0 mb-2 relative max-md:px-6">
             <img src={cover1} className='w-full h-full object-cover absolute'/>
@@ -20,7 +21,7 @@ function HeroApply({offer, onClose, company, isApplyed}:hereApplayProps) {
                 <div className="flex items-start gap-4 w-full md:w-auto">
                     <div className="w-12 h-12 bg-global text-white font-bold flex items-center justify-center text-sm rounded">
                         {
-                            company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover rounded'/>) : company?.name?.charAt(0)?.toUpperCase() || 'C'
+                            company && company.logoUrl ? (<img src={company.logoUrl} className='w-full h-full object-cover rounded cursor-pointer' onClick={()=> navigate(`/companies/${company.id}`)}/>) : company?.name?.charAt(0)?.toUpperCase() || 'C'
                         }
                     </div>
 
