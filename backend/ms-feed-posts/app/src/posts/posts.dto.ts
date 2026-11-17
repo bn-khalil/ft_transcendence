@@ -43,4 +43,8 @@ export class ListPostsQueryDto
   @IsOptional()
   @IsString()
   friendIds?: string;
+
+  @IsOptional()
+  @IsString()
+  blockedIds?: string;
 }
