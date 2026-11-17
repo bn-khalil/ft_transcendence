@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import UpdateEmail from "./UpdateEmail";
 import UpdatePassword from "./UpdatePassword";
 import { deleteUser } from "../../network/lib/auth";
-import { CgDanger } from "react-icons/cg";
 import { useState } from "react";
 import UpdateUserName from "./UpdateUserName";
+import ConfirmationDialog from "../../Components/Common/ConfirmationDialog";
 
 
 export default function LoginSettings() {
@@ -12,6 +12,7 @@ export default function LoginSettings() {
 	const [show, setShow] = useState(false);
 
 	function removeUser() {
+		setShow(false);
 		deleteUser()
 			.then(() => {
 				localStorage.removeItem("token");
@@ -65,34 +66,24 @@ export default function LoginSettings() {
 
 				<UpdatePassword />
 
-				<div className="flex justify-between items-center">
-					<div className="border-gray-200 py-4">
-						<button type="button" onClick={() => logout()} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
+				<div className="mt-8 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:justify-end sm:items-center">
+					<div className="flex gap-4">
+						<button type="button" onClick={() => setShow(true)} className="bg-rose-600 hover:bg-rose-700 px-6 py-3 text-white cursor-pointer font-medium">
+							Delete Account
+						</button>
+						<button type="button" onClick={logout} className="bg-gray-600 hover:bg-gray-700 px-6 py-3 text-white cursor-pointer font-medium">
 							Logout
 						</button>
 					</div>
-
-					<div className="border-t border-gray-200 py-4">
-						{
-							show
-								? <div className="py-4 gap-2 flex">
-									<button type="button" onClick={() => removeUser()} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
-										Confirme To Close Account
-									</button>
-									or
-									<button type="button" onClick={() => setShow(false)} className="cursor-pointer text-xs font-medium text-orange-500 transition hover:text-orange-600 flex items-center justify-center gap-2">
-										Cancel
-									</button>
-								</div>
-								: <div className="py-4">
-									<button type="button" onClick={() => setShow(true)} className="cursor-pointer text-xs font-medium text-red-500 transition hover:text-red-600 flex items-center justify-center gap-2">
-										Close Account
-										<CgDanger />
-									</button>
-								</div>
-						}
-					</div>
 				</div>
+				{show && (
+					<ConfirmationDialog
+						title="Delete account"
+						message="Are you sure you want to delete your account? This action cannot be undone."
+						onConfirm={removeUser}
+						onCancel={() => setShow(false)}
+					/>
+				)}
 			</div>
 		</div>
 	)
