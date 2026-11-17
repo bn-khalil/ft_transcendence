@@ -2,20 +2,20 @@ import { IsNotEmpty, IsDateString } from "class-validator";
 
 export class CreateEducationDto {
 
-	@IsNotEmpty()
-	degree: string;
+  @IsNotEmpty()
+  degree: string;
 
-	@IsNotEmpty()
-	school: string;
+  @IsNotEmpty()
+  school: string;
 
-	@IsNotEmpty()
-	@IsDateString()
-	from: string;
+  @IsNotEmpty()
+  @IsDateString()
+  from: string;
 
-	@IsNotEmpty()
-	@IsDateString()
-	to: string;
+  @IsNotEmpty()
+  @IsDateString()
+  to: string;
 
-	@IsNotEmpty()
-	about: string;
+  @IsNotEmpty()
+  about: string;
 }

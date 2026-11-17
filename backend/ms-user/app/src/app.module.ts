@@ -37,4 +37,4 @@ import { Skill } from './skills/entities/skill.entity';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

@@ -86,7 +86,7 @@ export class AuthController {
         this.httpService.delete(`${FEED_URL}/by-author`, {
           headers: { 'X-User-Id': req.user.id },
         }),
-      ).catch(() => {});
+      ).catch(() => { });
       if (req.user.role === 'USER') {
         const profile = await firstValueFrom(
           this.userClient.send<{ id?: string }>({ cmd: 'profile' }, req.user.id),
@@ -94,7 +94,7 @@ export class AuthController {
         if (profile?.id)
           await firstValueFrom(
             this.httpService.delete(`${FRIENDS_URL}/${encodeURIComponent(profile.id)}/all`),
-          ).catch(() => {});
+          ).catch(() => { });
       }
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {
