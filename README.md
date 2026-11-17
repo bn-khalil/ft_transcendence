@@ -181,19 +181,19 @@ Use a normal browser window and an incognito window to demonstrate two accounts.
 
 ### Feed, settings and legal pages
 
-Publish text or attach supported media, like/unlike posts, add comments/replies and open a dedicated post page from its timestamp or copied link. The feed offers All, Friends and Trending views.
+Publish text or attach supported media, like/unlike posts, add comments/replies and click a post card to open its dedicated page. The feed offers All, Friends and Trending views.
 
 User settings are available at `/settings` and `/LoginSettings`. Company settings include a confirmation dialog for company/account deletion. Public legal pages are `/privacy-policy` and `/terms-of-service`. Selecting a notification marks it read and follows its link.
 
 ## Team Information
 
-| Login | Name | Assigned roles | Responsibilities |
-| ----- | ---- | -------------- | ---------------- |
-| kben-tou | Khalil Ben Touda | Project Manager, Developer | Offers, applications, interviews and their frontend/API integration; contributions to shared notifications and company-followers UI. |
-| akella | Amine Kella | Developer | Company management frontend/backend, company following/notification integration, company routing and legal pages. |
-| noel-baz | Noreddine El Baz | Product Owner, Developer | Chat, relationships and notification service; messaging, connection and user-profile frontend contributions. |
-| yzoullik | Youssef Zoullikh | Tech Lead, Developer | Authentication and user management, Google OAuth, user-profile backend and authentication/onboarding integration. |
-| olachgue | Omar | Developer | Social feed service, gateway feed routes and feed frontend; feed notifications, upload integration and shared fixes. |
+| Login | Assigned roles | Responsibilities |
+| ----- | -------------- | ---------------- |
+| kben-tou | Project Manager, Developer | Offers, applications, interviews and their frontend/API integration; contributions to shared notifications and company-followers UI. |
+| akella | Developer | Company management frontend/backend, company following/notification integration, company routing and legal pages. |
+| noel-baz | Product Owner, Developer | Chat, relationships and notification service; messaging, connection and user-profile frontend contributions. |
+| yzoullik | Tech Lead, Developer | Authentication and user management, Google OAuth, user-profile backend and authentication/onboarding integration. |
+| olachgue | Developer | Social feed service, gateway feed routes and feed frontend; feed notifications, upload integration and shared fixes. |
 
 These are the team's confirmed main responsibility areas. Shared services, layouts and integration files have contributions from several people. A domain assignment does not mean that one member wrote every line in it.
 
@@ -462,11 +462,11 @@ The contributor column identifies main implementation responsibility and signifi
 | Feature | Functionality | Main contributors |
 | ------- | ------------- | ----------------- |
 | Publish/edit/delete | Text up to 3000 characters; edits/deletion restricted to the author. | olachgue |
-| Media | JPEG/PNG/WebP images, MP4 video and PDF attachments with previews. | olachgue |
+| Media | JPEG/PNG/WebP images, MP4 video and PDF attachments with previews and MIME type validation. | olachgue |
 | Feed tabs/loading | All, Friends and Trending; cursor pagination and loading states. | olachgue |
 | Likes | Toggle a like with one like per account/post. | olachgue |
 | Comments/replies | Threaded text up to 1000 characters; author editing and permitted deletion. | olachgue |
-| Post links | Dedicated post page, timestamp navigation and copy-link action. | olachgue |
+| Post links | Clickable post cards, dedicated post page and copy-link action. | olachgue |
 | Live refresh | Re-fetch affected feed data on activity and announce new posts with a banner. | olachgue |
 | Notifications/cleanup | Notify authors/connections and remove feed records during account cleanup. | olachgue |
 
