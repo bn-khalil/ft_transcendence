@@ -306,6 +306,13 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
     if (author?.profileUrl) navigate(author.profileUrl);
   };
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    if (defaultShowComments) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, a, input, textarea, video, img, [role='button']")) return;
+    navigate(postDetailPath);
+  };
+
   const handleSave = async () => {
     const trimmed = editContent.trim();
     if (!trimmed || trimmed === post.content) { setEditing(false); return; }
@@ -323,7 +330,10 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   const isCompanyAuthor = post.authorRole === "COMPANY";
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md">
+    <div
+      onClick={handleCardClick}
+      className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md${!defaultShowComments ? " cursor-pointer" : ""}`}
+    >
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-start gap-3 mb-3">
           <button onClick={goToProfile} className="shrink-0 cursor-pointer">
