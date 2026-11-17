@@ -3,7 +3,6 @@ package com.ex.mschat.controller;
 import com.ex.mschat.dto.MessageRequestDto;
 import com.ex.mschat.dto.MessageResponseDto;
 import com.ex.mschat.entity.Message;
-import com.ex.mschat.service.ChatRoomService;
 import com.ex.mschat.service.MessageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
