@@ -35,8 +35,9 @@ export class PostsService {
         viewerId?: string;
         tab?: 'all' | 'friends' | 'trending';
         friendIds?: string[];
+        blockedIds?: string[];
     }): Promise<FeedPage> {
-        const { limit, cursor, authorId, tab = 'all', friendIds } = options;
+        const { limit, cursor, authorId, tab = 'all', friendIds, blockedIds } = options;
 
         if (tab === 'friends' && (!friendIds || friendIds.length === 0)) {
             return { items: [], nextCursor: null, hasMore: false };
@@ -58,6 +59,13 @@ export class PostsService {
                 authorFilter = 'AND p."authorId" = $5';
                 params.push(authorId);
             }
+            let blockedFilter = '';
+            if (blockedIds?.length) {
+                const startIndex = params.length + 1;
+                const placeholders = blockedIds.map((_, i) => `$${startIndex + i}`).join(', ');
+                blockedFilter = `AND p."authorId" NOT IN (${placeholders})`;
+                params.push(...blockedIds);
+            }
 
             const rows: { id: string }[] = await this.postRepository.query(
                 `SELECT p.id FROM posts p
@@ -69,7 +77,7 @@ export class PostsService {
                    SELECT "postId", COUNT(*)::int AS cnt FROM comments
                    WHERE "createdAt" >= $1 GROUP BY "postId"
                  ) rc ON rc."postId" = p.id
-                 WHERE p."createdAt" >= $2 ${authorFilter}
+                 WHERE p."createdAt" >= $2 ${authorFilter} ${blockedFilter}
                  ORDER BY (COALESCE(rl.cnt, 0) + COALESCE(rc.cnt, 0) * 2) DESC,
                           p."createdAt" DESC, p.id DESC
                  LIMIT $3 OFFSET $4`,
@@ -103,6 +111,7 @@ export class PostsService {
 
             if (viewerId) queryBuilder.setParameter('viewerId', viewerId);
             if (authorId) queryBuilder.andWhere('post.authorId = :authorId', { authorId });
+            if (blockedIds?.length) queryBuilder.andWhere('post.authorId NOT IN (:...blockedIds)', { blockedIds });
 
             if (cursor) {
                 const cursorData = decodeFriendFirstCursor(cursor);
@@ -140,6 +149,10 @@ export class PostsService {
 
             if (tab === 'friends' && friendIds?.length) {
                 queryBuilder.andWhere('post.authorId IN (:...friendIds)', { friendIds });
+            }
+
+            if (blockedIds?.length) {
+                queryBuilder.andWhere('post.authorId NOT IN (:...blockedIds)', { blockedIds });
             }
 
             if (cursor) {
