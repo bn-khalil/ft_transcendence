@@ -64,7 +64,8 @@ export default function Signin() {
 					})
 			})
 			.catch((error) => {
-				setError("password", { message: error.response.data.message });
+				const message = error?.response?.data?.message || "Invalid credentials";
+				setError("password", { message });
 			})
 	}
 
