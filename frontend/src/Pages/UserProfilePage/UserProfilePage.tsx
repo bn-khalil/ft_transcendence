@@ -89,13 +89,21 @@ function showDate(date) {
     });
 }
 export default function UserProfilePage() {
-    const text = (label) => z.string().trim().min(1, `${label} is required`).max(400, `${label} max reached`);
-    const date = (label) => z.string().min(1, `${label} is required`)
+    const text = (label) => z.string().trim().min(4, `${label} is required`).max(20, `${label} max reached`);
+    const date = (label) => z.string()
+        .min(1, `${label} is required`)
         .pipe(z.iso.date({ error: "Choose a valid date with a four-digit year" }))
-        .refine((value) => value >= "0001-01-01", "Year must be between 0001 and 9999");
+        .refine((value) => value >= "0001-01-01", {
+            message: "Year must be between 0001 and 9999",
+        })
+        .refine((value) => value <= new Date().toISOString().split("T")[0], {
+            message: `${label} cannot be in the future`,
+        });
+    const about = (label) => z.string().trim().min(10, `${label} is required`).max(500, `${label} max reached`);
+
     const schemas = {
         about: z.object({
-            about: text("About")
+            about: about("about")
         }),
         skill: z.object({
             name: text("Skill")
@@ -211,7 +219,7 @@ export default function UserProfilePage() {
 
 
         } catch (error) {
-            setError( "This profile could not be loaded.");
+            setError("This profile could not be loaded.");
         } finally {
             setLoading(false);
         }
