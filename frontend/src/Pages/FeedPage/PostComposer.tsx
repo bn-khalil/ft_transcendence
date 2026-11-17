@@ -3,9 +3,10 @@ import { Loader2, User, Building2, Paperclip, X, Image, Film, FileText, Plus } f
 import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { useCreatePost } from "./useFeedQueries";
-import { BACK_URL } from "../AuthPages/global";
+import { resolveImageUrl } from "./useAuthorProfile";
 
 const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp,video/mp4,application/pdf";
+const ALLOWED_MIME_TYPES = new Set(ACCEPTED_TYPES.split(","));
 const MAX_FILES = 10;
 const MAX_IMAGES = 10;
 const MAX_VIDEOS = 2;
@@ -21,28 +22,36 @@ function fileSizeLimit(type: string): number {
   return SIZE_LIMITS["application/pdf"];
 }
 
-function validateFiles(existing: FilePreview[], incoming: File[]): { valid: File[]; error: string | null } {
-  const valid: File[] = [];
+function validateFiles(existing: FilePreview[], incoming: File[]): FilePreview[] {
+  const results: FilePreview[] = [];
+  const validSoFar = existing.filter((f) => !f.error);
+  let imageCount = validSoFar.filter((f) => f.file.type.startsWith("image/")).length;
+  let videoCount = validSoFar.filter((f) => f.file.type.startsWith("video/")).length;
+
   for (const file of incoming) {
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      results.push({ file, previewUrl: null, error: "Unsupported format" });
+      continue;
+    }
     const limit = fileSizeLimit(file.type);
     if (file.size > limit) {
       const mb = (limit / 1024 / 1024).toFixed(0);
-      return { valid, error: `"${file.name}" exceeds the ${mb}MB size limit.` };
+      results.push({ file, previewUrl: null, error: `Exceeds ${mb}MB limit` });
+      continue;
     }
-    valid.push(file);
+    if (file.type.startsWith("image/") && imageCount >= MAX_IMAGES) {
+      results.push({ file, previewUrl: null, error: `Max ${MAX_IMAGES} images` });
+      continue;
+    }
+    if (file.type.startsWith("video/") && videoCount >= MAX_VIDEOS) {
+      results.push({ file, previewUrl: null, error: `Max ${MAX_VIDEOS} videos` });
+      continue;
+    }
+    if (file.type.startsWith("image/")) imageCount++;
+    if (file.type.startsWith("video/")) videoCount++;
+    results.push({ file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null });
   }
-  const totalAfter = [...existing.map((f) => f.file), ...valid];
-  const images = totalAfter.filter((f) => f.type.startsWith("image/")).length;
-  const videos = totalAfter.filter((f) => f.type.startsWith("video/")).length;
-  if (images > MAX_IMAGES) return { valid, error: `A post can contain up to ${MAX_IMAGES} images.` };
-  if (videos > MAX_VIDEOS) return { valid, error: `A post can contain up to ${MAX_VIDEOS} videos.` };
-  return { valid, error: null };
-}
-
-function resolveImage(image: string | undefined | null): string | null {
-  if (!image) return null;
-  if (image.startsWith("http")) return image;
-  return `${BACK_URL}/public/${image}`;
+  return results;
 }
 
 function fileIcon(type: string) {
@@ -60,6 +69,7 @@ function fileBg(type: string) {
 interface FilePreview {
   file: File;
   previewUrl: string | null;
+  error?: string;
 }
 
 export default function PostComposer() {
@@ -74,19 +84,16 @@ export default function PostComposer() {
 
   const isCompany = user.role === "COMPANY";
 
+  const hasInvalidFiles = files.some((f) => f.error);
+
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
     setSubmitError(null);
     const candidates = Array.from(incoming).slice(0, MAX_FILES - files.length);
-    const { valid, error } = validateFiles(files, candidates);
-    if (error) {
-      setSubmitError(error);
-      if (!valid.length) return;
+    const results = validateFiles(files, candidates);
+    if (results.length) {
+      setFiles((prev) => [...prev, ...results]);
     }
-    setFiles((prev) => [
-      ...prev,
-      ...valid.map((file) => ({ file, previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : null })),
-    ]);
   };
 
   const removeFile = (index: number) => {
@@ -100,12 +107,13 @@ export default function PostComposer() {
 
   const handleSubmit = async () => {
     const trimmed = content.trim();
-    if (!trimmed && files.length === 0) return;
+    const validFiles = files.filter((f) => !f.error);
+    if (!trimmed && validFiles.length === 0) return;
     setSubmitError(null);
     try {
       await createMutation.mutateAsync({
         body: { content: trimmed },
-        files: files.length ? files.map((f) => f.file) : undefined,
+        files: validFiles.length ? validFiles.map((f) => f.file) : undefined,
       });
       setContent("");
       files.forEach((f) => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
@@ -123,7 +131,7 @@ export default function PostComposer() {
     }
   };
 
-  const avatarSrc = isCompany ? resolveImage(company.logoUrl) : resolveImage(user.image);
+  const avatarSrc = isCompany ? resolveImageUrl(company.logoUrl) : resolveImageUrl(user.image);
 
   const isActive = focused || !!content || files.length > 0;
 
@@ -169,9 +177,18 @@ export default function PostComposer() {
               {files.map((fp, i) => (
                 <div
                   key={i}
-                  className="relative group w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-gray-100"
+                  className={`relative group w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 ${
+                    fp.error ? "border-red-400" : "border-gray-100"
+                  }`}
                 >
-                  {fp.previewUrl ? (
+                  {fp.error ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 p-2 bg-red-50">
+                      {fileIcon(fp.file.type)}
+                      <span className="text-[8px] text-red-500 font-medium text-center leading-tight">
+                        {fp.error}
+                      </span>
+                    </div>
+                  ) : fp.previewUrl ? (
                     <img
                       src={fp.previewUrl}
                       alt={fp.file.name}
@@ -187,7 +204,11 @@ export default function PostComposer() {
                   )}
                   <button
                     onClick={() => removeFile(i)}
-                    className="absolute top-1 right-1 w-5 h-5 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center transition-opacity cursor-pointer ${
+                      fp.error
+                        ? "bg-red-500 hover:bg-red-600 text-white opacity-100"
+                        : "bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100"
+                    }`}
                     aria-label={`Remove ${fp.file.name}`}
                   >
                     <X className="w-2.5 h-2.5" />
@@ -236,7 +257,7 @@ export default function PostComposer() {
 
             <button
               onClick={handleSubmit}
-              disabled={createMutation.isPending || (!content.trim() && files.length === 0) || !!submitError}
+              disabled={createMutation.isPending || (!content.trim() && files.length === 0) || hasInvalidFiles}
               className="px-5 py-1.5 bg-global hover:bg-global-hover text-white text-sm font-semibold rounded-full transition-all duration-150 disabled:opacity-50 cursor-pointer flex items-center gap-2 shadow-sm hover:shadow-md"
             >
               {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
