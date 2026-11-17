@@ -91,7 +91,8 @@ function showDate(date) {
 export default function UserProfilePage() {
     const text = (label) => z.string().trim().min(1, `${label} is required`).max(400, `${label} max reached`);
     const date = (label) => z.string().min(1, `${label} is required`)
-        .refine((value) => !Number.isNaN(Date.parse(value)), "Choose a valid date");
+        .pipe(z.iso.date({ error: "Choose a valid date with a four-digit year" }))
+        .refine((value) => value >= "0001-01-01", "Year must be between 0001 and 9999");
     const schemas = {
         about: z.object({
             about: text("About")
@@ -918,6 +919,8 @@ export default function UserProfilePage() {
                                             {...register(name)}
                                             id={`profile-${dialog}-${name}`}
                                             type={type}
+                                            min={type === "date" ? "0001-01-01" : undefined}
+                                            max={type === "date" ? "9999-12-31" : undefined}
                                             placeholder={placeholder}
                                             className={inputStyle}
                                         />

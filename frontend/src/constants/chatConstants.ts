@@ -1,5 +1,7 @@
+import { BACK_URL } from "../Pages/AuthPages/global";
+
 export const ENDPOINTS = {
-    websocket: `https://localhost:443/ws`,
+    websocket: `${BACK_URL}/ws`,
 };
 
 export const STOMP_DESTINATIONS = {
