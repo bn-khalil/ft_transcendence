@@ -83,7 +83,7 @@ function Sidebar({ isOpen, setIsOpen }: { isOpen: boolean, setIsOpen: any }) {
           className="w-10 h-10 rounded-full object-cover border border-white"
         />
         <div className="overflow-hidden text-gray-700">
-          <h4 className="text-sm font-bold capitalize tracking-widest">{(user.firstname + " " + user.lastname).trim()}  </h4>
+          <h4 className="text-sm font-bold capitalize tracking-widest">{user.username}  </h4>
           <p className="text-[9px] text-gray-700 truncate">{user.email}</p>
         </div>
       </div>

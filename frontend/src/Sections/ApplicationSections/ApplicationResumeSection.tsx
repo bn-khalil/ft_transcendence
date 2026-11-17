@@ -23,6 +23,7 @@ function ApplicationResumeSection({ application }: { application?: Application }
         const response = await getResume(application.id);
         if (!cancelled && response?.status === HttpStatusCode.Ok) {
           setUrl(response.data.url);
+          console.log(response.data.url)
         }
       } catch (err) {
         if (!cancelled) setError(true);
