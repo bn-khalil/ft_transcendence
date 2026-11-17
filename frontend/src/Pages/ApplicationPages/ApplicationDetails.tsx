@@ -14,7 +14,6 @@ import { formatDistanceToNow } from 'date-fns';
 import { getAuthProfileWithID } from "../../network/lib/auth";
 import ApplicationInterviewSection from "../../Sections/ApplicationSections/ApplicationInterviewSection";
 import { formatLabel } from "./CompanyApplicationPage";
-import { uuid } from "zod";
 
 function ApplicationDetails() {
 

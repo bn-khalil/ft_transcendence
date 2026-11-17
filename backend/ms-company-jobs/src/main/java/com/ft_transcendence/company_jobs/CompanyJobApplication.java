@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
+import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 
 import java.time.LocalDateTime;
@@ -37,10 +38,13 @@ public class CompanyJobApplication {
 	}
 
   	@Bean
-  public CommandLineRunner commandLineRunner(OfferService offerService, CompanyService companyService, CompanyRepository companyRepository) {
+  public CommandLineRunner commandLineRunner(OfferService offerService, CompanyService companyService, CompanyRepository companyRepository, OfferRepository offerRepository) {
       return args -> {
 
-
+        if (offerRepository.count() > 0) {
+            System.out.println("Seeder skipped: offers already exist.");
+            return;
+        }
 
 
            List<Company> existingCompanies = companyRepository.findAll();
