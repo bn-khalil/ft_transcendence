@@ -6,8 +6,6 @@ import { Briefcase, Users } from 'lucide-react'
 import { formatLabel } from '../../Sections/OfferSections/ListOffersSection'
 import useUserStore from '../../Pages/AuthPages/userStore'
 
-
-
 function OfferCard({offer}:OfferCardProps) {
     const user = useUserStore((state) => state.user)
     const navigate = useNavigate();

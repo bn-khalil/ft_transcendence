@@ -229,6 +229,7 @@ export interface InterviewDto {
 }
 
 import type { FC } from 'react';
+import z from "zod"
 
 export type ToastType = 'success' | 'error';
 
@@ -413,3 +414,6 @@ export interface InterviewStageProps{
   interview: InterviewDto | undefined,
   errors: any
 }
+
+export const isUuid = (value?: string): value is string =>
+  z.string().uuid().safeParse(value).success;
