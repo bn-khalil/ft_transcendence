@@ -389,7 +389,7 @@ export interface SendNotification {
   recipientId: string;
   type: string;
   message: string;
-  link: string;
+  link?: string;
 }
 
 export type Status = "NONE" | "PENDING" | "PENDING_RECEIVED" | "ACCEPTED" | "UNAVAILABLE" | "UNBLOCK" ;

@@ -52,7 +52,7 @@ export class AuthController {
     try {
       const user = await firstValueFrom(this.client.send({ cmd: 'google-callback' }, req.user));
       const token = await this.jwtService.sign({ id: user.id, role: user.role });
-      return await res.redirect(`http://localhost/gettoken?token=${token}`);
+      return await res.redirect(`http://localhost:5173/gettoken?token=${token}`);
     } catch (error) {
       throw new BadRequestException(error.message);
     }
@@ -148,7 +148,7 @@ export class AuthController {
       const id = req.user.id;
       const oldPassword = body.oldPassword;
       const newPassword = body.newPassword;
-      return await this.client.send({ cmd: 'updatePassword' }, { id, oldPassword, newPassword })
+      return await firstValueFrom(this.client.send({ cmd: 'updatePassword' }, { id, oldPassword, newPassword }))
     } catch (error) {
       throw new BadRequestException(error.message);
     }
