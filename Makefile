@@ -1,6 +1,5 @@
 all:
 	mkdir -p databases/auth databases/user
-	cp .env.example .env
 	docker compose up --build
 
 clean:
