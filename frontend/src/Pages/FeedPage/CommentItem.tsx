@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   MoreHorizontal,
@@ -51,7 +52,10 @@ export default function CommentItem({
   const [showReplies, setShowReplies] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [replyError, setReplyError] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const replyInputRef = useRef<HTMLInputElement>(null);
 
   const updateMutation = useUpdateComment(postId);
@@ -61,13 +65,40 @@ export default function CommentItem({
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current && !menuRef.current.contains(target) &&
+        (!dropdownRef.current || !dropdownRef.current.contains(target))
+      ) {
         setMenuOpen(false);
       }
     };
     if (menuOpen) document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const reposition = () => {
+      const rect = menuBtnRef.current?.getBoundingClientRect();
+      if (rect) setMenuPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+    };
+    reposition();
+    window.addEventListener("scroll", reposition, true);
+    window.addEventListener("resize", reposition);
+    return () => {
+      window.removeEventListener("scroll", reposition, true);
+      window.removeEventListener("resize", reposition);
+    };
+  }, [menuOpen]);
+
+  const toggleMenu = () => {
+    if (!menuOpen) {
+      const rect = menuBtnRef.current?.getBoundingClientRect();
+      if (rect) setMenuPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+    }
+    setMenuOpen((o) => !o);
+  };
 
   useEffect(() => {
     if (replying) replyInputRef.current?.focus();
@@ -173,14 +204,19 @@ export default function CommentItem({
             {(canEdit || canDelete) && !editing && (
               <div className="relative ml-auto" ref={menuRef}>
                 <button
-                  onClick={() => setMenuOpen(!menuOpen)}
+                  ref={menuBtnRef}
+                  onClick={toggleMenu}
                   className="p-0.5 text-gray-300 hover:text-gray-500 rounded opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <MoreHorizontal className="w-4 h-4" />
                 </button>
 
-                {menuOpen && (
-                  <div className="absolute right-0 top-6 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[110px]">
+                {menuOpen && menuPos && createPortal(
+                  <div
+                    ref={dropdownRef}
+                    style={{ position: "fixed", top: menuPos.top, right: menuPos.right }}
+                    className="bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[110px]"
+                  >
                     {canEdit && (
                       <button
                         onClick={() => { setEditing(true); setMenuOpen(false); }}
@@ -191,13 +227,14 @@ export default function CommentItem({
                     )}
                     {canDelete && (
                       <button
-                        onClick={() => setConfirmDelete(true)}
+                        onClick={() => { setConfirmDelete(true); setMenuOpen(false); }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Delete
                       </button>
                     )}
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
             )}

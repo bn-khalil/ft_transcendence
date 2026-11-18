@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Loader2, User, Building2, Paperclip, X, Image, Film, FileText, Plus } from "lucide-react";
+import { Loader2, Building2, Paperclip, X, Image, Film, FileText, Plus } from "lucide-react";
 import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { useCreatePost } from "./useFeedQueries";
@@ -147,14 +147,12 @@ export default function PostComposer() {
               alt=""
               className={`w-10 h-10 rounded-full object-cover ${isCompany ? "ring-2 ring-blue-400/60" : ""}`}
             />
-          ) : (
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-              isCompany ? "bg-blue-100" : "bg-gray-100"
-            }`}>
-              {isCompany
-                ? <Building2 className="w-5 h-5 text-blue-500" />
-                : <User className="w-5 h-5 text-gray-400" />}
+          ) : isCompany ? (
+            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-100">
+              <Building2 className="w-5 h-5 text-blue-500" />
             </div>
+          ) : (
+            <img src="/profile.jpeg" alt="" className="w-10 h-10 rounded-full object-cover" />
           )}
         </div>
 

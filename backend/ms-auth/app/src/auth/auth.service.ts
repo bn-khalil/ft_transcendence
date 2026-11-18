@@ -69,11 +69,21 @@ export class AuthService {
     return await this.authRepository.delete({ id });
   }
 
+  private async generateUniqueUsername(base: string): Promise<string> {
+    const cleaned = (base ?? '').trim() || 'user';
+    let candidate = cleaned;
+    while (await this.authRepository.findOne({ where: { username: candidate } })) {
+      candidate = `${cleaned}${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+    return candidate;
+  }
+
   async googleAuth(googleDto: GoogleDto) {
     const user = await this.authRepository.findOne({ where: { email: googleDto.email } });
 
     if (!user) {
-      const usr = await this.authRepository.save({ email: googleDto.email, username: googleDto.username, gAuth: true });
+      const username = await this.generateUniqueUsername(googleDto.username);
+      const usr = await this.authRepository.save({ email: googleDto.email, username, gAuth: true });
       await firstValueFrom(this.client.send({ cmd: 'link' }, usr.id));
     }
 
