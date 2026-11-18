@@ -7,7 +7,6 @@ import {
   Trash2,
   Check,
   X,
-  User,
   Building2,
   CornerDownRight,
   Send,
@@ -176,20 +175,16 @@ export default function CommentItem({
                 author.role === "COMPANY" ? "ring-blue-500" : "ring-global"
               }`}
             />
-          ) : (
-            <div
-              className={`w-7 h-7 rounded-full flex items-center justify-center ring-2 ${
-                author?.role === "COMPANY"
-                  ? "bg-blue-100 ring-blue-500"
-                  : "bg-gray-200 ring-global"
-              }`}
-            >
-              {author?.role === "COMPANY" ? (
-                <Building2 className="w-3.5 h-3.5 text-blue-600" />
-              ) : (
-                <User className="w-3.5 h-3.5 text-gray-500" />
-              )}
+          ) : author?.role === "COMPANY" ? (
+            <div className="w-7 h-7 rounded-full flex items-center justify-center ring-2 bg-blue-100 ring-blue-500">
+              <Building2 className="w-3.5 h-3.5 text-blue-600" />
             </div>
+          ) : (
+            <img
+              src="/profile.jpeg"
+              alt=""
+              className="w-7 h-7 rounded-full object-cover ring-2 ring-global"
+            />
           )}
         </button>
         <div className="flex-1 min-w-0">
