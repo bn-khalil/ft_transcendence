@@ -24,6 +24,7 @@ export default function UpdateUserName() {
 	}, []);
 
 	const onSubmit = (data: any) => {
+		if (data.username.trim() === user.username) return;
 		updateUserName({ username: data.username })
 			.then((response) => {
 				setUserValue('username', response.data.username)
@@ -33,7 +34,7 @@ export default function UpdateUserName() {
 			})
 	}
 
-	console.clear()
+	// console.clear()
 
 	return (
 
