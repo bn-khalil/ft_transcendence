@@ -171,7 +171,7 @@ services:
   auth_database:
     container_name: auth_database
     image: postgres:18-alpine3.22
-    env_file: .env.example
+    env_file: .env
     networks:
       - tranceNet
     volumes:
@@ -187,7 +187,7 @@ services:
   user_database:
     container_name: user_database
     image: postgres:18-alpine3.22
-    env_file: .env.example
+    env_file: .env
     networks:
       - tranceNet
     volumes:
@@ -203,7 +203,7 @@ services:
   ms-gateway:
     container_name: ms-gateway
     image: ms-gateway
-    env_file: .env.example
+    env_file: .env
     build:  backend/ms-gateway/.
     networks:
       - tranceNet
@@ -214,7 +214,7 @@ services:
   ms-auth:
     container_name: ms-auth
     image: ms-auth
-    env_file: .env.example
+    env_file: .env
     build:  backend/ms-auth/.
     depends_on:
       auth_database:
@@ -228,7 +228,7 @@ services:
   ms-user:
     container_name: ms-user
     image: ms-user
-    env_file: .env.example
+    env_file: .env
     build:  backend/ms-user/.
     depends_on:
       user_database:
