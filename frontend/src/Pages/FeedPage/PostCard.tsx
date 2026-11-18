@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
-  Building2, User, Check, X, Loader2, FileText,
+  Building2, Check, X, Loader2, FileText,
   Download, MoreHorizontal, Pencil, Trash2, Link2, Play,
   ChevronLeft, ChevronRight,
 } from "lucide-react";
@@ -339,10 +339,12 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
           <button onClick={goToProfile} className="shrink-0 cursor-pointer">
             {author?.image ? (
               <img src={author.image} alt="" className="w-10 h-10 rounded-full object-cover" />
-            ) : (
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isCompanyAuthor ? "bg-blue-100" : "bg-gray-100"}`}>
-                {isCompanyAuthor ? <Building2 className="w-5 h-5 text-blue-600" /> : <User className="w-5 h-5 text-gray-500" />}
+            ) : isCompanyAuthor ? (
+              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-100">
+                <Building2 className="w-5 h-5 text-blue-600" />
               </div>
+            ) : (
+              <img src="/profile.jpeg" alt="" className="w-10 h-10 rounded-full object-cover" />
             )}
           </button>
 

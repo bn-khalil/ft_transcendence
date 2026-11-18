@@ -54,20 +54,21 @@ export default function LoginSettings() {
 				</nav>
 
 
+				<section className="border-b border-gray-200 py-5">
+					<h2 className="text-sm font-semibold text-[#27324a]">
+						Basic Information
+					</h2>
+
+					<p className="mt-1 text-xs text-[#68748b]">
+						This is login information that you can update anytime.
+					</p>
+				</section>
+
+				<UpdateUserName />
+
 				{
 					!user.gAuth &&
 					<>
-						<section className="border-b border-gray-200 py-5">
-							<h2 className="text-sm font-semibold text-[#27324a]">
-								Basic Information
-							</h2>
-
-							<p className="mt-1 text-xs text-[#68748b]">
-								This is login information that you can update anytime.
-							</p>
-						</section>
-						<UpdateUserName />
-
 						<UpdateEmail />
 
 						<UpdatePassword />
