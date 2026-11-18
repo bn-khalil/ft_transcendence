@@ -25,7 +25,7 @@ export default function Gettoken() {
 				setUserValue('email', response.data.email)
 				setUserValue('username', response.data.username)
 				response.data.role == "USER"
-					? getUserProfile()
+					&& getUserProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
@@ -36,7 +36,8 @@ export default function Gettoken() {
 						})
 						.catch(() => {
 						})
-					: getCompanyProfile()
+				response.data.role == "COMPANY"
+					&& getCompanyProfile()
 						.then((response) => {
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
