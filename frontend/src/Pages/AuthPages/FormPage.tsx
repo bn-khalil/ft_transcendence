@@ -6,6 +6,7 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./userStore";
 import Imageupload from "./Imageupload";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
 
 const schema = z.object({
@@ -18,7 +19,9 @@ const schema = z.object({
 		const age = new Date().getFullYear() - new Date(date).getFullYear();
 		return age >= 18 && age <= 60;
 	}, "Age must be between 18 and 60 years"),
-	number: z.string().trim().regex(/^\+[0-9]+$/, "Invalid phone number. Example: +212612345678").min(12, "Minimum 12 characters").max(20, "Max 20 char"),
+	number: z.string().trim().refine((val) => isValidPhoneNumber(val), {
+			message: "Please enter a valid phone number with country code (e.g. +1...)",
+		}),
 });
 
 export default function FormPage() {
