@@ -27,7 +27,6 @@ export default function Gettoken() {
 				response.data.role == "USER"
 					? getUserProfile()
 						.then((response) => {
-							console.log(response.data)
 							setUserValue('isComplete', response.data.isComplete)
 							setUserValue('id', response.data.id)
 							if (response.data.isComplete == false)
