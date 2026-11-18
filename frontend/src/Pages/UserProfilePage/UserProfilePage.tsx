@@ -90,6 +90,7 @@ function showDate(date) {
 }
 export default function UserProfilePage() {
     const text = (label) => z.string().trim().min(4, `${label} is required`).max(20, `${label} max reached`);
+    const description = (label) => z.string().trim().min(4, `${label} is required`).max(150, `${label} max reached`);
     const date = (label) => z.string()
         .min(1, `${label} is required`)
         .pipe(z.iso.date({ error: "Choose a valid date with a four-digit year" }))
@@ -113,7 +114,7 @@ export default function UserProfilePage() {
             degree: text("Degree"),
             from: date("Start Date"),
             to: date("End Date"),
-            about: text("Description")
+            about: description("Description")
         }).refine((data) => data.to >= data.from, {
             path: ["to"],
             message: "End date must be on or after the start date"
@@ -125,7 +126,7 @@ export default function UserProfilePage() {
             location: text("Location"),
             from: date("Start date"),
             to: date("End date"),
-            about: text("Description"),
+            about: description("Description"),
         }).refine((data) => data.to >= data.from, {
             path: ["to"],
             message: "End date must be on or after the start date",
