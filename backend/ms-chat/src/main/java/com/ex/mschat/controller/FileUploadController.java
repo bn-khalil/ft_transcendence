@@ -1,9 +1,12 @@
 package com.ex.mschat.controller;
 
 import com.ex.mschat.dto.FileUploadResponseDto;
+import com.ex.mschat.service.FriendSystemService;
 import com.ex.mschat.service.MessageService;
 
 import io.minio.*;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
@@ -18,10 +21,12 @@ import java.util.Set;
 import java.util.UUID;
 @RestController
 @RequestMapping("/api/messages")
+@RequiredArgsConstructor  
 public class FileUploadController {
 
     private final MinioClient minioClient;
     private final MessageService messageService;
+    private final FriendSystemService fService;
 
     @Value("${minio.bucket-name}")
     private String bucketName;
@@ -36,13 +41,8 @@ public class FileUploadController {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             );
 
-    public FileUploadController(MinioClient minioClient, MessageService messageService) {
-        this.minioClient = minioClient;
-        this.messageService = messageService;
-    }
-
-    @PostMapping("/upload")
-    public ResponseEntity<FileUploadResponseDto> uploadFile(@RequestParam("file") MultipartFile file, @RequestHeader("X-Chat-User-Id") String callerId) {
+@PostMapping("/upload/{receiverId}")
+    public ResponseEntity<FileUploadResponseDto> uploadFile(@RequestParam("file") MultipartFile file, @PathVariable("receiverId") String receiverId , @RequestHeader("X-Chat-User-Id") String callerId) {
         if (file.isEmpty()) {
             throw new IllegalArgumentException("Cannot upload an empty file.");
         }
@@ -52,6 +52,8 @@ public class FileUploadController {
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_TYPES.contains(contentType))
             throw new IllegalArgumentException("Unsupported file type");
+        if (fService.checkBlockCase(callerId, receiverId))
+            throw new SecurityException("A block relationship detected");
         try {
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
