@@ -143,6 +143,7 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
     register,
     setValue,
   } = useFormContext();
+  const [uploadProgress, setUploadProgress] = useState();
   const [uploadErrors, setUploadErrors] = useState({});
 
   const logoUrl = useWatch({ control, name: 'logoUrl' });
@@ -164,9 +165,10 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
       setUploadError(field, 'Images must be 5 MB or smaller.');
       return;
     }
+    setUploadProgress(undefined);
     setUploading(true);
     try {
-      const url = await uploadCompanyImage(companyId, file);
+      const url = await uploadCompanyImage(companyId, file, ({ progress }) => setUploadProgress(progress));
       setValue(field, url, { shouldDirty: true, shouldValidate: true });
     } catch {
       setUploadError(field, 'Image upload failed. Please try again.');
@@ -207,6 +209,9 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
 
   return (
     <fieldset disabled={isSubmitting} className="space-y-8">
+      {uploading && (
+        <progress className="sticky top-0 z-10 block w-full accent-orange-500" aria-label="Uploading company image" max={1} value={uploadProgress} />
+      )}
       <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
         <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as your company logo." />
         <div className="flex-1">

@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from "axios";
 import { apiClient } from "./api";
 import type {
   FeedPage,
@@ -55,8 +56,8 @@ export const updateComment = (postId: string, commentId: string, body: CreateCom
 export const deleteComment = (postId: string, commentId: string) =>
   feedRequest(() => apiClient.delete(`/posts/${postId}/comments/${commentId}`));
 
-export const uploadAttachments = (postId: string, files: File[]) => {
+export const uploadAttachments = (postId: string, files: File[], onUploadProgress?: AxiosRequestConfig["onUploadProgress"]) => {
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
-  return feedRequest(() => apiClient.post<FeedAttachment[]>(`/posts/${postId}/attachments`, formData));
+  return feedRequest(() => apiClient.post<FeedAttachment[]>(`/posts/${postId}/attachments`, formData, { onUploadProgress }));
 };
