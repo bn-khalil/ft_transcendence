@@ -3,6 +3,7 @@ import Button from "../../Components/Common/Button";
 import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
 import { useMessage } from "../../context/MessageContext";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applicationSchema } from "../../Services/Schemas";
@@ -24,6 +25,7 @@ export interface ApplicationFormInputs {
 
 function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
+  const [uploadProgress, setUploadProgress] = useState<number>();
   const navigate = useNavigate();
 
   const user = useUserStore((state) => state.user)
@@ -79,7 +81,8 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
         isHired: false,
       };
 
-      const response = await createApplication(applicationPayload, file);
+      setUploadProgress(undefined);
+      const response = await createApplication(applicationPayload, file, ({ progress }) => setUploadProgress(progress));
 
       if (response && (response.status === 200 || response.status === 201)) {
         reset();
@@ -282,6 +285,9 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
                 {selectedResume && (
                   <p className="text-green-500 text-[9px] mt-1">Selected: {selectedResume.name}</p>
+                )}
+                {isSubmitting && (
+                  <progress className="block w-full accent-orange-500" aria-label="Uploading CV" max={1} value={uploadProgress} />
                 )}
                 {errors.resumeFile && (
                   <p className="text-rose-400 text-[10px] mt-1">
