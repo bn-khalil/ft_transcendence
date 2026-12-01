@@ -163,6 +163,21 @@ export class CompanyController {
     });
   }
 
+  @Delete(':id/upload-image/:filename')
+  @HttpCode(204)
+  @UseGuards(AuthNestGuard, RolesGuard)
+  @Roles(Role.COMPANY)
+  async deleteImage(
+    @Param('id') id: string,
+    @Param('filename') filename: string,
+    @Req() req: CompanyRequest,
+  ) {
+    await this.checkOwner(id, req.user);
+    await this.api.delete(
+      `/companies/${encodeURIComponent(id)}/upload-image/${encodeURIComponent(filename)}`,
+    );
+  }
+
   private async checkOwner(id: string, user: CompanyRequest['user']) {
     const company = await this.getCompany(id);
     if (company.ownerId !== user.id) {
