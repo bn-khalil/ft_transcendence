@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { getUserProfile, uploadUserPhoto } from "../../network/lib/user";
 import z from "zod";
@@ -30,7 +32,8 @@ const schema = z.object({
 export default function Imageupload() {
 	const user = useUserStore((state) => state.user)
 	const setUserValue = useUserStore((state) => state.setUserValue)
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
+	const [uploadProgress, setUploadProgress] = useState<number>();
+	const { register, formState: { errors, isSubmitting }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
 
 
 	useEffect(() => {
@@ -43,10 +46,13 @@ export default function Imageupload() {
 	}, []);
 
 	const onUpload = (data: any) => {
+		if (!data.file[0]) return;
+		setUploadProgress(undefined);
 		const formData = new FormData();
 		formData.append('file', data.file[0]);
-		data.file[0] && uploadUserPhoto(formData)
-			.then(() => {
+		return uploadUserPhoto(formData, ({ progress }) => setUploadProgress(progress))
+			.then(async () => {
+				await showUploadComplete(setUploadProgress);
 				getUserProfile()
 					.then((response) => {
 						setUserValue('image', response.data.image)
@@ -55,7 +61,7 @@ export default function Imageupload() {
 					})
 			})
 			.catch((error) => {
-				setError("file", { message: error.response.data.message });
+				setError("file", { message: error.response?.data?.message ?? "Could not upload the profile photo." });
 			})
 	}
 	return (
@@ -74,12 +80,15 @@ export default function Imageupload() {
 
 				<div className="flex flex-col items-center gap-5 sm:flex-row">
 
-					<div className="shrink-0">
+					<div className="relative size-20 shrink-0 overflow-hidden rounded-full">
 						<img
 							src={!user.image ? '../public/profile.jpeg' : `${BACK_URL}/public/${user.image}`}
 							alt="Profile"
-							className="h-20 w-20 rounded-full object-cover"
+							className="size-full object-cover"
 						/>
+						{isSubmitting && (
+							<UploadProgressRing label="Uploading profile photo" progress={uploadProgress} />
+						)}
 					</div>
 
 					<label
@@ -101,6 +110,7 @@ export default function Imageupload() {
 							id="file-upload"
 							{...register("file")}
 							type="file"
+							disabled={isSubmitting}
 							className="hidden"
 							onChange={(e) => {
 								register("file").onChange(e);
