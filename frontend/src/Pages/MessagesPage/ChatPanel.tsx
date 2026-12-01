@@ -105,6 +105,7 @@ export default function ChatPanel({
                                       selectedFile,
                                       filePreview,
                                       isUploading,
+                                      uploadProgress,
                                       inputValue,
                                       setInputValue,
                                       onFileSelect,
@@ -231,6 +232,10 @@ export default function ChatPanel({
                             ✕
                         </button>
                     </div>
+                )}
+
+                {isUploading && (
+                  <progress className="block w-full accent-orange-500" aria-label="Uploading chat attachment" max={1} value={uploadProgress} />
                 )}
 
                 <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
