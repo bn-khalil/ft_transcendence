@@ -76,6 +76,7 @@ export default function PostComposer() {
   const user = useUserStore((s) => s.user);
   const { company } = useCompanyStore();
   const [content, setContent] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number>();
   const [files, setFiles] = useState<FilePreview[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
@@ -108,10 +109,12 @@ export default function PostComposer() {
   const handleSubmit = async () => {
     const trimmed = content.trim();
     const validFiles = files.filter((f) => !f.error);
-    if (!trimmed && validFiles.length === 0) return;
+    if (createMutation.isPending || (!trimmed && validFiles.length === 0)) return;
     setSubmitError(null);
     try {
+      setUploadProgress(undefined);
       await createMutation.mutateAsync({
+        onUploadProgress: ({ progress }) => setUploadProgress(progress),
         body: { content: trimmed },
         files: validFiles.length ? validFiles.map((f) => f.file) : undefined,
       });
@@ -227,6 +230,10 @@ export default function PostComposer() {
 
           {submitError && (
             <p className="text-xs text-red-500 mb-2">{submitError}</p>
+          )}
+
+          {createMutation.isPending && !!createMutation.variables?.files?.length && (
+            <progress className="block w-full accent-orange-500" aria-label="Uploading post attachments" max={1} value={uploadProgress} />
           )}
 
           <div className="flex items-center justify-between pt-2.5 border-t border-gray-100">

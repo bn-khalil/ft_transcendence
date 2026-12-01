@@ -22,6 +22,7 @@ export default function MessagesPage() {
     const fileInputRef = useRef(null);
     const [selectedFile, setSelectedFile] = useState(null);
     const [filePreview, setFilePreview] = useState(null);
+    const [uploadProgress, setUploadProgress] = useState<number>();
     const [isUploading, setIsUploading] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
@@ -403,12 +404,15 @@ export default function MessagesPage() {
         const receiverId = activeConversation.userId;
 
         if (selectedFile) {
+            setUploadProgress(undefined);
             setIsUploading(true);
             const formData = new FormData();
             formData.append("file", selectedFile);
 
             try {
-                const upload = (await axiosClient.post(`chat/upload/${receiverId}`, formData)).data;
+                const upload = (await axiosClient.post(`chat/upload/${receiverId}`, formData, {
+                    onUploadProgress: ({ progress }) => setUploadProgress(progress),
+                })).data;
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
@@ -513,6 +517,7 @@ export default function MessagesPage() {
                         selectedFile={selectedFile}
                         filePreview={filePreview}
                         isUploading={isUploading}
+                        uploadProgress={uploadProgress}
                         inputValue={inputValue}
                         setInputValue={setInputValue}
                         onFileSelect={handleFileSelect}
