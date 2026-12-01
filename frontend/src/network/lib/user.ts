@@ -1,4 +1,5 @@
 // @ts-nocheck
+import type { AxiosRequestConfig } from "axios";
 import type { SendNotification } from "../../Services/Types";
 import { axiosClient } from "../apiClient";
 
@@ -16,8 +17,8 @@ export async function getUserByAuthId(authId: string) {
     return await axiosClient.get(`${url}/byAuth/${authId}`);
 }
 
-export async function uploadUserPhoto(data) {
-    return await axiosClient.post(`${url}/upload`, data);
+export async function uploadUserPhoto(data: FormData, onUploadProgress?: AxiosRequestConfig["onUploadProgress"]) {
+    return await axiosClient.post(`${url}/upload`, data, { onUploadProgress });
 }
 
 export async function updateUser(data) {
