@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useEffect, useRef, useState } from "react";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
@@ -417,6 +418,7 @@ export default function MessagesPage() {
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
+                await showUploadComplete(setUploadProgress);
             } catch (err) {
                 const status = err?.response?.status;
                 const message = err?.response?.data?.message;

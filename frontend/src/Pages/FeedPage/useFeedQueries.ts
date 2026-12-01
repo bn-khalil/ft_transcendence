@@ -60,10 +60,12 @@ export function useCreatePost() {
       body,
       files,
       onUploadProgress,
+      onAttachmentsUploaded,
     }: {
       body: CreatePostBody;
       files?: File[];
       onUploadProgress?: AxiosRequestConfig["onUploadProgress"];
+      onAttachmentsUploaded?: () => Promise<void>;
     }) => {
       const res = await createPost(body);
       const post = res.data;
@@ -74,6 +76,7 @@ export function useCreatePost() {
           await deletePost(post.id).catch(() => {});
           throw err;
         }
+        await onAttachmentsUploaded?.();
       }
       return post;
     },
