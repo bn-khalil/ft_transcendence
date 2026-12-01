@@ -81,6 +81,10 @@ export class AuthService {
   async googleAuth(googleDto: GoogleDto) {
     const user = await this.authRepository.findOne({ where: { email: googleDto.email } });
 
+    if (user && !user.gAuth) {
+      throw new RpcException({ statusCode: 400, message: 'Invalid credentials' });
+    }
+
     if (!user) {
       const username = await this.generateUniqueUsername(googleDto.username);
       const usr = await this.authRepository.save({ email: googleDto.email, username, gAuth: true });
@@ -111,6 +115,9 @@ export class AuthService {
   }
 
   async updateRole(roleDto: RoleDto) {
+    const userf = await this.authRepository.findOneBy({ id: roleDto.id });
+    if (!userf || userf.role)
+      return;
     await this.authRepository.update(roleDto.id, { role: roleDto.role });
     const user = await this.authRepository.findOneBy({ id: roleDto.id });
     if (!user)
