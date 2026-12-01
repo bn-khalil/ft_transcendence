@@ -408,13 +408,21 @@ export default function MessagesPage() {
             formData.append("file", selectedFile);
 
             try {
-                const upload = (await axiosClient.post("chat/upload", formData)).data;
+                const upload = (await axiosClient.post(`chat/upload/${receiverId}`, formData)).data;
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
             } catch (err) {
-                setError("Failed to upload file.");
+                const status = err?.response?.status;
+                const message = err?.response?.data?.message;
+                setError(
+                    status === 403
+                        ? "Messaging is unavailable for this recipient."
+                        : typeof message === "string"
+                            ? message
+                            : "Failed to upload file. Please try again."
+                );
                 setIsUploading(false);
                 return;
             }
