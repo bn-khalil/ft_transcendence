@@ -1,3 +1,5 @@
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { getUserProfile, uploadUserPhoto } from "../../network/lib/user";
@@ -49,7 +51,8 @@ export default function Imageupload() {
 		const formData = new FormData();
 		formData.append('file', data.file[0]);
 		return uploadUserPhoto(formData, ({ progress }) => setUploadProgress(progress))
-			.then(() => {
+			.then(async () => {
+				await showUploadComplete(setUploadProgress);
 				getUserProfile()
 					.then((response) => {
 						setUserValue('image', response.data.image)
@@ -77,12 +80,15 @@ export default function Imageupload() {
 
 				<div className="flex flex-col items-center gap-5 sm:flex-row">
 
-					<div className="shrink-0">
+					<div className="relative size-20 shrink-0 overflow-hidden rounded-full">
 						<img
 							src={!user.image ? '../public/profile.jpeg' : `${BACK_URL}/public/${user.image}`}
 							alt="Profile"
-							className="h-20 w-20 rounded-full object-cover"
+							className="size-full object-cover"
 						/>
+						{isSubmitting && (
+							<UploadProgressRing label="Uploading profile photo" progress={uploadProgress} />
+						)}
 					</div>
 
 					<label
@@ -116,9 +122,6 @@ export default function Imageupload() {
 				</div>
 			</div>
 
-			{isSubmitting && (
-			  <progress className="block w-full accent-orange-500" aria-label="Uploading profile photo" max={1} value={uploadProgress} />
-			)}
 			{errors.file && (
 				<p className="mt-2 text-xs text-red-400">
 					{errors.file.message}

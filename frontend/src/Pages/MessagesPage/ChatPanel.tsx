@@ -1,4 +1,5 @@
 // @ts-nocheck
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
 import { useEffect } from "react";
 import {
     Check,
@@ -218,11 +219,14 @@ export default function ChatPanel({
                 {selectedFile && (
                     <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 py-2">
                         <div className="flex min-w-0 items-center gap-2.5">
-                            {filePreview ? (
-                                <img src={filePreview} alt="Preview" className="h-10 w-10 object-cover rounded-md" />
-                            ) : (
-                                <span className="text-2xl">📄</span>
-                            )}
+                            <div className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md">
+                                {filePreview ? (
+                                    <img src={filePreview} alt="Preview" className="size-full object-cover" />
+                                ) : (
+                                    <span className="text-2xl">📄</span>
+                                )}
+                                {isUploading && <UploadProgressRing label="Uploading chat attachment" progress={uploadProgress} />}
+                            </div>
                             <div className="flex min-w-0 flex-col">
                                 <span className="truncate text-[13px] font-semibold text-gray-700">{selectedFile.name}</span>
                                 <span className="text-[11px] text-gray-500">{(selectedFile.size / 1024).toFixed(1)} KB</span>
@@ -232,10 +236,6 @@ export default function ChatPanel({
                             ✕
                         </button>
                     </div>
-                )}
-
-                {isUploading && (
-                  <progress className="block w-full accent-orange-500" aria-label="Uploading chat attachment" max={1} value={uploadProgress} />
                 )}
 
                 <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
