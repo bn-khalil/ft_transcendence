@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from "axios";
 import {
   useInfiniteQuery,
   useMutation,
@@ -58,15 +59,17 @@ export function useCreatePost() {
     mutationFn: async ({
       body,
       files,
+      onUploadProgress,
     }: {
       body: CreatePostBody;
       files?: File[];
+      onUploadProgress?: AxiosRequestConfig["onUploadProgress"];
     }) => {
       const res = await createPost(body);
       const post = res.data;
       if (files?.length) {
         try {
-          await uploadAttachments(post.id, files);
+          await uploadAttachments(post.id, files, onUploadProgress);
         } catch (err) {
           await deletePost(post.id).catch(() => {});
           throw err;
