@@ -7,6 +7,7 @@ import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
+import com.ft_transcendence.company_jobs.Exceptions.ForbiddenException;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -118,5 +119,16 @@ public class OfferServiceImpl implements OfferService {
         }
 
         return OfferMapper.toDto(this.offerRepository.save(offer));
+    }
+
+    @Override
+    public void deleteOfferByCompany(UUID companyId, UUID offerId){
+        Offer offer = this.offerRepository.findById(offerId).orElseThrow(
+            () -> new NotFoundException("Offer Not Found!")
+        );
+        if (!companyId.equals(offer.getCompany().getId()))
+            throw new ForbiddenException("Company is not allowed to delete this offer!");
+        // must delete the file
+        this.offerRepository.deleteById(offerId);
     }
 }

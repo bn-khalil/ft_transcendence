@@ -1,5 +1,6 @@
 import { HttpService } from "@nestjs/axios";
-import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Req, Post, Query, UseGuards, BadRequestException, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { UUID } from "crypto";
 import { firstValueFrom } from "rxjs";
 import { AuthNestGuard } from "src/auth/auth.guard";
 import { Role } from "src/authorization/role.enum";
@@ -10,6 +11,18 @@ import { RolesGuard } from "src/authorization/roles.guard";
 export class JobController {
     constructor(private readonly httpService: HttpService) { }
 
+    private async getCompanyId(authId: string): Promise<string> {
+        const response = await firstValueFrom(
+            this.httpService.get(
+                `http://company-jobs-service:9001/api/v1/companies/owner/${authId}`,
+            ),
+        );
+
+        if (!response.data?.id)
+            throw new NotFoundException('Company Not Found');
+
+        return response.data.id;
+    }
 
     @Get("offers")
     async getAllJobs(@Query() query) {
@@ -54,9 +67,19 @@ export class JobController {
     @Delete("offers/:id")
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.COMPANY)
-    async deleteOffer(@Param("id") id: string) {
+    async deleteOffer(@Param("id") id: string, @Req() req: any) {
+        const companyId = await this.getCompanyId(req.user.id);
+        if (!companyId)
+            throw new BadRequestException("Missing companyId on authenticated user");
+        
+        if (companyId !== req.user.id)
+            throw new ForbiddenException("You can only edit your own offers");
         const response = await firstValueFrom(
-            this.httpService.delete(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`),
+            this.httpService.delete(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`, {
+                headers: {
+                    "X-Company-Id": companyId,
+                },
+            }),
         );
         return response.data;
     }
