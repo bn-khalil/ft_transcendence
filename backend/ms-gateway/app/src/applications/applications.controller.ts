@@ -1,6 +1,7 @@
 import { HttpService } from "@nestjs/axios";
-import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
+import type { Response } from "express";
 import { firstValueFrom } from "rxjs";
 import { AuthNestGuard } from "src/auth/auth.guard";
 import { Role } from "src/authorization/role.enum";
@@ -134,15 +135,38 @@ export class ApplicationController {
         return response.data;
     }
 
-    @Get("applications/:applicationId/resume-url")
+    @Get("applications/:applicationId/resume")
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.USER, Role.COMPANY)
-    async getResume(@Param("applicationId", ParseUUIDPipe) applicationId: string, @Req() req: any) {
+    async getResume(
+        @Param("applicationId", ParseUUIDPipe) applicationId: string,
+        @Req() req: any,
+        @Res() res: Response,
+    ) {
         const headers = await this.getCallerHeaders(req.user);
         const response = await firstValueFrom(
-            this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}applications/${applicationId}/resume-url`, { headers }),
+            this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}applications/${applicationId}/resume`, {
+                headers,
+                responseType: "arraybuffer",
+                validateStatus: () => true,
+            }),
         );
-        return response.data;
+        if (response.status !== 200) {
+            let payload: any;
+            try {
+                payload = JSON.parse(Buffer.from(response.data).toString("utf8"));
+            } catch {
+                payload = { statusCode: response.status, message: "Failed to fetch resume" };
+            }
+            return res.status(response.status).json(payload);
+        }
+        const contentType = typeof response.headers["content-type"] === "string"
+            ? response.headers["content-type"]
+            : "application/pdf";
+        res.setHeader("Content-Type", contentType);
+        res.setHeader("Content-Disposition", 'inline; filename="resume.pdf"');
+        res.setHeader("Cache-Control", "no-store");
+        return res.send(Buffer.from(response.data));
     }
 
     @Delete("application/:applicationId")

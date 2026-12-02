@@ -204,15 +204,22 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional(readOnly = true)
-    public String getResumePathForApplication(UUID applicationId) {
+    public byte[] getResume(UUID applicationId, UUID callerUserId, UUID callerCompanyId) {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
+        boolean isUserOwner = callerUserId != null && callerUserId.equals(application.getUserId());
+        boolean isCompanyOwner = callerCompanyId != null
+                && application.getCompany() != null
+                && callerCompanyId.equals(application.getCompany().getId());
+        if (!isUserOwner && !isCompanyOwner) {
+            throw new ForbiddenException("You are not allowed to access this application!");
+        }
         String resumePath = application.getResumeStoragePath();
         if (resumePath == null || resumePath.isBlank()) {
             throw new NotFoundException("Resume Not Found!");
         }
-        return resumePath;
+        return this.resumeService.getFile(resumePath);
     }
 
     @Override
