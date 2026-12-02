@@ -72,12 +72,6 @@ public class CompanyController {
         var type = filename.endsWith(".png")? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
         return ResponseEntity.ok().contentType(type).body(companyService.getImage(id, filename));
     }
-    @DeleteMapping("/{id}/upload-image/{filename}")
-    public ResponseEntity<Void> deleteImage(@PathVariable UUID id, @PathVariable String filename) {
-        companyService.deleteImage(id, filename);
-        return ResponseEntity.noContent().build();
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCompany(@PathVariable UUID id) {
         companyService.deleteCompany(id);

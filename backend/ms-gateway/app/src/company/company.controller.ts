@@ -95,6 +95,7 @@ export class CompanyController {
   @Roles(Role.COMPANY)
   async deleteCompany(@Param('id') id: string, @Req() req: CompanyRequest) {
     await this.checkOwner(id, req.user);
+    await this.api.delete(`/companies/${encodeURIComponent(id)}`);
     this.api
       .delete('http://ms-feed-posts:3000/posts/by-author', {
         headers: { 'X-User-Id': req.user.id },
@@ -103,7 +104,6 @@ export class CompanyController {
     await this.api
       .delete(`http://ms-chat:8080/api/friends/${encodeURIComponent(id)}/all`)
       .catch(() => {});
-    await this.api.delete(`/companies/${encodeURIComponent(id)}`);
   }
 
   @Get(':id/offers')
@@ -161,21 +161,6 @@ export class CompanyController {
     return new StreamableFile(data, {
       type: headers['content-type'] as string,
     });
-  }
-
-  @Delete(':id/upload-image/:filename')
-  @HttpCode(204)
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
-  async deleteImage(
-    @Param('id') id: string,
-    @Param('filename') filename: string,
-    @Req() req: CompanyRequest,
-  ) {
-    await this.checkOwner(id, req.user);
-    await this.api.delete(
-      `/companies/${encodeURIComponent(id)}/upload-image/${encodeURIComponent(filename)}`,
-    );
   }
 
   private async checkOwner(id: string, user: CompanyRequest['user']) {
