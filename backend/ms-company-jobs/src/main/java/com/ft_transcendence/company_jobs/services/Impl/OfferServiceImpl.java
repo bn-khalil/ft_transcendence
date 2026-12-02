@@ -1,12 +1,13 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
-
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
+import com.ft_transcendence.company_jobs.Exceptions.ForbiddenException;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -14,6 +15,9 @@ import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
+import com.ft_transcendence.company_jobs.services.ResumeService;
+import com.ft_transcendence.company_jobs.utils.GeometryUtils;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,15 +33,22 @@ public class OfferServiceImpl implements OfferService {
 
     private final OfferRepository offerRepository;
     private final CompanyRepository companyRepository;
+    private final ResumeService resumeService;
 
     @Transactional(readOnly = true)
     @Override
     public ResponsePage<OfferSummaryDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobTypes, Double userLon, Double userLat, Pageable pageable) {
         boolean hasSearch = searchKey != null && !searchKey.trim().isEmpty();
-        String pattern = null;
-        if (hasSearch)
-            pattern = "%" + searchKey.trim() + "%";
-        Page<OfferSummaryDto> dtoPage = this.offerRepository.searchOffers(hasSearch, pattern, jobTypes, categories, userLon, userLat, pageable);
+        String pattern = hasSearch ? "%" + searchKey.trim() + "%" : "";
+        boolean hasJobTypes = jobTypes != null && !jobTypes.isEmpty();
+        boolean hasCategories = categories != null && !categories.isEmpty();
+        List<JobTypes> safeJobTypes = hasJobTypes ? jobTypes : List.of(JobTypes.FULL_TIME);
+        List<Categories> safeCategories = hasCategories ? categories : List.of(Categories.TECHNOLOGY);
+        double safeLon = userLon != null ? userLon : 0.0;
+        double safeLat = userLat != null ? userLat : 0.0;
+        
+        Page<OfferSummaryDto> dtoPage = this.offerRepository.searchOffers(
+                hasSearch, pattern, hasJobTypes, safeJobTypes, hasCategories, safeCategories, safeLon, safeLat, pageable);
     
         return new ResponsePage<>(
                 dtoPage.getContent(),
@@ -51,7 +62,10 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable) {
+    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, UUID callerCompanyId, Pageable pageable) {
+        if (callerCompanyId != null && !callerCompanyId.equals(companyId)) {
+            throw new ForbiddenException("Company is not allowed to view offers for another company!");
+        }
         if (!this.companyRepository.existsById(companyId))
             throw new NotFoundException("Company Not Found!");
         Page<OfferListDto> offers = this.offerRepository.getOffers(companyId, pageable);
@@ -68,7 +82,10 @@ public class OfferServiceImpl implements OfferService {
 
 
     @Override
-    public OfferDto createNewOffer(OfferDto offerDto) {
+    public OfferDto createNewOffer(OfferDto offerDto, UUID callerCompanyId) {
+        if (callerCompanyId == null || !callerCompanyId.equals(offerDto.companyId())) {
+            throw new ForbiddenException("Company is not allowed to create offers for another company!");
+        }
         Company company = this.companyRepository.findById(offerDto.companyId()).orElseThrow(
                 ()-> new NotFoundException("Company Not Found!")
         );
@@ -87,10 +104,13 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     @Transactional
-    public OfferDto editOffer(UUID offerId, OfferDto offerDto) {
+    public OfferDto editOffer(UUID offerId, OfferDto offerDto, UUID callerCompanyId) {
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
                 () -> new NotFoundException("Offer Not Found!")
         );
+        if (callerCompanyId == null || offer.getCompany() == null || !callerCompanyId.equals(offer.getCompany().getId())) {
+            throw new ForbiddenException("Company is not allowed to edit this offer!");
+        }
         if (offerDto.offerTitle() != null)
             offer.setOfferTitle(offerDto.offerTitle());
         if (offerDto.offerBio() != null)
@@ -101,22 +121,50 @@ public class OfferServiceImpl implements OfferService {
             offer.setOfferCityName(offerDto.offerCityName());
         if (offerDto.offerEndsAt() != null)
             offer.setOfferEndsAt(offerDto.offerEndsAt());
+        if (offerDto.latitude() != null && offerDto.longitude() != null)
+            offer.setOfferLocation(GeometryUtils.createPoint(offerDto.longitude(), offerDto.latitude()));
 
-        if (offerDto.offerAdditions() != null){
+        if (offerDto.offerAdditions() != null) {
             offer.getOfferAdditions().clear();
-            offer.setOfferAdditions(offerDto.offerAdditions());
+            offer.getOfferAdditions().addAll(offerDto.offerAdditions());
         }
-
-        if (offerDto.offerCategories() != null){
+        if (offerDto.offerCategories() != null) {
             offer.getOfferCategories().clear();
-            offer.setOfferCategories(offerDto.offerCategories());
+            offer.getOfferCategories().addAll(offerDto.offerCategories());
         }
-
-        if (offerDto.offerRequirements() != null){
+        if (offerDto.offerRequirements() != null) {
             offer.getOfferRequirements().clear();
-            offer.setOfferRequirements(offerDto.offerRequirements());
+            offer.getOfferRequirements().addAll(offerDto.offerRequirements());
+        }
+        if (offerDto.offerResponsibilities() != null) {
+            offer.getOfferResponsibilities().clear();
+            offer.getOfferResponsibilities().addAll(offerDto.offerResponsibilities());
         }
 
         return OfferMapper.toDto(this.offerRepository.save(offer));
+    }
+
+    @Override
+    @Transactional
+    public void deleteOfferByCompany(UUID companyId, UUID offerId){
+        Offer offer = this.offerRepository.findById(offerId).orElseThrow(
+            () -> new NotFoundException("Offer Not Found!")
+        );
+        if (offer.getCompany() == null || !companyId.equals(offer.getCompany().getId()))
+            throw new ForbiddenException("Company is not allowed to delete this offer!");
+        
+        List<String> resumeKeys = offer.getApplications() == null
+            ? List.of()
+            : offer.getApplications().stream()
+                .map(Application::getResumeStoragePath)
+                .filter(path -> path != null && !path.isBlank())
+                .toList();
+
+        this.offerRepository.delete(offer);
+        this.offerRepository.flush();
+
+        for (String key : resumeKeys) {
+            this.resumeService.deleteFile(key);
+        }
     }
 }

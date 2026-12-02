@@ -12,7 +12,10 @@ import java.util.UUID;
 @Getter
 @Builder
 @Entity
-@Table(name = "applications")
+@Table(
+    name = "applications",
+    uniqueConstraints = @UniqueConstraint(name = "uk_application_user_offer", columnNames = {"user_id", "offer_id"})
+)
 @AllArgsConstructor 
 @NoArgsConstructor
 public class Application extends BaseEntity {

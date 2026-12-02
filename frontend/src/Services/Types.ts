@@ -143,8 +143,9 @@ export interface ApplicationsList {
 }
 
 export interface ApplicationsCompany {
-  username :string,
-  userPhoto :string,
+  username?: string,
+  fullName?: string,
+  userPhoto?: string,
   offerTitle :string,
   appliedDate :Date,
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" ,

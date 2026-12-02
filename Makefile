@@ -8,6 +8,7 @@ clean:
 re : clean all
 
 fclean: clean
+	rm -rf databases
 	docker stop $$(docker ps -qa) ; \
 	docker rm $$(docker ps -qa) ; \
 	docker rmi -f $$(docker images -qa) ; \

@@ -37,15 +37,19 @@ export const getStatusStyle = (status: ApplicationsList['status']) => {
 function CompanyApplicationPage() {
   const [applications, setApplications] = useState<ApplicationsCompany[]>([]);
   const [page, setPage] = useState<Page>();
-    const company = useCompanyStore((state) => state.company)
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const company = useCompanyStore((state) => state.company)
 
 
-  const listAllApplications = async (pageNumber = 0) => {
+  const listAllApplications = async (pageNumber = 0, search = searchTerm, category = statusFilter) => {
+    if (!company.id) return;
     try {
       const response = await getApplicationsByCompany(company.id, {
         page: pageNumber,
         size: 7,
-      });
+        search: search.trim(),
+      }, category || undefined);
       if (response && response.status === HttpStatusCode.Ok) {
         setApplications(response.data.content);
         setPage(response.data);
@@ -55,7 +59,7 @@ function CompanyApplicationPage() {
 
   useEffect(() => {
     listAllApplications(0);
-  }, []);
+  }, [company.id, searchTerm, statusFilter]);
 
   const handleNavigatePages = ({ page }: { page: number }) => {
     listAllApplications(page);
@@ -73,14 +77,28 @@ function CompanyApplicationPage() {
             <Search className="w-4 h-4 absolute text-gray-400 left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search Applicants"
               className="pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-global w-full sm:w-64"
             />
           </div>
-          <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200 text-sm font-medium text-slate-900 hover:bg-slate-50 shrink-0">
-            <SlidersHorizontal className="w-4 h-4 text-slate-600" />
-            <span>Filter</span>
-          </button>
+          <div className="relative flex items-center border border-slate-200 px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50 shrink-0">
+            <SlidersHorizontal className="w-4 h-4 text-slate-600 mr-2" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="bg-transparent focus:outline-none cursor-pointer"
+            >
+              <option value="">All</option>
+              <option value="INIT_REVIEW">Initial Review</option>
+              <option value="IN_REVIEW">In Review</option>
+              <option value="SHORTLISTED">Shortlisted</option>
+              <option value="INTERVIEW">Interview</option>
+              <option value="HIRED">Hired</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
         </div>
       </div>
       {
