@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Body, Controller, Delete, Get, Param, Req, Post, Query, UseGuards, BadRequestException, NotFoundException, ForbiddenException, ParseUUIDPipe, HttpCode } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Req, Post, Query, UseGuards, BadRequestException, NotFoundException, ForbiddenException, ParseUUIDPipe, HttpCode } from "@nestjs/common";
 import { firstValueFrom } from "rxjs";
 import { AuthNestGuard } from "src/auth/auth.guard";
 import { Role } from "src/authorization/role.enum";
@@ -13,7 +13,7 @@ export class JobController {
     private async getCompanyId(authId: string): Promise<string> {
         const response = await firstValueFrom(
             this.httpService.get(
-                `${process.env.MS_COMPANY_JOBS_URL}/companies/owner/${authId}`,
+                `${process.env.MS_COMPANY_JOBS_URL}companies/owner/${encodeURIComponent(authId)}`,
             ),
         );
 
@@ -44,9 +44,18 @@ export class JobController {
     @Get("company/:companyId/offers")
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.COMPANY)
-    async getOffersByCompany(@Param("companyId", ParseUUIDPipe) companyId: string, @Query() query) {
+    async getOffersByCompany(@Param("companyId", ParseUUIDPipe) companyId: string, @Query() query, @Req() req: any) {
+        const callerCompanyId = await this.getCompanyId(req.user.id);
+        if (companyId !== callerCompanyId)
+            throw new ForbiddenException("You can only view offers for your own company");
+
         const response = await firstValueFrom(
-            this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}company/${companyId}/offers`, { params: query }),
+            this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}company/${companyId}/offers`, {
+                params: query,
+                headers: {
+                    "X-Company-Id": callerCompanyId,
+                },
+            }),
         );
         return response.data;
     }
@@ -55,13 +64,40 @@ export class JobController {
     @Post("offers")
     @UseGuards(AuthNestGuard, RolesGuard)
     @Roles(Role.COMPANY)
-    async createOffer(@Body() body) {
+    async createOffer(@Body() body, @Req() req: any) {
+        const companyId = await this.getCompanyId(req.user.id);
+        if (!companyId)
+            throw new BadRequestException("Missing companyId on authenticated user");
+        if (body?.companyId && body.companyId !== companyId)
+            throw new ForbiddenException("You can only create offers for your own company");
+
         const response = await firstValueFrom(
-            this.httpService.post(`${process.env.MS_COMPANY_JOBS_URL}offers`, body),
+            this.httpService.post(`${process.env.MS_COMPANY_JOBS_URL}offers`, { ...body, companyId }, {
+                headers: {
+                    "X-Company-Id": companyId,
+                },
+            }),
         );
         return response.data;
     }
 
+
+    @Patch("offers/:id")
+    @UseGuards(AuthNestGuard, RolesGuard)
+    @Roles(Role.COMPANY)
+    async editOffer(@Param("id", ParseUUIDPipe) id: string, @Body() body, @Req() req: any) {
+        const companyId = await this.getCompanyId(req.user.id);
+        if (!companyId)
+            throw new BadRequestException("Missing companyId on authenticated user");
+        const response = await firstValueFrom(
+            this.httpService.patch(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`, body, {
+                headers: {
+                    "X-Company-Id": companyId,
+                },
+            }),
+        );
+        return response.data;
+    }
 
     @Delete("offers/:id")
     @HttpCode(204)

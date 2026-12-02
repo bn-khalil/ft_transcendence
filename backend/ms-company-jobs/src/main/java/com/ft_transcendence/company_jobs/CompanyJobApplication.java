@@ -81,7 +81,7 @@ public class CompanyJobApplication {
                       .offerAdditions(List.of("Free " + fake.food().ingredient(), fake.options().option("Remote friendly", "MacBook Pro")))
                       .build();
 
-              offerService.createNewOffer(mockOfferDto);
+              offerService.createNewOffer(mockOfferDto, activeCompany.getId());
           }
           System.out.println("✅ Successfully initialized 20 data records using Builder pattern!");
       };

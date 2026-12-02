@@ -1,10 +1,10 @@
 package com.ft_transcendence.company_jobs.services.Impl;
 
-
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferListDto;
 import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
 import com.ft_transcendence.company_jobs.Exceptions.ForbiddenException;
@@ -15,6 +15,8 @@ import com.ft_transcendence.company_jobs.mappers.OfferMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
+import com.ft_transcendence.company_jobs.services.ResumeService;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +32,7 @@ public class OfferServiceImpl implements OfferService {
 
     private final OfferRepository offerRepository;
     private final CompanyRepository companyRepository;
+    private final ResumeService resumeService;
 
     @Transactional(readOnly = true)
     @Override
@@ -52,7 +55,10 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
-    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable) {
+    public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, UUID callerCompanyId, Pageable pageable) {
+        if (callerCompanyId != null && !callerCompanyId.equals(companyId)) {
+            throw new ForbiddenException("Company is not allowed to view offers for another company!");
+        }
         if (!this.companyRepository.existsById(companyId))
             throw new NotFoundException("Company Not Found!");
         Page<OfferListDto> offers = this.offerRepository.getOffers(companyId, pageable);
@@ -69,7 +75,10 @@ public class OfferServiceImpl implements OfferService {
 
 
     @Override
-    public OfferDto createNewOffer(OfferDto offerDto) {
+    public OfferDto createNewOffer(OfferDto offerDto, UUID callerCompanyId) {
+        if (callerCompanyId == null || !callerCompanyId.equals(offerDto.companyId())) {
+            throw new ForbiddenException("Company is not allowed to create offers for another company!");
+        }
         Company company = this.companyRepository.findById(offerDto.companyId()).orElseThrow(
                 ()-> new NotFoundException("Company Not Found!")
         );
@@ -88,10 +97,13 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     @Transactional
-    public OfferDto editOffer(UUID offerId, OfferDto offerDto) {
+    public OfferDto editOffer(UUID offerId, OfferDto offerDto, UUID callerCompanyId) {
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
                 () -> new NotFoundException("Offer Not Found!")
         );
+        if (callerCompanyId == null || offer.getCompany() == null || !callerCompanyId.equals(offer.getCompany().getId())) {
+            throw new ForbiddenException("Company is not allowed to edit this offer!");
+        }
         if (offerDto.offerTitle() != null)
             offer.setOfferTitle(offerDto.offerTitle());
         if (offerDto.offerBio() != null)
@@ -122,13 +134,26 @@ public class OfferServiceImpl implements OfferService {
     }
 
     @Override
+    @Transactional
     public void deleteOfferByCompany(UUID companyId, UUID offerId){
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
             () -> new NotFoundException("Offer Not Found!")
         );
-        if (!companyId.equals(offer.getCompany().getId()))
+        if (offer.getCompany() == null || !companyId.equals(offer.getCompany().getId()))
             throw new ForbiddenException("Company is not allowed to delete this offer!");
-        // must delete the file
-        this.offerRepository.deleteById(offerId);
+        
+        List<String> resumeKeys = offer.getApplications() == null
+            ? List.of()
+            : offer.getApplications().stream()
+                .map(Application::getResumeStoragePath)
+                .filter(path -> path != null && !path.isBlank())
+                .toList();
+
+        this.offerRepository.delete(offer);
+        this.offerRepository.flush();
+
+        for (String key : resumeKeys) {
+            this.resumeService.deleteFile(key);
+        }
     }
 }
