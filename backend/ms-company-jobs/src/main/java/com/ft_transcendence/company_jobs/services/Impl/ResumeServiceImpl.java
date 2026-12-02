@@ -8,6 +8,7 @@ import io.minio.Http;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -74,5 +75,22 @@ public class ResumeServiceImpl implements ResumeService {
         } catch (Exception e) {
             throw new StorageException("Failed to generate file preview URL: " + e.getMessage());
         } 
+    }
+
+    @Override
+    public void deleteFile(String objectKey) {
+        if (objectKey == null || objectKey.isBlank()) {
+            return;
+        }
+        try {
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .build()
+            );
+        } catch (Exception e) {
+            throw new StorageException("Failed to delete file from storage: " + e.getMessage());
+        }
     }
 }

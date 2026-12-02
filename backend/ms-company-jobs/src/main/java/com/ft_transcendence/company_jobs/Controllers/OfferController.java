@@ -6,7 +6,6 @@ import com.ft_transcendence.company_jobs.Dtos.OfferSummaryDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
-import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.OfferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,15 +22,15 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OfferController {
     private final OfferService offerService;
-    private final OfferRepository offerRepository;
 
     @PostMapping("/offers")
     public ResponseEntity<OfferDto> createNewOffer(
-            @RequestBody @Valid OfferDto offerDto
+            @RequestBody @Valid OfferDto offerDto,
+            @RequestHeader("X-Company-Id") UUID companyId
     ){
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(this.offerService.createNewOffer(offerDto));
+                .body(this.offerService.createNewOffer(offerDto, companyId));
     }
 
     @GetMapping("/offers")
@@ -50,11 +49,12 @@ public class OfferController {
     @GetMapping("/company/{companyId}/offers")
     public ResponseEntity<ResponsePage<OfferListDto>> getOfferListByCompany(
             @PathVariable UUID companyId,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID callerCompanyId,
             @PageableDefault(size = 5) Pageable pageable
     ){
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(this.offerService.getOffersByCompany(companyId, pageable));
+                .body(this.offerService.getOffersByCompany(companyId, callerCompanyId, pageable));
     }
 
 
@@ -71,10 +71,11 @@ public class OfferController {
     @PatchMapping("/offers/{offerId}")
     public ResponseEntity<OfferDto> editAnOffer(
             @PathVariable UUID offerId,
-            @RequestBody @Valid OfferDto offerDto
+            @RequestBody @Valid OfferDto offerDto,
+            @RequestHeader("X-Company-Id") UUID companyId
     ){
         return ResponseEntity.status(HttpStatus.OK)
-                .body(this.offerService.editOffer(offerId, offerDto));
+                .body(this.offerService.editOffer(offerId, offerDto, companyId));
     }
 
     @DeleteMapping("/offers/{offerId}")
