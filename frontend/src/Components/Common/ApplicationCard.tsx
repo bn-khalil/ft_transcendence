@@ -8,7 +8,9 @@ function ApplicationCard({applications}:{applications: ApplicationsCompany[]}) {
   return (
     <div className="flex flex-col gap-3">
         {
-        applications && applications.map((applicant, idx) => (
+        applications && applications.map((applicant, idx) => {
+            const displayName = applicant.username || applicant.fullName || 'Applicant';
+            return (
             <div
             key={idx}
             className="flex flex-wrap md:flex-nowrap w-full items-center justify-between gap-3 md:gap-4 p-4 border border-slate-200 bg-white rounded-md hover:bg-global/4 hover:shadow transition-color transition-all"
@@ -18,25 +20,24 @@ function ApplicationCard({applications}:{applications: ApplicationsCompany[]}) {
                 {applicant.userPhoto ? (
                     <img
                     src={applicant.userPhoto}
-                    alt={applicant.username}
+                    alt={displayName}
                     className="w-full h-full object-cover"
                     />
                 ) : (
                     <span>
-                    {applicant.username
-                        ? applicant.username
-                            .split(' ')
-                            .map((n: string) => n[0])
-                            .slice(0, 2)
-                            .join('')
-                            .toUpperCase()
-                        : 'U'}
+                    {displayName
+                        .split(' ')
+                        .filter(Boolean)
+                        .map((n: string) => n[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase() || 'U'}
                     </span>
                 )}
                 </div>
 
                 <div>
-                <h2 className="text-sm font-semibold text-slate-900">{applicant.username}</h2>
+                <h2 className="text-sm font-semibold text-slate-900">{displayName}</h2>
                 <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
                 </div>
             </div>
@@ -61,7 +62,8 @@ function ApplicationCard({applications}:{applications: ApplicationsCompany[]}) {
                 See Application
             </Link>
             </div>
-        ))
+            );
+        })
         }
     </div>
   )

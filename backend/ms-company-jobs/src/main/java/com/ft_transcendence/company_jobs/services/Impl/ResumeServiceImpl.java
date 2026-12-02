@@ -15,6 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -35,9 +38,11 @@ public class ResumeServiceImpl implements ResumeService {
     private String bucketName;
 
     @Override
-    public String uploadFile( MultipartFile resume) {
+    public String uploadFile(MultipartFile resume) {
         if (resume == null || resume.isEmpty())
             throw new IllegalArgumentException("Cannot upload an empty or null file");
+        if (!isPdf(resume))
+            throw new IllegalArgumentException("Only PDF resume files are allowed");
         String objectKey = "resumes/" + UUID.randomUUID() + "/cv.pdf";
         try {
             ensureBucketExists();
@@ -52,6 +57,18 @@ public class ResumeServiceImpl implements ResumeService {
             return objectKey;
         } catch (Exception e) {
             throw new StorageException("Failed to upload file to storage: " + e.getMessage());
+        }
+    }
+
+    private boolean isPdf(MultipartFile resume) {
+        String contentType = resume.getContentType();
+        if (contentType != null && !contentType.equalsIgnoreCase("application/pdf"))
+            return false;
+        try (InputStream in = resume.getInputStream()) {
+            byte[] header = in.readNBytes(5);
+            return new String(header, StandardCharsets.US_ASCII).equals("%PDF-");
+        } catch (IOException e) {
+            return false;
         }
     }
 

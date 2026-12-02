@@ -1,7 +1,6 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
-import { ApplicationController } from "src/applications/applications.controller";
 import { InterviewController } from "./interview.controller";
 
-@Module({ imports: [HttpModule], controllers: [ApplicationController, InterviewController] })
+@Module({ imports: [HttpModule], controllers: [InterviewController] })
 export class InterviewModule {}

@@ -33,7 +33,7 @@ public record ApplicationDto(
         String applicationPhone,
 
         @NotBlank(message = "user full name can not be empty")
-        @Size(max = 30, message = "full name is too long (255 characters max)")
+        @Size(max = 30, message = "full name is too long (30 characters max)")
         String fullName,
 
         @NotNull(message = "company is can not be null")

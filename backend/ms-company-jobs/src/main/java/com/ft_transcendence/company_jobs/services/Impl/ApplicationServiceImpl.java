@@ -9,6 +9,7 @@ import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Entities.Offer;
+import com.ft_transcendence.company_jobs.Exceptions.ForbiddenException;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.mappers.ApplicationMapper;
@@ -17,12 +18,14 @@ import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
 import com.ft_transcendence.company_jobs.services.ResumeService;
-import jakarta.transaction.Transactional;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,7 +33,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
+@RequiredArgsConstructor 
 public class ApplicationServiceImpl implements ApplicationService {
 
     public final ApplicationRepository applicationRepository;
@@ -39,12 +42,14 @@ public class ApplicationServiceImpl implements ApplicationService {
     public final CompanyRepository companyRepository;
 
     @Override
-    @Transactional
-    public ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, UUID callerCompanyId, Pageable pageable) {
 
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
                 () -> new NotFoundException("Offer with this id not found!")
         );
+        if (callerCompanyId == null || offer.getCompany() == null || !callerCompanyId.equals(offer.getCompany().getId()))
+            throw new ForbiddenException("Company is not allowed to view applications for another company's offer!");
 
         Page<ApplicationDto> dtoPage = this.applicationRepository.findAllByOffer(offer, pageable).map(ApplicationMapper::toDto);
         return new ResponsePage<>(
@@ -74,11 +79,15 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
 
     @Override
-    @Transactional
-    public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, UUID callerCompanyId, ApplicationStatus category, String search, Pageable pageable) {
+        if (callerCompanyId != null && !callerCompanyId.equals(companyId))
+            throw new ForbiddenException("Company is not allowed to view applications for another company!");
         if (!this.companyRepository.existsById(companyId))
                 throw new NotFoundException("Company Not Found!");
-        Page<ApplicationResDto> dtoPage = this.applicationRepository.findAllByCompanyId(companyId, pageable);
+        boolean hasSearch = search != null && !search.trim().isEmpty();
+        String pattern = hasSearch ? "%" + search.trim() + "%" : "";
+        Page<ApplicationResDto> dtoPage = this.applicationRepository.findAllByCompanyId(companyId, category, hasSearch, pattern, pageable);
         return new ResponsePage<>(
                 dtoPage.getContent(),
                 dtoPage.getNumber(),
@@ -92,29 +101,44 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional
-    public ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume) {
-        Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(
-                ()-> new NotFoundException("Offer Not Found!")
-        );
+    public ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume, UUID callerUserId) {
+        if (callerUserId == null || !callerUserId.equals(applicationDto.userId()))
+            throw new ForbiddenException("You can only submit an application for yourself");
 
-        if (offer.getOfferEndsAt() != null && offer.getOfferEndsAt().isBefore(LocalDateTime.now()))
-            throw new ResponseStatusException(HttpStatus.GONE, "This offer has expired and is no longer available for applying");
+        Offer offer = this.offerRepository.findById(applicationDto.offerId()).orElseThrow(
+                ()-> new NotFoundException("Offer Not Found!"));
+
+        if (this.applicationRepository.existsByUserIdAndOffer(callerUserId, offer))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already applied for this role");
 
         if (resume == null || resume.isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Resume is required");
+        
 
-        if (this.applicationRepository.existsByUserIdAndOffer(applicationDto.userId(), offer))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already applied for this role");
+        if (offer.getOfferEndsAt() != null && offer.getOfferEndsAt().isBefore(LocalDateTime.now()))
+            throw new ResponseStatusException(HttpStatus.GONE, "This offer has expired and is no longer available for applying");
         
         Company company = offer.getCompany();
+        if (company == null)
+            throw new NotFoundException("Offer company not found!");
 
         Application application = ApplicationMapper.toEntityWithoutReadyEntities(applicationDto, company);
         application.setOffer(offer);
-        application.setResumeStoragePath(this.resumeService.uploadFile(resume));
-        return ApplicationMapper.toDto(this.applicationRepository.save(application));
+        String resumePath = this.resumeService.uploadFile(resume);
+        application.setResumeStoragePath(resumePath);
+        try {
+            return ApplicationMapper.toDto(this.applicationRepository.save(application));
+        } catch (RuntimeException ex) {
+            try {
+                this.resumeService.deleteFile(resumePath);
+            } catch (RuntimeException ignored) {
+            }
+            throw ex;
+        }
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ApplicationsInterviewDto getApplicationById(UUID applicationId) {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
@@ -125,66 +149,74 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional
-    public ApplicationDto editOffer(UUID applicationId, ApplicationDto applicationDto) {
+    public ApplicationDto editApplication(UUID applicationId, ApplicationDto applicationDto) {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
-        if (applicationDto.reviewProcess() != null) {
-            application.setReviewProcess(applicationDto.reviewProcess());
-
-            application.setInReview(false);
-            application.setInShortList(false);
-            application.setInInterview(false);
-            application.setHired(false);
-            application.setRejected(false);
-
-            switch (applicationDto.reviewProcess()) {
-                case IN_REVIEW:
-                    application.setInReview(true);
-                    break;
-                case SHORTLISTED:
-                    application.setInReview(true);
-                    application.setInShortList(true);
-                    break;
-                case INTERVIEW:
-                    application.setInReview(true);
-                    application.setInShortList(true);
-                    application.setInInterview(true);
-                    break;
-                case HIRED:
-                    application.setInReview(true);
-                    application.setInShortList(true);
-                    application.setInInterview(true);
-                    application.setHired(true);
-                    break;
-                case REJECTED:
-                    application.setRejected(true);
-                    break;
-            }
-        }
-        if (applicationDto.applicationEmail() != null && !applicationDto.applicationEmail().isBlank()) {
-            application.setApplicationEmail(applicationDto.applicationEmail());
+        if (applicationDto == null || applicationDto.reviewProcess() == null) {
+            throw new IllegalArgumentException("reviewProcess is required");
         }
 
-        if (applicationDto.applicationPhone() != null && !applicationDto.applicationPhone().isBlank()) {
-            application.setApplicationPhone(applicationDto.applicationPhone());
-        }
-
-        if (applicationDto.applicationUrls() != null) {
-            application.setApplicationUrls(applicationDto.applicationUrls());
+        application.setReviewProcess(applicationDto.reviewProcess());
+        switch (applicationDto.reviewProcess()) {
+            case INIT_REVIEW:
+                application.setInReview(false);
+                application.setInShortList(false);
+                application.setInInterview(false);
+                application.setHired(false);
+                application.setRejected(false);
+                break;
+            case IN_REVIEW:
+                application.setInReview(true);
+                application.setInShortList(false);
+                application.setInInterview(false);
+                application.setHired(false);
+                application.setRejected(false);
+                break;
+            case SHORTLISTED:
+                application.setInReview(true);
+                application.setInShortList(true);
+                application.setInInterview(false);
+                application.setHired(false);
+                application.setRejected(false);
+                break;
+            case INTERVIEW:
+                application.setInReview(true);
+                application.setInShortList(true);
+                application.setInInterview(true);
+                application.setHired(false);
+                application.setRejected(false);
+                break;
+            case HIRED:
+                application.setInReview(true);
+                application.setInShortList(true);
+                application.setInInterview(true);
+                application.setHired(true);
+                application.setRejected(false);
+                break;
+            case REJECTED:
+                application.setHired(false);
+                application.setRejected(true);
+                break;
         }
         return ApplicationMapper.toDto(this.applicationRepository.save(application));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public String getResumePathForApplication(UUID applicationId) {
         Application application = this.applicationRepository.findById(applicationId).orElseThrow(
                 () -> new NotFoundException("Application Not Found!")
         );
-        return application.getResumeStoragePath();
+        String resumePath = application.getResumeStoragePath();
+        if (resumePath == null || resumePath.isBlank()) {
+            throw new NotFoundException("Resume Not Found!");
+        }
+        return resumePath;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId) {
         Offer offer = this.offerRepository.findById(offerId).orElseThrow(
                 ()-> new NotFoundException("Offer Not Found!")
@@ -194,5 +226,20 @@ public class ApplicationServiceImpl implements ApplicationService {
             .isApplyed(isApplyed)
             .build();
         return dto;
+    }
+
+    @Override
+    @Transactional
+    public void deleteApplication(UUID applicationId, UUID callerUserId) {
+        Application application = this.applicationRepository.findById(applicationId).orElseThrow(
+                () -> new NotFoundException("Application Not Found!")
+        );
+        if (callerUserId == null || !callerUserId.equals(application.getUserId()))
+            throw new ForbiddenException("You are not allowed to delete this application!");
+
+        String resumeKey = application.getResumeStoragePath();
+        this.applicationRepository.delete(application);
+        this.applicationRepository.flush();
+        this.resumeService.deleteFile(resumeKey);
     }
 }

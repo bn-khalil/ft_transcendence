@@ -72,11 +72,11 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
         companyId: offer.companyId,
         fullName: data.fullName,
         applicationEmail: data.email,
-        applicationPhone: data.phone,
+        applicationPhone: data.phone.replace(/[\s()-]/g, ""),
         description: data.additionalInfo || "",
         applicationUrls: urls,
-        reviewProcess: "IN_REVIEW",
-        isInReview: true,
+        reviewProcess: "INIT_REVIEW",
+        isInReview: false,
         isInShortList: false,
         isInInterview: false,
         isRejected: false,
@@ -99,9 +99,11 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
       }
     } catch (error: any) {
       const errorMsg: string =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to apply. Please try again.";
+        typeof error === "string"
+          ? error
+          : error?.response?.data?.message ||
+            error?.message ||
+            "Failed to apply. Please try again.";
       showMessage("error", errorMsg, "Failed send application");
     }
   };

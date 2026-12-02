@@ -93,7 +93,7 @@ function ApplicationDetails() {
             case 'resume':
                 return <ApplicationResumeSection application={application}/>
             case 'progress':
-                return <ApplicationProcess interview={interview} setInterview={setInterview} application={application} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
+                return <ApplicationProcess interview={interview} setInterview={setInterview} application={application} setApplication={setApplication} currentStageIndex={currentStageIndex} setCurrentStageIndex={setCurrentStageIndex}/>
             default:
                 return <ApplicationInterviewSection application={application}/>
         }
@@ -154,7 +154,7 @@ function ApplicationDetails() {
                         <span className="text-slate-700">Stage</span>
                         <span className="flex items-center gap-1.5 text-global font-bold">
                             <span className="w-2 h-2 rounded-full bg-global"></span>
-                            Interview
+                            {formatLabel(application?.reviewProcess)}
                         </span>
                     </div>
                     <div className="grid grid-cols-4 gap-0.5 h-2">
