@@ -3,6 +3,8 @@ package com.ft_transcendence.company_jobs.Controllers;
 import com.ft_transcendence.company_jobs.Dtos.ErrorResponse;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.Exceptions.CompanyStorageException;
+import com.ft_transcendence.company_jobs.Exceptions.ForbiddenException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -89,6 +91,20 @@ public class GlobalExceptionHandler {
 			.build();
 	return ResponseEntity.status(status).body(errorResponse);
 	}
+
+        @ExceptionHandler(ForbiddenException.class)
+        public ResponseEntity<ErrorResponse> handleUnauthorizedException(
+                ForbiddenException ex,
+                WebRequest request) {
+                ErrorResponse errorResponse = ErrorResponse.builder()
+                        .statusCode(HttpStatus.FORBIDDEN.value())
+                        .message(ex.getMessage())
+                        .errorCode("FORBIDDEN")
+                        .timestamp(LocalDateTime.now())
+                        .path(request.getDescription(false).replace("uri=", ""))
+                        .build();
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+        }
 
 
 

@@ -79,9 +79,10 @@ public class OfferController {
 
     @DeleteMapping("/offers/{offerId}")
     public ResponseEntity<Void> deleteAnOffer(
-            @PathVariable UUID offerId
+            @PathVariable UUID offerId,
+            @RequestHeader("X-Company-Id") UUID companyId
     ){
-        this.offerRepository.deleteById(offerId);
+        this.offerService.deleteOfferByCompany(companyId, offerId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .build();

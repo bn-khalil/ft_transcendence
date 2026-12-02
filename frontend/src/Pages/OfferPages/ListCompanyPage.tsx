@@ -19,7 +19,8 @@ function ListCompanyPage() {
     const company = useCompanyStore((state) => state.company)
     const message = useMessage();
     
-
+    console.log(offers)
+    
     const handleDelete = async (e: React.MouseEvent, offerId: string) => {
         e.stopPropagation();
 
