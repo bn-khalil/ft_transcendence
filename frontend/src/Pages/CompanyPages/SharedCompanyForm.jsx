@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { deleteCompanyImage, uploadCompanyImage } from '../../network/lib/company';
+import { uploadCompanyImage } from '../../network/lib/company';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
-import useCompanyStore from '../AuthPages/Companystore';
 
 export { defaultWorkplacePhoto };
 
@@ -160,7 +159,6 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
   async function uploadImage(event, field) {
     const file = event.target.files?.[0];
     if (!file) return;
-    event.target.value = '';
     setUploadError(field);
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setUploadError(field, 'Only JPEG and PNG images are allowed.');
@@ -179,39 +177,6 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
       await showUploadComplete(setUploadProgress);
     } catch {
       setUploadError(field, 'Image upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function removePhoto(index) {
-    const field = `photoUrls.${index}`;
-    const path = photoUrls[index].split(/[?#]/, 1)[0];
-    const filename = path.split('/').pop();
-    const imagePath = `/${companyId}/upload-image/${filename}`;
-    const isUploadedPhoto = (url) => {
-      const photoPath = url?.split(/[?#]/, 1)[0];
-      return photoPath?.endsWith(`/company${imagePath}`) || photoPath?.endsWith(`/companies${imagePath}`);
-    };
-    const storedPhoto = isUploadedPhoto(path);
-    setUploadError(field);
-    setUploadField(undefined);
-    setUploading(true);
-    try {
-      if (storedPhoto) {
-        await deleteCompanyImage(companyId, filename);
-        const { company, setCompanyValue } = useCompanyStore.getState();
-        if (company.id === companyId) {
-          setCompanyValue('photoUrls', company.photoUrls?.map((url) => isUploadedPhoto(url) ? '' : url) ?? []);
-        }
-      }
-      setValue(
-        'photoUrls',
-        photoUrls.map((url, photoIndex) => photoIndex === index || (storedPhoto && isUploadedPhoto(url)) ? '' : url),
-        { shouldDirty: true, shouldValidate: true },
-      );
-    } catch {
-      setUploadError(field, 'Could not remove photo. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -243,16 +208,6 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             onChange={(event) => uploadImage(event, field)}
           />
         </label>
-        {photoUrls[index] && (
-          <button
-            type="button"
-            disabled={uploading || isSubmitting}
-            onClick={() => removePhoto(index)}
-            className="mt-2 text-sm font-medium text-red-600 disabled:opacity-50"
-          >
-            Remove photo
-          </button>
-        )}
         {(errors.photoUrls?.[index]?.message || uploadErrors[field]) && (
           <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
         )}
