@@ -6,6 +6,7 @@ import { AuthNestGuard } from './auth.guard';
 import { JwtService } from '@nestjs/jwt';
 import { EmailDto, PasswordDto, RoleDto, SignInDto, SignUpDto, UserNameDto } from './dto/create-auth.dto';
 import { HttpService } from '@nestjs/axios';
+import { unlink } from 'fs/promises';
 
 const FEED_URL = 'http://ms-feed-posts:3000/posts';
 const FRIENDS_URL = 'http://ms-chat:8080/api/friends';
@@ -86,15 +87,18 @@ export class AuthController {
         this.httpService.delete(`${FEED_URL}/by-author`, {
           headers: { 'X-User-Id': req.user.id },
         }),
-      ).catch(() => {});
+      ).catch(() => { });
       if (req.user.role === 'USER') {
+        const user = await firstValueFrom(this.userClient.send({ cmd: 'profile' }, req.user.id));
+        if (user.image)
+          await unlink("./uploads/" + user.image);
         const profile = await firstValueFrom(
           this.userClient.send<{ id?: string }>({ cmd: 'profile' }, req.user.id),
         ).catch(() => null);
         if (profile?.id)
           await firstValueFrom(
             this.httpService.delete(`${FRIENDS_URL}/${encodeURIComponent(profile.id)}/all`),
-          ).catch(() => {});
+          ).catch(() => { });
       }
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {
