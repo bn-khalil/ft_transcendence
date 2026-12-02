@@ -10,6 +10,7 @@ import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
 import io.minio.GetObjectArgs;
+import io.minio.ListObjectsArgs;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.MinioClient;
@@ -110,6 +111,7 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    @Transactional
     public String uploadImage(UUID companyId, MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Cannot upload an empty or null file");
@@ -127,13 +129,15 @@ public class CompanyServiceImpl implements CompanyService {
             }
             String filename = UUID.randomUUID() + ("image/png".equals(contentType) ? ".png" : ".jpg");
 
+            companyRepository.findByIdForUpdate(companyId)
+                    .orElseThrow(() -> new NotFoundException("Company not found"));
             minioClient.putObject(PutObjectArgs.builder()
-                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename)
+                    .bucket(bucketName).object(imagePrefix(companyId) + filename)
                     .stream(uploadStream, file.getSize(), -1L)
                     .contentType(contentType).build());
 
             return filename;
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | NotFoundException e) {
             throw e;
         } catch (Exception e) {
             throw new CompanyStorageException(e);
@@ -148,7 +152,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public byte[] getImage(UUID companyId, String filename) {
         try (var stream = minioClient.getObject(GetObjectArgs.builder()
-                .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build())) {
+                .bucket(bucketName).object(imagePrefix(companyId) + filename).build())) {
             return stream.readAllBytes();
         } catch (ErrorResponseException e) {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
@@ -162,43 +166,35 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     @Transactional
-    public void deleteImage(UUID companyId, String filename) {
-        if (!filename.matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(?:jpg|png)")) {
-            throw new IllegalArgumentException("Invalid company photo filename");
-        }
-        Company company = companyRepository.findById(companyId)
-                .orElseThrow(() -> new NotFoundException("Company not found"));
-        String imagePath = "/" + companyId + "/upload-image/" + filename;
-        if (isCompanyImage(company.getLogoUrl(), imagePath)) {
-            throw new IllegalArgumentException("Replace the company logo instead of removing it");
-        }
-        try {
-            minioClient.removeObject(RemoveObjectArgs.builder()
-                    .bucket(bucketName).object("company-images/" + companyId + "/" + filename).build());
-        } catch (Exception e) {
-            throw new CompanyStorageException(e);
-        }
-        if (company.getPhotoUrls() != null) {
-            company.getPhotoUrls().replaceAll(url -> isCompanyImage(url, imagePath) ? "" : url);
-        }
-    }
-
-    private boolean isCompanyImage(String url, String imagePath) {
-        if (url == null) {
-            return false;
-        }
-        String path = url.split("[?#]", 2)[0];
-        return path.endsWith("/company" + imagePath) || path.endsWith("/companies" + imagePath);
-    }
-
-    @Override
-    @Transactional
     public void deleteCompany(UUID id) {
-        Company company = getCompanyById(id);
+        Company company = companyRepository.findByIdForUpdate(id).orElse(null);
         if (company == null) {
             return;
         }
         offerRepository.deleteAll(offerRepository.findAll((root, query, cb) -> cb.equal(root.get("company").get("id"), id)));
         companyRepository.delete(company);
+        companyRepository.flush();
+        deleteCompanyImages(id);
+    }
+
+    private String imagePrefix(UUID companyId) {
+        return "company-images/" + companyId + "/";
+    }
+
+    private void deleteCompanyImages(UUID companyId) {
+        try {
+            var objects = minioClient.listObjects(ListObjectsArgs.builder()
+                    .bucket(bucketName).prefix(imagePrefix(companyId)).recursive(true).build());
+            for (var object : objects) {
+                minioClient.removeObject(RemoveObjectArgs.builder()
+                        .bucket(bucketName).object(object.get().objectName()).build());
+            }
+        } catch (ErrorResponseException e) {
+            if (!"NoSuchBucket".equals(e.errorResponse().code())) {
+                throw new CompanyStorageException(e);
+            }
+        } catch (Exception e) {
+            throw new CompanyStorageException(e);
+        }
     }
 }
