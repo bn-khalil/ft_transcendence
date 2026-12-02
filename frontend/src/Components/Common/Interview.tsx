@@ -14,16 +14,16 @@ function Interview({interview}:{interview: InterviewDto}) {
         </div>
 
         <div className="flex flex-col gap-3 text-xs 2xl:text-sm text-slate-600">
-            <span className="inline-flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-slate-400" />
-            {interview.interviewDate}
+            <span className="inline-flex items-center gap-2 min-w-0">
+            <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+            <span>{interview.interviewDate}</span>
             </span>
-            <span className="inline-flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-slate-400" />
-            {interview.location}
+            <span className="inline-flex items-start gap-2 min-w-0">
+            <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+            <span className="break-all min-w-0">{interview.location}</span>
             </span>
             {interview.notes && (
-            <p className="text-slate-500 border-t border-slate-100 pt-3">{interview.notes}</p>
+            <p className="text-slate-500 border-t border-slate-100 pt-3 break-words">{interview.notes}</p>
             )}
         </div>
     </div>

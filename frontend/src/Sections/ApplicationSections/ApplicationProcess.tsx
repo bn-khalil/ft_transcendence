@@ -67,20 +67,23 @@ function ApplicationProcess({application, setApplication, currentStageIndex, set
 
   const handleEditInterview = async (status: "CANCELLED"| "COMPLETED" | "SCHEDULED") => {
       try {
-          if (interview && interview.id ) {
+          if (interview && interview.id) {
           const updateData: InterviewDto = {
             ...interview,
-            location: location,
-            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
+            location: location?.trim() ? location : interview.location,
+            interviewDate: interviewDate ? format(interviewDate, "yyyy-MM-dd HH:mm:ss") : interview.interviewDate,
             status: status,
             applicationId: application.id,
-            notes: note
+            notes: note !== undefined ? note : interview.notes
           };
 
           const response = await EditInterview(interview.id, updateData);
 
           if (response && response.status === HttpStatusCode.Ok){
             setInterview(response.data);
+            if (setApplication) {
+              setApplication((prev: Application | undefined) => prev ? { ...prev, interviewDto: response.data } : prev);
+            }
             showMessage(
               "success",
               "Interview has been successfully Edited.",
@@ -90,8 +93,10 @@ function ApplicationProcess({application, setApplication, currentStageIndex, set
         }
       } catch (error: any) {
             const backendMessage =
-              error?.response ||
-              "Could not update the interview. Please try again.";
+              typeof error === "string"
+                ? error
+                : error?.message ||
+                  "Could not update the interview. Please try again.";
 
             showMessage("error", backendMessage, "Update Failed");
       }
@@ -107,8 +112,11 @@ function ApplicationProcess({application, setApplication, currentStageIndex, set
             notes: note
           }
           const response =  await createInterView(interviewData);
-          if (response && (HttpStatusCode.Created)){
-              setInterview(response.data)
+          if (response && response.status === HttpStatusCode.Created){
+              setInterview(response.data);
+              if (setApplication) {
+                setApplication((prev: Application | undefined) => prev ? { ...prev, interviewDto: response.data } : prev);
+              }
               if (!application.id)
                   return false;
               const res = await editApplicationStatus(application.id, {reviewProcess: "INTERVIEW"});
@@ -126,7 +134,10 @@ function ApplicationProcess({application, setApplication, currentStageIndex, set
           }
           return false;
       } catch (error: any) {
-          const backendMessage = error?.message || `Try again there was problem to select an interview`
+          const backendMessage =
+            typeof error === "string"
+              ? error
+              : error?.message || `Try again there was problem to select an interview`;
           showMessage("error", backendMessage, "Failed Book Interview");
           return false;
       }
@@ -173,18 +184,22 @@ function ApplicationProcess({application, setApplication, currentStageIndex, set
   useEffect(() => {
     if (interview) {
       if (interview.interviewDate) {
-        setIntervivewDate(new Date(interview.interviewDate));
+        const parsed = new Date(String(interview.interviewDate).replace(" ", "T"));
+        if (!Number.isNaN(parsed.getTime())) {
+          setIntervivewDate(parsed);
+        }
       }
       if (interview.location) {
         setLocation(interview.location);
       }
+      setNote(interview.notes || "");
     }
   }, [interview]);
 
   const interviewSwetcher = () => {
     if (!validateInterview())
         return;
-    if (!application.interviewDto)
+    if (!interview?.id)
         handleInterview();
     else
         handleEditInterview("SCHEDULED");
