@@ -1,8 +1,11 @@
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
 import Button from "../../Components/Common/Button";
 import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
 import { useMessage } from "../../context/MessageContext";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applicationSchema } from "../../Services/Schemas";
@@ -24,6 +27,7 @@ export interface ApplicationFormInputs {
 
 function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
+  const [uploadProgress, setUploadProgress] = useState<number>();
   const navigate = useNavigate();
 
   const user = useUserStore((state) => state.user)
@@ -79,9 +83,11 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
         isHired: false,
       };
 
-      const response = await createApplication(applicationPayload, file);
+      setUploadProgress(undefined);
+      const response = await createApplication(applicationPayload, file, ({ progress }) => setUploadProgress(progress));
 
       if (response && (response.status === 200 || response.status === 201)) {
+        await showUploadComplete(setUploadProgress);
         reset();
         showMessage(
           "success",
@@ -281,7 +287,10 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
                 <p className="text-start text-gray-400 text-[9px] mt-1">5MB max file size</p>
 
                 {selectedResume && (
-                  <p className="text-green-500 text-[9px] mt-1">Selected: {selectedResume.name}</p>
+                  <div className="relative mt-1 flex min-h-10 items-center overflow-hidden rounded bg-orange-50 px-2 text-green-700">
+                    {selectedResume.name}
+                    {isSubmitting && <UploadProgressRing label="Uploading CV" progress={uploadProgress} />}
+                  </div>
                 )}
                 {errors.resumeFile && (
                   <p className="text-rose-400 text-[10px] mt-1">
