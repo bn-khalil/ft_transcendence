@@ -38,10 +38,6 @@ export async function uploadCompanyImage(companyId: string, file: File, onUpload
 	return `${axiosClient.defaults.baseURL}${url}/${companyId}/upload-image/${filename}`;
 }
 
-export function deleteCompanyImage(companyId: string, filename: string) {
-	return axiosClient.delete(`${url}/${encodeURIComponent(companyId)}/upload-image/${encodeURIComponent(filename)}`);
-}
-
 export function getCompanyOffers(companyId: string, query = {}) {
 	return axiosClient.get(`${url}/${companyId}/offers`, {
 		params: query,
