@@ -7,6 +7,7 @@ import { Role } from 'src/authorization/role.enum';
 import { Roles } from 'src/authorization/roles.decorator';
 import { RolesGuard } from 'src/authorization/roles.guard';
 import { AboutDto, CreateUserDto, SearchDto } from './dto/create-user.dto';
+import { unlink } from 'fs/promises';
 
 @Controller('users')
 export class UsersController {
@@ -63,6 +64,10 @@ export class UsersController {
   async uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req) {
     try {
       const id = req.user.id;
+      const user = await firstValueFrom(this.client.send({ cmd: 'profile' }, id));
+      if (user.image)
+        await unlink("./uploads/" + user.image);
+        
       return await firstValueFrom(this.client.send({ cmd: 'uploadFile' }, { id, file }));
     } catch (error) {
       throw new BadRequestException(error.message);
@@ -73,7 +78,6 @@ export class UsersController {
   @Roles(Role.USER)
   @Post('updateAbout')
   async updateAbout(@Req() req, @Body() body: AboutDto) {
-
     try {
       const id = req.user.id;
       const about = body.about;
@@ -86,7 +90,6 @@ export class UsersController {
   @UseGuards(AuthNestGuard)
   @Post('searchUsers')
   async searchUsers(@Body() body: SearchDto) {
-
     try {
       const val = body.val;
       return await firstValueFrom(this.client.send({ cmd: 'searchUsers' }, { val }));
