@@ -3,6 +3,7 @@ package com.ft_transcendence.company_jobs.mappers;
 import com.ft_transcendence.company_jobs.Dtos.InterviewDto;
 import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Interview;
+import com.ft_transcendence.company_jobs.enums.InterviewStatus;
 
 public class InterviewMapper {
     public static InterviewDto toDto(Interview interview) {
@@ -11,7 +12,7 @@ public class InterviewMapper {
 
         return InterviewDto.builder()
                 .id(interview.getId())
-                .applicationId(interview.getApplication().getId())
+                .applicationId(interview.getApplication() != null ? interview.getApplication().getId() : null)
                 .interviewDate(interview.getInterviewDate())
                 .location(interview.getLocation())
                 .notes(interview.getNotes())
@@ -28,7 +29,7 @@ public class InterviewMapper {
                 .interviewDate(dto.interviewDate())
                 .location(dto.location())
                 .notes(dto.notes())
-                .status((dto.status()))
+                .status(dto.status() != null ? dto.status() : InterviewStatus.SCHEDULED)
                 .build();
     }
 }

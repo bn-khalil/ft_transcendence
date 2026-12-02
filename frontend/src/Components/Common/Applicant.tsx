@@ -31,22 +31,28 @@ export function Applicant({application}:{application: Application}) {
           </div>
 
           <div className="border-t border-slate-100 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs 2xl:text-sm text-gray-500 font-bold tracking-wider">
-            <span className="inline-flex items-center gap-4">
-              <Calendar className="w-5 h-5 text-slate-400" />
-              Applied: {application.createdAt ? format(new Date(application.createdAt), "dd MMM yyyy") : "N/A"}
+            <span className="inline-flex items-center gap-4 min-w-0">
+              <Calendar className="w-5 h-5 text-slate-400 shrink-0" />
+              <span>Applied: {application.createdAt ? format(new Date(application.createdAt), "dd MMM yyyy") : "N/A"}</span>
             </span>
-            <span className="inline-flex items-center gap-4">
-              <Mail className="w-5 h-5 text-slate-400" />
-              {application.applicationEmail}
+            <span className="inline-flex items-center gap-4 min-w-0">
+              <Mail className="w-5 h-5 text-slate-400 shrink-0" />
+              <span className="break-all min-w-0">{application.applicationEmail}</span>
             </span>
-            <span className="inline-flex items-center gap-4">
-              <Phone className="w-5 h-5 text-slate-400" />
-              {application.applicationPhone}
+            <span className="inline-flex items-center gap-4 min-w-0">
+              <Phone className="w-5 h-5 text-slate-400 shrink-0" />
+              <span className="break-all min-w-0">{application.applicationPhone}</span>
             </span>
             {application.applicationUrls?.map((url, idx) => (
-              <a href={url} key={idx} className="inline-flex items-center gap-4 hover:underline hover:text-global/50 transition-all">
-                <LinkIcon className="w-5 h-5" />
-                {url}
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                key={idx}
+                className="inline-flex items-start gap-4 min-w-0 hover:underline hover:text-global/50 transition-all"
+              >
+                <LinkIcon className="w-5 h-5 shrink-0 mt-0.5" />
+                <span className="break-all min-w-0">{url}</span>
               </a>
             ))}
           </div>

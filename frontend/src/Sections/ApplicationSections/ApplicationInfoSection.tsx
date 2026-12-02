@@ -52,9 +52,9 @@ function ApplicationInfoSection({user, application}: ApplicationInfoSectionProps
                 </div>
             </div>
             {application.applicationUrls?.map((url, idx) => (
-              <a href={url} target="_blank" rel="noopener noreferrer" key={idx} className="inline-flex items-center mt-5 mr-4 gap-2 hover:underline hover:text-global/50 transition-all">
-                <LinkIcon className="w-5 h-5" />
-                {url}
+              <a href={url} target="_blank" rel="noopener noreferrer" key={idx} className="inline-flex items-start mt-5 mr-4 gap-2 max-w-full min-w-0 hover:underline hover:text-global/50 transition-all">
+                <LinkIcon className="w-5 h-5 shrink-0 mt-0.5" />
+                <span className="break-all min-w-0">{url}</span>
               </a>
             ))}
         </div>

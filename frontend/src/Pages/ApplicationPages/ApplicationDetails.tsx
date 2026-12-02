@@ -52,7 +52,7 @@ function ApplicationDetails() {
         try {
             const response = await getInterviewWithApplicationId(applicationId);
             if (response && response.status == HttpStatusCode.Ok){
-                setInterview(response.data)
+                setInterview(response.data || undefined)
             }
         } catch (error: any) {}
     }
