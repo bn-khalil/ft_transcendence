@@ -13,7 +13,7 @@ export function Cancel({applicationId}:{applicationId: string}) {
             return;
         try {
             const response = await deleteApplication(id);
-            if (response && response.status == HttpStatusCode.Ok)
+            if (response && (response.status === HttpStatusCode.NoContent || response.status === HttpStatusCode.Ok))
                 navigate("/@me/applications");
         } catch (error: any) {
         const errorMsg: string = error?.message || 'Failed to delete application. Please try again.'

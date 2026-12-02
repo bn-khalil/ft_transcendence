@@ -13,8 +13,8 @@ public class ApplicationMapper {
 
         return ApplicationDto.builder()
                 .id(entity.getId())
-                .companyId(entity.getCompany().getId())
-                .offerId(entity.getOffer().getId())
+                .companyId(entity.getCompany() != null ? entity.getCompany().getId() : null)
+                .offerId(entity.getOffer() != null ? entity.getOffer().getId() : null)
                 .userId(entity.getUserId())
                 .reviewProcess(entity.getReviewProcess())
                 .applicationEmail(entity.getApplicationEmail())
@@ -62,13 +62,13 @@ public class ApplicationMapper {
 
         return ApplicationsInterviewDto.builder()
                 .id(entity.getId())
-                .offerId(entity.getOffer().getId())
+                .offerId(entity.getOffer() != null ? entity.getOffer().getId() : null)
                 .userId(entity.getUserId())
                 .reviewProcess(entity.getReviewProcess())
                 .applicationEmail(entity.getApplicationEmail())
                 .applicationPhone(entity.getApplicationPhone())
                 .fullName(entity.getFullName())
-                .companyId(entity.getCompany().getId())
+                .companyId(entity.getCompany() != null ? entity.getCompany().getId() : null)
                 .description(entity.getDescription())
                 .resumeStoragePath(entity.getResumeStoragePath())
                 .applicationUrls(entity.getApplicationUrls())
@@ -79,8 +79,8 @@ public class ApplicationMapper {
                 .isRejected(entity.isRejected())
                 .createdAt(entity.getCreatedAt())
                 .interviewDto(InterviewMapper.toDto(entity.getInterview()))
-                .CompanyName(entity.getCompany().getName())
-                .CompanyPhoto(entity.getCompany().getLogoUrl())
+                .CompanyName(entity.getCompany() != null ? entity.getCompany().getName() : null)
+                .CompanyPhoto(entity.getCompany() != null ? entity.getCompany().getLogoUrl() : null)
                 .build();
     }
 }

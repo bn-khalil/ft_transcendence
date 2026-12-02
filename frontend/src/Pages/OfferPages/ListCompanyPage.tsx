@@ -19,13 +19,12 @@ function ListCompanyPage() {
     const company = useCompanyStore((state) => state.company)
     const message = useMessage();
     
-
     const handleDelete = async (e: React.MouseEvent, offerId: string) => {
         e.stopPropagation();
 
         try {
             const response = await deleteOffer(offerId);
-            if (response && response.status == HttpStatusCode.Ok) {
+            if (response.status === HttpStatusCode.NoContent || response.status === HttpStatusCode.Ok) {
                 setOffers(offers.filter((o) => o.offerId !== offerId));
                 setOpenMenuIndex(null);
                 navigate("/company/offers");

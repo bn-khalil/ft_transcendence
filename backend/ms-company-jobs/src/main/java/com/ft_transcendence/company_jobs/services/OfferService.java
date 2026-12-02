@@ -13,8 +13,9 @@ import java.util.UUID;
 
 public interface OfferService {
     ResponsePage<OfferSummaryDto> getAllOffers(String searchKey, List<Categories> categories, List<JobTypes> jobType, Double userLon, Double userLat, Pageable pageable);
-    ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, Pageable pageable);
-    OfferDto createNewOffer(OfferDto offerDto);
+    ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, UUID callerCompanyId, Pageable pageable);
+    OfferDto createNewOffer(OfferDto offerDto, UUID callerCompanyId);
     OfferDto getOfferById(UUID offerId);
-    OfferDto editOffer(UUID offerId, OfferDto offerDto);
+    OfferDto editOffer(UUID offerId, OfferDto offerDto, UUID callerCompanyId);
+    void deleteOfferByCompany(UUID companyId, UUID offerId);
 }

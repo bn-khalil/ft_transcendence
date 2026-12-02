@@ -4,5 +4,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface ResumeService {
     String uploadFile(MultipartFile resume);
-    String getFileUrl(String objectKey);
+    byte[] getFile(String objectKey);
+    void deleteFile(String objectKey);
 }

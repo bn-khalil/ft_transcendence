@@ -3,6 +3,7 @@ import { Calendar as CalendarIcon, Clock, MapPin } from "lucide-react";
 import { DatePicker } from "../../Components/Common/DatePicker";
 import Button from "../../Components/Common/Button";
 import type {InterviewStageProps } from "../../Services/Types";
+import { formatLabel } from "../../Pages/ApplicationPages/CompanyApplicationPage";
 
 export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview, errors}: InterviewStageProps) {
 
@@ -57,8 +58,18 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
 
         <div>
           <p className="text-xs text-gray-400">Interview Status</p>
-          <span className="inline-block mt-1 px-3 py-1.5 bg-amber-50 text-amber-600 rounded-full text-xs font-semibold">
-            {interviewDate ? "Scheduled" : "Pending Schedule"}
+          <span className={`inline-block mt-1 px-3 py-1.5 rounded-full text-xs font-semibold ${
+            interview?.status === "COMPLETED"
+              ? "bg-emerald-50 text-emerald-600"
+              : interview?.status === "CANCELLED"
+              ? "bg-rose-50 text-rose-600"
+              : "bg-amber-50 text-amber-600"
+          }`}>
+            {interview?.status
+              ? formatLabel(interview.status)
+              : interviewDate
+              ? "Draft (Not Booked)"
+              : "Pending Schedule"}
           </span>
         </div>
 
@@ -133,7 +144,7 @@ export function InterviewStage({setIntervivewDate, setLocation, location, interv
       </div>
 
           {
-            <Button value={!interview ? `Book Interview` : `Edit Interview`} className="mt-5" onClick={onClick} />
+            <Button value={!interview?.id ? `Book Interview` : `Edit Interview`} className="mt-5" onClick={onClick} />
           }
     </div>
   );

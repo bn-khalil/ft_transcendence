@@ -4,6 +4,7 @@ const BASE_URL = "https://localhost:5174";
 
 export const apiClient = axios.create({
     baseURL: BASE_URL,
+    paramsSerializer: { indexes: null },
 });
 
 apiClient.interceptors.request.use((config) => {

@@ -1,8 +1,22 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
-import { ApplicationController } from "src/applications/applications.controller";
+import { ClientsModule, Transport } from "@nestjs/microservices";
 import { InterviewController } from "./interview.controller";
-import { JobController } from "src/jobs/jobs.controller";
 
-@Module({ imports: [HttpModule], controllers: [JobController, ApplicationController, InterviewController] })
+@Module({
+  imports: [
+    HttpModule,
+    ClientsModule.register([
+      {
+        name: "USER_SERVICE",
+        transport: Transport.TCP,
+        options: {
+          host: "ms-user",
+          port: 3000,
+        },
+      },
+    ]),
+  ],
+  controllers: [InterviewController],
+})
 export class InterviewModule {}

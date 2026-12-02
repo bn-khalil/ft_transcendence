@@ -46,15 +46,26 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
                 ap.reviewProcess,
                 of.id,
                 co.id,
-                ap.id
+                ap.id,
+                ap.fullName
         )
         FROM Application AS ap
         JOIN Company as co ON co = ap.company
         JOIN Offer as of ON of = ap.offer
         WHERE ap.company.id = :companyId
+        AND (:status IS NULL OR :status = ap.reviewProcess)
+        AND (:hasSearch = false OR (
+            LOWER(ap.fullName) LIKE LOWER(:pattern)
+            OR LOWER(of.offerTitle) LIKE LOWER(:pattern)
+        ))
         ORDER BY ap.createdAt DESC
     """)
-    Page<ApplicationResDto> findAllByCompanyId(@Param("companyId") UUID companyId, Pageable pageable);
+    Page<ApplicationResDto> findAllByCompanyId(
+            @Param("companyId") UUID companyId,
+            @Param("status") ApplicationStatus status,
+            @Param("hasSearch") boolean hasSearch,
+            @Param("pattern") String pattern,
+            Pageable pageable);
 
     boolean existsByUserIdAndOffer(UUID userId, Offer offer);
 }
