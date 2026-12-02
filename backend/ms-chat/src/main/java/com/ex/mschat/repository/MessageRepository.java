@@ -46,4 +46,5 @@ public interface MessageRepository extends JpaRepository<Message, String> {
                     AND m.delivered = false 
           """)
      List<Message> findAllPendingMessages(@Param("recipient") String recipient);
+          
 }

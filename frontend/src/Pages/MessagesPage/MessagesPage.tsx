@@ -11,6 +11,7 @@ import { axiosClient } from "../../network/apiClient.ts";
 import useUserStore from "../AuthPages/userStore.ts";
 import { useChat } from "../../context/ChatProvider.tsx";
 import z from "zod";
+import { HttpStatusCode } from "axios";
 
 const messageShema = z.string().max(4000, "Message cannot exceed 4000 characters");
 export default function MessagesPage() {
@@ -384,7 +385,16 @@ export default function MessagesPage() {
         setFilePreview(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
     }
-    
+    async function handledDleteMessage(messageId){
+        try{
+            (await axiosClient.delete(`/chat/messages`, {data: {messageId}})).status === HttpStatusCode.Ok ?
+            setMessages(curent => curent.filter(msg => msg.id !== messageId))
+            : null;
+        }
+        catch(e){
+            setError(e?.response?.data?.message);
+        }
+    }
     async function handleSend() {
         const content = inputValue.trim();
         if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
@@ -529,6 +539,7 @@ export default function MessagesPage() {
                         hasMore={hasMore}
                         loadingOlder={loadingOlder}
                         onLoadOlder={loadOlderMessages}
+                        onDeleteMessage={handledDleteMessage}
                     />
                 </div>
             </div>

@@ -4,15 +4,19 @@ import com.ex.mschat.entity.Message;
 import com.ex.mschat.repository.MessageRepository;
 
 import io.minio.MinioClient;
+import io.minio.RemoveObjectArgs;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
+import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -100,6 +104,38 @@ public class MessageService {
     public void checkAttachmentAccess(String fileName, String callerId){
         if (!repository.canAccessAttachment(fileName, callerId)){
             throw new SecurityException("Attachment Access Denied");
+        }
+    }
+    public void deleteMessage(String userId, String messageId){
+        Message msg = repository.findById(messageId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
+        if ((userId != null) && (msg.getSenderId() != null) && (msg.getSenderId().equals(userId))){
+            try{
+                if ((msg.getFileUrl() != null)){
+                    minioClient.removeObject(
+                        RemoveObjectArgs.builder()
+                        .bucket(bucketName)
+                        .object(msg.getFileUrl())
+                        .build()
+                    );
+                    try{
+                        minioClient.statObject(StatObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(msg.getFileUrl())
+                            .build()
+                        );
+                        throw new IllegalStateException("Attachment still exists in MinIO");
+                    }catch(ErrorResponseException e){
+                        if (!e.errorResponse().code().equals("NoSuchKey"))
+                            throw e;
+                    }
+                }
+                repository.delete(msg);
+            }catch(Exception e){
+                    throw new IllegalStateException(e.getMessage());
+            }
+        }else
+        {
+            throw new SecurityException("the user canno't delete a message not bellong to them");
         }
     }
 }

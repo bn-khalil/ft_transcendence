@@ -115,9 +115,12 @@ export default function ChatPanel({
                                       socketConnected,
                                       hasMore,
                                       loadingOlder,
-                                      onLoadOlder
+                                      onLoadOlder,
+                                      onDeleteMessage
                                   }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [openMessageMenuId, setOpenMessageMenuId] = useState(false);
+    
     if (!activeConversation) {
         return (
             <div className="flex min-w-0 flex-1 items-center justify-center px-3 py-6 text-center text-gray-400">
@@ -183,18 +186,54 @@ export default function ChatPanel({
                 
                     return (
                         <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                            <div
-                                className={`max-w-[85%] sm:max-w-[65%] px-3 py-2 rounded-xl shadow-sm text-sm break-words ${
-                                    isMe ? "bg-orange-500 text-white" : "bg-white text-gray-800"
-                                }`}
-                            >
-                                {msg.fileUrl && (
-                                    <ChatAttachment fileUrl={msg.fileUrl} fileType={msg.fileType} />
-                                )}
+                            <div className="group flex max-w-[85%] items-center sm:max-w-[65%]">
+                                <div
+                                    className={`min-w-0 px-3 py-2 rounded-xl shadow-sm text-sm break-words ${
+                                        isMe ? "bg-orange-500 text-white" : "bg-white text-gray-800"
+                                    }`}
+                                >
+                                    {msg.fileUrl && (
+                                        <ChatAttachment fileUrl={msg.fileUrl} fileType={msg.fileType} />
+                                    )}
 
-                                {msg.content && <div>{msg.content}</div>}
+                                    {msg.content && <div>{msg.content}</div>}
+                                </div>
+                                {isMe && (
+                                    <div className="relative shrink-0">
+                                        <button
+                                            type="button"
+                                            aria-label="Message options"
+                                            aria-expanded={openMessageMenuId === msg.id}
+                                            className="grid size-6 place-items-center rounded-full text-gray-500
+                                                    transition-colors hover:bg-gray-100 hover:text-gray-800
+                                                    [@media(hover:hover)]:opacity-0
+                                                    [@media(hover:hover)]:group-hover:opacity-100
+                                                    focus-visible:opacity-100! aria-expanded:opacity-100!"
+                                            onClick={() =>
+                                                setOpenMessageMenuId(current => current === msg.id ? null : msg.id)
+                                            }
+                                        >
+                                            <MoreVertical size={16} />
+                                        </button>
+
+                                        {openMessageMenuId === msg.id && (
+                                            <div className="absolute right-0 top-full z-20 mt-1 min-w-28 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+                                                <button
+                                                    type="button"
+                                                    className="w-full rounded-md px-3 py-1.5 text-left text-sm text-red-600 hover:bg-red-50"
+                                                    onClick={() => {
+                                                        setOpenMessageMenuId(null);
+                                                        void onDeleteMessage(msg.id);
+                                                    }}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
-                            <div className="mt-0.5 flex items-center gap-1 px-0.5 text-gray-400">
+                            <div className={`mt-0.5 flex items-center gap-1 px-0.5 text-gray-400 ${isMe ? "mr-6" : ""}`}>
                                 <span className="text-[10px]">
                                     {formatTime(msg.createdAt)}
                                 </span>

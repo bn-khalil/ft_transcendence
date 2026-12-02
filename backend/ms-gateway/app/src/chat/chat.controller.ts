@@ -1,6 +1,8 @@
 import {
   BadRequestException,
+  Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -102,6 +104,14 @@ export class ChatController {
             response.headers['content-type'] || 'application/octet-stream',
         );
         res.send(Buffer.from(response.data));
+    }
+    @Delete('/messages')
+    async deleteMessage(@Req() req, @Body() body){
+        const userId = await this.getUser(req.user.id);
+        const response = await firstValueFrom(this.httpService.delete(`http://ms-chat:8080/messages/${body.messageId}`, {
+            params: {userId}
+        }));
+        return response.data;
     }
     @Get('presence/:userId')
     async presence(@Param("userId") userId: string){
