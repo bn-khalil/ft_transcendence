@@ -13,7 +13,7 @@ public class OfferMapper {
             return null;
         return OfferDto.builder()
                 .id(offer.getId())
-                .companyId(offer.getCompany().getId())
+                .companyId(offer.getCompany() != null ? offer.getCompany().getId() : null)
                 .offerTitle(offer.getOfferTitle())
                 .offerCityName(offer.getOfferCityName())
                 .offerBio(offer.getOfferBio())
@@ -24,8 +24,8 @@ public class OfferMapper {
                 .offerCategories(offer.getOfferCategories())
                 .offerResponsibilities(offer.getOfferResponsibilities())
                 .offerAdditions(offer.getOfferAdditions())
-                .longitude(offer.getOfferLocation().getX())
-                .latitude(offer.getOfferLocation().getY())
+                .longitude(offer.getOfferLocation() != null ? offer.getOfferLocation().getX() : null)
+                .latitude(offer.getOfferLocation() != null ? offer.getOfferLocation().getY() : null)
                 .build();
     }
 
@@ -43,7 +43,9 @@ public class OfferMapper {
                 .offerCategories(offerDto.offerCategories())
                 .offerResponsibilities(offerDto.offerResponsibilities())
                 .offerAdditions(offerDto.offerAdditions())
-                .offerLocation(GeometryUtils.createPoint(offerDto.longitude(), offerDto.latitude()))
+                .offerLocation(offerDto.longitude() != null && offerDto.latitude() != null
+                        ? GeometryUtils.createPoint(offerDto.longitude(), offerDto.latitude())
+                        : null)
                 .build();
     }
 }

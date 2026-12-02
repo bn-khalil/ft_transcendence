@@ -40,8 +40,8 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
         OR EXISTS (SELECT 1 FROM o.offerCategories cat WHERE LOWER(cat) LIKE LOWER(:pattern))
         OR EXISTS (SELECT 1 FROM o.offerAdditions addit WHERE LOWER(addit) LIKE LOWER(:pattern))
     ))
-    AND (:jobTypes  IS NULL OR o.offerJobType  IN :jobTypes)
-    AND (:categories IS NULL OR EXISTS (
+    AND (:hasJobTypes = false OR o.offerJobType IN :jobTypes)
+    AND (:hasCategories = false OR EXISTS (
             SELECT 1 FROM o.offerCategories oc WHERE oc IN :categories
         ))
     ORDER BY
@@ -62,7 +62,9 @@ public interface OfferRepository extends JpaRepository<Offer, UUID>, JpaSpecific
     Page<OfferSummaryDto> searchOffers(
             @Param("hasSearch") boolean hasSearch,
             @Param("pattern") String pattern,
+            @Param("hasJobTypes") boolean hasJobTypes,
             @Param("jobTypes") List<JobTypes> jobTypes,
+            @Param("hasCategories") boolean hasCategories,
             @Param("categories") List<Categories> categories,
             @Param("userLon") Double longitude,
             @Param("userLat") Double latitude,
