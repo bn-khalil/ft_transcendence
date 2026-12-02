@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useEffect, useRef, useState } from "react";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
@@ -22,6 +23,7 @@ export default function MessagesPage() {
     const fileInputRef = useRef(null);
     const [selectedFile, setSelectedFile] = useState(null);
     const [filePreview, setFilePreview] = useState(null);
+    const [uploadProgress, setUploadProgress] = useState<number>();
     const [isUploading, setIsUploading] = useState(false);
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
@@ -403,18 +405,30 @@ export default function MessagesPage() {
         const receiverId = activeConversation.userId;
 
         if (selectedFile) {
+            setUploadProgress(undefined);
             setIsUploading(true);
             const formData = new FormData();
             formData.append("file", selectedFile);
 
             try {
-                const upload = (await axiosClient.post("chat/upload", formData)).data;
+                const upload = (await axiosClient.post(`chat/upload/${receiverId}`, formData, {
+                    onUploadProgress: ({ progress }) => setUploadProgress(progress),
+                })).data;
                 if (!upload.fileUrl)
                     throw new Error("Upload response did not include a file URL");
                 uploadedFileUrl = upload.fileUrl;
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
+                await showUploadComplete(setUploadProgress);
             } catch (err) {
-                setError("Failed to upload file.");
+                const status = err?.response?.status;
+                const message = err?.response?.data?.message;
+                setError(
+                    status === 403
+                        ? "Messaging is unavailable for this recipient."
+                        : typeof message === "string"
+                            ? message
+                            : "Failed to upload file. Please try again."
+                );
                 setIsUploading(false);
                 return;
             }
@@ -505,6 +519,7 @@ export default function MessagesPage() {
                         selectedFile={selectedFile}
                         filePreview={filePreview}
                         isUploading={isUploading}
+                        uploadProgress={uploadProgress}
                         inputValue={inputValue}
                         setInputValue={setInputValue}
                         onFileSelect={handleFileSelect}

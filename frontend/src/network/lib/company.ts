@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from "axios";
 import { axiosClient } from "../apiClient";
 
 const url = "/company";
@@ -29,12 +30,16 @@ export async function getCompanyByOwnerAuthId(authId: string) {
 	return await axiosClient.get(`${url}/byOwner/${authId}`);
 }
 
-export async function uploadCompanyImage(companyId: string, file: File) {
+export async function uploadCompanyImage(companyId: string, file: File, onUploadProgress?: AxiosRequestConfig["onUploadProgress"]) {
 	const form = new FormData();
 	form.append('file', file);
-	const { data } = await axiosClient.post(`${url}/${companyId}/upload-image`, form);
+	const { data } = await axiosClient.post(`${url}/${companyId}/upload-image`, form, { onUploadProgress });
 	const filename = data.url.split("/").pop();
 	return `${axiosClient.defaults.baseURL}${url}/${companyId}/upload-image/${filename}`;
+}
+
+export function deleteCompanyImage(companyId: string, filename: string) {
+	return axiosClient.delete(`${url}/${encodeURIComponent(companyId)}/upload-image/${encodeURIComponent(filename)}`);
 }
 
 export function getCompanyOffers(companyId: string, query = {}) {

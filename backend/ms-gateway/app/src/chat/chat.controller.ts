@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Query,
   Req,
@@ -55,15 +56,19 @@ export class ChatController {
         return response.data;
     }
 
-    @Post('upload')
+    @Post('upload/:receiverId')
     @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }),
     )
-    async upload(@UploadedFile() file, @Req() req) {
+    async upload(@UploadedFile() file, @Req() req, @Param('receiverId', ParseUUIDPipe) receiverId: string) {
         if (!file) {
             throw new BadRequestException('File is Required');
         }
         const userId = await this.getUser(req.user.id);
+        const receiver = await firstValueFrom(this.userClient.send({cmd: 'profile_id'}, receiverId));
+        if (!receiver?.id){
+            throw new NotFoundException('Recipient not found');
+        }
         const form = new FormData();
         form.append(
             'file',
@@ -71,7 +76,7 @@ export class ChatController {
             file.originalname,
         );
 
-        const response = await firstValueFrom(this.httpService.post('http://ms-chat:8080/api/messages/upload',
+        const response = await firstValueFrom(this.httpService.post(`http://ms-chat:8080/api/messages/upload/${receiverId}`,
             form, {headers:{'X-Chat-User-Id': userId}}
         ));
         return response.data;

@@ -24,74 +24,51 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class MessageController {
 
-    private final MessageService messageService;
-    private final SimpMessagingTemplate messagingTemplate;
+        private final MessageService messageService;
+        private final SimpMessagingTemplate messagingTemplate;
 
-    @MessageMapping("/chat")
-    public void processMessage(@Valid @Payload MessageRequestDto messageDto, Principal principal) {
-        
-        if (principal == null)
-                throw new SecurityException("Authentication required");
-        Message chatMessage = new Message();
-        chatMessage.setSenderId(principal.getName());
-        chatMessage.setReciverId(messageDto.getReciverId());
-        chatMessage.setContent(messageDto.getContent());
-        chatMessage.setFileUrl(messageDto.getFileUrl());
-        chatMessage.setFileType(messageDto.getFileType());
+        @MessageMapping("/chat")
+        public void processMessage(@Valid @Payload MessageRequestDto messageDto, Principal principal) {
 
-        Message savedMessage = messageService.save(chatMessage);
-        ChatNotification notification = new ChatNotification(
-                        savedMessage.getId(),
-                        savedMessage.getSenderId(),
-                        savedMessage.getReciverId(),
-                        savedMessage.getContent(),
-                        savedMessage.getFileUrl(),
-                        savedMessage.getFileType(),
-                        savedMessage.getCreatedAt()
-                );
+                if (principal == null)
+                        throw new SecurityException("Authentication required");
+                Message chatMessage = new Message();
+                chatMessage.setSenderId(principal.getName());
+                chatMessage.setReciverId(messageDto.getReciverId());
+                chatMessage.setContent(messageDto.getContent());
+                chatMessage.setFileUrl(messageDto.getFileUrl());
+                chatMessage.setFileType(messageDto.getFileType());
 
-        messagingTemplate.convertAndSend(
-                "/topic/messages." + savedMessage.getReciverId(),
-                notification
-        );
-        messagingTemplate.convertAndSend(
-                "/topic/messages." + savedMessage.getSenderId(),
-                notification
-        );
-    }
+                Message savedMessage = messageService.save(chatMessage);
+                ChatNotification notification = new ChatNotification(
+                                savedMessage.getId(),
+                                savedMessage.getSenderId(),
+                                savedMessage.getReciverId(),
+                                savedMessage.getContent(),
+                                savedMessage.getFileUrl(),
+                                savedMessage.getFileType(),
+                                savedMessage.getCreatedAt());
 
-    @GetMapping("/messages/{senderId}/{reciverId}")
-    public ResponseEntity<List<MessageResponseDto>> findChatMessages(
-            @PathVariable String senderId,
-            @PathVariable String reciverId,
-            @RequestParam(name = "beforeCreatedAt", required = false) Instant beforeCreatedAt,
-            @RequestParam(name = "beforeId", required = false) String beforeId,
-            @RequestParam(name = "limit", defaultValue = "50") int limit) {
+                messagingTemplate.convertAndSend(
+                                "/topic/messages." + savedMessage.getReciverId(),
+                                notification);
+                messagingTemplate.convertAndSend(
+                                "/topic/messages." + savedMessage.getSenderId(),
+                                notification);
+        }
 
-        List<Message> messages = messageService.findChatMessages(senderId, reciverId, beforeCreatedAt, beforeId, limit);
+        @GetMapping("/messages/{senderId}/{reciverId}")
+        public ResponseEntity<List<MessageResponseDto>> findChatMessages(
+                        @PathVariable String senderId,
+                        @PathVariable String reciverId,
+                        @RequestParam(name = "beforeCreatedAt", required = false) Instant beforeCreatedAt,
+                        @RequestParam(name = "beforeId", required = false) String beforeId,
+                        @RequestParam(name = "limit", defaultValue = "50") int limit) {
 
-        List<MessageResponseDto> responseDtos = messages.stream().map(msg ->
-                MessageResponseDto.builder()
-                        .id(msg.getId())
-                        .senderId(msg.getSenderId())
-                        .reciverId(msg.getReciverId())
-                        .content(msg.getContent())
-                        .fileUrl(msg.getFileUrl())
-                        .fileType(msg.getFileType())
-                        .delivered(msg.isDelivered())
-                        .createdAt(msg.getCreatedAt())
-                        .build()
-        ).toList();
+                List<Message> messages = messageService.findChatMessages(senderId, reciverId, beforeCreatedAt, beforeId,
+                                limit);
 
-        return ResponseEntity.ok(responseDtos);
-    }
-
-    @GetMapping("/pending/{userId}")
-    public ResponseEntity<List<MessageResponseDto>> pendingMessages(@PathVariable String userId)
-    {
-        List<Message> messages = messageService.getPendingMessages(userId);
-        List<MessageResponseDto> mResponseDtos = messages.stream().map(msg ->
-                MessageResponseDto.builder()
+                List<MessageResponseDto> responseDtos = messages.stream().map(msg -> MessageResponseDto.builder()
                                 .id(msg.getId())
                                 .senderId(msg.getSenderId())
                                 .reciverId(msg.getReciverId())
@@ -100,19 +77,37 @@ public class MessageController {
                                 .fileType(msg.getFileType())
                                 .delivered(msg.isDelivered())
                                 .createdAt(msg.getCreatedAt())
-                                .build()
-        ).toList();
-        return ResponseEntity.ok(mResponseDtos);
-    }
+                                .build()).toList();
 
-    public record DeliveryAck(String messageId) {}
-    @MessageMapping("/chat.delivered")
-    public void delivered(@Payload DeliveryAck ack, Principal principal){
-        if (principal == null)
-                throw new SecurityException("Authentication required");
-        Message msg = messageService.markDelivered(ack.messageId(), principal);
-        messagingTemplate.convertAndSend("/topic/messages." + msg.getSenderId(),
-                                                (Object)Map.of("type", "DELIVERED", "id", msg.getId()));
-    }
+                return ResponseEntity.ok(responseDtos);
+        }
+
+        @GetMapping("/pending/{userId}")
+        public ResponseEntity<List<MessageResponseDto>> pendingMessages(@PathVariable String userId) {
+                List<Message> messages = messageService.getPendingMessages(userId);
+                List<MessageResponseDto> mResponseDtos = messages.stream().map(msg -> MessageResponseDto.builder()
+                                .id(msg.getId())
+                                .senderId(msg.getSenderId())
+                                .reciverId(msg.getReciverId())
+                                .content(msg.getContent())
+                                .fileUrl(msg.getFileUrl())
+                                .fileType(msg.getFileType())
+                                .delivered(msg.isDelivered())
+                                .createdAt(msg.getCreatedAt())
+                                .build()).toList();
+                return ResponseEntity.ok(mResponseDtos);
+        }
+
+        public record DeliveryAck(String messageId) {
+        }
+
+        @MessageMapping("/chat.delivered")
+        public void delivered(@Payload DeliveryAck ack, Principal principal) {
+                if (principal == null)
+                        throw new SecurityException("Authentication required");
+                Message msg = messageService.markDelivered(ack.messageId(), principal);
+                messagingTemplate.convertAndSend("/topic/messages." + msg.getSenderId(),
+                                (Object) Map.of("type", "DELIVERED", "id", msg.getId()));
+        }
 
 }

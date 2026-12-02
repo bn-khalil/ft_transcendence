@@ -1,3 +1,5 @@
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useState, useRef } from "react";
 import { Loader2, Building2, Paperclip, X, Image, Film, FileText, Plus } from "lucide-react";
 import useUserStore from "../AuthPages/userStore";
@@ -76,6 +78,7 @@ export default function PostComposer() {
   const user = useUserStore((s) => s.user);
   const { company } = useCompanyStore();
   const [content, setContent] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number>();
   const [files, setFiles] = useState<FilePreview[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
@@ -108,10 +111,13 @@ export default function PostComposer() {
   const handleSubmit = async () => {
     const trimmed = content.trim();
     const validFiles = files.filter((f) => !f.error);
-    if (!trimmed && validFiles.length === 0) return;
+    if (createMutation.isPending || (!trimmed && validFiles.length === 0)) return;
     setSubmitError(null);
     try {
+      setUploadProgress(undefined);
       await createMutation.mutateAsync({
+        onUploadProgress: ({ progress }) => setUploadProgress(progress),
+        onAttachmentsUploaded: () => showUploadComplete(setUploadProgress),
         body: { content: trimmed },
         files: validFiles.length ? validFiles.map((f) => f.file) : undefined,
       });
@@ -133,6 +139,7 @@ export default function PostComposer() {
 
   const avatarSrc = isCompany ? resolveImageUrl(company.logoUrl) : resolveImageUrl(user.image);
 
+  const uploadingAttachments = createMutation.isPending && !!createMutation.variables?.files?.length;
   const isActive = focused || !!content || files.length > 0;
 
   return (
@@ -200,7 +207,11 @@ export default function PostComposer() {
                       </span>
                     </div>
                   )}
+                  {uploadingAttachments && i === 0 && (
+                    <UploadProgressRing label="Uploading post attachments" progress={uploadProgress} />
+                  )}
                   <button
+                    disabled={uploadingAttachments}
                     onClick={() => removeFile(i)}
                     className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center transition-opacity cursor-pointer ${
                       fp.error
@@ -213,7 +224,7 @@ export default function PostComposer() {
                   </button>
                 </div>
               ))}
-              {files.length < MAX_FILES && (
+              {files.length < MAX_FILES && !uploadingAttachments && (
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 hover:border-global/50 hover:bg-global/5 flex items-center justify-center transition-all duration-150 cursor-pointer group shrink-0"
@@ -233,7 +244,7 @@ export default function PostComposer() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                disabled={files.length >= MAX_FILES}
+                disabled={uploadingAttachments || files.length >= MAX_FILES}
                 className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-global transition-colors disabled:opacity-40 cursor-pointer"
                 title="Attach file"
               >

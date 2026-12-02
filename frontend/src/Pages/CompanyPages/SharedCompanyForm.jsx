@@ -1,9 +1,12 @@
+import UploadProgressRing from "../../Components/Common/UploadProgressRing";
+import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { uploadCompanyImage } from '../../network/lib/company';
+import { deleteCompanyImage, uploadCompanyImage } from '../../network/lib/company';
 import defaultWorkplacePhoto from '../../assets/default-workplace.svg';
+import useCompanyStore from '../AuthPages/Companystore';
 
 export { defaultWorkplacePhoto };
 
@@ -143,6 +146,8 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
     register,
     setValue,
   } = useFormContext();
+  const [uploadField, setUploadField] = useState();
+  const [uploadProgress, setUploadProgress] = useState();
   const [uploadErrors, setUploadErrors] = useState({});
 
   const logoUrl = useWatch({ control, name: 'logoUrl' });
@@ -155,6 +160,7 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
   async function uploadImage(event, field) {
     const file = event.target.files?.[0];
     if (!file) return;
+    event.target.value = '';
     setUploadError(field);
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setUploadError(field, 'Only JPEG and PNG images are allowed.');
@@ -164,12 +170,48 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
       setUploadError(field, 'Images must be 5 MB or smaller.');
       return;
     }
+    setUploadField(field);
+    setUploadProgress(undefined);
     setUploading(true);
     try {
-      const url = await uploadCompanyImage(companyId, file);
+      const url = await uploadCompanyImage(companyId, file, ({ progress }) => setUploadProgress(progress));
       setValue(field, url, { shouldDirty: true, shouldValidate: true });
+      await showUploadComplete(setUploadProgress);
     } catch {
       setUploadError(field, 'Image upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removePhoto(index) {
+    const field = `photoUrls.${index}`;
+    const path = photoUrls[index].split(/[?#]/, 1)[0];
+    const filename = path.split('/').pop();
+    const imagePath = `/${companyId}/upload-image/${filename}`;
+    const isUploadedPhoto = (url) => {
+      const photoPath = url?.split(/[?#]/, 1)[0];
+      return photoPath?.endsWith(`/company${imagePath}`) || photoPath?.endsWith(`/companies${imagePath}`);
+    };
+    const storedPhoto = isUploadedPhoto(path);
+    setUploadError(field);
+    setUploadField(undefined);
+    setUploading(true);
+    try {
+      if (storedPhoto) {
+        await deleteCompanyImage(companyId, filename);
+        const { company, setCompanyValue } = useCompanyStore.getState();
+        if (company.id === companyId) {
+          setCompanyValue('photoUrls', company.photoUrls?.map((url) => isUploadedPhoto(url) ? '' : url) ?? []);
+        }
+      }
+      setValue(
+        'photoUrls',
+        photoUrls.map((url, photoIndex) => photoIndex === index || (storedPhoto && isUploadedPhoto(url)) ? '' : url),
+        { shouldDirty: true, shouldValidate: true },
+      );
+    } catch {
+      setUploadError(field, 'Could not remove photo. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -185,6 +227,9 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             alt={photoUrls[index] ? `Company photo ${index + 1}` : 'Default workplace illustration'}
             className="absolute inset-0 h-full w-full object-cover"
           />
+          {uploading && uploadField === field && (
+            <UploadProgressRing label="Uploading workplace photo" progress={uploadProgress} />
+          )}
           {!photoUrls[index] && (
             <span className="relative flex items-center rounded bg-white/90 px-3 py-2 text-[#FF8C42]">
               <span className="text-xs">Upload Photo</span>
@@ -198,6 +243,16 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
             onChange={(event) => uploadImage(event, field)}
           />
         </label>
+        {photoUrls[index] && (
+          <button
+            type="button"
+            disabled={uploading || isSubmitting}
+            onClick={() => removePhoto(index)}
+            className="mt-2 text-sm font-medium text-red-600 disabled:opacity-50"
+          >
+            Remove photo
+          </button>
+        )}
         {(errors.photoUrls?.[index]?.message || uploadErrors[field]) && (
           <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
         )}
@@ -211,7 +266,12 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
         <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as your company logo." />
         <div className="flex-1">
           <div className="flex items-center gap-4">
-            <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className="h-20 w-20 shrink-0 border object-cover" />
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden">
+              <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className="size-full border object-cover" />
+              {uploading && uploadField === 'logoUrl' && (
+                <UploadProgressRing label="Uploading company logo" progress={uploadProgress} />
+              )}
+            </div>
             <label className="flex min-w-0 flex-1 cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6">
               <span className="mt-2 text-sm text-[#FF8C42]">Click to replace logo</span>
               <input
