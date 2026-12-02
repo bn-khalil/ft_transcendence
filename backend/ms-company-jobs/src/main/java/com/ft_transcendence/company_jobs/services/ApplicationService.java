@@ -8,12 +8,13 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 public interface ApplicationService {
-    ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, Pageable pageable);
+    ResponsePage<ApplicationDto> getAllApplicationsByOffer(UUID offerId, UUID callerCompanyId, Pageable pageable);
     ResponsePage<ApplicationCompanyDto> getAllApplicationsByUser(UUID userId, ApplicationStatus category, Pageable pageable);
-    ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, Pageable pageable);
-    ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume);
+    ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, UUID callerCompanyId, ApplicationStatus category, String search, Pageable pageable);
+    ApplicationDto createNewApplication(ApplicationDto applicationDto, MultipartFile resume, UUID callerUserId);
     ApplicationsInterviewDto getApplicationById(UUID applicationId);
-    ApplicationDto editOffer(UUID applicationId, ApplicationDto applicationDto);
+    ApplicationDto editApplication(UUID applicationId, ApplicationDto applicationDto);
     AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId);
     String getResumePathForApplication(UUID applicationId);
+    void deleteApplication(UUID applicationId, UUID callerUserId);
 }

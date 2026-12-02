@@ -14,5 +14,6 @@ public record ApplicationResDto(
         ApplicationStatus status,
         UUID offerId,
         UUID companyId,
-        UUID applicationId
+        UUID applicationId,
+        String fullName
 ) { }

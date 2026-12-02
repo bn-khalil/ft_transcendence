@@ -32,12 +32,13 @@ export const getApplicationsByUser = async(userId: string, {page, size}:any, cat
     }
 }
 
-export const getApplicationsByCompany = async(companyId: string, {page, size}:any, category?: string) => {
+export const getApplicationsByCompany = async(companyId: string, {page, size, search}:any, category?: string) => {
     try {
         const response = await apiClient.get(`/company/${companyId}/applications`, {params:{
             page: page,
             size: size,
-            category: category
+            category: category || undefined,
+            search: search || undefined
         }})
         return response;
     } catch (error: any) {

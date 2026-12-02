@@ -15,7 +15,7 @@ function ApplicationInfoSection({user, application}: ApplicationInfoSectionProps
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-8 text-xs">
                 <div>
                     <p className="text-gray-400">Full Name</p>
-                    <p className="text-gray-700 tracking-wider font-medium text-xs mt-2 capitalize">{user.firstname}</p>
+                    <p className="text-gray-700 tracking-wider font-medium text-xs mt-2 capitalize">{application.fullName || `${user.firstname} ${user.lastname}`}</p>
                 </div>
                 <div>
                     <p className="text-gray-400">Gender</p>
@@ -52,9 +52,9 @@ function ApplicationInfoSection({user, application}: ApplicationInfoSectionProps
                 </div>
             </div>
             {application.applicationUrls?.map((url, idx) => (
-              <a href={url} key={idx} className="inline-flex items-center mt-5 gap-4 hover:underline hover:text-global/50 transition-all">
+              <a href={url} target="_blank" rel="noopener noreferrer" key={idx} className="inline-flex items-center mt-5 mr-4 gap-2 hover:underline hover:text-global/50 transition-all">
                 <LinkIcon className="w-5 h-5" />
-                {"https://www.youtube.com/watch?v=EoRrJaGSGUk"}
+                {url}
               </a>
             ))}
         </div>

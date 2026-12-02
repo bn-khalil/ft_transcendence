@@ -21,13 +21,14 @@ const STAGES = [
 
 export interface ApplicationProcessProps {
   application?: Application,
+  setApplication?: any,
   currentStageIndex: number,
   setCurrentStageIndex: any,
   interview?: InterviewDto, 
   setInterview: any;
 }
 
-function ApplicationProcess({application, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
+function ApplicationProcess({application, setApplication, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
 
   const [interviewDate, setIntervivewDate] = useState<Date>()
   const [location, setLocation] = useState('')
@@ -44,6 +45,9 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
             return;
         const res = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
         if (res && res.status == HttpStatusCode.Ok){
+            if (setApplication) {
+              setApplication((prev: Application | undefined) => prev ? { ...prev, ...res.data } : prev);
+            }
             showMessage(
               "success",
               `Candidate moved to ${statues[stage].replace(/_/g, " ").toLowerCase()} stage.`,
@@ -52,8 +56,10 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
         }
     } catch (error: any) {
         const backendMessage =
-              error?.response ||
-              "Could not update the application stage. Please try again.";
+              typeof error === "string"
+                ? error
+                : error?.message ||
+                  "Could not update the application stage. Please try again.";
 
             showMessage("error", backendMessage, "Update Failed");
     }
@@ -107,6 +113,9 @@ function ApplicationProcess({application, currentStageIndex, setCurrentStageInde
                   return false;
               const res = await editApplicationStatus(application.id, {reviewProcess: "INTERVIEW"});
               if (res && res.status == HttpStatusCode.Ok){
+                if (setApplication) {
+                  setApplication((prev: Application | undefined) => prev ? { ...prev, ...res.data } : prev);
+                }
                 showMessage(
                   "success",
                   "Interview has been successfully scheduled.",
