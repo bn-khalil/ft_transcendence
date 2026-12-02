@@ -10,10 +10,12 @@ function OfferCard({offer}:OfferCardProps) {
     const user = useUserStore((state) => state.user)
     const navigate = useNavigate();
 
+    const isAuthenticatedUser = Boolean(localStorage.getItem('token') && user?.id && user?.role === 'USER');
+
     return (
       <div
         className="cursor-pointer w-full border bg-white border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 hover:shadow-sm hover:bg-[#fffbf9] hover:border-global/35 duration-300 transition-all"
-        onClick={() => user ? navigate(`/job/${offer.id}`) : navigate(`/offer/${offer.id}`)}
+        onClick={() => navigate(isAuthenticatedUser ? `/job/${offer.id}` : `/offer/${offer.id}`)}
       >
 
         <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
@@ -42,7 +44,7 @@ function OfferCard({offer}:OfferCardProps) {
               </span>
               <div className="border-r h-5 border-gray-200"></div>
               <span className="px-3 py-1 bg-global/5 text-global text-[10px] max-md:text-[8px] max-md:px-2 font-bold rounded-full whitespace-nowrap">
-                {formatLabel(offer.offerCategories[0])}
+                {formatLabel(offer.offerCategories?.[0])}
               </span>
             </div>
           </div>
