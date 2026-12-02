@@ -12,17 +12,17 @@ import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.enums.ApplicationStatus;
 import com.ft_transcendence.company_jobs.repositories.ApplicationRepository;
 import com.ft_transcendence.company_jobs.services.ApplicationService;
-import com.ft_transcendence.company_jobs.services.ResumeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -31,7 +31,6 @@ import java.util.UUID;
 public class ApplicationController {
 
     final private ApplicationService applicationService;
-    final private ResumeService resumeService;
     final private ApplicationRepository applicationRepository;
 
     private void checkApplicationAccess(UUID applicationId, UUID callerUserId, UUID callerCompanyId) {
@@ -47,17 +46,19 @@ public class ApplicationController {
         }
     }
 
-    @GetMapping("/applications/{id}/resume-url")
-    public ResponseEntity<Map<String, String>> getResumeUrl(
+    @GetMapping("/applications/{id}/resume")
+    public ResponseEntity<byte[]> getResume(
             @PathVariable UUID id,
             @RequestHeader(value = "X-User-Id", required = false) UUID callerUserId,
             @RequestHeader(value = "X-Company-Id", required = false) UUID callerCompanyId
     ) {
-        checkApplicationAccess(id, callerUserId, callerCompanyId);
-        String objectKey = applicationService.getResumePathForApplication(id);
-        String path = resumeService.getFileUrl(objectKey);
+        byte[] pdf = applicationService.getResume(id, callerUserId, callerCompanyId);
 
-        return ResponseEntity.ok(Map.of("url", path));
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"resume.pdf\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(pdf);
     }
 
     @PostMapping("/offers/applications")

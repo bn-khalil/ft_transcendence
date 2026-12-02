@@ -12,6 +12,7 @@ function ApplicationResumeSection({ application }: { application?: Application }
     if (!application?.id) return;
 
     let cancelled = false;
+    let objectUrl: string | null = null;
     setUrl(null);
     setError(false); 
     setLoading(true);
@@ -22,7 +23,8 @@ function ApplicationResumeSection({ application }: { application?: Application }
             return;
         const response = await getResume(application.id);
         if (!cancelled && response?.status === HttpStatusCode.Ok) {
-          setUrl(response.data.url);
+          objectUrl = URL.createObjectURL(response.data);
+          setUrl(objectUrl);
         }
       } catch (err) {
         if (!cancelled) setError(true);
@@ -34,6 +36,7 @@ function ApplicationResumeSection({ application }: { application?: Application }
     fetchUrl();
     return () => {
       cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [application?.id]);
 
@@ -42,13 +45,17 @@ function ApplicationResumeSection({ application }: { application?: Application }
       <div className="relative w-full h-[75vh] min-h-100 md:h-[85vh] bg-white border border-gray-200 shadow-xs rounded-xs overflow-hidden">
 
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-500">
-            Loading resume...
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-gray-500">
+            <span
+              aria-hidden="true"
+              className="h-10 w-10 animate-spin rounded-full border-4 border-global/20 border-t-global"
+            />
+            <span>Loading resume...</span>
           </div>
         )}
 
         {error && (
-          <div className="absolute inset-0 flex items-center justify-center p-4 text-sm text-red-500 text-center">
+          <div className="absolute inset-0 flex items-center justify-center p-4 text-sm text-rose-400 text-center">
             Could not load the resume.
           </div>
         )}
@@ -57,7 +64,7 @@ function ApplicationResumeSection({ application }: { application?: Application }
           <iframe
             src={`${url}#toolbar=0&navpanes=0&view=FitH`}
             title="Applicant Resume"
-            className="absolute inset-0 w-full h-full border-0 bg-white"
+            className="absolute w-full h-full border-0 bg-white"
           />
         )}
       </div>

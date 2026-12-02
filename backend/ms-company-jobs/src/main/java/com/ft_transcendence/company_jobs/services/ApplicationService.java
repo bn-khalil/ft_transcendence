@@ -15,6 +15,6 @@ public interface ApplicationService {
     ApplicationsInterviewDto getApplicationById(UUID applicationId);
     ApplicationDto editApplication(UUID applicationId, ApplicationDto applicationDto);
     AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId);
-    String getResumePathForApplication(UUID applicationId);
+    byte[] getResume(UUID applicationId, UUID callerUserId, UUID callerCompanyId);
     void deleteApplication(UUID applicationId, UUID callerUserId);
 }

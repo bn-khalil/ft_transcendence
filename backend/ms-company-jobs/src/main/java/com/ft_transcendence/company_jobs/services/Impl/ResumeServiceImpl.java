@@ -3,14 +3,12 @@ package com.ft_transcendence.company_jobs.services.Impl;
 import com.ft_transcendence.company_jobs.Exceptions.StorageException;
 import com.ft_transcendence.company_jobs.services.ResumeService;
 import io.minio.BucketExistsArgs;
-import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.Http;
+import io.minio.GetObjectArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,19 +17,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class ResumeServiceImpl implements ResumeService {
 
     private final MinioClient minioClient;
-    private final MinioClient minioClientPublic;
 
-    public ResumeServiceImpl(
-            MinioClient minioClient,
-            @Qualifier("minioClientPublic") MinioClient minioClientPublic) {
+    public ResumeServiceImpl(MinioClient minioClient) {
         this.minioClient = minioClient;
-        this.minioClientPublic = minioClientPublic;
     }
 
     @Value("${minio.bucket-name}")
@@ -79,19 +72,19 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
-    public String getFileUrl(String objectKey) {
-        try {
-            return minioClientPublic.getPresignedObjectUrl(
-                    GetPresignedObjectUrlArgs.builder()
-                            .method(Http.Method.GET)
-                            .bucket(bucketName)
-                            .object(objectKey)
-                            .expiry(5, TimeUnit.MINUTES)
-                            .build()
-            );
+    public byte[] getFile(String objectKey) {
+        if (objectKey == null || objectKey.isBlank()) {
+            throw new IllegalArgumentException("Resume object key cannot be empty");
+        }
+        try (InputStream stream = minioClient.getObject(
+                GetObjectArgs.builder()
+                        .bucket(bucketName)
+                        .object(objectKey)
+                        .build())) {
+            return stream.readAllBytes();
         } catch (Exception e) {
-            throw new StorageException("Failed to generate file preview URL: " + e.getMessage());
-        } 
+            throw new StorageException("Failed to fetch file from storage: " + e.getMessage());
+        }
     }
 
     @Override
