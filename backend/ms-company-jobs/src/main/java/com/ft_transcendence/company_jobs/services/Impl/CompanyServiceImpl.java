@@ -3,12 +3,14 @@ package com.ft_transcendence.company_jobs.services.Impl;
 import com.ft_transcendence.company_jobs.Dtos.CompanyUpdateDto;
 import com.ft_transcendence.company_jobs.Dtos.CompanyResponseDto;
 import com.ft_transcendence.company_jobs.Dtos.ResponsePage;
+import com.ft_transcendence.company_jobs.Entities.Application;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.Exceptions.NotFoundException;
 import com.ft_transcendence.company_jobs.mappers.CompanyMapper;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
 import com.ft_transcendence.company_jobs.services.CompanyService;
+import com.ft_transcendence.company_jobs.services.ResumeService;
 import io.minio.GetObjectArgs;
 import io.minio.ListObjectsArgs;
 import io.minio.PutObjectArgs;
@@ -35,14 +37,17 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final OfferRepository offerRepository;
     private final MinioClient minioClient;
+    private final ResumeService resumeService;
 
     @Value("${minio.bucket-name}") 
     private String bucketName;
 
-    public CompanyServiceImpl(CompanyRepository companyRepository, OfferRepository offerRepository, MinioClient minioClient) {
+    public CompanyServiceImpl(CompanyRepository companyRepository, OfferRepository offerRepository,
+                              MinioClient minioClient, ResumeService resumeService) {
         this.companyRepository = companyRepository;
         this.offerRepository = offerRepository;
         this.minioClient = minioClient;
+        this.resumeService = resumeService;
     }
 
     @Override
@@ -171,10 +176,17 @@ public class CompanyServiceImpl implements CompanyService {
         if (company == null) {
             return;
         }
-        offerRepository.deleteAll(offerRepository.findAll((root, query, cb) -> cb.equal(root.get("company").get("id"), id)));
+        var offers = offerRepository.findAll((root, query, cb) -> cb.equal(root.get("company").get("id"), id));
+        var resumeKeys = offers.stream()
+                .flatMap(offer -> offer.getApplications().stream())
+                .map(Application::getResumeStoragePath)
+                .toList();
+
+        offerRepository.deleteAll(offers);
         companyRepository.delete(company);
         companyRepository.flush();
         deleteCompanyImages(id);
+        resumeKeys.forEach(resumeService::deleteFile);
     }
 
     private String imagePrefix(UUID companyId) {
