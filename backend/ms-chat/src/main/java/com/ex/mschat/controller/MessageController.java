@@ -11,6 +11,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -108,6 +109,15 @@ public class MessageController {
                 Message msg = messageService.markDelivered(ack.messageId(), principal);
                 messagingTemplate.convertAndSend("/topic/messages." + msg.getSenderId(),
                                 (Object) Map.of("type", "DELIVERED", "id", msg.getId()));
+        }
+
+        @DeleteMapping("/messages/{messageId}")
+        public ResponseEntity<String> deleteMessage(@PathVariable String messageId, @RequestParam("userId") String userId){
+                Message deleted = messageService.deleteMessage(userId, messageId);
+                var event = Map.of("type", "DELETED", "id", deleted.getId());
+                messagingTemplate.convertAndSend("/topic/messages." + deleted.getSenderId(), event);
+                messagingTemplate.convertAndSend("/topic/messages." + deleted.getReciverId(), event);
+                return ResponseEntity.ok("deleted"); 
         }
 
 }
