@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -60,9 +61,12 @@ export class CompanyController {
   }
 
   @Get('byOwner/:authId')
-  async getCompanyByOwner(@Param('authId') authId: string) {
-    const response = await this.api.get<unknown>('/companies/owner/' + authId);
-    return response.data;
+  @UseGuards(AuthNestGuard)
+  async getCompanyByOwner(@Param('authId', ParseUUIDPipe) authId: string) {
+    const { data } = await this.api.get<unknown>(
+      `/companies/owner/${encodeURIComponent(authId)}`,
+    );
+    return data;
   }
 
   @Get(':id')
