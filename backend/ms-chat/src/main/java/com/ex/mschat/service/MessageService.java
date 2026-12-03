@@ -106,7 +106,7 @@ public class MessageService {
             throw new SecurityException("Attachment Access Denied");
         }
     }
-    public void deleteMessage(String userId, String messageId){
+    public Message deleteMessage(String userId, String messageId){
         Message msg = repository.findById(messageId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
         if ((userId != null) && (msg.getSenderId() != null) && (msg.getSenderId().equals(userId))){
             try{
@@ -130,6 +130,7 @@ public class MessageService {
                     }
                 }
                 repository.delete(msg);
+                return msg;
             }catch(Exception e){
                     throw new IllegalStateException(e.getMessage());
             }

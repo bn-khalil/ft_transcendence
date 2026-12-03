@@ -113,7 +113,10 @@ public class MessageController {
 
         @DeleteMapping("/messages/{messageId}")
         public ResponseEntity<String> deleteMessage(@PathVariable String messageId, @RequestParam("userId") String userId){
-                messageService.deleteMessage(userId, messageId);
+                Message deleted = messageService.deleteMessage(userId, messageId);
+                var event = Map.of("type", "DELETED", "id", deleted.getId());
+                messagingTemplate.convertAndSend("/topic/messages." + deleted.getSenderId(), event);
+                messagingTemplate.convertAndSend("/topic/messages." + deleted.getReciverId(), event);
                 return ResponseEntity.ok("deleted"); 
         }
 

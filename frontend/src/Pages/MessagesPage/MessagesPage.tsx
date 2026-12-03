@@ -280,6 +280,11 @@ export default function MessagesPage() {
                         setError(event.message);
                         return ;
                     }
+                    if (event.type === "DELETED") {
+                        deliveredIds.current.delete(event.id);
+                        setMessages(current => current.filter(msg => msg.id !== event.id));
+                        return;
+                    }
                     if (event.type === "DELIVERED"){
                         deliveredIds.current.add(event.id);
                         setMessages(prev => prev.map((message) => 
