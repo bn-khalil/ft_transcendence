@@ -71,7 +71,7 @@ export class AttachmentsService implements OnModuleInit
         postId: string,
         authorId: string,
         files: { buffer: Buffer; originalname: string }[],
-    ): Promise<AttachmentResponse[]> {
+    ): Promise<{ attachments: AttachmentResponse[]; published: boolean }> {
         if (!files.length) {
             throw new BadRequestException('Provide at least one file');
         }
@@ -118,7 +118,15 @@ export class AttachmentsService implements OnModuleInit
                     }));
                 }
                 const saved = await attachments.save(records);
-                return Promise.all(saved.map(a => this.toAttachmentResponse(a)));
+                const published = post.isDraft;
+                if (published) {
+                    post.isDraft = false;
+                    await posts.save(post);
+                }
+                return {
+                    attachments: await Promise.all(saved.map(a => this.toAttachmentResponse(a))),
+                    published,
+                };
             });
         } catch (error) {
             const cleanup = await Promise.allSettled(
@@ -175,6 +183,8 @@ export class AttachmentsService implements OnModuleInit
             throw new BadRequestException('A post can contain up to 10 images')
         if (videoCount > limits.MAX_VIDEOS_PER_POST)
             throw new BadRequestException('A post can contain up to 2 videos')
+        if (attachments.length > limits.MAX_FILES_PER_POST)
+            throw new BadRequestException('A post can contain up to 10 files')
         if (totalBytes > limits.MAX_TOTAL_BYTES_PER_POST)
             throw new BadRequestException('Post attachments exceed the combined size limit');
     }
@@ -257,12 +267,63 @@ export class AttachmentsService implements OnModuleInit
         return new Map(entries);
     }
 
-    async cleanupOrphanedPost(postId: string): Promise<void> {
+    /**
+     * Removes every object stored under a post's prefix. Called after the post
+     * row has been deleted so storage does not outlive the feed entry.
+     */
+    async deletePostObjects(postId: string): Promise<void> {
         try {
-            const count = await this.attachmentsRepository.count({ where: { post: { id: postId } } });
-            if (count === 0) {
-                await this.postsRepository.delete({ id: postId });
-                this.logger.log(`Deleted orphaned post ${postId} after failed attachment upload`);
+            const keys = await this.listObjectKeys(`posts/${postId}/`);
+            if (!keys.length) return;
+            const results = await Promise.allSettled(
+                keys.map(key => this.client.removeObject(this.bucketName, key)),
+            );
+            results.forEach((result, index) => {
+                if (result.status === 'rejected') {
+                    this.logger.error(`Failed to remove attachment object for post ${postId}: ${keys[index]}`);
+                }
+            });
+        } catch (err) {
+            this.logger.error(`Failed to list attachment objects for post ${postId}`, err);
+        }
+    }
+
+    private listObjectKeys(prefix: string): Promise<string[]> {
+        return new Promise((resolve, reject) => {
+            const keys: string[] = [];
+            const objects = this.client.listObjects(this.bucketName, prefix, true);
+            objects.on('data', object => {
+                if (object.name) keys.push(object.name);
+            });
+            objects.on('error', reject);
+            objects.on('end', () => resolve(keys));
+        });
+    }
+
+    /**
+     * Deletes a post only when it is still an empty draft owned by the caller.
+     * A failed upload for any other post (including another user's post) must
+     * never remove feed content.
+     */
+    async cleanupOrphanedPost(postId: string, authorId?: string): Promise<void> {
+        if (!authorId) return;
+        try {
+            const result = await this.postsRepository
+                .createQueryBuilder()
+                .delete()
+                .from(PostEntity)
+                .where('id = :postId', { postId })
+                .andWhere('"authorId" = :authorId', { authorId })
+                .andWhere('"isDraft" = true')
+                .andWhere(`btrim(content) = ''`)
+                .andWhere(`NOT EXISTS (
+                    SELECT 1 FROM attachments a WHERE a."postId" = :postId
+                )`)
+                .execute();
+
+            if (result.affected) {
+                this.logger.log(`Deleted empty draft post ${postId} after failed attachment upload`);
+                await this.deletePostObjects(postId);
             }
         } catch (err) {
             this.logger.error(`Failed to cleanup orphaned post ${postId}`, err);

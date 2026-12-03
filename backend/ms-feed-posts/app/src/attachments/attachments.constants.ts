@@ -1,6 +1,7 @@
 
 export const MAX_IMAGES_PER_POST = 10;
 export const MAX_VIDEOS_PER_POST = 2;
+export const MAX_FILES_PER_POST = 10;
 
 export const MAX_TOTAL_BYTES_PER_POST = 100 * 1024 * 1024;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

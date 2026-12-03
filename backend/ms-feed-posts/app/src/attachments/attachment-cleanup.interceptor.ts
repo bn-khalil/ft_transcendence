@@ -10,12 +10,14 @@ export class AttachmentCleanupInterceptor implements NestInterceptor {
     intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
         const req = context.switchToHttp().getRequest();
         const postId = req.params?.postId;
+        const header = req.headers?.['x-user-id'];
+        const authorId = Array.isArray(header) ? header[0] : header;
 
         return next.handle().pipe(
             catchError((err) =>
                 from(
-                    postId
-                        ? this.attachmentsService.cleanupOrphanedPost(postId)
+                    postId && authorId
+                        ? this.attachmentsService.cleanupOrphanedPost(postId, authorId)
                         : Promise.resolve(),
                 ).pipe(switchMap(() => throwError(() => err))),
             ),

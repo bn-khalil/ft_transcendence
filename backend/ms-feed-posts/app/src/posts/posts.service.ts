@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from 'typeorm';
 import { PostEntity } from './posts.entity';
@@ -16,7 +16,7 @@ import { AttachmentsService, AttachmentResponse } from '../attachments/attachmen
 
 
 @Injectable()
-export class PostsService {
+export class PostsService implements OnModuleInit {
     constructor(
         @InjectRepository(PostEntity)
         private readonly postRepository: Repository<PostEntity>,
@@ -25,6 +25,22 @@ export class PostsService {
         private readonly commentsService: CommentsService,
         private readonly attachmentsService: AttachmentsService,
     ) { }
+
+    /**
+     * Posts created before drafts existed may contain no text and no files.
+     * Hide them instead of exposing empty rows in the feed.
+     */
+    async onModuleInit(): Promise<void> {
+        await this.postRepository.query(`
+            UPDATE posts p
+               SET "isDraft" = true
+             WHERE p."isDraft" = false
+               AND btrim(p.content) = ''
+               AND NOT EXISTS (
+                   SELECT 1 FROM attachments a WHERE a."postId" = p.id
+               )
+        `);
+    }
 
 
 
@@ -77,7 +93,7 @@ export class PostsService {
                    SELECT "postId", COUNT(*)::int AS cnt FROM comments
                    WHERE "createdAt" >= $1 GROUP BY "postId"
                  ) rc ON rc."postId" = p.id
-                 WHERE p."createdAt" >= $2 ${authorFilter} ${blockedFilter}
+                 WHERE p."createdAt" >= $2 AND p."isDraft" = false ${authorFilter} ${blockedFilter}
                  ORDER BY (COALESCE(rl.cnt, 0) + COALESCE(rc.cnt, 0) * 2) DESC,
                           p."createdAt" DESC, p.id DESC
                  LIMIT $3 OFFSET $4`,
@@ -104,6 +120,7 @@ export class PostsService {
             const queryBuilder = this.postRepository.createQueryBuilder('post')
                 .addSelect(friendRankExpr, 'friend_rank')
                 .setParameter('friendIds', friendIds)
+                .where('post.isDraft = false')
                 .orderBy('friend_rank', 'ASC')
                 .addOrderBy('post.createdAt', 'DESC')
                 .addOrderBy('post.id', 'DESC')
@@ -141,6 +158,7 @@ export class PostsService {
             }
         } else {
             const queryBuilder = this.postRepository.createQueryBuilder('post')
+                .where('post.isDraft = false')
                 .orderBy('post.createdAt', 'DESC')
                 .addOrderBy('post.id', 'DESC')
                 .take(limit + 1);
@@ -229,13 +247,22 @@ export class PostsService {
         authorId: string,
         authorRole: string | null,
     ): Promise<PostResponse> {
-        const newPost = this.postRepository.create({ content, authorId, authorRole });
+        const trimmedContent = content.trim();
+        const newPost = this.postRepository.create({
+            content: trimmedContent,
+            authorId,
+            authorRole,
+            isDraft: trimmedContent.length === 0,
+        });
         const saved = await this.postRepository.save(newPost);
         return toPostResponse(saved);
     }
 
     async getPostById(id: string, viewerId?: string): Promise<PostResponse> {
         const post = await this.findPostOrFail(id);
+        if (post.isDraft && post.authorId !== viewerId) {
+            throw new NotFoundException(`Post not found`);
+        }
 
         const likeCount = await this.likeRepository.count({ where: { postId: id } });
 
@@ -255,16 +282,25 @@ export class PostsService {
         if (!post.authorId || !authorId || post.authorId !== authorId)
             throw new ForbiddenException('you cannot delete this post');
         await this.postRepository.remove(post);
+        await this.attachmentsService.deletePostObjects(id);
     }
 
     async deleteAllByAuthor(authorId: string): Promise<void> {
+        const posts = await this.postRepository.find({ where: { authorId } });
         await this.postRepository.delete({ authorId });
+        await Promise.allSettled(
+            posts.map(post => this.attachmentsService.deletePostObjects(post.id)),
+        );
     }
 
     async purgeUserContent(authorId: string): Promise<void> {
+        const posts = await this.postRepository.find({ where: { authorId } });
         await this.commentsService.deleteAllCommentsByAccount(authorId);
         await this.likeRepository.delete({ accountId: authorId });
         await this.postRepository.delete({ authorId });
+        await Promise.allSettled(
+            posts.map(post => this.attachmentsService.deletePostObjects(post.id)),
+        );
     }
 
     async updatePostById(id: string, updatePostDto: UpdatePostDto, authorId: string): Promise<PostResponse> {
@@ -273,6 +309,7 @@ export class PostsService {
             throw new ForbiddenException('you cannot update this post');
         }
         post.content = updatePostDto.content;
+        post.isDraft = false;
         return toPostResponse(await this.postRepository.save(post));
     }
 

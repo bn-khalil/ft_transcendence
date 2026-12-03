@@ -130,12 +130,16 @@ export class PostsController {
     body: CreatePostDto,
     @Req() req,
   ) {
-    const post = await this.forward<{ id: string; authorRole?: string | null }>(
+    const post = await this.forward<{ id: string; authorRole?: string | null; isDraft?: boolean }>(
       this.httpService.post(FEED_URL, body, {
         headers: { 'X-User-Id': req.user.id, 'X-User-Role': req.user.role },
       }),
     );
-    this.notifyFriendsNewPost(req.user.id, post).catch(() => {});
+    // Media-only posts are drafts until their first attachment is uploaded.
+    // Notify friends when the post actually becomes visible, not on draft creation.
+    if (!post.isDraft) {
+      this.notifyFriendsNewPost(req.user.id, post).catch(() => {});
+    }
     return post;
   }
 
@@ -322,7 +326,7 @@ export class PostsController {
   @Post(':id/attachments')
   async uploadAttachments(
     @Param('id', ParseUUIDPipe) id: string,
-    @Req() req: Request & { user: { id: string } },
+    @Req() req: Request & { user: { id: string; role?: string } },
   ) {
     const contentType = req.headers['content-type'];
     if (!contentType || !/^multipart\/form-data\s*;/i.test(contentType)) {
@@ -340,14 +344,24 @@ export class PostsController {
     req.once('aborted', onAborted);
     req.once('error', onError);
 
-    const response = this.forward(this.httpService.post(`${FEED_URL}/${id}/attachments`, upload, {
+    const response = this.forwardResponse(this.httpService.post(`${FEED_URL}/${id}/attachments`, upload, {
       headers: { 'Content-Type': contentType, 'X-User-Id': req.user.id },
       timeout: 120000,
       maxRedirects: 0,
     }));
     req.pipe(upload);
     try {
-      return await response;
+      const result = await response;
+      // The feed service promotes a textless post to published when its first
+      // attachment lands. Notify friends only for that transition, so a draft
+      // never produces a notification for a hidden or deleted post.
+      if (result.headers['x-post-published'] === 'true') {
+        this.notifyFriendsNewPost(req.user.id, {
+          id,
+          authorRole: req.user.role ?? null,
+        }).catch(() => {});
+      }
+      return result.data;
     } catch (error) {
       throw streamError ?? error;
     } finally {
@@ -356,6 +370,19 @@ export class PostsController {
       req.unpipe(upload);
       upload.destroy();
       if (!req.readableEnded && !req.destroyed) req.resume();
+    }
+  }
+
+  private async forwardResponse<T = unknown>(
+    request: Observable<AxiosResponse<T>>,
+  ): Promise<AxiosResponse<T>> {
+    try {
+      return await firstValueFrom(request);
+    } catch (error) {
+      if (isAxiosError(error) && error.response) {
+        throw new HttpException(error.response.data, error.response.status);
+      }
+      throw new BadGatewayException('Feed service unavailable');
     }
   }
 

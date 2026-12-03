@@ -25,6 +25,12 @@ export class PostEntity {
   @Column({ type: 'varchar', length: 3000, default: '' })
   content: string;
 
+  // A post created without text is a draft until at least one attachment is
+  // uploaded. Drafts are never returned by the feed and can only be removed
+  // by their author.
+  @Column({ type: 'boolean', default: false })
+  isDraft: boolean;
+
   @CreateDateColumn({type: 'timestamp', precision: 3})
   createdAt: Date;
 

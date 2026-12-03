@@ -115,7 +115,7 @@ export default function PostComposer() {
     setSubmitError(null);
     try {
       setUploadProgress(undefined);
-      await createMutation.mutateAsync({
+      const result = await createMutation.mutateAsync({
         onUploadProgress: ({ progress }) => setUploadProgress(progress),
         onAttachmentsUploaded: () => showUploadComplete(setUploadProgress),
         body: { content: trimmed },
@@ -124,6 +124,10 @@ export default function PostComposer() {
       setContent("");
       files.forEach((f) => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
       setFiles([]);
+      if (result?.attachmentError) {
+        setUploadProgress(undefined);
+        setSubmitError("Post published, but attachments failed to upload.");
+      }
     } catch (err: any) {
       const msg = err?.message || err?.response?.data?.message;
       setSubmitError(typeof msg === "string" ? msg : "Failed to post. Please try again.");

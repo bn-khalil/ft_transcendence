@@ -7,6 +7,7 @@ export interface PostResponse {
   authorId: string;
   authorRole: string | null;
   content: string;
+  isDraft: boolean;
   createdAt: Date;
   updatedAt: Date;
   likeCount: number;
@@ -29,6 +30,7 @@ export function toPostResponse(
     authorId: post.authorId,
     authorRole: post.authorRole,
     content: post.content,
+    isDraft: post.isDraft,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
     likeCount,

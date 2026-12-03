@@ -73,12 +73,18 @@ export function useCreatePost() {
         try {
           await uploadAttachments(post.id, files, onUploadProgress);
         } catch (err) {
-          await deletePost(post.id).catch(() => {});
-          throw err;
+          // A media-only post has no visible content yet, so remove the empty
+          // draft. A text post is already valid: keep it and report the
+          // attachment failure instead of discarding the user's text.
+          if (!body.content?.trim()) {
+            await deletePost(post.id).catch(() => {});
+            throw err;
+          }
+          return { post, attachmentError: err };
         }
         await onAttachmentsUploaded?.();
       }
-      return post;
+      return { post };
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["feed", "posts"] });
