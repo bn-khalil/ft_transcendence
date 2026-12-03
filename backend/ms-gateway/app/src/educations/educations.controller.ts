@@ -24,6 +24,7 @@ export class EducationsController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
   @Get()
   async findAll() {
     try {

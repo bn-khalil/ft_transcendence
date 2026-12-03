@@ -24,6 +24,7 @@ export class SkillsController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
   @Get()
   async findAll() {
     try {
