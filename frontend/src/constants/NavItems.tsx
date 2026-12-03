@@ -17,6 +17,11 @@ export const sidebarItems = [
     url: "/home",
   },
   {
+    name: "Dashboard",
+    icon: <LayoutDashboard className="w-5 h-5" />,
+    url: "/@me/dashboard",
+  },
+  {
     name: "Messages",
     icon: <MessageSquare className="w-5 h-5 font-bold" />,
     url: "/@me/chats",
@@ -86,6 +91,7 @@ export const jobTypesLabel = [
 
 export const titles: Record<string, string> = {
   "/home": "Home",
+  "/@me/dashboard": "Dashboard",
   "/@me/chats": "Messages",
   "/@me/applications": "My Applications",
   "/jobs": "Find Jobs",
