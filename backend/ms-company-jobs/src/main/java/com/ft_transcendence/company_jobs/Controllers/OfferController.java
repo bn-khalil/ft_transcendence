@@ -51,7 +51,7 @@ public class OfferController {
     @GetMapping("/company/{companyId}/offers")
     public ResponseEntity<ResponsePage<OfferListDto>> getOfferListByCompany(
             @PathVariable UUID companyId,
-            @RequestHeader(value = "X-Company-Id", required = false) UUID callerCompanyId,
+            @RequestHeader("X-Company-Id") UUID callerCompanyId,
             @PageableDefault(size = 5) Pageable pageable
     ){
         return ResponseEntity

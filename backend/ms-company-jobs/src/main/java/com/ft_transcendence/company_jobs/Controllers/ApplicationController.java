@@ -119,12 +119,12 @@ public class ApplicationController {
     @GetMapping("/company/{companyId}/applications")
     public ResponseEntity<ResponsePage<ApplicationResDto>> getApplicationsByCompany(
             @PathVariable UUID companyId,
-            @RequestHeader(value = "X-Company-Id", required = false) UUID callerCompanyId,
+            @RequestHeader("X-Company-Id") UUID callerCompanyId,
             @RequestParam(name = "category", required = false) ApplicationStatus category,
             @RequestParam(name = "search", required = false) String search,
             @PageableDefault(size = 5) Pageable pageable
     ){
-        if (callerCompanyId != null && !callerCompanyId.equals(companyId))
+        if (!companyId.equals(callerCompanyId))
             throw new ForbiddenException("Company is not allowed to view applications for another company!");
         return ResponseEntity.status(HttpStatus.OK)
                 .body(applicationService.getAllApplicationsByCompany(companyId, category, search, pageable));

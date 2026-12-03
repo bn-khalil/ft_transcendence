@@ -63,7 +63,7 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public ResponsePage<OfferListDto> getOffersByCompany(UUID companyId, UUID callerCompanyId, Pageable pageable) {
-        if (callerCompanyId != null && !callerCompanyId.equals(companyId)) {
+        if (!companyId.equals(callerCompanyId)) {
             throw new ForbiddenException("Company is not allowed to view offers for another company!");
         }
         if (!this.companyRepository.existsById(companyId))
