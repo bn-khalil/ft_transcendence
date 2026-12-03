@@ -65,8 +65,6 @@ npm install
 npm run start:dev      # watch mode (used by the container)
 npm run build          # emit dist/
 npm run start:prod     # run built app (node dist/main)
-npm run test           # unit tests
-npm run test:e2e       # e2e (health endpoint)
 npm run lint
 ```
 
