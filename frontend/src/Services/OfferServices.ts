@@ -62,15 +62,6 @@ export const editOffer = async(offerId: string, offer: CreateOffer) => {
     }
 }
 
-export const closeOffer = async(offerId: string) => {
-    try {
-        const response = await apiClient.patch(`/offers/${offerId}/close`)
-        return response;
-    } catch (error: any) {
-        throw error.response?.data || "Internal Server Error"
-    }
-}
-
 export const deleteOffer = async(offerId: string) => {
     try {
         const response = await apiClient.delete(`/offers/${offerId}`, )

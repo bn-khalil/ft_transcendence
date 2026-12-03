@@ -29,6 +29,7 @@ public record OfferDto(
         JobTypes jobType,
 
         @NotBlank(message = "Offer city cannot be empty or blank")
+        @Size(max = 255)
         String offerCityName,
 
         @Future(message = "The offer end date must be in the future")
@@ -36,7 +37,7 @@ public record OfferDto(
         LocalDateTime offerEndsAt,
 
         @NotEmpty(message = "Offer must belong to at least one category")
-        List<Categories> offerCategories,
+        List<@NotNull Categories> offerCategories,
 
         @NotNull(message = "Offer latitude coordinate is required")
         @Min(value = -90, message = "Latitude must be between -90 and 90")

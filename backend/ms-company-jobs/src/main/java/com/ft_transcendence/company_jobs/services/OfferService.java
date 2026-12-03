@@ -17,6 +17,5 @@ public interface OfferService {
     OfferDto createNewOffer(OfferDto offerDto, UUID callerCompanyId);
     OfferDto getOfferById(UUID offerId);
     OfferDto editOffer(UUID offerId, OfferDto offerDto, UUID callerCompanyId);
-    OfferDto closeOffer(UUID offerId, UUID callerCompanyId);
     void deleteOfferByCompany(UUID companyId, UUID offerId);
 }

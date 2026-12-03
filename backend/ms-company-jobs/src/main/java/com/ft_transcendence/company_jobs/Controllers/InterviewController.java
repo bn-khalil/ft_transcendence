@@ -40,7 +40,7 @@ public class InterviewController {
     @PatchMapping("/interview/{interviewId}/edit")
     ResponseEntity<InterviewDto> editInterview(
             @PathVariable UUID interviewId,
-            @RequestBody InterviewDto interviewDto,
+            @Valid @RequestBody InterviewDto interviewDto,
             @RequestHeader("X-Company-Id") UUID callerCompanyId
     ){
         return ResponseEntity
