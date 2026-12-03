@@ -24,6 +24,7 @@ export class ExperiencesController {
     }
   }
 
+  @UseGuards(AuthNestGuard)
   @Get()
   async findAll() {
     try {
