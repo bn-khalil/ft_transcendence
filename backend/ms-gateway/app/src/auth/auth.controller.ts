@@ -95,10 +95,17 @@ export class AuthController {
         const profile = await firstValueFrom(
           this.userClient.send<{ id?: string }>({ cmd: 'profile' }, req.user.id),
         ).catch(() => null);
-        if (profile?.id)
+        if (profile?.id) {
           await firstValueFrom(
             this.httpService.delete(`${FRIENDS_URL}/${encodeURIComponent(profile.id)}/all`),
           ).catch(() => { });
+          await firstValueFrom(
+            this.httpService.delete(
+              `${process.env.MS_COMPANY_JOBS_URL}user/${encodeURIComponent(profile.id)}/applications`,
+              { headers: { 'X-User-Id': profile.id } },
+            ),
+          ).catch(() => { });
+        }
       }
       return await firstValueFrom(this.client.send({ cmd: 'delete' }, req.user.id));
     } catch (error) {

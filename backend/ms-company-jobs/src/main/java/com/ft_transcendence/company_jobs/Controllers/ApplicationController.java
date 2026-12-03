@@ -150,4 +150,16 @@ public class ApplicationController {
         this.applicationService.deleteApplication(applicationId, callerUserId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+    @DeleteMapping("/user/{userId}/applications")
+	public ResponseEntity<Void> deleteAllApplicationsByUser(
+			@PathVariable UUID userId,
+			@RequestHeader("X-User-Id") UUID callerUserId
+	){
+		if (!callerUserId.equals(userId)) {
+				throw new ForbiddenException("You are not allowed to delete applications for another user!");
+		}
+		this.applicationService.deleteAllByUserId(userId);
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+	}
 }
