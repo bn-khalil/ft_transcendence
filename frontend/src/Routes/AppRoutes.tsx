@@ -18,6 +18,7 @@ import Gettoken from "../Pages/AuthPages/Gettoken.tsx";
 import ProfileSettings from "../Pages/AuthPages/ProfileSettings.tsx";
 import LoginSettings from "../Pages/AuthPages/LoginSettings.tsx";
 import UserApplicationPage from "../Pages/ApplicationPages/UserApplicationPage.tsx";
+import JobSeekerDashboard from "../Pages/ApplicationPages/JobSeekerDashboard.tsx";
 import UserLayout from "../Components/Layout/UserLayout.tsx";
 import CompanyLayout from "../Components/Layout/CompanyLayout.tsx";
 import CompanyApplicationPage from "../Pages/ApplicationPages/CompanyApplicationPage.tsx";
@@ -215,6 +216,7 @@ function AppRoutes() {
             <Route element={<ChatProvider />}>
               <Route element={<UserLayout />}>
                 <Route path="/home" element={<FeedPage />} />
+                <Route path="/@me/dashboard" element={<JobSeekerDashboard />} />
                 <Route
                   path="/@me/applications"
                   element={<UserApplicationPage />}
