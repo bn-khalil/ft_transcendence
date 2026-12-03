@@ -24,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -141,6 +142,19 @@ public class OfferServiceImpl implements OfferService {
             offer.getOfferResponsibilities().addAll(offerDto.offerResponsibilities());
         }
 
+        return OfferMapper.toDto(this.offerRepository.save(offer));
+    }
+
+    @Override
+    @Transactional
+    public OfferDto closeOffer(UUID offerId, UUID callerCompanyId) {
+        Offer offer = this.offerRepository.findById(offerId).orElseThrow(
+                () -> new NotFoundException("Offer Not Found!")
+        );
+        if (callerCompanyId == null || offer.getCompany() == null || !callerCompanyId.equals(offer.getCompany().getId())) {
+            throw new ForbiddenException("Company is not allowed to close this offer!");
+        }
+        offer.setOfferEndsAt(LocalDateTime.now().minusDays(1));
         return OfferMapper.toDto(this.offerRepository.save(offer));
     }
 

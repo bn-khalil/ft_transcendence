@@ -53,6 +53,24 @@ export const createOffer = async(offer: CreateOffer) => {
     }
 }
 
+export const editOffer = async(offerId: string, offer: CreateOffer) => {
+    try {
+        const response = await apiClient.patch(`/offers/${offerId}`, offer)
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
+export const closeOffer = async(offerId: string) => {
+    try {
+        const response = await apiClient.patch(`/offers/${offerId}/close`)
+        return response;
+    } catch (error: any) {
+        throw error.response?.data || "Internal Server Error"
+    }
+}
+
 export const deleteOffer = async(offerId: string) => {
     try {
         const response = await apiClient.delete(`/offers/${offerId}`, )

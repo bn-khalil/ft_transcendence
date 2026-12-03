@@ -1,4 +1,3 @@
-import  { useState } from 'react'
 import type { BasicIntoProps, CreateOffer } from '../../Services/Types'
 
 import { jobTypes, listCategories } from '../../constants/Filters'
@@ -10,7 +9,7 @@ import { formatLabel } from './ListOffersSection';
 
 function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
 
-    const [categories, setCategories] = useState<string[]>([]);
+    const categories = offer?.offerCategories ?? [];
 
     const handleJobTypeCheck = (jobType: string) => {
         setOffer((prev: CreateOffer) => ({
@@ -20,21 +19,26 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
     };
 
     const handleCategoryChange = (category: string) => {
-        let updated = categories;
-        if (categories && categories.includes(category))
-            updated = categories.filter((item) => item !== category) 
-        else
-            updated = [...categories, category]
-        setCategories(updated)
-        setOffer((prev: CreateOffer)=>({...prev, offerCategories: updated}))
-	};
+        const updated = categories.includes(category)
+            ? categories.filter((item) => item !== category)
+            : [...categories, category];
+        setOffer((prev: CreateOffer) => ({ ...prev, offerCategories: updated }));
+    };
 
     const selectOfferDate = (date?: Date) => {
         if (!date)
             return;
-        const formattedDay: string = format(date, "yyyy-MM-dd HH:mm:ss");
+        const formattedDay: string = format(date, "yyyy-MM-dd 23:59:59");
         setOffer((prev: CreateOffer)=>({...prev, offerEndsAt: formattedDay}))
     }
+
+    const selectedDate = (() => {
+        if (!offer?.offerEndsAt) return undefined;
+        const parsed = offer.offerEndsAt instanceof Date
+            ? offer.offerEndsAt
+            : new Date(String(offer.offerEndsAt).replace(" ", "T"));
+        return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+    })();
     
     return(
             <>
@@ -105,7 +109,7 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
                             </p>
                         </div>
                         <div className="space-y-2">
-                        <DatePicker selectedDay={offer?.offerEndsAt} setSelectedDay={selectOfferDate} error={errors?.offerEndsAt}/>                        </div>
+                        <DatePicker selectedDay={selectedDate} setSelectedDay={selectOfferDate} error={errors?.offerEndsAt}/>                        </div>
                     </div>
 
 
