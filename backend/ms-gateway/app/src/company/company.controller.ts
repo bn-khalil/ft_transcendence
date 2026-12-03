@@ -106,38 +106,6 @@ export class CompanyController {
       .catch(() => {});
   }
 
-  @Get(':id/offers')
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
-  async getOffers(
-    @Param('id') id: string,
-    @Query() query: object,
-    @Req() req: CompanyRequest,
-  ) {
-    await this.checkOwner(id, req.user);
-    const { data } = await this.api.get<unknown>(
-      `/company/${encodeURIComponent(id)}/offers`,
-      { params: query },
-    );
-    return data;
-  }
-
-  @Get(':id/applications')
-  @UseGuards(AuthNestGuard, RolesGuard)
-  @Roles(Role.COMPANY)
-  async getApplications(
-    @Param('id') id: string,
-    @Query() query: object,
-    @Req() req: CompanyRequest,
-  ) {
-    await this.checkOwner(id, req.user);
-    const { data } = await this.api.get<unknown>(
-      `/company/${encodeURIComponent(id)}/applications`,
-      { params: query },
-    );
-    return data;
-  }
-
   @Post(':id/upload-image')
   @HttpCode(200)
   @UseGuards(AuthNestGuard, RolesGuard)
