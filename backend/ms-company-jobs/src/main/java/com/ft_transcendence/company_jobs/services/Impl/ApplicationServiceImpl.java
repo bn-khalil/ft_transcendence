@@ -268,5 +268,5 @@ public class ApplicationServiceImpl implements ApplicationService {
         for (String key : resumeKeys) {
             this.resumeService.deleteFile(key);
         }
-}
+    }
 }
