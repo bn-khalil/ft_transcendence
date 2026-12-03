@@ -17,4 +17,5 @@ public interface ApplicationService {
     AppledDto getApplicationForUserAndOffer(UUID offerId, UUID userId);
     byte[] getResume(UUID applicationId, UUID callerUserId, UUID callerCompanyId);
     void deleteApplication(UUID applicationId, UUID callerUserId);
+    void deleteAllByUserId(UUID userId);
 }

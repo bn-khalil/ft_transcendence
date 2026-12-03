@@ -30,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -247,4 +248,25 @@ public class ApplicationServiceImpl implements ApplicationService {
         this.applicationRepository.flush();
         this.resumeService.deleteFile(resumeKey);
     }
+
+    @Override
+    @Transactional
+    public void deleteAllByUserId(UUID userId) {
+        List<Application> applications = this.applicationRepository.findAllByUserId(userId);
+        if (applications.isEmpty()) {
+            return;
+        }
+
+        List<String> resumeKeys = applications.stream()
+                .map(Application::getResumeStoragePath)
+                .filter(path -> path != null && !path.isBlank())
+                .toList();
+
+        this.applicationRepository.deleteAll(applications);
+        this.applicationRepository.flush();
+
+        for (String key : resumeKeys) {
+            this.resumeService.deleteFile(key);
+        }
+}
 }

@@ -164,15 +164,6 @@ function ApplicationDetails() {
                         <div className={`${currentStageIndex >= 3?"bg-global":"bg-gray-200"}`}></div>
                     </div>
                 </div>
-{/* 
-                <div className="flex items-center gap-3">
-                    <button className="flex-1 cursor-pointer tracking-wider py-2.5 px-3 border border-gray-200 bg-white hover:bg-global/5 text-global font-bold text-xs transition-colors">
-                    Schedule Interview
-                    </button>
-                    <button className="p-2.5 border cursor-pointer border-gray-200 bg-white hover:bg-global/5 text-global transition-colors">
-                    <MessageSquareText className="w-4 h-4" />
-                    </button>
-                </div> */}
 
                 <hr className="text-gray-200"/>
 
