@@ -85,7 +85,7 @@ Keep `.env.example` free of credentials. Compose reads `.env`, and `make` preser
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Auth/User database settings; Feed shares the PostgreSQL credentials but uses its own database. |
 | `DB_NAME`, `DB_CHAT_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_PORT` | Company-jobs and Chat database settings; PostgreSQL uses internal port 5432. |
 | `DB_CHAT_HOST` | Chat database Compose hostname: `db-chat`. |
-| `JWT_SECRET` | Signing secret for access tokens. |
+| `JWT_SECRET` | Signing secret for access tokens. Generate a fresh random value with `openssl rand -hex 32`. Never reuse a value that has appeared in Git history. |
 | `GOOGLE_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK` | Google OAuth client settings; the callback must match the registered redirect URI, normally `https://localhost:5174/auth/google/callback`. The gateway then redirects to `http://localhost:5173/gettoken`. |
 | `MINIO_URL` | Internal object-storage URL, normally `http://minio:9000`. |
 | `MINIO_PUBLIC_URL` | Browser-reachable object-storage URL, normally `http://localhost:9000`. |

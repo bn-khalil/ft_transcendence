@@ -171,7 +171,10 @@ services:
   auth_database:
     container_name: auth_database
     image: postgres:18-alpine3.22
-    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     networks:
       - tranceNet
     volumes:
@@ -187,7 +190,10 @@ services:
   user_database:
     container_name: user_database
     image: postgres:18-alpine3.22
-    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     networks:
       - tranceNet
     volumes:
@@ -203,7 +209,12 @@ services:
   ms-gateway:
     container_name: ms-gateway
     image: ms-gateway
-    env_file: .env
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_ID: ${GOOGLE_ID}
+      GOOGLE_SECRET: ${GOOGLE_SECRET}
+      GOOGLE_CALLBACK: ${GOOGLE_CALLBACK}
+      MS_COMPANY_JOBS_URL: ${MS_COMPANY_JOBS_URL}
     build:  backend/ms-gateway/.
     networks:
       - tranceNet
@@ -214,7 +225,11 @@ services:
   ms-auth:
     container_name: ms-auth
     image: ms-auth
-    env_file: .env
+    environment:
+      AUTH_DATABASE_HOST: ${AUTH_DATABASE_HOST}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     build:  backend/ms-auth/.
     depends_on:
       auth_database:
@@ -228,7 +243,11 @@ services:
   ms-user:
     container_name: ms-user
     image: ms-user
-    env_file: .env
+    environment:
+      USER_DATABASE_HOST: ${USER_DATABASE_HOST}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     build:  backend/ms-user/.
     depends_on:
       user_database:
@@ -242,7 +261,6 @@ services:
   frontend:
     container_name: frontend
     image: frontend
-    env_file: .env
     build:  frontend/.
     ports:
       - 5173:5173

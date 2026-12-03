@@ -7,6 +7,14 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { HttpModule } from '@nestjs/axios';
 
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret || jwtSecret.length < 32) {
+  throw new Error(
+    'JWT_SECRET is missing or too short. Set a fresh random value ' +
+      '(for example: openssl rand -hex 32) in .env before starting the gateway.',
+  );
+}
 
 @Module({
   imports: [
@@ -31,7 +39,7 @@ import { HttpModule } from '@nestjs/axios';
     ]),
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET,
+      secret: jwtSecret,
       signOptions: { expiresIn: '12h' },
     }),
     PassportModule,
