@@ -80,9 +80,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     @Override
     @Transactional(readOnly = true)
-    public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, UUID callerCompanyId, ApplicationStatus category, String search, Pageable pageable) {
-        if (callerCompanyId != null && !callerCompanyId.equals(companyId))
-            throw new ForbiddenException("Company is not allowed to view applications for another company!");
+    public ResponsePage<ApplicationResDto> getAllApplicationsByCompany(UUID companyId, ApplicationStatus category, String search, Pageable pageable) {
         if (!this.companyRepository.existsById(companyId))
                 throw new NotFoundException("Company Not Found!");
         boolean hasSearch = search != null && !search.trim().isEmpty();

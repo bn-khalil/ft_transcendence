@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, OctagonX, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HttpStatusCode } from 'axios';
@@ -6,7 +6,7 @@ import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStep
 import BasicInfo from '../../Sections/OfferSections/BasicInfo';
 import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
-import { closeOffer, deleteOffer, editOffer, getOffer } from '../../Services/OfferServices';
+import { deleteOffer, editOffer, getOffer } from '../../Services/OfferServices';
 import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
 import { useMessage } from '../../context/MessageContext';
 import useCompanyStore from '../AuthPages/Companystore';
@@ -63,24 +63,6 @@ function CompanyOfferDetailsPage() {
       showMessage('error', errorMsg, 'Delete Failed');
     }
   };
-
-  const handleCloseOffer = async () => {
-    if (!id) return;
-    try {
-      const response = await closeOffer(id);
-      if (response && response.status === HttpStatusCode.Ok) {
-        setOfferDetails(response.data);
-        setOffer(response.data);
-        showMessage('success', 'Offer closed successfully', 'Close Offer');
-      }
-    } catch (error: any) {
-      const errorMsg: string = error?.message || 'Failed to close offer. Please try again.';
-      showMessage('error', errorMsg, 'Close Failed');
-    }
-  };
-
-  const isClosed = !!offerDetails?.offerEndsAt
-    && new Date(String(offerDetails.offerEndsAt).replace(' ', 'T')) < new Date();
 
   const validateBasicInfo = (): boolean => {
     const result = basicInfoSchema.safeParse({
@@ -219,16 +201,6 @@ function CompanyOfferDetailsPage() {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            {!isClosed && (
-              <button
-                type="button"
-                onClick={handleCloseOffer}
-                className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 font-bold text-xs cursor-pointer transition-colors rounded-xs"
-              >
-                <OctagonX className="w-4 h-4" />
-                Close
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {

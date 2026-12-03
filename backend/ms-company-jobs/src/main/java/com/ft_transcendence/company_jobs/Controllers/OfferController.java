@@ -80,15 +80,6 @@ public class OfferController {
                 .body(this.offerService.editOffer(offerId, offerDto, companyId));
     }
 
-    @PatchMapping("/offers/{offerId}/close")
-    public ResponseEntity<OfferDto> closeAnOffer(
-            @PathVariable UUID offerId,
-            @RequestHeader("X-Company-Id") UUID companyId
-    ){
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(this.offerService.closeOffer(offerId, companyId));
-    }
-
     @DeleteMapping("/offers/{offerId}")
     public ResponseEntity<Void> deleteAnOffer(
             @PathVariable UUID offerId,

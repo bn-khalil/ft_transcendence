@@ -24,7 +24,7 @@ public class Interview extends BaseEntity {
     @Column(nullable = false)
     String location;
 
-    @Column
+    @Column(length = 500)
     String notes;
 
     @Enumerated(EnumType.STRING)
