@@ -4,14 +4,15 @@ import { format } from 'date-fns';
 import { formatLabel } from './ListOffersSection';
 
 export interface DetailsOfferSectionProps {
-    offer?: Offer
+    offer?: Offer,
+    className?: string
 }
 
-function DetailsOfferSection({offer}: DetailsOfferSectionProps) {
+function DetailsOfferSection({offer, className}: DetailsOfferSectionProps) {
 
     const isClosed = !!offer?.offerEndsAt && new Date(offer.offerEndsAt) < new Date();
     return (
-        <section className='w-[75%] md:w-[75%] xl:w-[90%] 2xl:w-[55%] max-md:w-[90%] mx-auto py-12 max-md:py-8 font-sans text-gray-400'>
+        <section className={`${className || 'w-[75%] md:w-[75%] xl:w-[90%] 2xl:w-[55%] max-md:w-[90%] mx-auto py-12 max-md:py-8'} font-sans text-gray-400`}>
             <div className="grid grid-cols-1 lg:grid-cols-8 gap-5 ">
                 <div className="lg:col-span-5 space-y-7 ">
                     <section className="bg-white space-y-3">

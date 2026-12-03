@@ -33,7 +33,7 @@ export class JobController {
 
     @Get("offers/:id")
     @UseGuards(AuthNestGuard, RolesGuard)
-    @Roles(Role.USER)
+    @Roles(Role.USER, Role.COMPANY)
     async getOffer(@Param("id", ParseUUIDPipe) id: string) {
         const response = await firstValueFrom(
             this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`)

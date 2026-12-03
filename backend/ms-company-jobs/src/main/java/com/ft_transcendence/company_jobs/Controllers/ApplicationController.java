@@ -124,8 +124,10 @@ public class ApplicationController {
             @RequestParam(name = "search", required = false) String search,
             @PageableDefault(size = 5) Pageable pageable
     ){
+        if (callerCompanyId != null && !callerCompanyId.equals(companyId))
+            throw new ForbiddenException("Company is not allowed to view applications for another company!");
         return ResponseEntity.status(HttpStatus.OK)
-                .body(applicationService.getAllApplicationsByCompany(companyId, callerCompanyId, category, search, pageable));
+                .body(applicationService.getAllApplicationsByCompany(companyId, category, search, pageable));
     }
 
     @GetMapping("/offer/{offerId}/user/{userId}/application")

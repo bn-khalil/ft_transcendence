@@ -24,6 +24,7 @@ import CompanyApplicationPage from "../Pages/ApplicationPages/CompanyApplication
 import ListCompanyPage from "../Pages/OfferPages/ListCompanyPage.tsx";
 import ApplicationDetails from "../Pages/ApplicationPages/ApplicationDetails.tsx";
 import CreateOfferPage from "../Pages/OfferPages/CreateOfferPage.tsx";
+import CompanyOfferDetailsPage from "../Pages/OfferPages/CompanyOfferDetailsPage.tsx";
 import { MessageProvider } from "../context/MessageContext.tsx";
 import HelpCenter from "../Pages/PublicPages/HelpSecter.tsx";
 import Form from "../Pages/AuthPages/Form.tsx";
@@ -273,6 +274,10 @@ function AppRoutes() {
                     <Route
                       path="/company/offers"
                       element={<ListCompanyPage />}
+                    />
+                    <Route
+                      path="/company/offers/:id"
+                      element={<CompanyOfferDetailsPage />}
                     />
                     <Route
                       path="/company/dashboard"
