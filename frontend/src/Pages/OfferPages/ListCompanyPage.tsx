@@ -37,6 +37,7 @@ function ListCompanyPage() {
 
 
     const listAllOffers= async (pageNumber = 0) => {
+        if (!company.id) return;
         try {
             const response = await getOffersByCompany(company.id, {
                 page: pageNumber,
@@ -56,7 +57,7 @@ function ListCompanyPage() {
     
     useEffect(()=>{
         listAllOffers(0);
-    },[])
+    },[company.id])
 
     const handleNavigatePages = ({page}: {page: number})=> {
         listAllOffers(page);

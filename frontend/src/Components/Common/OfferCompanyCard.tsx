@@ -1,7 +1,8 @@
 import type { OfferList } from "../../Services/Types";
-import { ArrowRight, Briefcase, Calendar, MoreHorizontal, Trash2, Users, X } from "lucide-react";
+import { ArrowRight, Briefcase, Calendar, Eye, MoreHorizontal, Trash2, Users, X } from "lucide-react";
 import { formatLabel } from "../../Sections/OfferSections/ListOffersSection";
 import { format } from "date-fns";
+import { useNavigate } from "react-router-dom";
 
 export interface OfferCompanyCardProps {
     offer: OfferList,
@@ -13,9 +14,11 @@ export interface OfferCompanyCardProps {
 }
 
 function OfferCompanyCard({offer, setOpenMenuIndex, openMenuIndex, handleDelete, idx}: OfferCompanyCardProps) {
+  const navigate = useNavigate();
   return (
     <div
-    className="rounded-md w-full bg-white hover:border-global/40 border border-slate-200/80 p-3 hover:shadow-xs hover:bg-global/1 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+    onClick={() => navigate(`/company/offers/${offer.offerId}`)}
+    className="rounded-md hover:border-global/40 border border-slate-200/80 p-3 hover:shadow-xs hover:bg-global/1 transition-all duration-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-pointer"
     >
     <div className="flex sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1">
         <div className="w-10 h-10 2xl:w-12 2xl:h-12 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-global shrink-0">
@@ -62,10 +65,21 @@ function OfferCompanyCard({offer, setOpenMenuIndex, openMenuIndex, handleDelete,
         </button>
 
         {openMenuIndex === idx && (
-            <div className="absolute right-0 top-[-140%] z-10">
+            <div className="absolute right-0 bottom-full mb-1 z-10 flex flex-col bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
+            <button
+                onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenMenuIndex(null);
+                    navigate(`/company/offers/${offer.offerId}`);
+                }}
+                className="flex items-center gap-2 px-4 py-2 font-semibold cursor-pointer hover:bg-global/10 transition-all text-slate-700 text-sm whitespace-nowrap"
+            >
+                <Eye className="w-4 h-4" />
+                View / Edit
+            </button>
             <button
                 onClick={(e) => handleDelete(e, offer.offerId)}
-                className="flex items-center gap-2 px-4 py-2 font-semibold cursor-pointer hover:bg-rose-50 hover:border-rose-300 transition-all bg-white border border-slate-200 rounded-lg -shadow-lg text-rose-500 text-sm whitespace-nowrap"
+                className="flex items-center gap-2 px-4 py-2 font-semibold cursor-pointer hover:bg-rose-50 transition-all border-t border-slate-100 text-rose-500 text-sm whitespace-nowrap"
             >
                 <Trash2 className="w-4 h-4" />
                 Delete

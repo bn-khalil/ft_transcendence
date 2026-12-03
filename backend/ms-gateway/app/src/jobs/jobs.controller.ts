@@ -33,7 +33,7 @@ export class JobController {
 
     @Get("offers/:id")
     @UseGuards(AuthNestGuard, RolesGuard)
-    @Roles(Role.USER)
+    @Roles(Role.USER, Role.COMPANY)
     async getOffer(@Param("id", ParseUUIDPipe) id: string) {
         const response = await firstValueFrom(
             this.httpService.get(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`)
@@ -91,6 +91,23 @@ export class JobController {
             throw new BadRequestException("Missing companyId on authenticated user");
         const response = await firstValueFrom(
             this.httpService.patch(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}`, body, {
+                headers: {
+                    "X-Company-Id": companyId,
+                },
+            }),
+        );
+        return response.data;
+    }
+
+    @Patch("offers/:id/close")
+    @UseGuards(AuthNestGuard, RolesGuard)
+    @Roles(Role.COMPANY)
+    async closeOffer(@Param("id", ParseUUIDPipe) id: string, @Req() req: any) {
+        const companyId = await this.getCompanyId(req.user.id);
+        if (!companyId)
+            throw new BadRequestException("Missing companyId on authenticated user");
+        const response = await firstValueFrom(
+            this.httpService.patch(`${process.env.MS_COMPANY_JOBS_URL}offers/${id}/close`, {}, {
                 headers: {
                     "X-Company-Id": companyId,
                 },

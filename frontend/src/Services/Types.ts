@@ -55,7 +55,7 @@ export interface Offer {
   offerBio: string;
   jobType: string;
   offerCityName: string;
-  offerEndsAt: Date;
+  offerEndsAt: Date | string;
   offerStartAt: Date;
   offerCategories: string[];
   offerAdditions: string[];
@@ -76,7 +76,7 @@ export interface CreateOffer {
   offerBio: string;
   jobType: string;
   offerCityName: string;
-  offerEndsAt: Date;
+  offerEndsAt: Date | string;
   offerCategories: string[];
   offerAdditions: string[];
   latitude: number;
