@@ -211,7 +211,7 @@ export default function PostComposer() {
                       </span>
                     </div>
                   )}
-                  {uploadingAttachments && i === 0 && (
+                  {uploadingAttachments && (
                     <UploadProgressRing label="Uploading post attachments" progress={uploadProgress} />
                   )}
                   <button
