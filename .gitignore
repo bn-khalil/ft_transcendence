@@ -118,3 +118,7 @@ dist-ssr
 *.sln
 *.sw?
 autopush.sh
+
+# Local evaluation/security material; never commit
+/en.subject.pdf
+/hirepath-security-audit-*.md

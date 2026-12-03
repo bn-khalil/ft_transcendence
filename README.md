@@ -98,6 +98,8 @@ Other environment entries and per-service defaults are defined in `docker-compos
 
 Set `GOOGLE_ID`, `GOOGLE_SECRET` and `GOOGLE_CALLBACK` before starting the gateway. It initializes the Google strategy at startup, including for sessions that use email and password. To sign in with Google, use a registered OAuth client and allow your test account if the consent configuration requires it.
 
+`JWT_SECRET` is validated at gateway startup: the gateway refuses to start if it is missing or shorter than 32 characters. Generate it with `openssl rand -hex 32` and keep it only in the ignored `.env`.
+
 ### 3. Build and start
 
 ```bash
@@ -153,6 +155,7 @@ Use these lifecycle commands deliberately:
 | ------- | ----- |
 | `ERR_CONNECTION_REFUSED` | Confirm services are running, use frontend port 5173/API port 5174 and check for port conflicts. Inspect the relevant container's logs. |
 | Page loads but API/socket requests fail | Check the local HTTPS certificate, gateway startup, configured URLs and socket connection. |
+| Gateway exits at startup | Check `docker compose logs ms-gateway`. `JWT_SECRET` must be set and at least 32 characters; the Google OAuth variables must also be present because the strategy is initialized at boot. |
 | Google login fails | Check client ID/secret, allowed test users and the exact callback URL. |
 | Upload fails | Check storage credentials, bucket access and the route's upload limit; Feed and general API limits differ. |
 | Changes to environment settings have no effect | Check the ignored `.env` and recreate affected containers. Existing databases may also require a database-side credential update. |
@@ -205,7 +208,7 @@ These are the team's confirmed main responsibility areas. Shared services, layou
 | Task tracking | GitHub Issues. |
 | Meetings | Weekly meetings. |
 | Communication | Discord. |
-| Version control | Feature branches and pull requests in one GitHub repository; integration into `release-v0.0`. |
+| Version control | Feature branches and pull requests in one GitHub repository; integration into `main` (release branches were used during earlier milestones). |
 | Integration | Agree on API routes and identity types between domains, then connect shared flows such as company following, recruitment and notifications. |
 
 ## Technical Stack
@@ -395,7 +398,7 @@ Entity sources: `backend/ms-feed-posts/app/src/{posts,comments,likes,attachments
 
 | Table | Key fields and data types | Relationships / constraints |
 | ----- | ------------------------- | --------------------------- |
-| `posts` | `id`, `authorId uuid`; `authorRole varchar(16)`; `content varchar(3000)`; `createdAt`, `updatedAt timestamp` | PK `id`; author and creation/id indexes. Author ID refers to Auth. |
+| `posts` | `id`, `authorId uuid`; `authorRole varchar(16)`; `content varchar(3000)`; `isDraft boolean`; `createdAt`, `updatedAt timestamp` | PK `id`; author and creation/id indexes. Author ID refers to Auth. Textless posts start as drafts and are hidden until the first attachment uploads. |
 | `comments` | `id`, `postId`, `accountId`, `parentId uuid`; `authorRole varchar(50)`; `content varchar(1000)`; `createdAt`, `updatedAt timestamp` | Post FK and optional parent-comment FK; delete cascades. |
 | `likes` | `id`, `postId`, `accountId uuid`; `createdAt timestamp` | Post FK; UQ `(postId, accountId)` prevents duplicate likes. |
 | `attachments` | `id`, `postId uuid`; `objectKey varchar`; `originalName varchar(255)`; `mimeType varchar(100)`; `size integer`; `createdAt timestamp` | Post FK with delete cascade; UQ object key. Size is in bytes. |
@@ -406,7 +409,7 @@ Entity sources: `backend/ms-feed-posts/app/src/{posts,comments,likes,attachments
 - **User profile ID:** applications' candidate IDs, user relationships and direct chat.
 - **Company profile ID:** company ownership domain, offers, company follows and company notification recipients.
 
-`user.authId` and `company.owner_id` link profiles to the Auth account through application code. There are no database FKs between services. Some IDs have different SQL types even when they refer to the same UUID-shaped value. Cascade deletion of attachment metadata does not itself remove files from object storage.
+`user.authId` and `company.owner_id` link profiles to the Auth account through application code. There are no database FKs between services. Some IDs have different SQL types even when they refer to the same UUID-shaped value. Feed post deletion now removes attachment objects from object storage; a plain SQL cascade would remove only the metadata.
 
 ## Features List
 
@@ -462,41 +465,42 @@ The contributor column identifies main implementation responsibility and signifi
 | Feature | Functionality | Main contributors |
 | ------- | ------------- | ----------------- |
 | Publish/edit/delete | Text up to 3000 characters; edits/deletion restricted to the author. | olachgue |
-| Media | JPEG/PNG/WebP images, MP4 video and PDF attachments with previews and MIME type validation. | olachgue |
+| Draft publishing | A textless post stays hidden as a draft until its first attachment uploads; a failed first upload removes the empty draft. | olachgue |
+| Media | JPEG/PNG/WebP images, MP4 video and PDF attachments with previews and MIME type validation; maximum 10 files per post. | olachgue |
 | Feed tabs/loading | All, Friends and Trending; cursor pagination and loading states. | olachgue |
 | Likes | Toggle a like with one like per account/post. | olachgue |
 | Comments/replies | Threaded text up to 1000 characters; author editing and permitted deletion. | olachgue |
 | Post links | Clickable post cards, dedicated post page and copy-link action. | olachgue |
 | Live refresh | Re-fetch affected feed data on activity and announce new posts with a banner. | olachgue |
-| Notifications/cleanup | Notify authors/connections and remove feed records during account cleanup. | olachgue |
+| Notifications/cleanup | Notify authors/connections, remove feed records during account cleanup, and delete attachment objects when a post is removed. | olachgue |
 
-Feed limits are 10 images per post (5 MiB each), 2 videos (50 MiB each), PDF files up to 10 MiB each and 100 MiB total attachments per post. The NGINX feed-attachment request limit is 101 MiB. Company-image uploads have a 6 MiB proxy limit, while their Java multipart limit is 5 MiB; the general API proxy limit is 5 MiB.
+Feed limits are 10 files per post in total, including up to 10 images (5 MiB each), 2 videos (50 MiB each) and PDF files up to 10 MiB each, with 100 MiB total attachments per post. The NGINX feed-attachment request limit is 101 MiB. Company-image uploads have a 6 MiB proxy limit, while their Java multipart limit is 5 MiB; the general API proxy limit is 5 MiB.
 
 ## Modules
 
 ### Selection and point calculation
 
-The target is **19 validated points**: 14 required points plus up to 5 bonus points. A Major is worth **2 points** and a Minor **1 point**. Incomplete or rejected modules earn **0 points**.
+The base plan is exactly **14 required points** from standard modules. The remaining **5 points** are bonus modules, within the subject's 5-point bonus cap. A Major is worth **2 points**, a Minor **1 point**, and incomplete or rejected modules earn **0 points**. Bonus points only count after the base 14 is fully functional and any proposed custom module is accepted.
 
-The plan starts with **14 points to demonstrate**. The remaining five depend on acceptance of the recruitment Major (2), social feed Minor (1), and recruitment analytics Minor (1), plus completing and validating file management (1). The table distinguishes current functionality from points still pending.
-
-| # | Category | Chosen module | Type | Points | Implementation status |
-| - | -------- | ------------- | ---- | ------ | --------------------- |
-| 1 | Web | Frontend framework | Minor | 1 | Present: React pages and shared components. |
-| 2 | Web | Backend framework | Minor | 1 | Present: NestJS and Spring Boot services. |
-| 3 | Web | Real-time features using WebSockets | Major | 2 | Present: chat, notification delivery, connection state and reconnection. |
-| 4 | Web | User interaction: chat, profiles and friends | Major | 2 | Present: messaging, profile views and connection management. |
-| 5 | Web | ORM for the database | Minor | 1 | Present: TypeORM and JPA/Hibernate. |
-| 6 | Web | Custom-made design system | Minor | 1 | Present: shared colors, typography, icons and at least 10 reusable components, listed below. |
-| 7 | Web | Advanced search, filters, sorting and pagination | Minor | 1 | Present: offer filters, relevance/distance/date ordering and pagination. |
-| 8 | Web | File upload and management | Minor | 1 | Pending: uploads, previews and progress indicators exist. Finish file deletion and secure browser-facing storage before counting this point. |
-| 9 | User Management | Standard user management and authentication | Major | 2 | Present: account settings, profiles, avatars, friends and online status. |
-| 10 | User Management | Remote authentication with OAuth 2.0 | Minor | 1 | Present: Google sign-in; requires valid OAuth configuration and a working callback. |
-| 11 | User Management | User activity analytics and insights dashboard | Minor | 1 | Pending acceptance: the committed dashboard covers company recruitment activity. |
-| 12 | Devops | Backend as microservices | Major | 2 | Present: five domain services, separate databases and explicit TCP/HTTP interfaces. |
-| 13 | Modules of choice | Company and recruitment management | Major | 2 | Proposed custom: company lifecycle, offers, applications, review stages and interviews; justification below. |
-| 14 | Modules of choice | Social feed | Minor | 1 | Proposed custom: posts, likes, threaded comments and All/Friends/Trending views. |
-| | | **Target total** | **5 Major + 9 Minor** | **19** | **14 to demonstrate, 5 pending completion or acceptance.** |
+| # | Category | Chosen module | Type | Points | Plan | Implementation status |
+| - | -------- | ------------- | ---- | ------ | ---- | --------------------- |
+| 1 | Web | Frontend framework | Minor | 1 | Base | Present: React pages and shared components. |
+| 2 | Web | Backend framework | Minor | 1 | Base | Present: NestJS and Spring Boot services. |
+| 3 | Web | Real-time features using WebSockets | Major | 2 | Base | Present: chat, notification delivery, connection state and reconnection. |
+| 4 | Web | User interaction: chat, profiles and friends | Major | 2 | Base | Present: messaging, profile views and connection management. |
+| 5 | Web | ORM for the database | Minor | 1 | Base | Present: TypeORM and JPA/Hibernate. |
+| 6 | Web | Custom-made design system | Minor | 1 | Base | Present: shared colors, typography, icons and at least 10 reusable components, listed below. |
+| 7 | Web | Advanced search, filters, sorting and pagination | Minor | 1 | Base | Present: offer filters, relevance/distance/date ordering and pagination. |
+| 8 | Web | File upload and management | Minor | 1 | Bonus | Partial: uploads, previews, progress, MIME/size validation and post-deletion object cleanup exist; individual attachment deletion and secure browser-facing storage are incomplete. Not counted until complete. |
+| 9 | User Management | Standard user management and authentication | Major | 2 | Base | Present: account settings, profiles, avatars, friends and online status. |
+| 10 | User Management | Remote authentication with OAuth 2.0 | Minor | 1 | Base | Present: Google sign-in; requires valid OAuth configuration and a working callback. |
+| 11 | Modules of choice | Company recruitment activity dashboard | Minor | 1 | Bonus | Implemented company dashboard; proposed custom Minor, pending acceptance. This is not the standard user-activity module. |
+| 12 | Devops | Backend as microservices | Major | 2 | Base | Present: five domain services, separate databases and explicit TCP/HTTP interfaces. |
+| 13 | Modules of choice | Company and recruitment management | Major | 2 | Bonus | Implemented recruitment workflow; proposed custom Major, pending acceptance. |
+| 14 | Modules of choice | Social feed | Minor | 1 | Bonus | Implemented feed; proposed custom Minor, pending acceptance. |
+| | | **Base total** | **4 Major + 6 Minor** | **14** | **Required** | All base modules are implemented and should be demonstrated. |
+| | | **Bonus planned** | **1 Major + 3 Minor** | **5** | **Bonus** | File management, the company dashboard, the recruitment Major and the feed require completion or acceptance. |
+| | | **Planned total** | **5 Major + 9 Minor** | **19** | **14 base + 5 bonus** | Only fully functional and accepted modules count. |
 
 
 ### Justification, implementation and contributors
@@ -510,13 +514,13 @@ The plan starts with **14 points to demonstrate**. The remaining five depend on 
 | 5 | Map relational data and local constraints in the application. | TypeORM in Auth/User/Feed; JPA/Hibernate in Chat/Company-jobs. | All five members |
 | 6 | Keep forms, navigation and content cards consistent. | Tailwind theme colors/fonts, shared controls/cards and Lucide/React Icons; component inventory below. | All five members |
 | 7 | Keep growing directories and listings usable. | Offer keyword/category/job-type filters, relevance/distance/date ordering and pagination; company name search. | kben-tou; company search by akella |
-| 8 | Support resumes, branding and shared media. | MinIO SDK uploads, object metadata/keys, signed URLs, type/size validation and previews; deletion gaps remain. | kben-tou, akella, noel-baz, olachgue |
+| 8 | Support resumes, branding and shared media. | MinIO SDK uploads, object metadata/keys, signed URLs, type/size validation, previews and feed post-deletion object cleanup; individual attachment deletion and secure browser-facing storage remain incomplete. | kben-tou, akella, noel-baz, olachgue |
 | 9 | Provide persistent accounts and professional profiles. | Bcrypt credentials, JWT login, settings, profile records, avatars, friends and presence lookup. | yzoullik; profile UI by noel-baz; company integration by akella |
 | 10 | Offer an alternative to local passwords. | Passport Google login/callback and account/role completion. | yzoullik |
-| 11 | Help a company understand its recruitment activity. | Offer/application totals, applications grouped by weekday and a recent-offers overview in `CompanyDashboard.jsx`. | akella; recruitment data APIs by kben-tou |
+| 11 | Help a company understand its recruitment activity. | Offer/application totals, applications grouped by weekday and a recent-offers overview in `CompanyDashboard.jsx`. Proposed custom Minor; it is not the standard user-activity module. | akella; recruitment data APIs by kben-tou |
 | 12 | Separate domain services and data ownership. | Five domain containers/databases behind one gateway, using TCP/HTTP and Docker networking. | All five members |
-| 13 | Connect company management to a complete recruitment workflow. | Company profile lifecycle, offer publication, candidate applications, review stages, interviews and hiring/rejection views. | akella: company domain; kben-tou: offers, applications and interviews; shared Auth/User integration by yzoullik. |
-| 14 | Let users and companies share professional updates and discuss them. | Author-managed posts, likes, threaded comments/replies, All/Friends/Trending views and cursor pagination. | olachgue |
+| 13 | Connect company management to a complete recruitment workflow. | Company profile lifecycle, offer publication, candidate applications, review stages, interviews and hiring/rejection views. Proposed custom Major; requires acceptance. | akella: company domain; kben-tou: offers, applications and interviews; shared Auth/User integration by yzoullik. |
+| 14 | Let users and companies share professional updates and discuss them. | Author-managed posts, likes, threaded comments/replies, All/Friends/Trending views, draft media posts and cursor pagination. Proposed custom Minor; requires acceptance. | olachgue |
 
 ### Custom Major: company and recruitment management
 
@@ -569,20 +573,28 @@ Theme colors and fonts are defined in `frontend/src/index.css`. Common component
 
 These components support the design-system claim; the demonstration should also show consistent colors, typography, icons and responsive behavior across the pages using them.
 
-### Dashboard scope
+### Custom Minor: company recruitment activity dashboard (proposed)
 
-The selected analytics Minor uses the company dashboard: offer/application totals, an applications-by-weekday bar chart and a recent-offers overview. It reads actual recruitment API data rather than fixed chart values. Weekday counts include the stored applications returned by the API, not only the current calendar week.
+This is a proposed **custom Minor**, not the subject's standard “User activity analytics and insights dashboard” module. It uses the company dashboard: offer/application totals, an applications-by-weekday bar chart and a recent-offers overview. It reads actual recruitment API data rather than fixed chart values. Weekday counts include the stored applications returned by the API, not only the current calendar week.
 
-This is company recruitment activity analysis. It does not provide a general per-user activity history, configurable date ranges or data export. The separate advanced analytics Major is not selected; the company-focused scope of the Minor must be demonstrated and accepted.
+**Why custom/Minor scope:** the dashboard is implemented but reports company recruitment activity, not general per-user activity. It does not provide configurable date ranges, exports or user-level history. If evaluators do not accept the custom scope, this module is not claimed; the base 14 points do not depend on it.
 
 ### Mandatory requirements and evaluation walkthrough
 
 These requirements apply to the project as a whole and do not add module points.
 
-Before evaluation, rotate credentials that were previously committed and verify HTTPS for browser-facing API, socket and file traffic. The current documented local setup includes direct HTTP object-storage URLs and needs an HTTPS storage path to meet the subject requirement. Rehearse the hiring workflow with two company accounts and a candidate, including access to applications and résumés and completion of a past interview.
+Before evaluation, use fresh credentials that have never appeared in Git history and verify HTTPS for browser-facing API, socket and file traffic. The current local setup still exposes HTTP frontend/object-storage URLs, so the HTTPS row below is a known compliance gap. Rehearse the hiring workflow with two company accounts and a candidate, including access to applications and résumés and completion of a past interview.
 
 | Requirement | Implementation / demonstration |
 | ----------- | ------------------------------ |
+| Web application with frontend, backend and database | React frontend, NestJS/Spring Boot services and PostgreSQL per domain; see Technical Stack. |
+| Git, commit messages and team distribution | Feature branches, pull requests and commits from all five members; keep messages descriptive and be ready to explain who changed what. |
+| Single-command deployment | `make` creates the database directories, builds the images and runs `docker compose up`; `docker compose config --quiet` validates the Compose file. |
+| Credentials and `.env` | Local secrets live in the ignored `.env`; `.env.example` is placeholder-only. The gateway refuses to start without a valid `JWT_SECRET`. |
+| Form and input validation | React Hook Form and Zod on the frontend; NestJS `class-validator` DTOs and Spring Boot DTO validation on the backend. Verify each form demonstrated during evaluation. |
+| Chrome and browser console | Use the latest stable Chrome. Open DevTools and confirm the demonstrated flows produce no application errors or warnings in the console. |
+| Responsive and accessible UI | Tailwind responsive layouts and shared components are used across the main pages. Full WCAG 2.1 AA is not claimed; verify labels, keyboard focus and screen-reader behavior for the flows you demonstrate. |
+| HTTPS for browser-facing traffic | API and socket traffic use HTTPS through NGINX with a self-signed local certificate. The Vite dev server and public object-storage URLs are still HTTP in this local setup; see Known Limitations. |
 | Team organization and contributions | Explain the roles in Team Information, domain ownership in Individual Contributions, GitHub Issues, Discord coordination and weekly meetings. Each member should explain their own implementation and its integration. |
 | Privacy Policy and Terms of Service | Open the public footer links to `/privacy-policy` and `/terms-of-service`. Verify that both pages are accessible without login and contain project-specific information about accounts, applications, uploaded content and service use. Empty or inadequate legal pages can cause rejection. |
 | Simultaneous users | Use separate browser profiles or a normal and private window so login storage is isolated. Keep both accounts active during messaging, follows and recruitment actions. |
@@ -814,13 +826,13 @@ This is a development project. The following points describe current behavior ra
 
 - **Hiring access control:** company hiring lists require the verified company ID, and application, CV and interview handlers check ownership. Verify these boundaries with separate company and candidate accounts before evaluation.
 - **Roles and organization scope:** each company profile has one owner. Company and recruitment management is proposed as a custom Major focused on the hiring workflow.
-- **Module coverage:** file deletion is incomplete. The company-focused analytics Minor and both custom modules require acceptance. The 19-point plan includes five points pending completion or acceptance.
+- **Module coverage:** the base 14 standard modules are implemented. The five bonus points are proposed or pending: file management, the company recruitment dashboard (custom Minor), the recruitment Major and the feed Minor. Custom modules require evaluator acceptance; incomplete modules earn no points.
 - **Cross-service recovery:** signup/profile initialization and company/login-account deletion span separate requests. A failure can leave partial state; cleanup is not a distributed transaction.
 - **Validation consistency:** some formatted phone numbers pass the application form and fail the API format check. The future-date validator can also reject status updates to past interviews.
-- **Storage cleanup:** deleting SQL attachment records does not guarantee object deletion. There is no separate company photo-delete endpoint/control in the current version.
-- **Local deployment:** browser URLs and allowed socket origins contain localhost values; remote access requires coordinated URL, origin and OAuth changes. HTTP frontend delivery and a self-signed API certificate are development choices.
+- **Storage cleanup:** feed post deletion now removes attachment objects from object storage. Company images are removed during company deletion, but there is no separate company-photo delete control; other orphaned-object paths may remain.
+- **Local deployment:** browser URLs and allowed socket origins contain localhost values; remote access requires coordinated URL, origin and OAuth changes. The frontend dev server and public object-storage URLs are HTTP, and the API uses a self-signed certificate locally; this is not a fully HTTPS deployment. See the HTTPS row in the mandatory requirements table.
 - **Demo data:** Company-jobs can seed sample offers when the offer table is empty.
-- **Build reproducibility:** npm dependency ranges and some image tags are unpinned. Java image builds skip tests; a successful build is not proof that every user flow or module passes evaluation.
+- **Build reproducibility:** npm dependency ranges and some image tags are unpinned. Java image builds skip tests, the frontend lint baseline is not enforced as a release gate, and a successful build is not proof that every user flow or module passes evaluation.
 
 ## Resources
 
