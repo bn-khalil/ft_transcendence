@@ -1,5 +1,6 @@
 import type { AxiosRequestConfig } from "axios";
 import { apiClient } from "./api";
+import { serviceFailure } from "../utils/serviceFailure";
 import type {
   FeedPage,
   CommentPage,
@@ -15,8 +16,8 @@ import type {
 async function feedRequest<T>(request: () => Promise<T>): Promise<T> {
   try {
     return await request();
-  } catch (error: any) {
-    throw error.response?.data || "Internal Server Error";
+  } catch (error) {
+    throw serviceFailure(error);
   }
 }
 

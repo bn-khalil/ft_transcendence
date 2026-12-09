@@ -1,7 +1,7 @@
 import type { Page } from '../../Services/Types';
 import Pagination from '@mui/material/Pagination';
 
-export default function PaginationComponent({page, onSearch}:{page:Page , onSearch?:any}) {
+export default function PaginationComponent({page, onSearch}:{page:Page , onSearch: (query: { page: number }) => void}) {
   	const { currentPage, totalPages } = page;
 
 	if (totalPages <= 1) 
@@ -15,10 +15,11 @@ export default function PaginationComponent({page, onSearch}:{page:Page , onSear
 			onChange={(_, newPageNumber) => onSearch({page: newPageNumber - 1})}
 			sx={{
 				'.Mui-selected': {
-				backgroundColor: '#f97316 !important',
+				backgroundColor: 'var(--hp-action) !important',
 				color: '#ffffff',
-				fontWeight: 'bold',
+				fontWeight: 700,
 				},
+				'.MuiPaginationItem-root': { fontFamily: 'inherit', fontSize: '0.875rem' },
 			}}
 			/>
 	);

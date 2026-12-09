@@ -12,37 +12,23 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@formkit/auto-animate": "^0.10.0",
     "@hookform/resolvers": "^5.9.1",
     "@mui/material": "^9.2.0",
     "@stomp/stompjs": "^7.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.104.1",
-    "@tremor/react": "^3.18.7",
-    "axios": "^1.18.1",
-    "clsx": "^2.1.1",
-    "crypto": "^1.0.1",
+    "axios": "^1.22.0",
     "date-fns": "^4.4.0",
-    "framer-motion": "^14.1.0",
     "libphonenumber-js": "^1.13.15",
     "lucide-react": "^1.26.0",
-    "rc-pagination": "^5.1.0",
     "react": "^18.3.1",
     "react-day-picker": "^10.0.1",
-    "react-devtools": "^8.0.0",
     "react-dom": "^18.3.1",
-    "react-geocode": "^2.0.1",
     "react-hook-form": "^7.88.0",
     "react-icons": "^5.7.0",
-    "react-router": "^7.18.4",
-    "react-router-dom": "^7.18.4",
-    "react-tsparticles": "^2.12.2",
-    "recharts": "^3.10.1",
-    "save": "^2.9.0",
-    "sockjs-client": "^1.6.1",
-    "tailwind-merge": "^3.6.0",
-    "tsparticles-slim": "^2.12.0",
-    "zod": "^4.6.5",
+    "react-router": "^7.18.7",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -51,7 +37,6 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@types/react-router-dom": "^5.3.3",
-    "@types/sockjs-client": "^1.5.4",
     "@vitejs/plugin-react": "^6.0.3",
     "autoprefixer": "^10.5.4",
     "daisyui": "^5.7.17",
@@ -63,10 +48,6 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.62.0",
-    "vite": "^8.1.1"
-  },
-  "allowScripts": {
-    "react-tsparticles@2.12.2": true,
-    "tsparticles-engine@2.12.0": true
+    "vite": "^8.4.2"
   }
 }

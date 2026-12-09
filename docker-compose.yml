@@ -97,6 +97,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       SERVER_PORT: 9001
+      HIREPATH_SEED_DEMO_OFFERS: ${HIREPATH_SEED_DEMO_OFFERS:-false}
       MINIO_URL: ${MINIO_URL}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
       MINIO_USER: ${MINIO_USER}
@@ -214,6 +215,7 @@ services:
       GOOGLE_ID: ${GOOGLE_ID}
       GOOGLE_SECRET: ${GOOGLE_SECRET}
       GOOGLE_CALLBACK: ${GOOGLE_CALLBACK}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       MS_COMPANY_JOBS_URL: ${MS_COMPANY_JOBS_URL}
     build:  backend/ms-gateway/.
     networks:
@@ -261,13 +263,18 @@ services:
   frontend:
     container_name: frontend
     image: frontend
-    build:  frontend/.
+    build:
+      context: frontend/.
+      target: development
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-https://localhost:5174}
     ports:
       - 5173:5173
     networks:
       - tranceNet
     volumes:
       - frontend:/frontend
+      - frontVol:/frontend/node_modules
     restart: on-failure
 
   db-chat:
@@ -306,6 +313,7 @@ services:
        MINIO_URL: ${MINIO_URL}
        MINIO_USER: ${MINIO_USER}
        MINIO_PASS: ${MINIO_PASS}
+       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
      restart: unless-stopped
 
   minio:

@@ -4,7 +4,7 @@ import { jobTypes, listCategories } from '../../constants/Filters'
 import { DatePicker } from '../../Components/Common/DatePicker';
 import { format } from 'date-fns';
 import Checkbox from '../../Components/Common/Checkbox';
-import { formatLabel } from './ListOffersSection';
+import { formatLabel } from '../../utils/formatOfferLabel';
 
 
 function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
@@ -40,138 +40,71 @@ function BasicInfo({offer, setOffer, errors}:BasicIntoProps) {
         return Number.isNaN(parsed.getTime()) ? undefined : parsed;
     })();
     
-    return(
-            <>
-                <div className='border-b pb-5 border-gray-200 mt-6 mb-7'>
-                    <h2 className=" font-bold text-gray-700 tracking-wider">Basic Information</h2>
-                    <p className="text-xs text-gray-400 mt-1">This information will be displayed publicly</p>
-                </div>
-
-                <div className=" w-full h-full mt-6 space-y-15">
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 items-start border-b pb-5 border-gray-200">
-                        <div className="">
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider">Job Title</h3>
-                            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                                Job titles must describe one position
-                            </p>
-                        </div>
-                        <div className=" space-y-1.5">
-                            <input
-                                type="text"
-                                placeholder="e.g. Job title"
-                                maxLength={160}
-                                value={offer?.offerTitle ?? ""}
-                                onChange={(e) => setOffer((prev: CreateOffer) => ({ ...prev, offerTitle: e.target.value }))}
-                                className={`w-[50%] px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
-                                    errors?.offerTitle ? 'border-red-400 focus:border-red-400' : 'border-gray-200 focus:border-global'
-                                }`}
-                            />
-                            {errors?.offerTitle ? (
-                                <p className="text-xs text-red-400 ">{errors.offerTitle}</p>
-                            ) : (
-                                <p className="text-xs text-gray-400">Maximum 160 characters</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 items-start border-b pb-5 border-gray-200">
-                        <div className="">
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider">Job City</h3>
-                            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                                Must enter job city or position
-                            </p>
-                        </div>
-                        <div className=" space-y-1.5">
-                            <input
-                                type="text"
-                                placeholder="e.g Job City"
-                                value={offer?.offerCityName ?? ""}
-                                onChange={(e) => setOffer((prev: CreateOffer) => ({ ...prev, offerCityName: e.target.value }))}
-                                className={`w-[50%] px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
-                                    errors?.offerCityName ? 'border-red-400 focus:border-red-400' : 'border-gray-200 focus:border-global'
-                                }`}
-                            />
-                            {errors?.offerCityName ? (
-                                <p className="text-xs text-red-400">{errors.offerCityName}</p>
-                            ) : (
-                                <p className="text-xs text-gray-400">At least 80 characters</p>
-                            )}
-                        </div>
-                    </div>
-
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0  border-b border-gray-200 items-start pb-10">
-                        <div className=''>
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider">Offer Ended At</h3>
-                            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                                You can select offer end date
-                            </p>
-                        </div>
-                        <div className="space-y-2">
-                        <DatePicker selectedDay={selectedDate} setSelectedDay={selectOfferDate} error={errors?.offerEndsAt}/>                        </div>
-                    </div>
-
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 items-start border-b pb-5 border-gray-200">
-                        <div>
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider">Type of Employment</h3>
-                            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                                You can select multiple types of employment
-                            </p>
-                        </div>
-                        
-                        <div className="space-y-2 pt-1">
-                            <div className={`space-y-4 ${errors?.jobType ? 'p-2 rounded-xs' : ''}`}>
-                                {jobTypes.map((type) => (
-                                    <Checkbox
-                                        key={type}
-                                        checked={offer?.jobType === type}
-                                        onChange={handleJobTypeCheck}
-                                        word={type}
-                                    >
-                                        {formatLabel(type)}
-                                    </Checkbox>
-                                ))}
-                            </div>
-                            {errors?.jobType && (
-                                <p className="text-xs text-red-400 ">{errors.jobType}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 items-start pb-10">
-                        <div className=''>
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider">Categories</h3>
-                            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                                You can select multiple job categories
-                            </p>
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-gray-700 block">
-                                Select Job Categories
-                            </label>
-                            <div className={`space-y-4 pt-1 ${errors?.offerCategories ? 'p-2 rounded-xs' : ''}`}>
-                                {listCategories.map((category) => (
-                                    <Checkbox
-                                        checked={offer?.offerCategories?.includes(category)}
-                                        onChange={handleCategoryChange}
-                                        key={category}
-                                        word={category}
-                                    >
-                                        {formatLabel(category)}
-                                    </Checkbox>
-                                ))}
-                            </div>
-                            {errors?.offerCategories && (
-                                <p className="text-xs text-red-400">{errors.offerCategories}</p>
-                            )}
-                        </div>
-                    </div>
-
-                </div>
-            </>
-    )
+    return (
+      <div className="divide-y divide-[var(--hp-line)]">
+        <div className="py-5">
+          <h2 className="hp-heading text-xl">Basic information</h2>
+          <p className="mt-1 text-sm text-[var(--hp-muted)]">This information appears on the public listing.</p>
+        </div>
+        <div className="grid gap-5 py-5 sm:grid-cols-2">
+          <div className="min-w-0">
+            <label htmlFor="offer-title" className="mb-1.5 block text-sm font-semibold">Job title</label>
+            <input
+              id="offer-title"
+              type="text"
+              placeholder="e.g. Frontend engineer"
+              maxLength={160}
+              value={offer?.offerTitle ?? ""}
+              aria-invalid={Boolean(errors?.offerTitle)}
+              aria-describedby="offer-title-hint"
+              onChange={(event) => setOffer((prev: CreateOffer) => ({ ...prev, offerTitle: event.target.value }))}
+              className="hp-input w-full"
+            />
+            <p id="offer-title-hint" className={`mt-2 text-sm ${errors?.offerTitle ? "text-rose-800" : "text-[var(--hp-muted)]"}`}>{errors?.offerTitle || "Up to 160 characters."}</p>
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="offer-city" className="mb-1.5 block text-sm font-semibold">Job city</label>
+            <input
+              id="offer-city"
+              type="text"
+              placeholder="e.g. Casablanca"
+              value={offer?.offerCityName ?? ""}
+              aria-invalid={Boolean(errors?.offerCityName)}
+              aria-describedby={errors?.offerCityName ? "offer-city-error" : undefined}
+              onChange={(event) => setOffer((prev: CreateOffer) => ({ ...prev, offerCityName: event.target.value }))}
+              className="hp-input w-full"
+            />
+            {errors?.offerCityName && <p id="offer-city-error" className="mt-2 text-sm text-rose-800">{errors.offerCityName}</p>}
+          </div>
+        </div>
+        <div className="grid gap-6 py-5 sm:grid-cols-2">
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-semibold">Application deadline</legend>
+            <DatePicker selectedDay={selectedDate} setSelectedDay={selectOfferDate} error={errors?.offerEndsAt} />
+          </fieldset>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-semibold">Employment type</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {jobTypes.map((type) => (
+                <Checkbox key={type} checked={offer?.jobType === type} onChange={handleJobTypeCheck} word={type}>{formatLabel(type)}</Checkbox>
+              ))}
+            </div>
+            {errors?.jobType && <p className="mt-2 text-sm text-rose-800">{errors.jobType}</p>}
+          </fieldset>
+        </div>
+        <fieldset className="min-w-0 py-5">
+          <legend className="sr-only">Job categories</legend>
+          <h3 aria-hidden="true" className="text-sm font-semibold">Job categories</h3>
+          <p className="mb-3 mt-1 text-sm text-[var(--hp-muted)]">Choose all categories that match this role.</p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {listCategories.map((category) => (
+              <Checkbox checked={categories.includes(category)} onChange={handleCategoryChange} key={category} word={category}>{formatLabel(category)}</Checkbox>
+            ))}
+          </div>
+          {errors?.offerCategories && <p className="mt-2 text-sm text-rose-800">{errors.offerCategories}</p>}
+        </fieldset>
+      </div>
+    );
 }
 
-export default BasicInfo
+export default BasicInfo;

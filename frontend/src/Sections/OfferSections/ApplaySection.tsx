@@ -1,17 +1,16 @@
 import UploadProgressRing from "../../Components/Common/UploadProgressRing";
 import { showUploadComplete } from "../../Components/Common/uploadProgress";
-import { Bold, Italic, Link2, List, Paperclip, Smile } from "lucide-react";
-import Button from "../../Components/Common/Button";
+import { X } from "lucide-react";
 import type { AppaySectionProps, Application } from "../../Services/Types";
 import { createApplication } from "../../Services/ApplicationServices";
 import { useMessage } from "../../context/MessageContext";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applicationSchema } from "../../Services/Schemas";
-import { useNavigate } from "react-router";
 import useUserStore from "../../Pages/AuthPages/userStore";
-import { formatLabel } from "./ListOffersSection";
+import { formatLabel } from "../../utils/formatOfferLabel";
+import { getErrorMessage } from "../../utils/errorMessage";
 
 
 export interface ApplicationFormInputs {
@@ -25,20 +24,27 @@ export interface ApplicationFormInputs {
   resumeFile: FileList;
 }
 
-function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
+function ApplaySection({ onClose, close, offer, company, onApplied }: AppaySectionProps & { onApplied: () => void }) {
 
   const [uploadProgress, setUploadProgress] = useState<number>();
-  const navigate = useNavigate();
-
+  const [submitError, setSubmitError] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const showDialog = close && Boolean(offer);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!showDialog || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [showDialog]);
   const user = useUserStore((state) => state.user)
 	const {showMessage} = useMessage();
 
-  const {register, handleSubmit, watch, reset, formState: { errors, isSubmitting }} = useForm<ApplicationFormInputs>({
+  const {register, handleSubmit, control, reset, formState: { errors, isSubmitting }} = useForm<ApplicationFormInputs>({
     resolver: zodResolver(applicationSchema),
     defaultValues: {
-      fullName: "",
-      email: "",
-      phone: "",
+      fullName: [user.firstname, user.lastname].filter(Boolean).join(" ").trim(),
+      email: user.email,
+      phone: user.number,
       linkedInUrl: "",
       portfolioUrl: "",
       githubUrl: "",
@@ -46,8 +52,8 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
     },
   })
 
-  const additionalInfo = watch("additionalInfo") || "";
-  const resumeFileList = watch("resumeFile");
+  const additionalInfo = useWatch({ control, name: "additionalInfo" }) || "";
+  const resumeFileList = useWatch({ control, name: "resumeFile" });
   const selectedResume = resumeFileList && resumeFileList.length > 0 ? resumeFileList[0] : null;
 
 
@@ -56,6 +62,7 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
 
   const handleSubmits = async (data: ApplicationFormInputs) => {
     const file = data.resumeFile[0];
+    setSubmitError("");
 
     try {
       const urls: string[] = [];
@@ -86,7 +93,7 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
       setUploadProgress(undefined);
       const response = await createApplication(applicationPayload, file, ({ progress }) => setUploadProgress(progress));
 
-      if (response && (response.status === 200 || response.status === 201)) {
+      if (response.status >= 200 && response.status < 300) {
         await showUploadComplete(setUploadProgress);
         reset();
         showMessage(
@@ -94,231 +101,131 @@ function ApplaySection({onClose, close, offer, company}:AppaySectionProps) {
           `Your application for ${offer.offerTitle} has been sent`,
           "Send Application"
         );
-        onClose && onClose();
-        navigate('/jobs')
+        onApplied();
       }
-    } catch (error: any) {
-      const errorMsg: string =
-        typeof error === "string"
-          ? error
-          : error?.response?.data?.message ||
-            error?.message ||
-            "Failed to apply. Please try again.";
-      showMessage("error", errorMsg, "Failed send application");
+    } catch (error) {
+      setSubmitError(getErrorMessage(error, "Failed to apply. Please try again."));
     }
   };
 
+  const contactFields = [
+    { name: "fullName", label: "Full name", type: "text", placeholder: "Your full name", autoComplete: "name" },
+    { name: "email", label: "Email address", type: "email", placeholder: "you@example.com", autoComplete: "email" },
+    { name: "phone", label: "Phone number", type: "tel", placeholder: "+212 600 000 000", autoComplete: "tel" },
+  ] as const;
+  const links = [
+    { name: "linkedInUrl", label: "LinkedIn URL" },
+    { name: "portfolioUrl", label: "Portfolio URL" },
+    { name: "githubUrl", label: "GitHub URL" },
+  ] as const;
+
   return (
-    <div
-      className={`${close ? "fixed" : "hidden"} top-0 right-0 z-50 w-full h-screen overflow-hidden backdrop-blur-sm bg-orange-200/60 flex items-center justify-center`}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="application-form-heading"
+      onCancel={(event) => { event.preventDefault(); if (!isSubmitting) onClose?.(); }}
+      onClick={(event) => { if (!isSubmitting && event.target === event.currentTarget) onClose?.(); }}
+      className="hp-panel fixed inset-0 m-auto max-h-[calc(100dvh_-_1.5rem)] w-[calc(100%_-_1.5rem)] max-w-2xl overflow-y-auto p-0 text-[var(--hp-ink)] backdrop:bg-[#19262c]/55"
     >
-      <div
-        className="w-[50%] max-lg:w-[70%] max-md:w-full max-md:h-full h-[90%] rounded-xl bg-white p-6 overflow-y-auto border border-gray-200 relative shadow-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
-
-        <div className="flex items-center justify-between  pb-8 border-b border-gray-100">
-          <div className="flex items-center justify-between gap-6">
-            <div className="w-10 h-10 text-white font-bold flex items-center justify-center">
-              {company?.logoUrl ? (
-                <img src={company.logoUrl} alt="" className="w-full h-full object-cover rounded-md" />
-              ) : company?.name ? (
-                company?.name.charAt(0).toUpperCase()
-              ) : (
-                "C"
-              )}
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900 text-base">{offer?.offerTitle}</h3>
-              <p className="text-xs text-gray-500">
-                {company ? company.name : "Company"} <span className="mx-1">•</span> {offer?.offerCityName}{" "}
-                <span className="mx-1">•</span> {formatLabel(offer?.jobType)}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            className=" cursor-pointer text-gray-400 hover:text-gray-600 font-bold text-lg"
-          >
-            ✕
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit(handleSubmits)} noValidate className="space-y-7 pt-6 text-xs ">
-          <div className="space-y-2">
-            <h4 className="font-bold text-lg text-gray-900">Submit your application</h4>
-            <p className="text-xs">
-              The following is required and will only be shared with {company?.name || "the company"}
+      <div className="min-w-0">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[var(--hp-line)] bg-[var(--hp-surface)] px-4 py-4 sm:px-6">
+          <div className="min-w-0">
+            <h2 id="application-form-heading" className="hp-heading text-2xl">Apply for this role</h2>
+            <p className="mt-1 break-words text-sm text-[var(--hp-muted)]">
+              {offer.offerTitle}{company?.name && ` · ${company.name}`}{offer.jobType && ` · ${formatLabel(offer.jobType)}`}
             </p>
           </div>
-
-          <div className="space-y-7 pt-3">
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">Full name *</label>
-              <input
-                type="text"
-                {...register("fullName")}
-                placeholder="Enter your fullname"
-                className={`w-full border ${errors.fullName ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`}
-              />
-              {errors.fullName && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.fullName.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">Email address *</label>
-              <input
-                type="email"
-                {...register("email")}
-                placeholder="Enter your email address"
-                className={`w-full border ${errors.email ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`}
-              />
-              {errors.email && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">Phone number *</label>
-              <input
-                type="tel"
-                {...register("phone")}
-                placeholder="Enter your phone number"
-                className={`w-full border ${errors.phone ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-global`}
-              />
-              {errors.phone && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.phone.message}</p>
-              )}
-            </div>
-          </div>
-
-          <hr className="border-gray-100" />
-
-          <div className="space-y-7">
-            <h5 className="font-bold text-lg text-gray-900">LINKS</h5>
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">LinkedIn URL</label>
-              <input
-                type="url"
-                {...register("linkedInUrl")}
-                placeholder="Link to your LinkedIn URL"
-                className={`w-full border ${errors.linkedInUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`}
-              />
-              {errors.linkedInUrl && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.linkedInUrl.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">Portfolio URL</label>
-              <input
-                type="url"
-                {...register("portfolioUrl")}
-                placeholder="Link to your portfolio URL"
-                className={`w-full border ${errors.portfolioUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`}
-              />
-              {errors.portfolioUrl && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.portfolioUrl.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-500 mb-2">Github URL</label>
-              <input
-                type="url"
-                {...register("githubUrl")}
-                placeholder="Link to your Github URL"
-                className={`w-full border ${errors.githubUrl ? "border-rose-400" : "border-gray-200"} p-2.5 text-xs outline-none focus:border-orange-500`}
-              />
-              {errors.githubUrl && (
-                <p className="text-rose-400 text-[10px] mt-1">{errors.githubUrl.message}</p>
-              )}
-            </div>
-          </div>
-
-          <hr className="border-gray-100" />
-
-          <div>
-            <label className="block font-semibold text-gray-500 mb-2">Additional information</label>
-            <div className="border border-gray-200 overflow-hidden">
-              <textarea
-                {...register("additionalInfo")}
-                maxLength={500}
-                rows={4}
-                placeholder="Add a cover letter or anything else you want to share"
-                className="w-full p-2.5 text-xs outline-none resize-none"
-              />
-              <div className="flex items-center gap-3 px-3 py-2 bg-gray-50 border-t border-gray-100 text-gray-400 text-sm">
-                <Smile className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                <Bold className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                <Italic className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                <List className="w-4 h-4 cursor-pointer hover:text-gray-600" />
-                <Link2 className="w-4 h-4 cursor-pointer hover:text-gray-600" />
+          <button type="button" aria-label="Close application" disabled={isSubmitting} onClick={onClose} className="hp-secondary !px-2.5">
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </header>
+        <form onSubmit={handleSubmit(handleSubmits)} noValidate className="grid gap-6 px-4 py-5 sm:px-6">
+          <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <legend className="mb-3 font-semibold">Contact information</legend>
+            {contactFields.map(({ name, label, type, placeholder, autoComplete }) => (
+              <div key={name} className={name === "fullName" ? "sm:col-span-2" : undefined}>
+                <label htmlFor={`application-${name}`} className="mb-1.5 block text-sm font-semibold">{label} *</label>
+                <input
+                  {...register(name)}
+                  id={`application-${name}`}
+                  type={type}
+                  autoComplete={autoComplete}
+                  placeholder={placeholder}
+                  aria-invalid={Boolean(errors[name])}
+                  aria-required="true"
+                  aria-describedby={errors[name] ? `application-${name}-error` : undefined}
+                  className="hp-input w-full"
+                />
+                {errors[name] && <p id={`application-${name}-error`} className="mt-1 text-sm text-rose-800">{errors[name]?.message}</p>}
               </div>
-            </div>
-            <div className="flex justify-between text-[10px] text-gray-400 mt-1">
-              <span>Maximum 500 characters</span>
-              <span>{additionalInfo.length} / 500</span>
-            </div>
-            {errors.additionalInfo && (
-              <p className="text-rose-400 text-[10px] mt-1">{errors.additionalInfo.message}</p>
-            )}
-          </div>
-
-          <div>
-            <div className="w-full flex items-center justify-between">
-              <label className="block font-semibold text-gray-500 mb-2">Attach your resume</label>
-              <div className="text-center">
-                <label
-                  className={`flex items-center justify-center gap-2 border border-dashed border-global ${
-                    selectedResume ? "border-emerald-400" : ""
-                  } bg-orange-50/40 rounded px-3 py-1.5 cursor-pointer text-gray-400 font-semibold text-[9px]`}
-                >
-                  <Paperclip className="text-global w-4 h-4" />
-                  Attach Resume/CV
-                  <input
-                    accept="application/pdf"
-                    type="file"
-                    className="hidden"
-                    {...register("resumeFile")}
-                  />
-                </label>
-                <p className="text-start text-gray-400 text-[9px] mt-1">5MB max file size</p>
-
-                {selectedResume && (
-                  <div className="relative mt-1 flex min-h-10 items-center overflow-hidden rounded bg-orange-50 px-2 text-green-700">
-                    {selectedResume.name}
-                    {isSubmitting && <UploadProgressRing label="Uploading CV" progress={uploadProgress} />}
-                  </div>
-                )}
-                {errors.resumeFile && (
-                  <p className="text-rose-400 text-[10px] mt-1">
-                    {errors.resumeFile.message as string}
-                  </p>
-                )}
+            ))}
+          </fieldset>
+          <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <legend className="mb-3 font-semibold">Optional links</legend>
+            {links.map(({ name, label }) => (
+              <div key={name}>
+                <label htmlFor={`application-${name}`} className="mb-1.5 block text-sm font-semibold">{label}</label>
+                <input
+                  {...register(name)}
+                  id={`application-${name}`}
+                  type="url"
+                  placeholder="https://"
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? `application-${name}-error` : undefined}
+                  className="hp-input w-full"
+                />
+                {errors[name] && <p id={`application-${name}-error`} className="mt-1 text-sm text-rose-800">{errors[name]?.message}</p>}
               </div>
-            </div>
+            ))}
+          </fieldset>
+          <div>
+            <label htmlFor="application-notes" className="mb-1.5 block text-sm font-semibold">Additional information</label>
+            <textarea
+              {...register("additionalInfo")}
+              id="application-notes"
+              rows={4}
+              placeholder="Add anything else you’d like the hiring team to know."
+              aria-invalid={Boolean(errors.additionalInfo)}
+              aria-describedby="application-notes-hint"
+              className="hp-input min-h-24 w-full resize-y"
+              maxLength={500}
+            />
+            <p id="application-notes-hint" className={`mt-1 text-sm ${errors.additionalInfo ? "text-rose-800" : "text-[var(--hp-muted)]"}`}>
+              {errors.additionalInfo?.message ?? `${additionalInfo.length}/500 characters`}
+            </p>
           </div>
-
-          <hr className="border-gray-100" />
-          <Button
-            value={isSubmitting ? "Submitting..." : "Submit Application"}
-            type="submit"
-            className="w-full"
-          />
-
-          <p className="text-[10px] text-gray-400 text-center">
-            By sending the request you confirm that you accept our{" "}
-            <a href="/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline cursor-pointer">Terms of Service</a> and{" "}
-            <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-orange-500 underline cursor-pointer">Privacy Policy</a>
-          </p>
+          <div className="min-w-0">
+            <label htmlFor="application-resume" className="mb-1.5 block text-sm font-semibold">Résumé *</label>
+            <input
+              {...register("resumeFile")}
+              id="application-resume"
+              className="hp-input w-full file:mr-3 file:rounded file:border-0 file:bg-[var(--hp-accent-wash)] file:px-2 file:py-1 file:font-semibold file:text-[var(--hp-accent-ink)]"
+              type="file"
+              accept="application/pdf"
+              aria-invalid={Boolean(errors.resumeFile)}
+              aria-required="true"
+              aria-describedby="application-resume-hint"
+            />
+            <p id="application-resume-hint" className={`mt-1 text-sm ${errors.resumeFile ? "text-rose-800" : "text-[var(--hp-muted)]"}`}>
+              {errors.resumeFile?.message as string || "PDF format, up to 5 MB."}
+            </p>
+            {selectedResume && isSubmitting && <div className="relative mt-2 min-h-10 rounded-md bg-[var(--hp-accent-wash)]"><UploadProgressRing label="Uploading CV" progress={uploadProgress} /></div>}
+          </div>
+          {submitError && <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-900">{submitError}</p>}
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hp-line)] pt-4">
+            <p className="max-w-xs text-xs leading-relaxed text-[var(--hp-muted)]">
+              By submitting, you accept the{" "}
+              <a href="/terms-of-service" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--hp-accent-ink)] underline">Terms of Service</a> and{" "}
+              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--hp-accent-ink)] underline">Privacy Policy</a>.
+            </p>
+            <button type="submit" disabled={isSubmitting} className="hp-primary justify-center">
+              {isSubmitting ? "Submitting…" : "Submit application"}
+            </button>
+          </footer>
         </form>
       </div>
-    </div>
-  )
+    </dialog>
+  );
 }
 
 export default ApplaySection;

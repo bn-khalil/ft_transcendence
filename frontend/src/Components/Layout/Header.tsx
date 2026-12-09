@@ -1,77 +1,57 @@
-import { useState } from 'react'
-import Logo from '../Common/Logo'
-import { Menu, X } from 'lucide-react';
-import Button from '../Common/Button';
-import { navItems } from '../../constants/NavItems';
-import { Link, useNavigate } from 'react-router-dom';
-import useUserStore from '../../Pages/AuthPages/userStore';
+import { useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
+import Logo from "../Common/Logo";
 
+const navLink = "rounded-md px-3 py-2 text-sm font-semibold text-[var(--hp-muted)] hover:bg-[var(--hp-canvas)] hover:text-[var(--hp-ink)] aria-[current=page]:text-[var(--hp-accent-ink)]";
 
-function Header() {
-    const [isOpen, setIsOpen] = useState(false);
-    const navigate = useNavigate();
-    const user = useUserStore((state) => state.user)
+export default function Header() {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
-    return (
-        <header className={`w-full fixed z-100 border-gray-100 ${user.id ? "bg-white":"bg-black"}`}>
-            <nav className="w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto flex justify-between items-center py-2 text-xs md:text-sm max-md:px-4">
-                <div className="flex items-center">
-                    <Logo className={`${user.id ? "":"text-gray-100"}`} />
-                    
-                    <ul className="hidden md:flex items-center pl-8">
-                        {navItems.map((ele, idx) => (
-                            <li key={idx} className="px-3">
-                                <Link to={ele.path} className={`hover:text-global transition-colors ${user.id ? "":"text-gray-100"}`}>
-                                    {ele.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+  return (
+    <header
+      className="sticky top-0 z-40 border-b border-[var(--hp-line)] bg-[var(--hp-surface)]"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && isOpen) {
+          setIsOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
+      <nav aria-label="Main navigation" className="mx-auto flex min-h-17 max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:gap-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Logo />
+        <div className="hidden items-center gap-2 md:flex">
+          <NavLink to="/find-jobs" className={navLink}>Find jobs</NavLink>
+          <Link to="/#for-employers" className={navLink}>For employers</Link>
+        </div>
 
-                <div className="hidden md:flex items-center gap-4">
-                    <button className="px-5 py-2 border-r border-gray-200 text-sm font-bold  text-global hover:text-global-hover transition-colors cursor-pointer" onClick={()=>navigate('/accounts/login')}>
-                        Log In
-                    </button>
-                    <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
-                </div>
+        <div className="hidden items-center justify-self-end gap-2 md:flex">
+          <Link className={navLink} to="/accounts/login">Sign in</Link>
+          <Link className="hp-primary" to="/accounts/register">Create account</Link>
+        </div>
 
-                <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="md:hidden p-1.5 hover:text-black cursor-pointer"
-                >
-                    {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                </button>
-            </nav>
+        <div className="flex items-center gap-1.5 md:hidden">
+          <NavLink to="/find-jobs" onClick={() => setIsOpen(false)} className={`${navLink} inline-flex min-h-11 items-center whitespace-nowrap px-2`}>Find jobs</NavLink>
+          <button
+            ref={menuButton}
+            type="button"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="public-menu"
+            onClick={() => setIsOpen((open) => !open)}
+            className="hp-secondary size-11 !p-0"
+          >
+            {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
 
-            {isOpen ? (
-                <div className="md:hidden border-t border-gray-100 px-4 pt-3 pb-5 space-y-3 text-xs shadow-md">
-                    <ul>
-                        {navItems.map((ele, idx) => (
-                            <li key={idx}>
-                                <Link
-                                    to={ele.path}
-                                    className="block py-2 hover:text-global transition-colors"
-                                    onClick={() => setIsOpen(false)}
-                                >
-                                    {ele.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-
-                    <hr className="border-gray-100 my-2" />
-
-                    <div className="flex flex-col gap-2 pt-1">
-                        <button type='button' className="w-full py-2 text-xs  text-global border border-global cursor-pointer" onClick={()=>navigate('/accounts/login')}>
-                            Log In
-                        </button>
-                        <Button value='Sign Up' onClick={()=>navigate('/accounts/register')}/>
-                    </div>
-                </div>
-            ): "" }
-        </header>
-    );
+      <nav aria-label="Account and employer" id="public-menu" hidden={!isOpen} className="grid gap-2 border-t border-[var(--hp-line)] px-5 py-4 sm:px-8 md:hidden">
+        <Link className={navLink} to="/#for-employers" onClick={() => setIsOpen(false)}>For employers</Link>
+        <Link className={navLink} to="/accounts/login" onClick={() => setIsOpen(false)}>Sign in</Link>
+        <Link className="hp-primary justify-self-start" to="/accounts/register" onClick={() => setIsOpen(false)}>Create account</Link>
+      </nav>
+    </header>
+  );
 }
-
-export default Header

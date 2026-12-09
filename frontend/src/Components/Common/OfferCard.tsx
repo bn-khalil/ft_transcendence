@@ -1,66 +1,81 @@
+import { ArrowUpRight, Briefcase, CalendarDays, MapPin } from "lucide-react";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import type { OfferCardProps } from "../../Services/Types";
+import { formatLabel } from "../../utils/formatOfferLabel";
+import useUserStore from "../../Pages/AuthPages/userStore";
+import "./offer-card.css";
 
-import { useNavigate } from 'react-router-dom'
-import type {OfferCardProps } from '../../Services/Types'
-import Button from './Button'
-import { Briefcase, Users } from 'lucide-react'
-import { formatLabel } from '../../Sections/OfferSections/ListOffersSection'
-import useUserStore from '../../Pages/AuthPages/userStore'
+const deadlineFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-function OfferCard({offer}:OfferCardProps) {
-    const user = useUserStore((state) => state.user)
-    const navigate = useNavigate();
+export default function OfferCard({ offer, from, structured = false }: OfferCardProps & { from?: string; structured?: boolean }) {
+  const user = useUserStore((state) => state.user);
+  const current = useLocation();
+  const [now] = useState(() => Date.now());
+  const isCandidate = Boolean(localStorage.getItem("token") && user?.id && user?.role === "USER");
+  const searchPath = isCandidate ? "/jobs" : "/find-jobs";
+  const source = from ?? (current.pathname === searchPath ? current.pathname + current.search : undefined);
+  const onward = source ? `?${new URLSearchParams({ from: source })}` : "";
+  const location = offer.offerCityName;
+  const type = formatLabel(offer.offerJobType);
+  const category = formatLabel(offer.offerCategories?.[0]);
+  const deadline = offer.offerEndsAt ? new Date(offer.offerEndsAt) : undefined;
+  const validDeadline = deadline && !Number.isNaN(deadline.getTime());
+  const closed = validDeadline && deadline.getTime() < now;
+  const initials = offer.companyName?.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
+  const identity = (
+    <>
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--hp-line)] bg-[var(--hp-accent-wash)] font-display text-sm font-bold text-[var(--hp-accent-ink)]" aria-hidden="true">
+        {offer.companyLogo ? <img src={offer.companyLogo} alt="" width={44} height={44} loading="lazy" className="size-full object-cover" /> : initials || <Briefcase className="size-5" />}
+      </span>
+      <span className="min-w-0">
+        <span className="block break-words font-display text-lg font-bold leading-tight group-hover:text-[var(--hp-accent-ink)] group-focus-visible:text-[var(--hp-accent-ink)]">{offer.offerTitle}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--hp-muted)]">
+          {offer.companyName && <span className="break-words">{offer.companyName}</span>}
+          {location && <span className="inline-flex min-w-0 items-center gap-1 break-words"><MapPin aria-hidden="true" className="size-3.5 shrink-0" />{location}</span>}
+        </span>
+      </span>
+    </>
+  );
+  const classification = (
+    <>
+      {type && <span className="w-fit rounded-full bg-[var(--hp-accent-wash)] px-2 py-1 font-semibold leading-none text-[var(--hp-accent-ink)]">{type}</span>}
+      {category && <span>{category}</span>}
+    </>
+  );
+  const applicationDeadline = closed ? (
+    <span className="font-semibold text-[var(--hp-danger)]">Closed</span>
+  ) : validDeadline ? (
+    <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="size-3.5 shrink-0" /> <span><span className={structured ? "job-result-deadline-prefix" : undefined}>Apply by </span>{deadlineFormat.format(deadline)}</span></span>
+  ) : null;
+  const affordance = (
+    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--hp-line)] bg-[var(--hp-surface)] text-[var(--hp-muted)] transition-colors group-hover:border-[var(--hp-accent)] group-hover:bg-[var(--hp-accent-wash)] group-hover:text-[var(--hp-accent-ink)]">
+      <ArrowUpRight aria-hidden="true" className="size-4" />
+    </span>
+  );
 
-    const isAuthenticatedUser = Boolean(localStorage.getItem('token') && user?.id && user?.role === 'USER');
-
-    return (
-      <div
-        className="cursor-pointer w-full border bg-white border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 hover:shadow-sm hover:bg-[#fffbf9] hover:border-global/35 duration-300 transition-all"
-        onClick={() => navigate(isAuthenticatedUser ? `/job/${offer.id}` : `/offer/${offer.id}`)}
-      >
-
-        <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-global/5 rounded-sm shadow-xs overflow-hidden flex items-center justify-center">
-            {
-              offer && offer.companyLogo ?
-              <img className='w-full h-full object-cover' src={offer.companyLogo} alt={offer.companyName}/>
-              :
-              <Briefcase className='text-global'/>
-            }
-          </div>
-
-          <div className="space-y-2 min-w-0">
-            <h3 title={offer.offerTitle} className="font-bold text-sm md:text-base text-gray-900 truncate">
-              {offer.offerTitle}
-            </h3>
-            <p className="text-xs flex items-center gap-x-2 gap-y-1 font-extralight text-gray-500 max-md:text-[10px] min-w-0">
-              <span className="truncate">{offer.companyName}</span>
-              <span className="bg-black/50 w-1 h-1 rounded-full shrink-0"></span>
-              <span className="truncate">{offer.offerCityName}</span>
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-semibold max-md:text-[8px] max-md:px-2 rounded-full whitespace-nowrap">
-                {formatLabel(offer.offerJobType)}
-              </span>
-              <div className="border-r h-5 border-gray-200"></div>
-              <span className="px-3 py-1 bg-global/5 text-global text-[10px] max-md:text-[8px] max-md:px-2 font-bold rounded-full whitespace-nowrap">
-                {formatLabel(offer.offerCategories?.[0])}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-xs shrink-0 flex flex-wrap sm:flex-col items-center sm:items-stretch justify-between sm:justify-center gap-3 border-t border-gray-100 pt-3 sm:border-t-0 sm:pt-0">
-          <Button value='Apply Now' className='max-md:text-[10px] max-md:px-2'/>
-          <div className="flex items-center justify-center gap-1.5 text-slate-700 text-xs 2xl:text-sm font-semibold sm:mt-3">
-            <Users className="w-3.5 h-3.5 text-slate-500" />
-            <span>{offer.applicationsCount ?? 0}</span>
-            <span className="text-slate-500 font-normal">applicants</span>
-          </div>
-        </div>
-
-      </div>
-    )
+  return (
+    <Link
+      to={`/${isCandidate ? "job" : "offer"}/${offer.id}${onward}`}
+      state={{ listing: offer }}
+      className={`group h-full min-w-0 rounded-[inherit] px-4 py-4 transition-colors hover:bg-[var(--hp-canvas)] focus-visible:-outline-offset-2 sm:px-5 ${structured ? "job-result-row" : "flex items-start gap-3 sm:gap-4"}`}
+    >
+      {structured ? (
+        <>
+          <span className="job-result-identity min-w-0">{identity}</span>
+          <span className="job-result-type flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--hp-muted)]">{classification}</span>
+          <span className="job-result-deadline min-w-0 text-xs font-medium text-[var(--hp-muted)]">{applicationDeadline}</span>
+          <span className="job-result-arrow justify-self-end">{affordance}</span>
+        </>
+      ) : (
+        <>
+          <span className="min-w-0 flex-1">
+            <span className="job-result-identity">{identity}</span>
+            <span className="ml-14 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--hp-muted)]">{classification}{applicationDeadline}</span>
+          </span>
+          {affordance}
+        </>
+      )}
+    </Link>
+  );
 }
-
-export default OfferCard

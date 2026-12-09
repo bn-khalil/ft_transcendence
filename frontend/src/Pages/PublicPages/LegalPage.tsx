@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import Logo from "../../Components/Common/Logo";
 
 const documents = {
   privacy: {
@@ -24,15 +26,46 @@ const documents = {
 export default function LegalPage({ kind }: { kind: keyof typeof documents }) {
   const { title, sections } = documents[kind];
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12 text-gray-900">
-      <Link to="/" className="underline">HirePath home</Link>
-      <h1 className="my-8 text-4xl font-bold">{title}</h1>
-      {sections.map(([heading, text]) => (
-        <section key={heading} className="mb-6">
-          <h2 className="mb-2 text-xl font-semibold">{heading}</h2>
-          <p className="leading-7">{text}</p>
-        </section>
-      ))}
-    </main>
+    <div className="min-h-screen bg-[var(--hp-canvas)]">
+      <header className="border-b border-[var(--hp-line)] bg-[var(--hp-surface)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8">
+          <Logo />
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hp-muted)] hover:text-[var(--hp-ink)]">
+            <ArrowLeft size={16} aria-hidden="true" /> Back to HirePath
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 pt-9 sm:px-8 lg:grid-cols-[240px_1fr] lg:gap-14 lg:pt-14">
+        <aside className="min-w-0 self-start lg:sticky lg:top-6">
+          <nav aria-label="Legal documents" className="flex flex-wrap gap-2 lg:flex-col">
+            <Link to="/privacy-policy" aria-current={kind === "privacy" ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold text-[var(--hp-muted)] hover:bg-[var(--hp-surface)] aria-[current=page]:bg-[var(--hp-accent-wash)] aria-[current=page]:text-[var(--hp-accent-ink)]">
+              Privacy Policy
+            </Link>
+            <Link to="/terms-of-service" aria-current={kind === "terms" ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold text-[var(--hp-muted)] hover:bg-[var(--hp-surface)] aria-[current=page]:bg-[var(--hp-accent-wash)] aria-[current=page]:text-[var(--hp-accent-ink)]">
+              Terms of Service
+            </Link>
+          </nav>
+          <nav aria-label="On this page" className="mt-5 hidden border-t border-[var(--hp-line)] pt-3 lg:block">
+            {sections.map(([heading], index) => (
+              <a key={heading} href={`#section-${index + 1}`} className="flex min-h-10 items-center rounded-md px-3 text-sm text-[var(--hp-muted)] hover:text-[var(--hp-ink)] hover:underline">
+                {heading}
+              </a>
+            ))}
+          </nav>
+        </aside>
+        <article className="hp-panel max-w-3xl p-5 sm:p-10">
+          <h1 className="hp-heading mb-6 border-b border-[var(--hp-line)] pb-5 text-4xl sm:text-5xl">{title}</h1>
+          <div className="grid gap-7">
+            {sections.map(([heading, text], index) => (
+              <section key={heading} id={`section-${index + 1}`} className="scroll-mt-5">
+                <h2 className="mb-2 text-lg font-bold">{heading}</h2>
+                <p className="max-w-prose text-base leading-7 text-[var(--hp-muted)]">{text}</p>
+              </section>
+            ))}
+          </div>
+        </article>
+      </main>
+    </div>
   );
 }

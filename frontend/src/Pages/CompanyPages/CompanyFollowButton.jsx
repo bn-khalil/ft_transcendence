@@ -1,74 +1,53 @@
-import { useEffect, useState } from "react";
-import { UserPlus, UserCheck } from "lucide-react";
-import { followCompany, getCompanyFollowStatus, unfollowCompany } from "../../network/lib/company";
-import { sendNotification } from "../../network/lib/user";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { UserPlus, UserCheck } from 'lucide-react';
+import { followCompany, getCompanyFollowStatus, unfollowCompany } from '../../network/lib/company';
+import { sendNotification } from '../../network/lib/user';
+import useUserStore from '../AuthPages/userStore';
 
 export default function CompanyFollowButton({ companyId }) {
-  const [following, setFollowing] = useState(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState("");
+  const userId = useUserStore((state) => state.user.id);
+  const queryClient = useQueryClient();
+  const queryKey = ['company-follow-status', userId, companyId];
+  const status = useQuery({
+    queryKey,
+    queryFn: async () => (await getCompanyFollowStatus(companyId)).data === 'ACCEPTED',
+    retry: false,
+  });
+  const follow = useMutation({
+    mutationFn: async (next) => {
+      if (next) await followCompany(companyId);
+      else await unfollowCompany(companyId);
+      return next;
+    },
+    onSuccess: (next) => {
+      queryClient.setQueryData(queryKey, next);
+      if (next) void sendNotification({ recipientId: companyId, type: 'FOLLOW', message: 'Followed you' }).catch(() => {});
+    },
+  });
+  const unavailable = status.isError || follow.isError;
+  const busy = status.isFetching || follow.isPending;
 
-
-  function loadStatus() {
-    let active = true;
-    setBusy(true);
-    setError("");
-    getCompanyFollowStatus(companyId)
-      .then(({ data }) => {
-        if (active) setFollowing(data === "ACCEPTED");
-      })
-      .catch(() => {
-        if (active) {
-          setFollowing(null);
-          setError("Could not load follow status. Please retry.");
-        }
-      })
-      .finally(() => {
-        if (active) setBusy(false);
-      });
-    return () => { active = false; };
-  }
-
-  useEffect(loadStatus, [companyId]);
-
-  async function toggleFollow() {
-    if (busy || following === null) return;
-    setBusy(true);
-    setError("");
-    try {
-      if (following) {
-        await unfollowCompany(companyId);
-      }
-      else {
-        await followCompany(companyId);
-        await sendNotification({
-            recipientId: companyId,
-            type: "FOLLOW",
-            message: "Followed you",
-        });
-      }
-      setFollowing(!following);
-    } catch(error) {
-      setFollowing(null);
-      setError("Could not update follow status. Retry to check the saved state.");
-    } finally {
-      setBusy(false);
+  async function act() {
+    if (unavailable) {
+      follow.reset();
+      await status.refetch();
+      return;
     }
+    if (typeof status.data === 'boolean') follow.mutate(!status.data);
   }
 
   return (
-    <div className="flex w-full flex-col items-start gap-2 md:w-auto">
+    <div className="flex min-w-0 flex-col items-start gap-2">
       <button
         type="button"
-        onClick={following === null ? loadStatus : toggleFollow}
-        disabled={busy}
-        aria-pressed={following === true}
-        className="flex w-full items-center justify-center gap-2 bg-[#FF8C42] px-4 py-2 text-sm font-bold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
+        onClick={() => void act()}
+        disabled={busy || status.isPending}
+        className={status.data ? 'hp-secondary' : 'hp-primary'}
       >
-        {following ? <UserCheck size={20} /> : <UserPlus size={20} />}
-        {busy ? "Please wait..." : following === null ? "Retry" : following ? "Unfollow" : "Follow"}
+        {status.data ? <UserCheck size={17} aria-hidden="true" /> : <UserPlus size={17} aria-hidden="true" />}
+        {busy ? 'Please wait…' : unavailable ? 'Retry follow status' : status.data ? 'Unfollow company' : 'Follow company'}
       </button>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {unavailable && <p role="alert" className="max-w-xs text-sm text-[var(--hp-danger)]">Couldn’t confirm your follow status.</p>}
     </div>
   );
 }

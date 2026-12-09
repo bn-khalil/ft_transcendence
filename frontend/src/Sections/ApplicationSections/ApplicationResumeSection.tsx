@@ -1,73 +1,68 @@
 import { useEffect, useState } from "react";
 import { HttpStatusCode } from "axios";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { getResume } from "../../Services/ApplicationServices";
 import type { Application } from "../../Services/Types";
 
 function ApplicationResumeSection({ application }: { application?: Application }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [resume, setResume] = useState<{ id: string; attempt: number; url?: string; error?: boolean }>();
+  const [attempt, setAttempt] = useState(0);
+  const applicationId = application?.id;
+  const activeResume = resume?.id === applicationId && resume?.attempt === attempt ? resume : undefined;
+  const url = activeResume?.url;
+  const error = activeResume?.error;
+  const loading = Boolean(applicationId && !activeResume);
 
   useEffect(() => {
-    if (!application?.id) return;
+    if (!applicationId) return;
 
     let cancelled = false;
     let objectUrl: string | null = null;
-    setUrl(null);
-    setError(false); 
-    setLoading(true);
 
     const fetchUrl = async () => {
       try {
-        if (!application.id)
-            return;
-        const response = await getResume(application.id);
-        if (!cancelled && response?.status === HttpStatusCode.Ok) {
+        const response = await getResume(applicationId);
+        if (cancelled) return;
+        if (response?.status === HttpStatusCode.Ok) {
           objectUrl = URL.createObjectURL(response.data);
-          setUrl(objectUrl);
+          setResume({ id: applicationId, attempt, url: objectUrl });
+        } else {
+          setResume({ id: applicationId, attempt, error: true });
         }
-      } catch (err) {
-        if (!cancelled) setError(true);
-      } finally {
-        if (!cancelled) setLoading(false);
+      } catch {
+        if (!cancelled) setResume({ id: applicationId, attempt, error: true });
       }
     };
 
-    fetchUrl();
+    void fetchUrl();
     return () => {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [application?.id]);
+  }, [applicationId, attempt]);
 
   return (
-    <div className="p-4 w-full">
-      <div className="relative w-full h-[75vh] min-h-100 md:h-[85vh] bg-white border border-gray-200 shadow-xs rounded-xs overflow-hidden">
-
-        {loading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-gray-500">
-            <span
-              aria-hidden="true"
-              className="h-10 w-10 animate-spin rounded-full border-4 border-global/20 border-t-global"
-            />
-            <span>Loading resume...</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center p-4 text-sm text-rose-400 text-center">
-            Could not load the resume.
-          </div>
-        )}
-
-        {url && !error && (
-          <iframe
-            src={`${url}#toolbar=0&navpanes=0&view=FitH`}
-            title="Applicant Resume"
-            className="absolute w-full h-full border-0 bg-white"
-          />
-        )}
+    <div className="space-y-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="hp-heading text-lg">Candidate résumé</h2>
+        {url && !error && <a href={url} target="_blank" rel="noopener noreferrer" className="hp-secondary">Open PDF <ArrowUpRight size={14} aria-hidden="true" /></a>}
       </div>
+      {loading && <div role="status" className="flex min-h-44 items-center justify-center rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] text-sm text-[var(--hp-muted)]">
+        Loading résumé…
+      </div>}
+      {error && (
+        <div role="alert" className="flex min-h-44 flex-col items-center justify-center gap-3 rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] p-4 text-sm">
+          <p className="inline-flex items-center gap-2"><FileText size={17} aria-hidden="true" /> Could not load the résumé.</p>
+          <button type="button" className="hp-secondary" onClick={() => setAttempt((previous) => previous + 1)}>Try again</button>
+        </div>
+      )}
+      {url && !error && (
+        <iframe
+          src={`${url}#toolbar=0&navpanes=0&view=FitH`}
+          title="Candidate résumé PDF"
+          className="h-[65svh] min-h-72 w-full rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)]"
+        />
+      )}
     </div>
   );
 }

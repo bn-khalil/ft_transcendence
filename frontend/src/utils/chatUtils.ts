@@ -1,5 +1,37 @@
-//@ts-nocheck
-export function formatTime(dateValue) {
+import { BACK_URL } from "../Pages/AuthPages/global";
+
+export interface ChatMessageResponse {
+    type?: undefined;
+    id: string;
+    senderId: string;
+    reciverId: string;
+    chatId?: string | null;
+    content?: string | null;
+    fileUrl?: string | null;
+    fileType?: string | null;
+    createdAt?: string | null;
+    delivered?: boolean;
+}
+
+export type ChatEvent = ChatMessageResponse
+    | { type: "DELETED" | "DELIVERED"; id: string }
+    | { type: "ERROR"; message: string };
+
+export interface Conversation {
+    userId: string;
+    online: boolean;
+    name: string;
+    avatar: string;
+    title?: string | null;
+    time: string;
+    preview: string;
+    unread: boolean;
+    timestamp: number;
+}
+
+export type ChatMessage = ReturnType<typeof normalizeMessage>;
+
+export function formatTime(dateValue: string | null | undefined) {
     if (!dateValue) return "";
     const date = new Date(dateValue);
     return Number.isNaN(date.getTime())
@@ -7,7 +39,7 @@ export function formatTime(dateValue) {
         : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-export function formatConversationTime(dateValue) {
+export function formatConversationTime(dateValue: string | null | undefined) {
     if (!dateValue) return "";
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return "";
@@ -18,7 +50,7 @@ export function formatConversationTime(dateValue) {
         : date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-export function normalizeMessage(message) {
+export function normalizeMessage(message: ChatMessageResponse) {
     return {
         id: message.id,
         senderId: String(message.senderId),
@@ -32,16 +64,16 @@ export function normalizeMessage(message) {
     };
 }
 
-export function resolveImageUrl(imagePath) {
+export function resolveImageUrl(imagePath?: string | null) {
     if (!imagePath) return null;
-    if (imagePath.includes("http")) return imagePath;
-    return `https://localhost:5174/public/${imagePath}`;
+    if (/^https?:\/\//i.test(imagePath) || (imagePath.startsWith("/") && !imagePath.startsWith("//"))) return imagePath;
+    return `${BACK_URL}/public/${imagePath}`;
 }
 
-export function getMessagePreview(message){
+export function getMessagePreview(message: Pick<ChatMessageResponse, "content" | "fileUrl" | "fileType">){
     if(message.content)
         return message.content;
     if (!message.fileUrl)
         return "No message yet";
-    return message.fileType === "IMAGE" ? "📷 Image" : "📄 Document";
+    return message.fileType === "IMAGE" ? "Image attachment" : "Document attachment";
 }

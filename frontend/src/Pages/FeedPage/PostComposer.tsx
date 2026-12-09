@@ -1,11 +1,12 @@
 import UploadProgressRing from "../../Components/Common/UploadProgressRing";
 import { showUploadComplete } from "../../Components/Common/uploadProgress";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Loader2, Building2, Paperclip, X, Image, Film, FileText, Plus } from "lucide-react";
 import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { useCreatePost } from "./useFeedQueries";
-import { resolveImageUrl } from "./useAuthorProfile";
+import { resolveImageUrl } from "../../utils/chatUtils";
+import { useMessage } from "../../context/MessageContext";
 
 const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp,video/mp4,application/pdf";
 const ALLOWED_MIME_TYPES = new Set(ACCEPTED_TYPES.split(","));
@@ -81,13 +82,25 @@ export default function PostComposer() {
   const [uploadProgress, setUploadProgress] = useState<number>();
   const [files, setFiles] = useState<FilePreview[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewUrls = useRef(new Set<string>());
   const createMutation = useCreatePost();
+  const { showMessage } = useMessage();
 
   const isCompany = user.role === "COMPANY";
 
   const hasInvalidFiles = files.some((f) => f.error);
+
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const clearPreview = (file: FilePreview | undefined) => {
+    if (!file?.previewUrl) return;
+    URL.revokeObjectURL(file.previewUrl);
+    previewUrls.current.delete(file.previewUrl);
+  };
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
@@ -95,17 +108,17 @@ export default function PostComposer() {
     const candidates = Array.from(incoming).slice(0, MAX_FILES - files.length);
     const results = validateFiles(files, candidates);
     if (results.length) {
+      results.forEach(({ previewUrl }) => {
+        if (previewUrl) previewUrls.current.add(previewUrl);
+      });
       setFiles((prev) => [...prev, ...results]);
     }
   };
 
   const removeFile = (index: number) => {
     setSubmitError(null);
-    setFiles((prev) => {
-      const removed = prev[index];
-      if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-      return prev.filter((_, i) => i !== index);
-    });
+    clearPreview(files[index]);
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
@@ -122,20 +135,22 @@ export default function PostComposer() {
         files: validFiles.length ? validFiles.map((f) => f.file) : undefined,
       });
       setContent("");
-      files.forEach((f) => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
+      files.forEach(clearPreview);
       setFiles([]);
       if (result?.attachmentError) {
         setUploadProgress(undefined);
         setSubmitError("Post published, but attachments failed to upload.");
+      } else {
+        showMessage("success", "Your update is now in the network feed.", "Post published");
       }
-    } catch (err: any) {
-      const msg = err?.message || err?.response?.data?.message;
+    } catch (err) {
+      const msg = typeof err === "object" && err !== null && "message" in err ? err.message : undefined;
       setSubmitError(typeof msg === "string" ? msg : "Failed to post. Please try again.");
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       handleSubmit();
     }
@@ -144,40 +159,37 @@ export default function PostComposer() {
   const avatarSrc = isCompany ? resolveImageUrl(company.logoUrl) : resolveImageUrl(user.image);
 
   const uploadingAttachments = createMutation.isPending && !!createMutation.variables?.files?.length;
-  const isActive = focused || !!content || files.length > 0;
+  const authorName = isCompany ? company.name || user.username : [user.firstname, user.lastname].filter(Boolean).join(" ") || user.username;
 
   return (
-    <div className={`bg-white rounded-2xl border shadow-sm p-4 transition-all duration-200 ${
-      isActive ? "border-global/30 shadow-global/5" : "border-gray-100"
-    }`}>
+    <section aria-label="Create post" className="hp-panel overflow-hidden border-t-2 border-t-global px-4 py-4 transition-colors focus-within:border-t-[var(--hp-action)] sm:px-5">
       <div className="flex gap-3">
         <div className="shrink-0">
           {avatarSrc ? (
             <img
               src={avatarSrc}
               alt=""
-              className={`w-10 h-10 rounded-full object-cover ${isCompany ? "ring-2 ring-blue-400/60" : ""}`}
+              className="size-10 rounded-md object-cover"
             />
           ) : isCompany ? (
-            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-100">
-              <Building2 className="w-5 h-5 text-blue-500" />
+            <div className="grid size-10 place-items-center rounded-md bg-[var(--hp-accent-wash)]">
+              <Building2 className="size-5 text-[var(--hp-accent-ink)]" />
             </div>
           ) : (
-            <img src="/profile.jpeg" alt="" className="w-10 h-10 rounded-full object-cover" />
+            <img src="/profile.jpeg" alt="" className="size-10 rounded-md object-cover" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{authorName}</p>
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             onKeyDown={handleKeyDown}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            placeholder="Share something with your network..."
+            placeholder="Share an update with your network"
             maxLength={3000}
-            rows={isActive ? 3 : 1}
-            className="w-full text-sm text-gray-800 placeholder-gray-400 outline-none resize-none bg-transparent py-2 leading-relaxed transition-all duration-200"
+            rows={2}
+            className="w-full resize-y rounded-md bg-transparent py-2 text-sm leading-relaxed placeholder:text-[var(--hp-muted)]"
             aria-label="Post content"
           />
 
@@ -186,7 +198,7 @@ export default function PostComposer() {
               {files.map((fp, i) => (
                 <div
                   key={i}
-                  className={`relative group w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 ${
+                  className={`relative group w-20 h-20 rounded-md overflow-hidden shrink-0 border-2 ${
                     fp.error ? "border-red-400" : "border-gray-100"
                   }`}
                 >
@@ -220,7 +232,7 @@ export default function PostComposer() {
                     className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center transition-opacity cursor-pointer ${
                       fp.error
                         ? "bg-red-500 hover:bg-red-600 text-white opacity-100"
-                        : "bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100"
+                        : "bg-black/60 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100"
                     }`}
                     aria-label={`Remove ${fp.file.name}`}
                   >
@@ -231,7 +243,7 @@ export default function PostComposer() {
               {files.length < MAX_FILES && !uploadingAttachments && (
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-200 hover:border-global/50 hover:bg-global/5 flex items-center justify-center transition-all duration-150 cursor-pointer group shrink-0"
+                  className="w-20 h-20 rounded-md border-2 border-dashed border-gray-200 hover:border-global/50 hover:bg-global/5 flex items-center justify-center transition-all duration-150 cursor-pointer group shrink-0"
                   title="Add more"
                 >
                   <Plus className="w-5 h-5 text-gray-300 group-hover:text-global transition-colors" />
@@ -241,15 +253,15 @@ export default function PostComposer() {
           )}
 
           {submitError && (
-            <p className="text-xs text-red-500 mb-2">{submitError}</p>
+            <p role="alert" className="mb-2 text-sm text-red-700">{submitError}</p>
           )}
 
-          <div className="flex items-center justify-between pt-2.5 border-t border-gray-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hp-line)] pt-3">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAttachments || files.length >= MAX_FILES}
-                className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-global transition-colors disabled:opacity-40 cursor-pointer"
+                className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-medium text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-canvas)] disabled:opacity-40"
                 title="Attach file"
               >
                 <Paperclip className="w-4 h-4" />
@@ -264,14 +276,14 @@ export default function PostComposer() {
                 onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
               />
               {content.length > 2500 && (
-                <span className="text-xs text-gray-300">{content.length}/3000</span>
+                <span className="text-xs text-[var(--hp-muted)]">{content.length}/3000</span>
               )}
             </div>
 
             <button
               onClick={handleSubmit}
               disabled={createMutation.isPending || (!content.trim() && files.length === 0) || hasInvalidFiles}
-              className="px-5 py-1.5 bg-global hover:bg-global-hover text-white text-sm font-semibold rounded-full transition-all duration-150 disabled:opacity-50 cursor-pointer flex items-center gap-2 shadow-sm hover:shadow-md"
+              className="hp-primary"
             >
               {createMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Post
@@ -279,6 +291,6 @@ export default function PostComposer() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

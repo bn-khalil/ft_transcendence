@@ -1,3 +1,4 @@
+import type { CompanyDto } from "../../Services/Types";
 import type { AxiosRequestConfig } from "axios";
 import { axiosClient } from "../apiClient";
 
@@ -27,7 +28,7 @@ export function deleteCompany(companyId: string) {
 }
 
 export async function getCompanyByOwnerAuthId(authId: string) {
-	return await axiosClient.get(`${url}/byOwner/${authId}`);
+	return await axiosClient.get<CompanyDto>(`${url}/byOwner/${authId}`);
 }
 
 export async function uploadCompanyImage(companyId: string, file: File, onUploadProgress?: AxiosRequestConfig["onUploadProgress"]) {

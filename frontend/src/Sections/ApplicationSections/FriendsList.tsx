@@ -1,248 +1,164 @@
-import { useEffect, useState } from "react";
-import { Check, Clock, Search, UserPlus2Icon, Users } from "lucide-react";
-import { Link } from "react-router-dom";
-import {getFollowers, getFriendShip, getUserProfileWithID, searchUsers, sendReq, accept as acceptReq, unfollow as unfollowReq, unblock as unblockReq,
-} from "../../network/lib/user";
-import { HttpStatusCode } from "axios";
-import { BACK_URL } from "../../Pages/AuthPages/global";
-import useUserStore from "../../Pages/AuthPages/userStore";
-import type { Person, Status } from "../../Services/Types";
+import { useState, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { HttpStatusCode } from 'axios';
+import {
+  accept, getFollowers, getFriendShip, getUserProfileWithID, searchUsers, sendReq, unblock, unfollow,
+} from '../../network/lib/user';
+import useUserStore from '../../Pages/AuthPages/userStore';
+import type { Person } from '../../Services/Types';
+import { resolveImageUrl } from '../../utils/chatUtils';
 
+const actions = {
+  PENDING_RECEIVED: { label: 'Accept', update: accept, status: 'ACCEPTED', primary: true },
+  ACCEPTED: { label: 'Unfollow', update: unfollow, status: 'NONE' },
+  UNBLOCK: { label: 'Unblock', update: unblock, status: 'ACCEPTED' },
+  NONE: { label: 'Connect', update: sendReq, status: 'PENDING', primary: true },
+} as const;
+
+async function loadPeople(query: string): Promise<Person[]> {
+  if (query) {
+    const response = await searchUsers({ val: query });
+    if (response.status !== HttpStatusCode.Created) throw new Error('Could not search people.');
+
+    const people: Person[] = response.data;
+    return Promise.all(people.map(async (person) => {
+      try {
+        const relation = await getFriendShip(person.id);
+        return { ...person, status: relation.data };
+      } catch {
+        return { ...person, status: 'NONE' };
+      }
+    }));
+  }
+
+  const response = await getFollowers();
+  if (response.status !== HttpStatusCode.Ok) throw new Error('Could not load connections.');
+
+  const ids: string[] = response.data;
+  const profiles = await Promise.all(ids.map(async (id) => {
+    try {
+      const profile = await getUserProfileWithID({ id });
+      if (!profile.data?.id) return null;
+      const person: Person = { ...profile.data, id, status: 'ACCEPTED' };
+      return person;
+    } catch {
+      return null;
+    }
+  }));
+  return profiles.filter((person) => person !== null);
+}
 
 function FriendsList() {
-  const [people, setPeople] = useState<Person[]>([]);
-  const [search, setSearch] = useState("");
-  const user = useUserStore((state) => state.user)
+  const [search, setSearch] = useState('');
+  const [activeSearch, setActiveSearch] = useState('');
+  const [working, setWorking] = useState<string>();
+  const [error, setError] = useState('');
+  const userId = useUserStore((state) => state.user.id);
+  const queryClient = useQueryClient();
+  const queryKey = ['people-network', userId, activeSearch];
+  const results = useQuery({
+    queryKey,
+    queryFn: () => loadPeople(activeSearch),
+    enabled: Boolean(userId),
+    retry: false,
+  });
+  const people = results.data ?? [];
 
-  const getAllFollowers = async () => {
-    try {
-      const response = await getFollowers()
-      if (response && response.status == HttpStatusCode.Ok){
-          const profiles = await Promise.all(
-            response.data.map(async (id: string) => {
-              try {
-                const res = await getUserProfileWithID({ id });
-                if (!res.data?.id) return null;
-                return { ...res.data, id, status: "ACCEPTED" };
-              } catch (error) {
-                return null;
-              }
-            })
-          );
-        setPeople(profiles.filter(Boolean));
-        }
-    } catch (error) {}
-  }
-  useEffect (()=>{
-    getAllFollowers();
-  },[])
-
-  const handleUserSearch = async (e: any) => {
-    e.preventDefault();
-    if (!search){
-      getAllFollowers();
-      return;
+  function runSearch(query: string) {
+    setError('');
+    if (query === activeSearch) {
+      void results.refetch();
+    } else {
+      setActiveSearch(query);
     }
+  }
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    runSearch(search.trim());
+  }
+
+  async function updateRelationship(person: Person, action: (typeof actions)[keyof typeof actions]) {
+    setWorking(person.id);
+    setError('');
     try {
-      const response = await searchUsers({ val: search });
-      if (response && response.status == HttpStatusCode.Created) {
-        const withStatus = await Promise.all(
-          response.data.map(async (u: any) => {
-            try {
-              const res = await getFriendShip(u.id);
-              return { ...u, status: res.data };
-            } catch (error) {
-              return { ...u, status: "NONE" };
-            }
-          })
-        );
-        setPeople(withStatus);
-      }
-    } catch (error) {}
-  };
-
-  const setStatus = (id: string, status: Status) =>
-    setPeople((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
-
-  const connect = async (id: string) => {
-    try {
-      await sendReq(id);
-      setStatus(id, "PENDING"); 
-    } catch (err) {}
-  };
-
-  const accept = async (id: string) => {
-    try {
-      await acceptReq(id);
-      setStatus(id, "ACCEPTED");
-    } catch (err) {}
-  };
-
-  const unfollow = async (id: string) => {
-    try {
-      await unfollowReq(id);
-      setStatus(id, "NONE");
-    } catch (err) {}
-  };
-
-  const unblock = async (id: string) => {
-    try {
-      await unblockReq(id);
-      setStatus(id, "ACCEPTED");
-    } catch (err) {}
-  };
-
-  const handleConnection = (p: Person) => {
-    if (p.id === user.id)
-      return null;
-    switch (p.status){
-      case "PENDING":
-        return (
-          <button
-            type="button"
-            disabled
-            className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
-          >
-            <Clock className="w-4 h-4" />
-            Pending
-          </button>
-        );
-
-      case "PENDING_RECEIVED":
-        return (
-          <button
-            type="button"
-            onClick={() => accept(p.id)}
-            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
-          >
-            <Check className="w-4 h-4" />
-            Accept
-          </button>
-        );
-
-      case "ACCEPTED":
-        return (
-          <button
-            type="button"
-            onClick={() => unfollow(p.id)}
-            className="group flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-global text-global font-semibold text-xs transition-colors"
-          >
-            <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4" />
-              Unfollow
-            </span>
-          </button>
-        );
-
-      case "UNBLOCK":
-        return (
-          <button
-            type="button"
-            onClick={() => unblock(p.id)}
-            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 border border-rose-400 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold text-xs transition-colors"
-          >
-            Unblock
-          </button>
-        );
-
-      case "UNAVAILABLE":
-        return (
-          <button
-            type="button"
-            disabled
-            className="flex-1 px-3 py-2 flex items-center justify-center gap-1.5 bg-slate-50 border border-slate-200 text-gray-400 font-semibold text-xs cursor-not-allowed"
-          >
-            Unavailable
-          </button>
-        );
-
-      default:
-        return (
-          <button
-            type="button"
-            onClick={() => connect(p.id)}
-            className="flex-1 px-3 py-2 cursor-pointer flex items-center justify-center gap-1.5 bg-global border border-global text-white hover:bg-global-hover font-semibold text-xs transition-colors"
-          >
-            <UserPlus2Icon className="w-4 h-4" />
-            Connect
-          </button>
-        );
+      await action.update(person.id);
+      queryClient.setQueryData<Person[]>(queryKey, (current) => current?.map((item) =>
+        item.id === person.id ? { ...item, status: action.status } : item
+      ));
+    } catch {
+      setError('Could not update this connection. Try again.');
+    } finally {
+      setWorking(undefined);
     }
   }
 
   return (
-    <div className="w-full md:w-[70%] xl:w-[70%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-black text-slate-900">Your Network</h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            {people.filter((p) => p.status === "ACCEPTED").length} connections
-          </p>
-        </div>
-
-        <form onSubmit={handleUserSearch} className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or title"
-            className="w-full bg-white border border-slate-200  pl-9 pr-3 py-2.5 text-sm outline-none focus:border-global transition-colors"
-          />
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-8 sm:py-10">
+      <header className="space-y-4">
+        <h1 className="hp-heading text-3xl sm:text-5xl">Your network</h1>
+        <form role="search" aria-label="People" onSubmit={handleSearch} className="flex max-w-xl flex-wrap gap-2">
+          <div className="relative min-w-[12rem] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--hp-muted)]" size={16} aria-hidden="true" />
+            <input type="search" aria-label="Search people" placeholder="Search by name or title" value={search}
+              onChange={(e) => setSearch(e.target.value)} className="hp-input w-full !pl-10" />
+          </div>
+          <button type="submit" className="hp-primary" disabled={results.isPending}>Search</button>
+          {activeSearch && <button type="button" className="hp-secondary" onClick={() => { setSearch(''); runSearch(''); }}>Clear</button>}
         </form>
-      </div>
+      </header>
 
-      {people.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-lg py-16 flex flex-col items-center gap-3 text-center">
-          <span className="h-12 w-12 rounded-lg bg-global/5 text-global flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </span>
-          <p className="text-sm text-gray-400 font-medium">
-            {search ? "No one matches your search" : "No people yet"}
-          </p>
+      {error && <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</p>}
+      {results.isPending && <div role="status" className="hp-panel p-5 text-sm text-[var(--hp-muted)]">Loading people…</div>}
+      {results.isError && <div role="alert" className="hp-panel flex flex-wrap items-center justify-between gap-3 p-5">
+        <p>Could not load people.</p>
+        <button type="button" className="hp-secondary" onClick={() => runSearch(activeSearch)}>Try again</button>
+      </div>}
+      {results.isSuccess && (people.length === 0 ? (
+        <div role="status" className="hp-panel p-6 text-center">
+          <Users aria-hidden="true" size={23} className="mx-auto mb-3 text-[var(--hp-muted)]" />
+          <h2 className="hp-heading text-base">{activeSearch ? 'No matching people' : 'No connections yet'}</h2>
+          <p className="mt-2 text-sm text-[var(--hp-muted)]">{activeSearch ? 'Try another name or title.' : 'Search for someone to connect with.'}</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {people.map((p) => (
-            <div
-              key={p.id}
-              className=" border bg-white border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50 cursor-pointer transition-shadow"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                {p.image ? (
-                  <img
-                    src={!p.image ? '../../../public/profile.jpeg' : `${BACK_URL}/public/${p.image}`}
-                    className="h-12 w-12 rounded-full object-cover shrink-0"
-                  />
-                ) : (
-                  <span className="h-12 w-12 rounded-full bg-global/14 text-global font-bold flex items-center justify-center shrink-0">
-                    {p.firstname?.charAt(0).toUpperCase()}
-                    {p.lastname?.charAt(0).toUpperCase()}
-                  </span>
-                )}
-
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-slate-900 truncate">
-                    {p.firstname} {p.lastname}
-                  </h3>
-                  <p className="text-xs text-gray-400 truncate">{p.headline}</p>
-                </div>
-              </div>
-
-              <div className="flex gap-2 w-full sm:w-auto shrink-0">
-                <Link
-                  to={`/users/${p.id}/profile`}
-                  className="flex-1 text-center px-3 py-2 border border-slate-200 text-slate-600 hover:border-global hover:text-global font-semibold text-xs transition-colors"
-                >
-                  View profile
-                </Link>
-
-                {handleConnection(p)}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        <section className="hp-panel overflow-hidden" aria-label={activeSearch ? 'People results' : 'Connections'}>
+          <div className="border-b border-[var(--hp-line)] px-4 py-3 text-sm text-[var(--hp-muted)] sm:px-5">
+            {people.length} {activeSearch ? 'people found' : people.length === 1 ? 'connection' : 'connections'}
+          </div>
+          <ul className="divide-y divide-[var(--hp-line)]">
+            {people.map((person) => {
+              const name = `${person.firstname || ''} ${person.lastname || ''}`.trim() || 'Member';
+              const photo = resolveImageUrl(person.image);
+              const action = actions[person.status as keyof typeof actions] || actions.NONE;
+              return (
+                <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
+                  <Link to={`/users/${person.id}/profile`} className="group flex min-w-0 items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--hp-accent-wash)] text-sm font-bold text-[var(--hp-accent-ink)]">
+                      {photo ? <img src={photo} alt="" className="size-full object-cover" /> : <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block break-words text-sm font-semibold group-hover:underline">{name}</span>
+                      {person.headline && <span className="mt-0.5 block break-words text-sm text-[var(--hp-muted)]">{person.headline}</span>}
+                    </span>
+                  </Link>
+                  {person.id !== userId && (
+                    person.status === 'PENDING' || person.status === 'UNAVAILABLE' ? (
+                      <span className="text-sm text-[var(--hp-muted)]">{person.status === 'PENDING' ? 'Pending' : 'Unavailable'}</span>
+                    ) : (
+                      <button type="button" disabled={Boolean(working)} onClick={() => updateRelationship(person, action)}
+                        className={'primary' in action ? 'hp-primary' : 'hp-secondary'}>
+                        {working === person.id ? 'Updating…' : action.label}
+                      </button>
+                    )
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

@@ -1,241 +1,139 @@
-
-import { FileText, FolderSearch, MoreHorizontal, Search } from "lucide-react";
-import { applicationProcess } from "../../constants/NavItems"
+import { ArrowUpRight, Building2 } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import PaginationComponent from "../../Components/Common/PaginationComponent";
-import { useEffect, useState } from "react";
-import type { ApplicationsList, Page } from "../../Services/Types";
 import { getApplicationsByUser } from "../../Services/ApplicationServices";
-import { HttpStatusCode } from "axios";
-import { format } from "date-fns";
-import { useNavigate } from "react-router";
-import { formatLabel, getStatusStyle } from "./CompanyApplicationPage";
+
+import { format, isValid } from "date-fns";
+import { formatLabel, getStatusStyle } from "../../utils/applicationPresentation";
 import useUserStore from "../AuthPages/userStore";
 
+const stages = [
+  { label: "All", status: "" },
+  { label: "Submitted", status: "INIT_REVIEW" },
+  { label: "In review", status: "IN_REVIEW" },
+  { label: "Shortlisted", status: "SHORTLISTED" },
+  { label: "Interviewing", status: "INTERVIEW" },
+  { label: "Hired", status: "HIRED" },
+  { label: "Rejected", status: "REJECTED" },
+];
 
-function UserApplicationPage() {
-  const[applications, setApplications] = useState<ApplicationsList[]>([]);
-  const [page, setPage] = useState<Page>();
-  const [category, setCategory] = useState("");
-  const state = useUserStore((state) => state.user)
-  const navigate =  useNavigate();
-
-  const listAllApplications = async (pageNumber = 0, category?: string) =>{
-    if (!state.id) return;
-    try {
-      const response = await getApplicationsByUser(state.id, {
-          page: pageNumber,
-          size: 7
-      }, category);
-      if (response && response.status == HttpStatusCode.Ok){
-        setApplications(response.data.content)
-        setPage(response.data)
-      }
-    } catch (error: any) {}
+export default function UserApplicationPage() {
+  const userId = useUserStore((state) => state.user.id);
+  const [params, setParams] = useSearchParams();
+  const pageNumber = Number(params.get("page"));
+  const filter = {
+    status: stages.find(({ status }) => status === params.get("stage"))?.status ?? "",
+    page: Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 0,
+  };
+  function setFilter(status: string, page: number) {
+    const next = new URLSearchParams();
+    if (status) next.set("stage", status);
+    if (page) next.set("page", String(page));
+    setParams(next);
   }
-
-  useEffect(()=>{
-    listAllApplications(0);
-  },[state.id])
-
-  const handleNavigatePages = ({page}: {page: number})=> {
-      switch(category){
-        case "In Review":
-          listAllApplications(page, "IN_REVIEW");
-          break;
-        case "Shortlistes":
-          listAllApplications(page, "SHORTLISTED");
-          break;
-        case "Interviewing":
-          listAllApplications(page, "INTERVIEW");
-          break;
-        case "Hireing":
-          listAllApplications(page, "HIRED");
-          break;
-        case "Rejecting":
-          listAllApplications(page, "REJECTED");
-          break;
-
-      default:
-        listAllApplications(page);
-    }
-
-  }
-
-  const handleApplicationsByCategories = (category: string)=> {
-    switch(category){
-      case "In Review":
-        listAllApplications(0, "IN_REVIEW");
-        break;
-      case "Shortlistes":
-        listAllApplications(0, "SHORTLISTED");
-        break;
-      case "Interviewing":
-        listAllApplications(0, "INTERVIEW");
-        break;
-      case "Hireing":
-        listAllApplications(0, "HIRED");
-        break;
-      case "Rejecting":
-        listAllApplications(0, "REJECTED");
-        break;
-
-      default:
-        listAllApplications(0);
-    }
-    setCategory(category);
-  }
+  const backTo = "/@me/applications" + (params.size ? `?${params}` : "");
+  const history = useQuery({
+    queryKey: ["application-history", userId, filter],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const response = await getApplicationsByUser(userId, { page: filter.page, size: 7 }, filter.status || undefined);
+      return response.data;
+    },
+  });
+  const page = history.data;
 
   return (
-    <div className="mt-6 bg-white">
-      <h1 className="text-xl text-slate-900 font-bold tracking-tight px-8">Keep it up, {state.firstname}</h1>
-      <p className=" tracking-widest mt-2 px-8">Here is job applications status</p>
-      <div className="">
-        <nav className=" space-x-10 mt-8 border-b pb-3 px-8 border-gray-200">
-          {
-            applicationProcess.map((e, idx)=>
-              <span key={idx} className={`${e == category ? "text-global border-b-2 ":""} pb-3 cursor-pointer hover:text-global`} onClick={() => handleApplicationsByCategories(e)}>
-                {e}
-              </span>
-            )
-          }
-        </nav>
-        <div className="p-8">
-          <h1 className="text-lg text-slate-900 font-semibold tracking-tight">Applications History</h1>
+    <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 sm:py-10">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--hp-line)] pb-5">
+        <div className="border-l-[3px] border-global pl-4 sm:pl-6">
+          <h1 className="hp-heading text-3xl sm:text-5xl">My applications</h1>
+          <p className="mt-2 text-sm text-[var(--hp-muted)]">Track each role from application to decision.</p>
+        </div>
+        <Link to="/jobs" className="hp-secondary">Find jobs <ArrowUpRight aria-hidden="true" className="size-4" /></Link>
+      </header>
+      <div className="hp-panel min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-y-1 border-b border-[var(--hp-line)] px-3 sm:px-4">
+          <nav aria-label="Filter applications" className="flex min-w-0 flex-wrap gap-x-2 sm:gap-x-3">
+            {stages.map(({ label, status }) => (
+              <button
+                type="button"
+                key={status}
+                aria-pressed={filter.status === status}
+                onClick={() => setFilter(status, 0)}
+                className={`min-h-11 border-b-2 px-1.5 py-2.5 text-sm font-semibold transition-colors sm:px-2 ${filter.status === status ? "border-global text-[var(--hp-accent-ink)]" : "border-transparent text-[var(--hp-muted)] hover:text-[var(--hp-ink)]"}`}
+              >{label}</button>
+            ))}
+          </nav>
+          {page && <p role="status" className="py-1.5 text-xs tabular-nums text-[var(--hp-muted)]">{page.totalItems.toLocaleString()} {page.totalItems === 1 ? "application" : "applications"}</p>}
+        </div>
+        <div aria-busy={history.isPending && Boolean(userId)}>
+          {!userId ? (
+            <p className="p-6 text-center text-sm text-[var(--hp-muted)]">Sign in again to view your applications.</p>
+          ) : history.isPending ? (
+            <div role="status" className="divide-y divide-[var(--hp-line)]">
+              <span className="sr-only">Loading applications</span>
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} aria-hidden="true" className="flex gap-3 p-4 motion-safe:animate-pulse sm:px-5">
+                  <span className="size-10 rounded-md bg-[var(--hp-line)]" />
+                  <span className="h-4 w-1/2 rounded bg-[var(--hp-line)]" />
+                </div>
+              ))}
+            </div>
+          ) : history.isError ? (
+            <div role="alert" className="px-4 py-9 text-center">
+              <p className="font-semibold">We couldn’t load your applications.</p>
+              <button type="button" onClick={() => void history.refetch()} disabled={history.isFetching} className="hp-secondary mt-3">Try again</button>
+            </div>
+          ) : !page?.content.length ? (
+            <div className="px-4 py-10 text-center">
+              <h2 className="hp-heading text-xl">{filter.status ? "No applications at this stage" : "No applications yet"}</h2>
+              <p className="mt-2 text-sm text-[var(--hp-muted)]">{filter.status ? "Choose another stage to see more applications." : "Applications appear here after you submit them."}</p>
+              {filter.status ? (
+                <button type="button" onClick={() => setFilter("", 0)} className="hp-secondary mt-4">Show all applications</button>
+              ) : <Link to="/jobs" className="hp-primary mt-4">Browse jobs</Link>}
+            </div>
+          ) : (
+            <>
+            <div className="hidden grid-cols-[minmax(0,1fr)_7rem_7rem_1rem] gap-4 border-b border-[var(--hp-line)] bg-[var(--hp-canvas)] px-5 py-3 text-xs font-semibold text-[var(--hp-muted)] sm:grid" aria-hidden="true">
+              <span>Role and company</span><span>Date applied</span><span>Status</span>
+            </div>
+            <ul className="divide-y divide-[var(--hp-line)]">
+              {page.content.map((application) => {
+                const date = application.appliedDate ? new Date(application.appliedDate) : null;
+                const status = stages.find(({ status: stage }) => stage === application.status)?.label ?? formatLabel(application.status);
 
-      <div className="w-full mt-5 h-[62vh] flex flex-col justify-between">
-        <table className="w-full text-left text-xs">
-          
-          <thead>
-            <tr className="border-b border-slate-200 font-medium ">
-              <th className="py-3 px-4 w-12 font-normal">#</th>
-              <th className="py-3 px-4 font-normal">Company Name</th>
-              <th className="py-3 px-4 font-normal">Roles</th>
-              <th className="py-3 px-4 font-normal">Date Applied</th>
-              <th className="py-3 px-4 font-normal">Status</th>
-              <th className="py-3 px-4 w-10"></th>
-            </tr>
-          </thead>
-
-          <tbody className=" cursor-pointer">
-            {
-              applications && applications.length > 0 ? (
-                applications.map((item, idx) => (
-                  <tr key={idx} className={idx % 2 === 1 ? 'bg-global/5' : 'bg-white'} onClick={()=>navigate(`/@me/applications/${item.applicationId}/details`)}>
-                    <td className="py-4 px-4 text-slate-500">{idx}</td>
-  
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded shrink-0 overflow-hidden flex items-center justify-center">
-                          {item.companyPhoto ? (
-                            <img
-                              src={item.companyPhoto}
-                              alt={item.companyName}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                              <svg
-                                className="w-full h-full"
-                                viewBox="0 0 32 32"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-  
-                                <rect width="32" height="32" rx="6" fill="#fff7ed" />
-                                <rect x="0.5" y="0.5" width="31" height="31" rx="5.5" stroke="#e5e7eb" />
-  
-                                <path
-                                  d="M6 25H26"
-                                  stroke="#6b7280"
-                                  strokeWidth="1.5"
-                                  strokeLinecap="round"
-                                />
-                                <path
-                                  d="M8 25V9L17 5V25"
-                                  stroke="#6b7280"
-                                  strokeWidth="1.5"
-                                  strokeLinejoin="round"
-                                />
-                                <path
-                                  d="M17 13L24 16.5V25"
-                                  stroke="#6b7280"
-                                  strokeWidth="1.5"
-                                  strokeLinejoin="round"
-                                />
-  
-  
-                                <path
-                                  d="M11 11H14M11 15H14M11 19H14"
-                                  stroke="#f97316"
-                                  strokeWidth="1.5"
-                                  strokeLinecap="round"
-                                />
-                              </svg>
-                          )}
+                return (
+                  <li key={String(application.applicationId)}>
+                    <Link to={`/@me/applications/${application.applicationId}/details`} state={{ backTo }} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-4 transition-colors hover:bg-[var(--hp-accent-wash)] sm:grid-cols-[minmax(0,1fr)_7rem_7rem_auto] sm:gap-4 sm:px-5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-[var(--hp-line)] bg-[var(--hp-canvas)] text-[var(--hp-accent-ink)]">
+                          {application.companyPhoto ? <img src={application.companyPhoto} alt="" loading="lazy" className="size-full object-cover" /> : <Building2 aria-hidden="true" className="size-4" />}
+                        </span>
+                        <div className="min-w-0">
+                          <h2 className="break-words font-semibold group-hover:text-[var(--hp-accent-ink)]">{application.offerTitle}</h2>
+                          <p className="mt-0.5 break-words text-sm text-[var(--hp-muted)]">{application.companyName}</p>
                         </div>
-                        <span className="font-semibold text-slate-800">{item.companyName}</span>
                       </div>
-                    </td>
-  
-                    <td className="py-4 px-4 text-slate-600 font-normal">{item.offerTitle}</td>
-  
-                    <td className="py-4 px-4 text-slate-600 font-normal">{ item.appliedDate ? format(item.appliedDate, 'MMMM d, yyyy') : 'N/A'}</td>
-                    <td className="py-4 px-4">
-                      <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-medium ${getStatusStyle(item.status)}`}>
-                        {formatLabel(item.status)}
+                      <span className="row-start-2 pl-13 text-xs text-[var(--hp-muted)] sm:row-auto sm:pl-0 sm:text-sm">
+                        {date && isValid(date) ? <time dateTime={date.toISOString()}>{format(date, "MMM d, yyyy")}</time> : "Date unavailable"}
                       </span>
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <button className="text-slate-400 hover:text-slate-600 p-1">
-                        <MoreHorizontal className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              ):(
-                <tr>
-                  <td colSpan={6} className="py-20 px-6 text-center">
-                    <div className="flex flex-col items-center justify-center max-w-lg mx-auto">
-                      
-                      <div className="relative mb-6">
-                        <div className="w-24 h-24 rounded-3xl bg-orange-50 border border-orange-200/80 flex items-center justify-center shadow-xs">
-                          <FolderSearch className="w-12 h-12 text-[#f97316]" strokeWidth={1.5} />
-                        </div>
-
-                        <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm">
-                          <FileText className="w-4 h-4 text-slate-400" />
-                        </div>
-                      </div>
-
-                      <h3 className="text-xl font-bold text-slate-800 tracking-tight mb-2">
-                        No Applications Found
-                      </h3>
-                      <p className="text-sm text-slate-500 leading-relaxed max-w-sm mb-8">
-                        Your application list is currently empty. Start exploring open positions and submit your profile.
-                      </p>
-
-                      <a
-                        href="/jobs"
-                        className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#f97316] hover:bg-orange-600 transition-all rounded-lg shadow-xs hover:shadow-md active:scale-[0.98]"
-                      >
-                        <Search className="w-4 h-4" />
-                        <span>Search Available Jobs</span>
-                      </a>
-
-                    </div>
-                  </td>
-                </tr>
-              )
-            }
-          </tbody>
-        </table>
-        <div className="w-full flex justify-center">
-          {page && applications && applications.length > 0 && <PaginationComponent page={page} onSearch={handleNavigatePages}/>}
+                      <span className={`row-start-2 justify-self-start rounded-md px-2 py-1 text-xs font-semibold sm:row-auto ${getStatusStyle(application.status)}`}>{status}</span>
+                      <ArrowUpRight aria-hidden="true" className="col-start-2 row-start-1 size-4 justify-self-end text-[var(--hp-muted)] sm:col-auto sm:row-auto" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            </>
+          )}
         </div>
       </div>
+      {!!page?.content.length && (
+        <div className="mt-5 flex justify-center">
+          <PaginationComponent page={page} onSearch={({ page: nextPage }: { page: number }) => setFilter(filter.status, nextPage)} />
         </div>
-      </div>
+      )}
     </div>
-  )
+  );
 }
-
-export default UserApplicationPage

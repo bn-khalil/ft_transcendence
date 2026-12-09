@@ -1,151 +1,99 @@
-import { format } from "date-fns";
-import { Calendar as CalendarIcon, Clock, MapPin } from "lucide-react";
-import { DatePicker } from "../../Components/Common/DatePicker";
-import Button from "../../Components/Common/Button";
-import type {InterviewStageProps } from "../../Services/Types";
-import { formatLabel } from "../../Pages/ApplicationPages/CompanyApplicationPage";
+import { useId, useState, type FormEvent } from 'react';
+import { format, isValid } from 'date-fns';
+import { CalendarDays } from 'lucide-react';
+import Interview from '../../Components/Common/Interview';
+import { interviewSchema } from '../../Services/Schemas';
+import type { InterviewDto } from '../../Services/Types';
 
-export function InterviewStage({setIntervivewDate, setLocation, location, interviewDate, note, setNote, onClick, interview, errors}: InterviewStageProps) {
+type InterviewErrors = { interviewDate?: string; location?: string; note?: string };
+type InterviewFields = Pick<InterviewDto, 'interviewDate' | 'location' | 'notes'>;
 
-  const handleDayChange = (day?: Date) => {
-    if (!day) {
-      setIntervivewDate(undefined);
+export function InterviewStage({ interview, onSave, saving }: {
+  interview?: InterviewDto;
+  onSave: (fields: InterviewFields) => Promise<void>;
+  saving: boolean;
+}) {
+  const fieldId = useId();
+  const inputDate = interview?.interviewDate?.replace(' ', 'T');
+  const parsedDate = inputDate ? new Date(inputDate) : undefined;
+  const current = parsedDate && isValid(parsedDate) ? parsedDate : undefined;
+  const [day, setDay] = useState(() => current ? format(current, 'yyyy-MM-dd') : '');
+  const [time, setTime] = useState(() => current ? format(current, 'HH:mm') : '');
+  const [location, setLocation] = useState(interview?.location ?? '');
+  const [notes, setNotes] = useState(interview?.notes ?? '');
+  const [errors, setErrors] = useState<InterviewErrors>({});
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const date = day && time ? new Date(`${day}T${time}`) : undefined;
+    const result = interviewSchema.safeParse({ interviewDate: date, location, note: notes });
+
+    if (!result.success) {
+      const fields = result.error.flatten().fieldErrors;
+      setErrors({
+        interviewDate: fields.interviewDate?.[0],
+        location: fields.location?.[0],
+        note: fields.note?.[0],
+      });
+      const form = event.currentTarget;
+      if (fields.interviewDate) form.querySelector<HTMLInputElement>(day ? '[name="interview-time"]' : '[name="interview-date"]')?.focus();
+      else if (fields.location) form.querySelector<HTMLInputElement>('[name="location"]')?.focus();
+      else if (fields.note) form.querySelector<HTMLTextAreaElement>('[name="notes"]')?.focus();
       return;
     }
-    const newDate = new Date(day);
-    newDate.setHours(
-      interviewDate ? interviewDate.getHours() : 9,
-      interviewDate ? interviewDate.getMinutes() : 0
-    );
-    setIntervivewDate(newDate);
-  };
 
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!interviewDate || !e.target.value)
-      return;
-
-    const [hours, minutes] = e.target.value.split(":");
-    const newDate = new Date(interviewDate);
-    newDate.setHours(Number(hours), Number(minutes));
-    setIntervivewDate(newDate);
-  };
+    setErrors({});
+    void onSave({
+      interviewDate: result.data.interviewDate && format(result.data.interviewDate, 'yyyy-MM-dd HH:mm:ss'),
+      location: result.data.location,
+      notes: result.data.note,
+    });
+  }
 
   return (
-    <div className="space-y-6">
-
-      <div className="p-3.5 bg-global/5 border border-global/20 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-global shrink-0" />
-          <p className="text-xs text-global font-medium">
-            Candidate profile is awaiting your manual evaluation and screening.
-          </p>
-        </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-global/10 text-global rounded-xs w-fit">
-          Stage 3 / 4
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <p className="text-xs text-gray-400">Interview Date</p>
-          <div className="flex items-center gap-2 mt-1">
-            <CalendarIcon className="w-4 h-4 text-global shrink-0" />
-            <p className="text-sm font-semibold text-gray-700">
-              {interviewDate ? format(interviewDate, "dd MMM, yyyy, HH:mm") : "Not scheduled yet"}
-            </p>
+    <section className="space-y-5" aria-labelledby={`${fieldId}-heading`}>
+      {interview?.id && <Interview interview={interview} />}
+      <form noValidate onSubmit={submit} className="space-y-4" aria-busy={saving}>
+        <h2 id={`${fieldId}-heading`} className="hp-heading text-xl">{interview?.id ? 'Update interview' : 'Schedule an interview'}</h2>
+        <fieldset disabled={saving} className="min-w-0 space-y-4">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label htmlFor={`${fieldId}-date`} className="mb-1.5 block text-sm font-semibold">Date</label>
+              <input id={`${fieldId}-date`} name="interview-date" type="date" required value={day}
+                min={format(new Date(), 'yyyy-MM-dd')} onChange={(event) => setDay(event.target.value)}
+                aria-invalid={Boolean(errors.interviewDate)} aria-describedby={errors.interviewDate ? `${fieldId}-date-error` : undefined}
+                className="hp-input w-full min-w-0" />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor={`${fieldId}-time`} className="mb-1.5 block text-sm font-semibold">Time</label>
+              <input id={`${fieldId}-time`} name="interview-time" type="time" required value={time}
+                onChange={(event) => setTime(event.target.value)}
+                aria-invalid={Boolean(errors.interviewDate)} aria-describedby={errors.interviewDate ? `${fieldId}-date-error` : undefined}
+                className="hp-input w-full min-w-0" />
+            </div>
+            {errors.interviewDate && <p role="alert" id={`${fieldId}-date-error`} className="text-sm text-[var(--hp-danger)] sm:col-span-2">{errors.interviewDate}</p>}
           </div>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-400">Interview Status</p>
-          <span className={`inline-block mt-1 px-3 py-1.5 rounded-full text-xs font-semibold ${
-            interview?.status === "COMPLETED"
-              ? "bg-emerald-50 text-emerald-600"
-              : interview?.status === "CANCELLED"
-              ? "bg-rose-50 text-rose-600"
-              : "bg-amber-50 text-amber-600"
-          }`}>
-            {interview?.status
-              ? formatLabel(interview.status)
-              : interviewDate
-              ? "Draft (Not Booked)"
-              : "Pending Schedule"}
-          </span>
-        </div>
-
-        <div className="col-span-full">
-          <p className="text-xs text-gray-400">Interview Location</p>
-          <div className="flex items-start gap-2 mt-1">
-            <MapPin className="w-4 h-4 text-global shrink-0 mt-0.5" />
-            <p className="text-sm font-semibold text-gray-700 truncate">
-              {location?.trim() ? location : "Location not specified yet"}
-            </p>
+          <div>
+            <label htmlFor={`${fieldId}-location`} className="mb-1.5 block text-sm font-semibold">Location or meeting link</label>
+            <input id={`${fieldId}-location`} name="location" type="text" required maxLength={255} value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? `${fieldId}-location-error` : undefined}
+              className="hp-input w-full" placeholder="Office address or video call link" />
+            {errors.location && <p role="alert" id={`${fieldId}-location-error`} className="mt-1.5 text-sm text-[var(--hp-danger)]">{errors.location}</p>}
           </div>
-        </div>
-      </div>
-
-      <div className="border-t flex flex-col md:flex-row w-full justify-between gap-6 border-gray-100 pt-5">
-        <div className="w-full md:flex-1">
-          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2">
-            Enter Interview Location / Meeting Link *
-          </label>
-          <input
-            type="text"
-            placeholder="e.g. Enter address for interview location"
-            value={location ?? ""}
-            onChange={(e) => {
-              setLocation(e.target.value);
-            }}
-            className={`w-full px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
-              errors.location ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-global"
-            }`}
-          />
-          {errors.location && <p className="text-xs text-red-400 mt-1 truncate">{errors.location}</p>}
-
-          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-7">
-            ADD NOTES TO CANDIDATE
-          </label>
-          <input
-            type="text"
-            placeholder="Add notes if needed"
-            value={note ?? ""}
-            onChange={(e) => {
-              setNote(e.target.value);
-            }}
-            className={`w-full px-3.5 py-2.5 border rounded-xs text-sm text-gray-700 placeholder-gray-400 focus:outline-none ${
-              errors.note ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-global"
-            }`}
-          />
-          {errors.note && <p className="text-xs text-red-400 mt-1">{errors.note}</p>}
-        </div>
-
-        <div className="w-full md:w-auto">
-          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-3">
-            Select Interview Date *
-          </label>
-          <div className="overflow-x-auto">
-            <DatePicker selectedDay={interviewDate} setSelectedDay={handleDayChange} error={errors.interviewDate} />
+          <div>
+            <label htmlFor={`${fieldId}-notes`} className="mb-1.5 block text-sm font-semibold">Notes for the candidate <span className="font-normal text-[var(--hp-muted)]">(optional)</span></label>
+            <textarea id={`${fieldId}-notes`} name="notes" rows={3} maxLength={500} value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              aria-invalid={Boolean(errors.note)} aria-describedby={errors.note ? `${fieldId}-notes-error` : undefined}
+              className="hp-input w-full resize-y" placeholder="Anything they should prepare or bring" />
+            {errors.note && <p role="alert" id={`${fieldId}-notes-error`} className="mt-1.5 text-sm text-[var(--hp-danger)]">{errors.note}</p>}
           </div>
-
-          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-2 mt-5">
-            Select Interview Time *
-          </label>
-          <input
-            type="time"
-            disabled={!interviewDate}
-            value={interviewDate ? format(interviewDate, "HH:mm") : ""}
-            onChange={handleTimeChange}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xs text-sm text-gray-700 focus:outline-none focus:border-global disabled:bg-gray-50 disabled:cursor-not-allowed"
-            />
-          {!interviewDate && (
-            <p className="text-xs text-gray-400 mt-1">Please pick a date first.</p>
-          )}
-        </div>
-      </div>
-
-          {
-            <Button value={!interview?.id ? `Book Interview` : `Edit Interview`} className="mt-5" onClick={onClick} />
-          }
-    </div>
+          <button type="submit" className="hp-primary" disabled={saving}>
+            <CalendarDays size={16} aria-hidden="true" />{saving ? 'Saving…' : interview?.id ? 'Save interview' : 'Book interview'}
+          </button>
+        </fieldset>
+      </form>
+    </section>
   );
 }

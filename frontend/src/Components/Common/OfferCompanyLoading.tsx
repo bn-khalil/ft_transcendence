@@ -1,20 +1,11 @@
-function OfferCompanyLoading() {
+export default function OfferCompanyLoading() {
   return (
-    <div className="w-full bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 2xl:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-pulse shadow-xs">
-      <div className="space-y-2.5">
-        <div className="h-5 w-48 sm:w-64 bg-slate-200 rounded"></div>
-        <div className="flex gap-2">
-          <div className="h-4 w-20 bg-slate-100 rounded"></div>
-          <div className="h-4 w-24 bg-slate-100 rounded"></div>
-        </div>
+    <div aria-hidden="true" className="flex min-w-0 items-center justify-between gap-4 p-5 motion-safe:animate-pulse">
+      <div className="grid min-w-0 flex-1 gap-2.5">
+        <span className="h-4 w-2/5 rounded bg-[var(--hp-line)]" />
+        <span className="h-3 w-3/5 rounded bg-[var(--hp-line)]" />
       </div>
-      <div className="flex items-center gap-3">
-        <div className="h-7 w-20 bg-slate-200 rounded-full"></div>
-        <div className="h-7 w-20 bg-slate-100 rounded-full"></div>
-        <div className="h-8 w-8 bg-slate-100 rounded-full ml-2"></div>
-      </div>
+      <span className="size-9 shrink-0 rounded-md bg-[var(--hp-line)]" />
     </div>
-  )
+  );
 }
-
-export default OfferCompanyLoading

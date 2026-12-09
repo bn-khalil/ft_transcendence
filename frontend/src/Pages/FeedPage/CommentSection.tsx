@@ -3,7 +3,7 @@ import { Send, Loader2 } from "lucide-react";
 import type { FeedPost } from "../../Services/FeedTypes";
 import { usePostComments, useCreateComment } from "./useFeedQueries";
 import { useQueryClient } from "@tanstack/react-query";
-import { useChat } from "../../context/ChatProvider";
+import { useChat } from "../../context/useChat";
 import CommentItem from "./CommentItem";
 import { useFeedNotify } from "./useFeedNotify";
 import { getAuthIdFromToken } from "./useAuthorProfile";
@@ -21,22 +21,24 @@ export default function CommentSection({ post }: CommentSectionProps) {
   const createMutation = useCreateComment(post.id);
   const { notify, actorName } = useFeedNotify();
   const authId = getAuthIdFromToken();
-  const { client, socketConnected } = useChat() as any;
+  const { client, socketConnected } = useChat();
   const qc = useQueryClient();
 
   useEffect(() => {
     if (!client || !socketConnected || !expanded) return;
-    const sub = client.subscribe("/user/queue/notifications", (frame: any) => {
+    const sub = client.subscribe("/user/queue/notifications", (frame) => {
       try {
         const n = JSON.parse(frame.body);
         if (n.type === "COMMENT_POST" && n.link === `/posts/${post.id}`) {
           qc.invalidateQueries({ queryKey: ["feed", "comments", post.id] });
           qc.invalidateQueries({ queryKey: ["feed", "posts"] });
         }
-      } catch {}
+      } catch {
+        // Skip malformed notification frames.
+      }
     });
     return () => sub.unsubscribe();
-  }, [client, socketConnected, expanded, post.id]);
+  }, [client, socketConnected, expanded, post.id, qc]);
 
   const handleSubmit = async () => {
     const trimmed = newComment.trim();
@@ -49,14 +51,14 @@ export default function CommentSection({ post }: CommentSectionProps) {
       if (post.authorId && post.authorId !== authId) {
         notify(post.authorId, post.authorRole, "COMMENT_POST", `${actorName} commented on your post`, post.id);
       }
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message;
+    } catch (err) {
+      const msg = typeof err === "object" && err !== null && "message" in err ? err.message : undefined;
       setSubmitError(typeof msg === "string" ? msg : "Failed to post comment.");
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSubmit();
     }
@@ -73,7 +75,7 @@ export default function CommentSection({ post }: CommentSectionProps) {
     : post.commentCount > MAX_PREVIEW;
 
   return (
-    <div className="border-t border-gray-100 pt-3 mt-3 px-5 pb-4">
+    <div className="border-t border-[var(--hp-line)] px-4 pt-3 pb-4 sm:px-5">
       <div className="flex gap-2">
         <input
           type="text"
@@ -82,12 +84,12 @@ export default function CommentSection({ post }: CommentSectionProps) {
           onKeyDown={handleKeyDown}
           placeholder="Write a comment..."
           maxLength={1000}
-          className="flex-1 border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-global"
+          aria-label="Comment" className="hp-input min-w-0 flex-1 text-sm"
         />
         <button
           onClick={handleSubmit}
           disabled={createMutation.isPending || !newComment.trim()}
-          className="p-2 text-global hover:text-global-hover disabled:opacity-40"
+          className="hp-icon-button text-[var(--hp-accent-ink)] disabled:opacity-40"
           aria-label="Send comment"
         >
           {createMutation.isPending ? (

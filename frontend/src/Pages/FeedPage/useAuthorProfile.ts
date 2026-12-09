@@ -3,7 +3,7 @@ import useUserStore from "../AuthPages/userStore";
 import useCompanyStore from "../AuthPages/Companystore";
 import { getUserByAuthId } from "../../network/lib/user";
 import { getCompanyByOwnerAuthId } from "../../network/lib/company";
-import { BACK_URL } from "../AuthPages/global";
+import { resolveImageUrl } from "../../utils/chatUtils";
 
 export interface AuthorProfile {
   name: string;
@@ -32,12 +32,6 @@ export function getAuthIdFromToken(): string | null {
   }
 }
 
-export function resolveImageUrl(image: string | undefined | null): string | null {
-  if (!image) return null;
-  if (image.startsWith("http")) return image;
-  return `${BACK_URL}/public/${image}`;
-}
-
 export function useAuthorProfile(
   authorId: string | null,
   authorRole: string | null
@@ -50,14 +44,14 @@ export function useAuthorProfile(
   const isCompanyRole = authorRole === "COMPANY";
 
   const { data } = useQuery({
-    queryKey: ["author-profile", authorId],
+    queryKey: ["author-profile", authorId, isCompanyRole],
     queryFn: async (): Promise<AuthorProfile | null> => {
       if (!authorId) return null;
 
       if (isCompanyRole) {
         try {
           const res = await getCompanyByOwnerAuthId(authorId);
-          const c = res.data as any;
+          const c = res.data;
           return {
             name: c.name || "Company",
             image: c.logoUrl ? resolveImageUrl(c.logoUrl) : null,
@@ -71,7 +65,7 @@ export function useAuthorProfile(
 
       try {
         const res = await getUserByAuthId(authorId);
-        const p = res.data as any;
+        const p = res.data;
         return {
           name:
             [p.firstname, p.lastname].filter(Boolean).join(" ") ||

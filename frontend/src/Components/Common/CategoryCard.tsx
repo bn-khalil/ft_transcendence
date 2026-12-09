@@ -1,13 +1,11 @@
-import type { ElementType } from "react"
-import { formatLabel } from "../../Sections/OfferSections/ListOffersSection"
+import type { ElementType } from "react";
+import { formatLabel } from "../../utils/formatOfferLabel";
 
-
-export function CategoryCard({category, Icon}: {category: string, Icon: ElementType}) {
-    return (
-        <div className="p-5 border border-gray-200 hover:bg-global/5 transition-colors duration-2">
-            <Icon className="w-10 h-10 max-md:w-8 max-md:h-8 text-global"/>
-            <h1 className="text-lg max-md:text-sm text-black font-bold tracking-wider mt-5">{formatLabel(category)}</h1>
-            <p className="text-sm max-md:text-xs text-gray-400 text-semibold tracking-wider mt-2">Many jobs available</p>
-        </div>
-    )
+export function CategoryCard({ category, Icon }: { category: string; Icon: ElementType }) {
+  return (
+    <div className="hp-panel flex h-full min-w-0 items-center gap-3 p-3 sm:p-4">
+      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[var(--hp-accent-wash)] text-[var(--hp-accent-ink)]"><Icon aria-hidden="true" className="size-4" /></span>
+      <h3 className="min-w-0 break-words text-sm font-semibold">{formatLabel(category)}</h3>
+    </div>
+  );
 }

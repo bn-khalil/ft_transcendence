@@ -1,208 +1,82 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form"
-import { signup } from "../../network/lib/auth";
-import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { signup, type AccountRole } from "../../network/lib/auth";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BACK_URL } from "./global";
-import authPersonImage from "../../assets/auth-person.png";
-
+import { AccountChoices, AccountDivider, AccountField, AccountShell } from "./AccountUi";
+import { accountError } from "./accountError";
+import { candidateJobReturn, rememberCandidateJobReturn } from "../../utils/jobReturn";
 
 const schema = z.object({
-	username: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 char"),
-	password: z.string().trim().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
+  username: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 characters"),
+  email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 characters"),
+  password: z.string().trim().min(8, "Minimum 8 characters").max(20, "Max 20 characters"),
 });
 
-
 export default function Signup() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
-	const [role, setRole] = useState('USER')
-	let navigate = useNavigate();
+  const { register, formState: { errors, isSubmitting }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema) });
+  const { state } = useLocation();
+  const [role, setRole] = useState<AccountRole>(state?.role === "COMPANY" ? "COMPANY" : "USER");
+  const navigate = useNavigate();
+  const [search] = useSearchParams();
+  const jobReturn = candidateJobReturn(search);
+  const signInPath = jobReturn ? `/accounts/login?returnTo=${encodeURIComponent(jobReturn)}` : "/accounts/login";
 
-	const onSubmit = (data: any) => {
-		signup({
-			username: data.username,
-			email: data.email,
-			password: data.password,
-			role: role,
-		})
-			.then(() => {
-				navigate("/accounts/login");
-			})
-			.catch((error) => {
-				const message = error?.response?.data?.message || "Sign up failed";
-				if (message.toLowerCase().includes("email")) {
-					setError("email", { message });
-				} else if (message.toLowerCase().includes("username")) {
-					setError("username", { message });
-				} else {
-					setError("password", { message });
-				}
-			})
-	}
+  async function onSubmit(data: z.infer<typeof schema>) {
+    try {
+      await signup({ ...data, role });
+      navigate(signInPath, { replace: true, state: { registeredEmail: data.email } });
+    } catch (error) {
+      const message = accountError(error, "Couldn’t create your account. Please try again.");
+      const errorField = message.toLowerCase().includes("email") ? "email"
+        : message.toLowerCase().includes("username") ? "username" : "root";
+      setError(errorField, { message }, { shouldFocus: errorField !== "root" });
+    }
+  }
 
-	const handleClick = async () => {
-		window.location.href = `${BACK_URL}/auth/google`;
-	}
+  return (
+    <AccountShell mode="register" title="Create an account">
+      <button
+        type="button"
+        className="hp-secondary w-full gap-2.5"
+        disabled={isSubmitting}
+        onClick={() => {
+          if (jobReturn) rememberCandidateJobReturn(search);
+          window.location.assign(`${BACK_URL}/auth/google`);
+        }}
+      >
+        <FcGoogle size={20} aria-hidden="true" />
+        Continue with Google
+      </button>
 
-	console.clear()
+      <AccountDivider>or sign up with email</AccountDivider>
 
-	return (
-		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+        <fieldset className="min-w-0" disabled={isSubmitting}>
+          <legend className="mb-1.5 text-sm font-semibold">Account type</legend>
+          <AccountChoices selected={role} onSelect={setRole} />
+        </fieldset>
+        <AccountField {...register("username")} id="username" label="Username" autoComplete="username" error={errors.username?.message} />
+        <AccountField {...register("email")} id="email" label="Email address" type="email" autoComplete="email" error={errors.email?.message} />
+        <AccountField {...register("password")} id="password" label="Password" type="password" autoComplete="new-password" aria-describedby="register-password-hint" error={errors.password?.message} />
+        <p id="register-password-hint" className="-mt-2 text-xs text-[var(--hp-muted)]">Use 8–20 characters.</p>
+        {errors.root?.message && <p role="alert" className="text-sm text-red-700">{errors.root.message}</p>}
+        <button type="submit" className="hp-primary mt-1 w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account…" : "Create account"}
+        </button>
+      </form>
 
-			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
-				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
-			</div>
-
-			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
-				<div className="w-full max-w-102">
-
-					<div className="flex justify-center mb-7">
-						<div className="flex text-sm font-semibold">
-							<button
-								type="button"
-								value="USER"
-								onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-								className={`px-3 py-2 ${role === "USER"
-									? "bg-orange-400 text-white"
-									: "text-orange-400"
-									}`}
-							>
-								Job Seeker
-							</button>
-
-							<button
-								type="button"
-								value="COMPANY"
-								onClick={(e: React.MouseEvent<HTMLButtonElement>) => setRole(e.currentTarget.value)}
-								className={`px-3 py-2 ${role === "COMPANY"
-									? "bg-orange-400 text-white"
-									: "text-orange-400"
-									}`}
-							>
-								Company
-							</button>
-						</div>
-					</div>
-
-					<h1 className="text-center text-3xl font-bold tracking-tight text-gray-800 mb-7">
-						Get more opportunities
-					</h1>
-
-					<button
-						onClick={handleClick}
-						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3"
-					>
-						<FcGoogle />
-						Sign Up with Google
-					</button>
-
-					<div className="flex items-center gap-4 my-7">
-						<div className="flex-1 h-px bg-[#d8d8ef]" />
-						<span className="text-sm text-gray-400 whitespace-nowrap">
-							Or sign up with email
-						</span>
-						<div className="flex-1 h-px bg-[#d8d8ef]" />
-					</div>
-
-					<form
-						onSubmit={handleSubmit(onSubmit)}
-						className="w-full space-y-5"
-					>
-
-						<div>
-							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								{role == 'USER' ? 'Username' : 'Company Name'}
-							</label>
-
-							<input
-								id="username"
-								{...register("username")}
-								type="text"
-								placeholder="Enter your full name"
-								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
-							/>
-
-							{errors.username && (
-								<p className="mt-1 text-xs text-red-400">
-									{errors.username.message}
-								</p>
-							)}
-						</div>
-
-						<div>
-							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								Email Address
-							</label>
-
-							<input
-								id="email"
-								{...register("email")}
-								placeholder="Enter email address"
-								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
-							/>
-
-							{errors.email && (
-								<p className="mt-1 text-xs text-red-400">
-									{errors.email.message}
-								</p>
-							)}
-						</div>
-
-						<div>
-							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								Password
-							</label>
-
-							<input
-								id="password"
-								{...register("password")}
-								type="password"
-								placeholder="Enter password"
-								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
-							/>
-
-							{errors.password && (
-								<p className="mt-1 text-xs text-red-400">
-									{errors.password.message}
-								</p>
-							)}
-						</div>
-
-						<input
-							type="submit"
-							value="Continue"
-							className="w-full h-12 bg-orange-400 text-white font-bold  hover:bg-orange-500 transition cursor-pointer"
-						/>
-
-					</form>
-
-					<div className="mt-6 space-y-6">
-						<p className="text-sm text-gray-500">
-							Already have an account?{" "}
-							<Link
-								to="/accounts/login"
-								className="text-orange-400"
-							>
-								Login
-							</Link>
-						</p>
-
-						<p className="text-sm text-gray-500 leading-5">
-							By clicking 'Continue', you acknowledge that you have read
-							and accept the{" "}
-							<a href="/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-orange-400 cursor-pointer">Terms of Service</a>{" "}
-							and{" "}
-							<a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-orange-400 cursor-pointer">Privacy Policy</a>
-							.
-						</p>
-					</div>
-
-				</div>
-			</div>
-
-		</div>
-	)
+      <p className="mt-5 text-sm text-[var(--hp-muted)]">
+        Already registered? <Link to={signInPath} className="font-bold text-[var(--hp-accent-ink)] hover:underline">Sign in</Link>
+      </p>
+      <p className="mt-3 text-xs leading-5 text-[var(--hp-muted)]">
+        By continuing, you agree to the{" "}
+        <a href="/terms-of-service" target="_blank" rel="noreferrer" className="underline">Terms of Service</a>{" "}
+        and <a href="/privacy-policy" target="_blank" rel="noreferrer" className="underline">Privacy Policy</a>.
+      </p>
+    </AccountShell>
+  );
 }

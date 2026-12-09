@@ -17,7 +17,7 @@ export default function UploadProgressRing({ label, progress }: UploadProgressRi
         <circle cx="18" cy="18" r="15" fill="none" stroke="#ffedd5" strokeWidth="3" />
         <circle
           className="transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
-          cx="18" cy="18" r="15" fill="none" stroke="#f97316" strokeWidth="3"
+          cx="18" cy="18" r="15" fill="none" stroke="var(--hp-accent)" strokeWidth="3"
           pathLength="100" strokeDasharray="100" strokeDashoffset={100 - percent}
         />
       </svg>

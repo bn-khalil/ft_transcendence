@@ -1,34 +1,23 @@
-import { Briefcase, FileText } from 'lucide-react'
+import { Check } from "lucide-react";
 
-function CreateOfferStepSection({currentStep}:{currentStep: number}) {
+const steps = ["Job information", "Role details"];
+
+export default function CreateOfferStepSection({ currentStep }: { currentStep: number }) {
   return (
-
-            <div className="border border-gray-200 bg-white  p-3 sm:px-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 md:divide-x divide-gray-200">
-                    
-                    <div className="flex items-center gap-4 md:pr-6">
-                        <div className="w-11 h-11 rounded-full bg-global text-white flex items-center justify-center shadow-sm">
-                            <Briefcase className="w-5 h-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <span className={`text-xs font-semibold text-global`}>Step 1/2</span>
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider pt-1.5">Job Information</h3>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 pt-3 md:pt-0 md:pl-6">
-                        <div className={`w-11 h-11 rounded-full ${currentStep >= 2 ? "bg-global text-white" : "bg-global/10 text-global"}  flex items-center justify-center`}>
-                            <FileText className="w-5 h-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <span className={`text-xs font-semibold ${currentStep >= 2 ? "text-global" : "text-gray-400"} text-global`}>Step 2/2</span>
-                            <h3 className="text-sm font-bold text-gray-700 tracking-wider pt-1.5">Job Description</h3>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-  )
+    <ol aria-label="Job editor progress" className="grid grid-cols-2 divide-x divide-[var(--hp-line)] border-b border-[var(--hp-line)]">
+      {steps.map((label, index) => {
+        const active = currentStep === index + 1;
+        const complete = currentStep > index + 1;
+        return (
+          <li key={label} aria-current={active ? "step" : undefined}
+            className={`flex min-w-0 items-center gap-2 border-b-2 px-3 py-3 text-sm sm:gap-3 sm:px-5 ${active ? "border-global bg-[var(--hp-accent-wash)] font-bold text-[var(--hp-accent-ink)]" : "border-transparent font-medium text-[var(--hp-muted)]"}`}>
+            <span className="grid size-6 shrink-0 place-items-center rounded border border-current text-xs tabular-nums">
+              {complete ? <Check aria-hidden="true" className="size-3.5" /> : index + 1}
+            </span>
+            <span className="min-w-0 break-words">{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
-
-export default CreateOfferStepSection

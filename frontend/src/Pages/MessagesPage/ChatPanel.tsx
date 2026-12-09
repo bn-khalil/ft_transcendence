@@ -1,25 +1,27 @@
-// @ts-nocheck
 import UploadProgressRing from "../../Components/Common/UploadProgressRing";
-import { useEffect } from "react";
+import { Fragment, useEffect, useState, type ChangeEvent, type RefObject } from "react";
 import {
+    ArrowLeft,
+    ArrowDown,
+    MessageSquare,
     Check,
     CheckCheck,
+    FileText,
     MoreVertical,
     Paperclip,
     Send,
     UserRound,
 } from "lucide-react";
 import Modal from "@mui/material/Modal";
-import { formatTime } from "../../utils/chatUtils.ts";
-import {useState} from "react";
+import { formatTime, type ChatMessage, type Conversation } from "../../utils/chatUtils.ts";
 import {Link} from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 
-function ChatAttachment({ fileUrl, fileType }) {
+function ChatAttachment({ fileUrl, fileType }: { fileUrl: string; fileType: string | null }) {
     const [url, setUrl] = useState("");
     const [zoom, setZoom] = useState(1);
     const [open, setOpen] = useState(false);
-    const name = fileUrl.split("/").pop();
+    const name = fileUrl.split("/").pop() ?? "";
     const displayName = name.replace(/^[0-9a-f-]{36}_/i, "");
 
     useEffect(() => {
@@ -38,7 +40,7 @@ function ChatAttachment({ fileUrl, fileType }) {
             cancelled = true;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [fileUrl]);
+    }, [name]);
 
     function openViewer() {
         setZoom(1);
@@ -66,8 +68,8 @@ function ChatAttachment({ fileUrl, fileType }) {
                         </button>
                         <span className="max-w-[50vw] truncate text-sm">{displayName}</span>
                         <div className="flex gap-5 text-xl">
-                            <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>−</button>
-                            <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.25))}>+</button>
+                            <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>−</button>
+                            <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(3, z + 0.25))}>+</button>
                         </div>
                     </div>
 
@@ -91,42 +93,90 @@ function ChatAttachment({ fileUrl, fileType }) {
             </Modal>
         </>
     ) : (
-        <a href={url} target="_blank" rel="noreferrer" >
-            📄 {displayName}
+        <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold underline underline-offset-2">
+            <FileText size={16} className="shrink-0" aria-hidden="true" /> {displayName}
         </a>
     );
 }
+interface ChatPanelProps {
+    activeConversation: Conversation | null;
+    messages: ChatMessage[];
+    loadingMessages: boolean;
+    loadFailed: boolean;
+    onRetry: () => void;
+    currentUserId: string;
+    messagesContainerRef: RefObject<HTMLDivElement | null>;
+    headingRef: RefObject<HTMLHeadingElement | null>;
+    onThreadScroll: () => void;
+    readingHistory: boolean;
+    onJumpToLatest: () => void;
+    fileInputRef: RefObject<HTMLInputElement | null>;
+    selectedFile: File | null;
+    filePreview: string | null;
+    isUploading: boolean;
+    uploadProgress?: number;
+    inputValue: string;
+    setInputValue: (value: string) => void;
+    onFileSelect: (event: ChangeEvent<HTMLInputElement>) => void;
+    onCancelFile: () => void;
+    onSend: () => Promise<void>;
+    socketConnected: boolean;
+    onBack: () => void;
+    hasMore: boolean;
+    loadingOlder: boolean;
+    onLoadOlder: () => Promise<void>;
+    onDeleteMessage: (id: string) => Promise<void>;
+}
+
+const dayFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
+function messageDay(date: string | null) {
+    const timestamp = date ? Date.parse(date) : NaN;
+    return Number.isFinite(timestamp)
+        ? dayFormatter.format(timestamp)
+        : "";
+}
+
 export default function ChatPanel({
-                                      activeConversation,
-                                      messages,
-                                      loadingMessages,
-                                      currentUserId,
-                                      messagesContainerRef,
-                                      fileInputRef,
-                                      selectedFile,
-                                      filePreview,
-                                      isUploading,
-                                      uploadProgress,
-                                      inputValue,
-                                      setInputValue,
-                                      onFileSelect,
-                                      onCancelFile,
-                                      onSend,
-                                      socketConnected,
-                                      hasMore,
-                                      loadingOlder,
-                                      onLoadOlder,
-                                      onDeleteMessage
-                                  }) {
+    activeConversation,
+    messages,
+    loadingMessages,
+    loadFailed,
+    onRetry,
+    currentUserId,
+    messagesContainerRef,
+    headingRef,
+    onThreadScroll,
+    readingHistory,
+    onJumpToLatest,
+    fileInputRef,
+    selectedFile,
+    filePreview,
+    isUploading,
+    uploadProgress,
+    inputValue,
+    setInputValue,
+    onFileSelect,
+    onCancelFile,
+    onSend,
+    socketConnected,
+    onBack,
+    hasMore,
+    loadingOlder,
+    onLoadOlder,
+    onDeleteMessage
+ }: ChatPanelProps) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [openMessageMenuId, setOpenMessageMenuId] = useState(false);
+    const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(null);
     
     if (!activeConversation) {
         return (
-            <div className="flex min-w-0 flex-1 items-center justify-center px-3 py-6 text-center text-gray-400">
-                <p className="min-w-0 max-w-full text-sm [overflow-wrap:anywhere]">
-                    Select a conversation to start messaging.
-                </p>
+            <div className="grid min-w-0 flex-1 place-items-center px-4 py-6 text-center">
+                <div>
+                    <MessageSquare size={32} strokeWidth={1.4} className="mx-auto mb-4 text-[var(--hp-accent-ink)]" aria-hidden="true" />
+                    <h2 className="text-2xl font-bold tracking-tight">Select a conversation</h2>
+                    <p className="mt-1 text-sm text-[var(--hp-muted)]">Choose a conversation to read or reply.</p>
+                </div>
             </div>
         );
     }
@@ -134,29 +184,33 @@ export default function ChatPanel({
   
     return (
         <>
-            <div className="shrink-0 h-[60px] flex items-center gap-3 px-3 sm:px-6 border-b border-gray-200 bg-white">
-                <img src={activeConversation.avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
+            <div className="flex min-h-16 shrink-0 items-center gap-2.5 border-b border-[var(--hp-line)] bg-white px-3 py-2 sm:px-5">
+                <button type="button" onClick={onBack} className="hp-icon-button shrink-0 md:hidden!" aria-label="Back to conversations">
+                    <ArrowLeft size={20} aria-hidden="true" />
+                </button>
+                <img src={activeConversation.avatar} alt="" className="size-9 shrink-0 rounded-md object-cover" />
                 <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-gray-800">{activeConversation.name}</div>
-                    <div className="text-xs text-gray-500">{activeConversation.title}</div>
-                    <div className={`text-xs ${
-                        activeConversation.online ? "text-green-600" : "text-gray-400"
-                    }`}>
-                        {activeConversation.online ? "Online" : "Offline"}
+                    <h2 ref={headingRef} tabIndex={-1} className="truncate text-base font-bold text-[var(--hp-ink)]">{activeConversation.name}</h2>
+                    <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--hp-muted)]">
+                        {activeConversation.title && <p className="hidden truncate sm:block">{activeConversation.title}</p>}
+                        <span className={`inline-flex shrink-0 items-center gap-1.5 ${activeConversation.online ? "text-[var(--hp-positive)]" : ""}`}>
+                            <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+                            {activeConversation.online ? "Online" : "Offline"}
+                        </span>
                     </div>
                 </div>
                 <div className="ml-auto relative">
                     <button
                         type="button"
-                        onClick={()=> setMenuOpen(!menuOpen)}
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-800">
+                        onClick={() => setMenuOpen((open) => !open)}
+                        aria-label="Conversation options" aria-expanded={menuOpen} className="hp-icon-button">
                             <MoreVertical size={20}/>
                     </button>
                     {menuOpen && 
                                 (<div className="absolute right-0 top-10 z-20 w-36 border border-gray-200 bg-white p-1 shadow-lg">
                                     <Link to={`/users/${activeConversation.userId}/profile`} 
                                             onClick={()=> setMenuOpen(false)}
-                                            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-500">
+                                            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-[var(--hp-accent-wash)] hover:text-[var(--hp-accent-ink)]">
                                                 <UserRound size={16}/>
                                                 View Profile
                                     </Link>
@@ -165,10 +219,15 @@ export default function ChatPanel({
                 </div>
             </div>
 
-            <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5 flex flex-col gap-2.5">
-                {loadingMessages && <div className="text-center text-gray-400 text-[13px]">Loading messages...</div>}
-                {!loadingMessages && !messages.length && (
-                    <div className="text-center text-gray-400 m-auto text-[13px]">No messages yet.</div>
+            <div ref={messagesContainerRef} onScroll={onThreadScroll} tabIndex={0} role="region" aria-label="Conversation messages"
+                className="hp-message-thread flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-5 focus-visible:outline-offset-[-3px] sm:px-6 lg:px-10">
+                {loadingMessages && <div className="space-y-4" role="status" aria-label="Loading messages"><span className="hp-skeleton block h-10 w-1/3" /><span className="hp-skeleton ml-auto block h-10 w-2/5" /></div>}
+                {loadFailed && <div className="hp-panel mx-auto p-4 text-center">
+                    <p role="alert" className="text-sm text-[var(--hp-danger)]">Couldn’t load this conversation.</p>
+                    <button type="button" className="hp-secondary mt-3" onClick={onRetry}>Try again</button>
+                </div>}
+                {!loadingMessages && !loadFailed && !messages.length && (
+                    <div className="m-auto text-center text-sm text-[var(--hp-muted)]">No messages yet.</div>
                 )}
                 {hasMore && !loadingMessages && (
                     <div className="flex shrink-0 justify-center pb-3">
@@ -177,19 +236,27 @@ export default function ChatPanel({
                             onClick={onLoadOlder}
                             disabled={loadingOlder}
                             className="rounded-full border border-gray-200 px-4 py-1.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50">
-                            {loadingOlder ? "Loading..." : "Load older meassages"}
+                            {loadingOlder ? "Loading..." : "Load older messages"}
                         </button>
                     </div>
                 )}
-                {messages.map((msg) => {
-                    const isMe = msg.senderId === String(currentUserId);
+                {messages.map((msg, index) => {
+                    const isMe = msg.senderId === currentUserId;
+                    const day = messageDay(msg.createdAt);
+                    const previousDay = index > 0 ? messageDay(messages[index - 1].createdAt) : "";
                 
                     return (
-                        <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
+                        <Fragment key={msg.id}>
+                            {day && day !== previousDay && (
+                                <div className="flex items-center gap-3 py-2 text-xs font-semibold text-[var(--hp-muted)] before:flex-1 before:border-t before:border-[var(--hp-line)] after:flex-1 after:border-t after:border-[var(--hp-line)]">
+                                    <time dateTime={msg.createdAt ?? undefined}>{day}</time>
+                                </div>
+                            )}
+                        <div data-chat-entry className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             <div className="group flex max-w-[85%] items-center sm:max-w-[65%]">
                                 <div
-                                    className={`min-w-0 px-3 py-2 rounded-xl shadow-sm text-sm break-words ${
-                                        isMe ? "bg-orange-500 text-white" : "bg-white text-gray-800"
+                                    className={`min-w-0 rounded-lg px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] ${
+                                        isMe ? "rounded-br-sm bg-[var(--hp-action)] text-white" : "rounded-bl-sm border border-[var(--hp-line)] bg-white text-[var(--hp-ink)]"
                                     }`}
                                 >
                                     {msg.fileUrl && (
@@ -233,8 +300,8 @@ export default function ChatPanel({
                                     </div>
                                 )}
                             </div>
-                            <div className={`mt-0.5 flex items-center gap-1 px-0.5 text-gray-400 ${isMe ? "mr-6" : ""}`}>
-                                <span className="text-[10px]">
+                            <div className={`mt-0.5 flex items-center gap-1 px-0.5 text-[var(--hp-muted)] ${isMe ? "mr-6" : ""}`}>
+                                <span className="text-[11px]">
                                     {formatTime(msg.createdAt)}
                                 </span>
 
@@ -250,11 +317,21 @@ export default function ChatPanel({
                                 )}
                             </div>
                         </div>
+                        </Fragment>
                     );
                 })}
             </div>
 
-            <div className="shrink-0 px-3 py-3 sm:px-6 sm:py-4 bg-white border-t border-gray-200 z-10">
+            <div className="relative z-10 shrink-0 border-t border-[var(--hp-line)] bg-white px-3 py-3 sm:px-6">
+                {readingHistory && (
+                    <button type="button" className="hp-secondary absolute right-3 bottom-full mb-3 shadow-[var(--hp-elevation-menu)] sm:right-6"
+                        onClick={(event) => {
+                            onJumpToLatest();
+                            if (event.detail === 0) messagesContainerRef.current?.focus({ preventScroll: true });
+                        }}>
+                        <ArrowDown size={15} aria-hidden="true" /> Jump to latest
+                    </button>
+                )}
                 {selectedFile && (
                     <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 py-2">
                         <div className="flex min-w-0 items-center gap-2.5">
@@ -262,7 +339,7 @@ export default function ChatPanel({
                                 {filePreview ? (
                                     <img src={filePreview} alt="Preview" className="size-full object-cover" />
                                 ) : (
-                                    <span className="text-2xl">📄</span>
+                                    <FileText size={20} aria-hidden="true" />
                                 )}
                                 {isUploading && <UploadProgressRing label="Uploading chat attachment" progress={uploadProgress} />}
                             </div>
@@ -277,27 +354,32 @@ export default function ChatPanel({
                     </div>
                 )}
 
-                <div className="flex items-center gap-2.5 border border-gray-200 rounded-lg px-2 sm:px-3 py-1.5">
+                {!socketConnected && <p role="status" className="mb-2 text-xs text-[var(--hp-muted)]">Connecting to messages…</p>}
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--hp-line)] bg-[var(--hp-canvas)] px-2 py-1.5 focus-within:border-[var(--hp-action)]">
                     <input type="file" ref={fileInputRef} onChange={onFileSelect} className="hidden" accept="image/*,.pdf,.doc,.docx" />
-                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="p-1 flex items-center hover:cursor-pointer">
+                    <button type="button" aria-label="Attach a file" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="hp-icon-button shrink-0">
                         <Paperclip size={19} className="text-gray-500" />
                     </button>
                     <input
                         type="text"
+                        aria-label="Message"
                         placeholder={isUploading ? "Uploading file..." : "Type your message..."}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), onSend())}
+                        onKeyDown={(event) => {
+                            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                            event.preventDefault();
+                            if (!sendDisabled) void onSend();
+                        }}
                         disabled={isUploading}
-                        className="min-w-0 flex-1 outline-none text-sm py-1.5 bg-transparent"
+                        className="min-w-0 flex-1 rounded-sm bg-transparent px-1 py-1.5 text-sm"
                     />
                     <button
                         type="button"
                         onClick={onSend}
                         disabled={sendDisabled}
-                        className={`rounded-md px-3 py-2 flex items-center justify-center transition-colors ${
-                            sendDisabled ? "bg-gray-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600 hover:cursor-pointer"
-                        }`}
+                        aria-label="Send message"
+                        className="hp-primary"
                     >
                         {isUploading ? <span className="text-white text-xs">...</span> : <Send size={17} className="text-white" />}
                     </button>

@@ -3,7 +3,7 @@ import { type ReactNode } from 'react'
 export interface CheckBoxProps {
   children:ReactNode,
   checked?:boolean,
-  onChange:any,
+  onChange: (word: string) => void,
   word:string
 }
 
@@ -15,7 +15,7 @@ function Checkbox({children, checked = false, onChange, word}:CheckBoxProps) {
           type="checkbox"
           checked={checked}
           onChange={()=>onChange(word)}
-          className=" appearance-none w-5 h-5 border border-gray-200 rounded bg-white checked:bg-[#FF7A1A] checked:border-[#FF7A1A] cursor-pointer transition-colors"
+          className="size-4 shrink-0 cursor-pointer accent-[var(--hp-action)]"
         />
         <span className='hover:text-gray-800 transition-colors'>{children}</span>
       </div>

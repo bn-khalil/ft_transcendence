@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
-import { Search, Users } from "lucide-react";
-import { Link } from "react-router-dom";
-import { getFollowers, getUserProfileWithID } from "../../network/lib/user";
-import { HttpStatusCode } from "axios";
-import { BACK_URL } from "../../Pages/AuthPages/global";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight, Search, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { getFollowers, getUserProfileWithID } from '../../network/lib/user';
+import { resolveImageUrl } from '../../utils/chatUtils';
+import { HttpStatusCode } from 'axios';
+import useCompanyStore from '../../Pages/AuthPages/Companystore';
 
 interface Person {
   id: string;
@@ -13,112 +15,83 @@ interface Person {
   image: string;
 }
 
-function CompanyFollowersPage() {
-  const [people, setPeople] = useState<Person[]>([]);
-  const [search, setSearch] = useState("");
+async function loadFollowers(): Promise<Person[]> {
+  const response = await getFollowers();
+  if (response.status !== HttpStatusCode.Ok) throw new Error('Could not load followers.');
 
-  const getAllFollowers = async () => {
+  const ids: string[] = response.data;
+  const profiles = await Promise.all(ids.map(async (id) => {
     try {
-      const response = await getFollowers()
-      if (response && response.status == HttpStatusCode.Ok){
-          const profiles = await Promise.all(
-            response.data.map(async (id: string) => {
-              try {
-                const res = await getUserProfileWithID({ id });
-                if (!res.data?.id) return null;
-                return { ...res.data, id };
-              } catch (error) {
-                return null;
-              }
-            })
-          );
-        setPeople(profiles.filter(Boolean));
-        }
-    } catch (error) {}
-  }
-  useEffect (()=>{
-    getAllFollowers();
-  },[])
+      const profile = await getUserProfileWithID({ id });
+      return profile.data?.id ? { ...profile.data, id } : null;
+    } catch {
+      return null;
+    }
+  }));
+  return profiles.filter((person) => person !== null);
+}
 
-  const filtered = people.filter((p) =>
-    `${p.firstname} ${p.lastname} ${p.headline}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+export default function CompanyFollowersPage() {
+  const [search, setSearch] = useState('');
+  const companyId = useCompanyStore((state) => state.company.id);
+  const followers = useQuery({
+    queryKey: ['company-followers', companyId],
+    queryFn: loadFollowers,
+    enabled: Boolean(companyId),
+    retry: false,
+  });
+  const people = followers.data ?? [];
+  const query = search.trim().toLowerCase();
+  const visiblePeople = people.filter(({ firstname, lastname, headline }) =>
+    `${firstname} ${lastname} ${headline}`.toLowerCase().includes(query)
   );
 
   return (
-    <div className="w-full md:w-[70%] xl:w-[70%] mx-auto p-4 md:p-8 space-y-6 pb-10 ">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-7 sm:px-8 sm:py-10">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-black text-slate-900">Campany Network</h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            {people.length} followers
-          </p>
+          <h1 className="hp-heading text-3xl sm:text-5xl">Company followers</h1>
+          {followers.isSuccess && <p className="mt-2 text-sm text-[var(--hp-muted)]">{people.length} {people.length === 1 ? 'follower' : 'followers'}</p>}
         </div>
-
-        <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or title"
-            className="w-full bg-white border border-slate-200  pl-9 pr-3 py-2.5 text-sm outline-none focus:border-global transition-colors"
-          />
+        <div className="relative w-full sm:w-72">
+          <Search aria-hidden="true" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--hp-muted)]" />
+          <input type="search" aria-label="Search followers" placeholder="Search by name or title" value={search}
+            onChange={(e) => setSearch(e.target.value)} className="hp-input w-full !pl-10" />
         </div>
-      </div>
+      </header>
 
-      {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-lg py-16 flex flex-col items-center gap-3 text-center">
-          <span className="h-12 w-12 rounded-lg bg-global/5 text-global flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </span>
-          <p className="text-sm text-gray-400 font-medium">
-            {search ? "No one matches your search" : "No people yet"}
-          </p>
+      {followers.isPending && <div role="status" className="hp-panel p-5 text-sm text-[var(--hp-muted)]">Loading followers…</div>}
+      {followers.isError && <div role="alert" className="hp-panel flex flex-wrap items-center justify-between gap-3 p-5">
+        <p>Could not load followers.</p><button type="button" onClick={() => followers.refetch()} className="hp-secondary">Try again</button>
+      </div>}
+      {followers.isSuccess && (visiblePeople.length === 0 ? (
+        <div role="status" className="hp-panel p-6 text-center">
+          <Users aria-hidden="true" size={23} className="mx-auto mb-3 text-[var(--hp-muted)]" />
+          <h2 className="hp-heading text-base">{query ? 'No matching followers' : 'No followers yet'}</h2>
+          {query && <p className="mt-2 text-sm text-[var(--hp-muted)]">Try another name or title.</p>}
         </div>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((p) => (
-            <div
-              key={p.id}
-              className=" border bg-white border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50 cursor-pointer transition-shadow"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                {p.image ? (
-                  <img
-                    src={!p.image ? '../../../public/profile.jpeg' : `${BACK_URL}/public/${p.image}`}
-                    className="h-12 w-12 rounded-full object-cover shrink-0"
-                  />
-                ) : (
-                  <span className="h-12 w-12 rounded-full bg-global/14 text-global font-bold flex items-center justify-center shrink-0">
-                    {p.firstname?.charAt(0).toUpperCase()}
-                    {p.lastname?.charAt(0).toUpperCase()}
-                  </span>
-                )}
-
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-slate-900 truncate">
-                    {p.firstname} {p.lastname}
-                  </h3>
-                  <p className="text-xs text-gray-400 truncate">{p.headline}</p>
-                </div>
-              </div>
-
-              <div className="flex gap-2 w-full sm:w-auto shrink-0">
-                <Link
-                  to={`/users/${p.id}`}
-                  className="flex-1 text-center px-3 py-2 border border-slate-200 text-slate-600 hover:border-global hover:text-global font-semibold text-xs transition-colors"
-                >
-                  View profile
+        <ul className="hp-panel divide-y divide-[var(--hp-line)] overflow-hidden">
+          {visiblePeople.map((person) => {
+            const photo = resolveImageUrl(person.image);
+            const name = `${person.firstname || ''} ${person.lastname || ''}`.trim() || 'Follower';
+            return (
+              <li key={person.id}>
+                <Link to={`/users/${person.id}`} className="group flex min-h-18 items-center gap-3 px-4 py-3 hover:bg-[var(--hp-canvas)] sm:px-5">
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--hp-accent-wash)] text-sm font-bold text-[var(--hp-accent-ink)]">
+                    {photo ? <img src={photo} alt="" className="size-full object-cover" /> : <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words text-sm font-semibold group-hover:underline">{name}</h2>
+                    {person.headline && <p className="mt-1 break-words text-sm text-[var(--hp-muted)]">{person.headline}</p>}
+                  </div>
+                  <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-[var(--hp-accent-ink)]" />
                 </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              </li>
+            );
+          })}
+        </ul>
+      ))}
     </div>
   );
 }
-
-export default CompanyFollowersPage;

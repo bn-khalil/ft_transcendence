@@ -115,8 +115,8 @@ export default function CommentItem({
     try {
       await updateMutation.mutateAsync({ commentId: comment.id, body: { content: trimmed } });
       setEditing(false);
-    } catch (err: any) {
-      const msg = err?.message || err?.response?.data?.message;
+    } catch (err) {
+      const msg = typeof err === "object" && err !== null && "message" in err ? err.message : undefined;
       setEditError(typeof msg === "string" ? msg : "Failed to save. Try again.");
     }
   };
@@ -139,14 +139,14 @@ export default function CommentItem({
       if (comment.accountId && comment.accountId !== authId && comment.accountId !== postAuthorId) {
         notify(comment.accountId, comment.authorRole ?? null, "REPLY_COMMENT", `${actorName} replied to your comment`, postId);
       }
-    } catch (err: any) {
-      const msg = err?.message || err?.response?.data?.message;
+    } catch (err) {
+      const msg = typeof err === "object" && err !== null && "message" in err ? err.message : undefined;
       setReplyError(typeof msg === "string" ? msg : "Failed to post reply. Try again.");
     }
   };
 
   const handleReplyKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleReplySubmit();
     }

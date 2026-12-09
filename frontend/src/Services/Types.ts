@@ -1,4 +1,6 @@
-import type React from "react"
+import type React from "react";
+import type { FC } from "react";
+import z from "zod";
 
 export interface ButtonProps{
     value: string,
@@ -9,14 +11,7 @@ export interface ButtonProps{
 
 export interface SearchOfferProps{
   search: searchQueries,
-  onSearch: any
-}
-
-export interface ListOfferProps{
-  search: searchQueries,
-  onSearch: any,
-  onOpen: any,
-  setOffer: any
+  onSearch: (queries: searchQueries) => void
 }
 
 export interface searchQueries{
@@ -67,8 +62,7 @@ export interface Offer {
 }
 
 export interface OfferCardProps{
-  onClick: any,
-  offer:OfferDto
+  offer: OfferDto
 }
 
 export interface CreateOffer {
@@ -137,9 +131,9 @@ export interface ApplicationsList {
   offerTitle :string,
   appliedDate :Date,
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" | undefined,
-  offerId :String,
-  companyId :String,
-  applicationId :String
+  offerId: string,
+  companyId: string,
+  applicationId: string
 }
 
 export interface ApplicationsCompany {
@@ -149,9 +143,9 @@ export interface ApplicationsCompany {
   offerTitle :string,
   appliedDate :Date,
   status : "INIT_REVIEW" | "IN_REVIEW" | "SHORTLISTED" | "INTERVIEW" | "HIRED" | "REJECTED" ,
-  offerId :String,
-  companyId :String,
-  applicationId :String
+  offerId: string,
+  companyId: string,
+  applicationId: string
 }
 
 export interface OfferList {
@@ -177,10 +171,9 @@ export interface OfferDetailInfoProps{
     title:string,
     desc: string,
     value?: string,
-    onChange?: any,
     palaceholder: string,
     charSize?: number,
-    setValue?: any,
+    setValue: (value: string) => void,
     message?: string,
     error?: string,
     offerEndsAt?: Date
@@ -188,13 +181,13 @@ export interface OfferDetailInfoProps{
 
 export interface BasicIntoProps {
     offer?: CreateOffer,
-    setOffer: any,
+    setOffer: React.Dispatch<React.SetStateAction<CreateOffer>>,
     errors?: BasicInfoErrors,
 }
 
 export interface OfferDtailProps {
     offer?: CreateOffer,
-    setOffer: any,
+    setOffer: React.Dispatch<React.SetStateAction<CreateOffer>>,
     errors?: OfferDtailErrors,
 }
 
@@ -228,9 +221,6 @@ export interface InterviewDto {
   notes?: string,
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED"
 }
-
-import type { FC } from 'react';
-import z from "zod"
 
 export type ToastType = 'success' | 'error';
 
@@ -270,7 +260,7 @@ export interface UserObject {
   lastname: string;
   image: string;
   number: string;
-  date: Date;
+  date: string;
   gender: string;
   headline: string;
   location: string;
@@ -322,22 +312,6 @@ export interface TextFieldProps {
   onChange: (value: string) => void;
   placeholder?: string;
   type?: string;
-}
-
-export interface OverviewTabProps {
-  data: any;
-  onChange: (field: string, value: any) => void;
-  onSave: () => void;
-  saving: boolean;
-  showToast?: (message: string, type?: ToastType) => void;
-  hideSaveButton?: boolean;
-}
-
-export interface SocialLinksTabProps {
-  data: any;
-  onChange: (field: string, value: any) => void;
-  onSave: () => void;
-  hideSaveButton?: boolean;
 }
 
 export interface CompanySettingsProps {
@@ -402,18 +376,6 @@ export interface Person {
   headline: string;
   image: string;
   status: Status;
-}
-
-export interface InterviewStageProps{
-  onClick?: any,
-  setIntervivewDate?: any, 
-  setLocation?:any,
-  location: string,
-  interviewDate?: Date,
-  note?: string,
-  setNote?: any,
-  interview: InterviewDto | undefined,
-  errors: any
 }
 
 export const isUuid = (value?: string): value is string =>

@@ -1,28 +1,12 @@
-
-function OfferCardLoading() {
+export default function OfferCardLoading() {
   return (
-    <div className="w-full border border-gray-200 p-5 md:p-6 flex justify-between gap-6 animate-pulse">
-        
-        <div className="flex items-start gap-4 w-[88%]">
-            <div className="w-12 h-12 max-md:w-6 max-md:h-6 bg-gray-200 "></div>
-            <div className="space-y-3 w-full">
-            <div className="w-1/3 h-5 bg-gray-200 "></div>
-
-            <div className="w-1/4 h-3 bg-gray-100 "></div>
-
-            <div className="flex items-center gap-2 pt-1">
-                <div className="w-14 h-5 bg-gray-100 rounded-full"></div>
-                <div className="w-18 h-5 bg-gray-100 rounded-full"></div>
-            </div>
-            </div>
-        </div>
-
-        <div className="w-[12%] flex justify-end">
-            <div className="w-full h-6 bg-gray-200"></div>
-        </div>
-
-        </div>
-  )
+    <div aria-hidden="true" className="flex items-start gap-4 px-4 py-5 motion-safe:animate-pulse sm:px-5">
+      <div className="size-11 shrink-0 rounded-md bg-[var(--hp-line)]" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 w-3/5 rounded bg-[var(--hp-line)]" />
+        <div className="h-3 w-2/5 rounded bg-[var(--hp-line)]" />
+        <div className="h-3 w-1/3 rounded bg-[var(--hp-line)]" />
+      </div>
+    </div>
+  );
 }
-
-export default OfferCardLoading

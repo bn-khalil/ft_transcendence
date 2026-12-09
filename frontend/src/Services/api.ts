@@ -1,9 +1,8 @@
 import axios from "axios";
-
-const BASE_URL = "https://localhost:5174";
+import { BACK_URL } from "../Pages/AuthPages/global";
 
 export const apiClient = axios.create({
-    baseURL: BASE_URL,
+    baseURL: BACK_URL,
     paramsSerializer: { indexes: null },
 });
 
@@ -15,7 +14,9 @@ apiClient.interceptors.request.use((config) => {
         if (dataStorage) {
             userId = JSON.parse(dataStorage)?.state?.id || "";
         }
-    } catch (e) {}
+    } catch {
+        userId = "";
+    }
 
     if (!userId && token) {
         try {
@@ -33,7 +34,9 @@ apiClient.interceptors.request.use((config) => {
                 const parsed = JSON.parse(jsonPayload);
                 userId = parsed?.id || "";
             }
-        } catch (e) {}
+        } catch {
+            userId = "";
+        }
     }
 
     if (token) {

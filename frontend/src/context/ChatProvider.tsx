@@ -1,120 +1,102 @@
-//@ts-nocheck
-import { createContext, useContext, useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import useUserStore from "../Pages/AuthPages/userStore";
 import { ENDPOINTS, STOMP_DESTINATIONS } from "../constants/chatConstants";
 import { axiosClient } from "../network/apiClient";
 import useCompanyStore from "../Pages/AuthPages/Companystore";
+import { ChatContext, type UnreadState } from "./useChat";
+import type { ChatEvent, ChatMessageResponse } from "../utils/chatUtils";
 
-const ChatContext = createContext(null);
-
-export const useChat = ()=> useContext(ChatContext);
-
-export default function ChatProvider(){
-    const role = useUserStore((state)=> state.user.role);
-    const userProfileId = useUserStore((state)=> state.user.id);
+export default function ChatProvider() {
+    const { id, role } = useUserStore((state) => state.user);
     const companyId = useCompanyStore((state) => state.company?.id);
-    const profileId = role === "COMPANY" ? companyId : userProfileId;
-    const [unreadState, setUnredState] = useState({
-        activeUserId: null,
-        users: {}
-    });
-    const [chat, setChat] = useState({
+    const profileId = role === "COMPANY" ? companyId : id;
+    return <ChatSession key={`${role}:${profileId ?? ""}`} profileId={profileId} isCompany={role === "COMPANY"} />;
+}
+
+function ChatSession({ profileId, isCompany }: { profileId?: string; isCompany: boolean }) {
+    const [unreadState, setUnredState] = useState<UnreadState>({ activeUserId: null, users: {} });
+    const [connection, setConnection] = useState<{ client: Client | null; socketConnected: boolean }>({
         client: null,
         socketConnected: false,
     });
 
-    useEffect(()=>{
-        setChat({client: null, socketConnected: false});
-        setUnredState({activeUserId: null, users: {}});
-        if (!profileId || !localStorage.getItem("token"))
-            return ;
-        function markUnread(message){
-            if (message.type || !message.id || !message.senderId || String(message.reciverId) !== String(profileId))
-                return ;
-            const senderId = String(message.senderId);
-            setUnredState(prev => {
-                if(prev.activeUserId === senderId)
-                    return prev;
-                return {
-                    ...prev,
-                    users: {
-                        ...prev.users,
-                        [senderId]: true,
-                    }
-                }
-            })
-        }
+    useEffect(() => {
+        if (!profileId || !localStorage.getItem("token")) return;
+
         let active = true;
-        const update = (connected)=>{
-            if (active)
-                setChat({client: socket, socketConnected: connected})
+
+        function markUnread(message: ChatMessageResponse) {
+            if (!message.id || !message.senderId || String(message.reciverId) !== profileId) return;
+            const senderId = String(message.senderId);
+            setUnredState((previous) => previous.activeUserId === senderId ? previous : {
+                ...previous,
+                users: { ...previous.users, [senderId]: true },
+            });
         }
+
+        function acknowledge(messageId: string) {
+            socket.publish({ destination: "/app/chat.delivered", body: JSON.stringify({ messageId }) });
+        }
+
+        function update(socketConnected: boolean) {
+            if (active) setConnection({ client: socket, socketConnected });
+        }
+
         const socket = new Client({
-            webSocketFactory: () => new SockJS(ENDPOINTS.websocket),
+            brokerURL: ENDPOINTS.websocket,
             reconnectDelay: 5000,
-            beforeConnect: async ()=>{
+            beforeConnect: async () => {
                 const token = localStorage.getItem("token");
-                if (!token){
+                if (!token) {
                     await socket.deactivate();
-                    return ;
-                }
-                socket.connectHeaders = {"Authorization": `Bearer ${token}`};
-            },
-            onConnect: () => {
-                if (!active)
-                    return ;
-                if (role === "COMPANY") {
-                    update(true);
                     return;
                 }
-                socket.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
-                    try{
-                        const message = JSON.parse(frame.body);
-                        markUnread(message);
-                        if (!message.type && message.id && message.reciverId === String(profileId) && !message.delivered)
-                        {
-                            socket.publish({
-                                destination:"/app/chat.delivered", 
-                                body: JSON.stringify({messageId: message.id})
-                            });
-
+                socket.connectHeaders = { Authorization: `Bearer ${token}` };
+            },
+            onConnect: () => {
+                if (!active) return;
+                if (!isCompany) {
+                    socket.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId), (frame) => {
+                        try {
+                            const event: ChatEvent = JSON.parse(frame.body);
+                            if (event.type) return;
+                            markUnread(event);
+                            if (event.id && String(event.reciverId) === profileId && !event.delivered) acknowledge(event.id);
+                        } catch {
+                            // The next valid frame can still be processed.
                         }
-                    }catch{}
-                });
-                axiosClient.get("chat/pending")
-                    .then(({data}) => {
-                        if (!active || !socket.connected)
-                            return;
-                        data.forEach(message => {
+                    });
+                    void axiosClient.get<ChatMessageResponse[]>("chat/pending").then(({ data }) => {
+                        if (!active || !socket.connected) return;
+                        data.forEach((message) => {
                             markUnread(message);
-                            socket.publish({
-                                destination:"/app/chat.delivered", 
-                                body: JSON.stringify({messageId: message.id})
-                            });
+                            acknowledge(message.id);
                         });
-                    }
-                    )
-                    .catch(() => {});
+                    }).catch(() => {});
+                }
                 update(true);
             },
             onWebSocketClose: () => update(false),
-            onStompError: ()=> {
-                update(false);
-            },
+            onStompError: () => update(false),
         });
+
         socket.activate();
-        return ()=> {
+        return () => {
             active = false;
-            socket.deactivate();
-        }
-    }, [profileId, role]);
+            void socket.deactivate();
+        };
+    }, [profileId, isCompany]);
 
     return (
-        <ChatContext.Provider value={{...chat, unreadState, setUnredState, hasUnreadMessages: Object.values(unreadState.users).some(Boolean)}}>
-            <Outlet/>
+        <ChatContext.Provider value={{
+            ...connection,
+            unreadState,
+            setUnredState,
+            hasUnreadMessages: Object.values(unreadState.users).some(Boolean),
+        }}>
+            <Outlet />
         </ChatContext.Provider>
-    )
+    );
 }

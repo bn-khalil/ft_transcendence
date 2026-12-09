@@ -1,171 +1,83 @@
-import { useForm } from "react-hook-form"
-import { getAuthProfile, signin } from "../../network/lib/auth";
-import { Link, useNavigate } from "react-router-dom";
-import { getUserProfile } from "../../network/lib/user";
+import { useForm } from "react-hook-form";
+import { signin } from "../../network/lib/auth";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getCompanyProfile } from "../../network/lib/company";
 import { BACK_URL } from "./global";
-import authPersonImage from "../../assets/auth-person.png";
-import useUserStore from "./userStore";
-import useCompanyStore from "./Companystore";
-
+import { AccountDivider, AccountField, AccountShell } from "./AccountUi";
+import { accountError } from "./accountError";
+import { accountDestination, applyAccountSession, clearAccountSession, readAccountSession } from "./accountSession";
+import { candidateJobReturn, consumeCandidateJobReturn, rememberCandidateJobReturn } from "../../utils/jobReturn";
 
 const schema = z.object({
-	email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 char"),
-	password: z.string().trim().min(8, "Minimum 8 characters").max(20, "Max 20 char"),
+  email: z.string().trim().email("Invalid email").min(6, "Minimum 6 characters").max(30, "Max 30 characters"),
+  password: z.string().trim().min(8, "Minimum 8 characters").max(20, "Max 20 characters"),
 });
 
 export default function Signin() {
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
-	let navigate = useNavigate();
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const setCompanyValue = useCompanyStore((state) => state.setCompanyValue)
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const [search] = useSearchParams();
+  const jobReturn = candidateJobReturn(search);
+  const registeredEmail = typeof state?.registeredEmail === "string" ? state.registeredEmail : "";
+  const { register, formState: { errors, isSubmitting }, handleSubmit, setError } = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema), defaultValues: { email: registeredEmail, password: "" },
+  });
 
-	const onSubmit = (data: any) => {
-		signin({ email: data.email, password: data.password })
-			.then((response) => {
-				localStorage.setItem("token", response.data.token);
-				getAuthProfile()
-					.then((response) => {
-						setUserValue('role', response.data.role)
-						setUserValue('email', response.data.email)
-						setUserValue('username', response.data.username)
-						response.data.role == "USER"
-							? getUserProfile()
-								.then((response) => {
-									setUserValue('isComplete', response.data.isComplete)
-									setUserValue('id', response.data.id)
-									if (response.data.isComplete == false)
-										navigate("/form")
-									else
-										navigate("/home")
-								})
-								.catch(() => {
-								})
-							: getCompanyProfile()
-								.then((response) => {
-									setUserValue('isComplete', response.data.isComplete)
-									setUserValue('id', response.data.id)
-									setCompanyValue('isComplete', response.data.isComplete)
-									setCompanyValue('id', response.data.id)
-									setCompanyValue('logoUrl', response.data.logoUrl)
-									setCompanyValue('name', response.data.name)
-									if (response.data.isComplete == false)
-										navigate("/company/onboarding")
-									else
-										navigate("/company/dashboard")
-								})
-								.catch(() => {
-								})
-					})
-					.catch(() => {
-					})
-			})
-			.catch((error) => {
-				const message = error?.response?.data?.message || "Invalid credentials";
-				setError("password", { message });
-			})
-	}
+  async function onSubmit(data: z.infer<typeof schema>) {
+    let token: string;
+    try {
+      const response = await signin(data);
+      token = response.data.token;
+    } catch (error) {
+      setError("root", { message: accountError(error, "Couldn’t sign in. Please try again.") });
+      return;
+    }
 
-	const handleClick = async () => {
-		window.location.href = `${BACK_URL}/auth/google`;
-	}
+    localStorage.setItem("token", token);
+    try {
+      const session = await readAccountSession();
+      if (jobReturn) rememberCandidateJobReturn(search);
+      const target = session.isComplete || session.role === "COMPANY" ? consumeCandidateJobReturn() : undefined;
+      applyAccountSession(session);
+      navigate(accountDestination(session, target), { replace: true });
+    } catch (error) {
+      if (localStorage.getItem("token") === token) clearAccountSession();
+      setError("root", { message: accountError(error, "Couldn’t load your profile. Please try again.") });
+    }
+  }
 
-	console.clear()
+  return (
+    <AccountShell title={jobReturn ? "Sign in to apply" : "Sign in"}>
+      {registeredEmail && <p role="status" className="mb-4 rounded-md bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">Your account is ready. Sign in to continue.</p>}
+      <button
+        type="button"
+        className="hp-secondary w-full gap-2.5"
+        disabled={isSubmitting}
+        onClick={() => {
+          if (jobReturn) rememberCandidateJobReturn(search);
+          window.location.assign(`${BACK_URL}/auth/google`);
+        }}
+      >
+        <FcGoogle size={20} aria-hidden="true" />
+        Continue with Google
+      </button>
 
-	return (
-		<div className="min-h-screen lg:grid lg:grid-cols-[44%_56%]">
+      <AccountDivider>or sign in with email</AccountDivider>
 
-			<div className="hidden lg:flex relative min-h-screen bg-[#ff8f29] items-center justify-center overflow-hidden">
-				<img src={authPersonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
-			</div>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+        <AccountField {...register("email")} id="email" label="Email address" type="email" autoComplete="email" error={errors.email?.message} />
+        <AccountField {...register("password")} id="password" label="Password" type="password" autoComplete="current-password" error={errors.password?.message} />
+        {errors.root?.message && <p role="alert" className="text-sm text-red-700">{errors.root.message}</p>}
+        <button type="submit" className="hp-primary mt-1 w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
 
-			<div className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
-				<div className="w-full max-w-102">
-
-					<h1 className="text-center text-3xl font-bold tracking-tight text-gray-800 mb-7">
-						Welcome Back, Dude
-					</h1>
-
-					<button
-						onClick={handleClick}
-						className="cursor-pointer w-full h-12 border border-[#d8d8ef] text-orange-400 font-semibold flex items-center justify-center gap-3 hover:bg-orange-50 transition"
-					>
-						<FcGoogle />
-						Login with Google
-					</button>
-
-					<div className="flex items-center gap-6 my-7">
-						<div className="flex-1 h-px bg-[#d8d8ef]" />
-						<span className="text-sm text-gray-400 whitespace-nowrap">
-							Or login with email
-						</span>
-						<div className="flex-1 h-px bg-[#d8d8ef]" />
-					</div>
-
-					<form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-
-						<div>
-							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								Email Address
-							</label>
-
-							<input
-								{...register("email")}
-								type="text"
-								placeholder="Enter email address"
-								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
-							/>
-
-							{errors.email && (
-								<p className="mt-1 text-xs text-red-400">
-									{errors.email.message}
-								</p>
-							)}
-						</div>
-
-						<div>
-							<label className="block mb-2 text-sm font-semibold text-[#4f5b75]">
-								Password
-							</label>
-
-							<input
-								{...register("password")}
-								type="password"
-								placeholder="Enter password"
-								className="w-full h-12 border border-[#d8d8ef] px-4 text-sm outline-none focus:border-orange-400 placeholder:text-gray-400"
-							/>
-
-							{errors.password && (
-								<p className="mt-1 text-xs text-red-400">
-									{errors.password.message}
-								</p>
-							)}
-						</div>
-
-						<input
-							type="submit"
-							value="Login"
-							className="w-full h-12 bg-orange-400 text-white font-bold hover:bg-orange-500 transition cursor-pointer"
-						/>
-
-					</form>
-
-					<p className="mt-6 text-sm text-gray-500">
-						Don’t have an account?{" "}
-						<Link
-							to="/accounts/register"
-							className="text-orange-400 font-medium"
-						>
-							Sign Up
-						</Link>
-					</p>
-
-				</div>
-			</div>
-
-		</div>
-	)
+      <p className="mt-6 text-sm text-[var(--hp-muted)]">
+        New to HirePath? <Link to={jobReturn ? `/accounts/register?returnTo=${encodeURIComponent(jobReturn)}` : "/accounts/register"} className="font-bold text-[var(--hp-accent-ink)] hover:underline">Create an account</Link>
+      </p>
+    </AccountShell>
+  );
 }

@@ -1,278 +1,204 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { getUserProfile, updateUser } from "../../network/lib/user";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Check, MapPin, IdCard, UserRound } from "lucide-react";
+import { getUserProfile, updateUser } from "../../network/lib/user";
+import { consumeCandidateJobReturn } from "../../utils/jobReturn";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import useUserStore from "./userStore";
 import Imageupload from "./Imageupload";
 import { isValidPhoneNumber } from "libphonenumber-js";
+import Logo from "../../Components/Common/Logo";
+import { AccountField, AccountTabs } from "./AccountUi";
+import { accountError } from "./accountError";
+import { candidateProfileFields, clearAccountSession } from "./accountSession";
+import { BACK_URL } from "./global";
 
+function validAge(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  const today = new Date();
+  const birthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
+  const age = today.getFullYear() - year - (birthdayPassed ? 0 : 1);
+  return age >= 18 && age <= 60;
+}
 
 const schema = z.object({
-	firstname: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	lastname: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	headline: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	location: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
-	gender: z.enum(["male", "female"]),
-	date: z.string().trim().min(1, "Date of birth is required").date("Invalid date").refine((date) => {
-		const age = new Date().getFullYear() - new Date(date).getFullYear();
-		return age >= 18 && age <= 60;
-	}, "Age must be between 18 and 60 years"),
-	number: z.string().trim().refine((val) => isValidPhoneNumber(val), {
-			message: "Please enter a valid phone number with country code (e.g. +1...)",
-		}),
+  firstname: z.string().trim().min(4, "Use at least 4 characters").max(20, "Use 20 characters or fewer"),
+  lastname: z.string().trim().min(4, "Use at least 4 characters").max(20, "Use 20 characters or fewer"),
+  headline: z.string().trim().min(4, "Use at least 4 characters").max(20, "Use 20 characters or fewer"),
+  location: z.string().trim().min(4, "Use at least 4 characters").max(20, "Use 20 characters or fewer"),
+  gender: z.string().pipe(z.enum(["male", "female"], { error: "Select your gender" })),
+  date: z.string().trim().min(1, "Date of birth is required").pipe(z.iso.date({ error: "Enter a valid date" })).refine(validAge, "Age must be between 18 and 60 years"),
+  number: z.string().trim().refine((value) => isValidPhoneNumber(value), {
+    message: "Enter a valid phone number with its country code.",
+  }),
 });
 
-export default function FormPage() {
-	let navigate = useNavigate();
-	const user = useUserStore((state) => state.user)
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const { register, formState: { errors }, handleSubmit } = useForm({ resolver: zodResolver(schema), })
+type FormValues = z.input<typeof schema>;
 
-	useEffect(() => {
-		getUserProfile()
-			.then((response) => {
-				setUserValue('id', response.data.id)
-				setUserValue('firstname', response.data.firstname)
-				setUserValue('lastname', response.data.lastname)
-				setUserValue('gender', response.data.gender)
-				setUserValue('date', response.data.date)
-				setUserValue('number', response.data.number)
-				setUserValue('image', response.data.image)
-				setUserValue('isComplete', response.data.isComplete)
-				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.location)
-			})
-			.catch(() => {
-			})
-	}, []);
+function formValues(user: ReturnType<typeof useUserStore.getState>["user"]): FormValues {
+  return {
+    firstname: user.firstname,
+    lastname: user.lastname,
+    headline: user.headline,
+    location: user.location,
+    number: user.number,
+    gender: user.gender,
+    date: user.date?.split("T")[0] ?? "",
+  };
+}
 
-	const onSubmit = (data: any) => {
+export default function FormPage({ onboarding = false }: { onboarding?: boolean }) {
+  const navigate = useNavigate();
+  const user = useUserStore((state) => state.user);
+  const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const { register, control, formState: { errors, isSubmitting, isDirty }, handleSubmit, reset, setError } = useForm<FormValues, unknown, z.output<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: formValues(user),
+  });
+  const [firstname, lastname, headline, location] = useWatch({ control, name: ["firstname", "lastname", "headline", "location"] });
+  const [saved, setSaved] = useState(false);
+  const fullName = [firstname, lastname].filter((name) => name?.trim()).join(" ");
 
-		updateUser({
-			firstname: data.firstname,
-			lastname: data.lastname,
-			number: data.number,
-			date: data.date,
-			gender: data.gender,
-			headline: data.headline,
-			location: data.location,
-		})
-			.then((response) => {
-				setUserValue('firstname', response.data.firstname)
-				setUserValue('lastname', response.data.lastname)
-				setUserValue('gender', response.data.gender)
-				setUserValue('date', response.data.date)
-				setUserValue('number', response.data.number)
-				setUserValue('image', response.data.image)
-				setUserValue('isComplete', response.data.isComplete)
-				setUserValue('headline', response.data.headline)
-				setUserValue('location', response.data.location)
-				navigate("/settings");
-			})
-			.catch(() => {
-			})
-	}
+  useEffect(() => {
+    let active = true;
+    void getUserProfile().then(({ data }) => {
+      if (!active) return;
+      if (!data?.id) throw new Error("Candidate profile is unavailable.");
+      const profile = candidateProfileFields(data);
+      useUserStore.setState(({ user }) => ({ user: { ...user, ...profile } }));
+      reset(formValues(useUserStore.getState().user));
+      setLoad("ready");
+    }).catch(() => { if (active) setLoad("error"); });
+    return () => { active = false; };
+  }, [loadAttempt, reset]);
 
-	return (
-		<div className="min-h-screen bg-white text-[#4f5b75]">
+  async function onSubmit(data: z.output<typeof schema>) {
+    setSaved(false);
+    try {
+      const { data: profile } = await updateUser(data);
+      const fields = candidateProfileFields(profile);
+      const destination = onboarding && fields.isComplete ? (consumeCandidateJobReturn() ?? "/home") : undefined;
+      useUserStore.setState(({ user }) => ({ user: { ...user, ...fields } }));
+      if (destination) {
+        navigate(destination, { replace: true });
+        return;
+      }
+      reset(formValues(useUserStore.getState().user));
+      setSaved(true);
+    } catch (error) {
+      setError("root", { message: accountError(error, "Couldn’t save your profile. Please try again.") });
+    }
+  }
 
-			<div className="px-4 sm:px-6 lg:px-8">
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-9">
+      {onboarding && (
+        <nav aria-label="Account setup" className="mb-7 flex items-center justify-between gap-3 border-b border-[var(--hp-line)] pb-4">
+          <Logo />
+          <Link to="/accounts/login" replace onClick={clearAccountSession} className="hp-secondary">Sign out</Link>
+        </nav>
+      )}
+      <header className="mb-5 sm:mb-6">
+        <h1 className="hp-heading">{onboarding ? "Complete your profile" : "Account settings"}</h1>
+        <p className="mt-2 text-sm text-[var(--hp-muted)]">{onboarding ? "Add your details to start using your job seeker workspace." : "Edit your profile, contact information and photo."}</p>
+      </header>
 
-				{
-					user.isComplete &&
-					<nav className="flex gap-8 border-b border-gray-200 pt-6">
-						<span className="relative pb-3 text-sm font-semibold text-[#27324a]">
-							My Profile
-							<span className="absolute bottom-0 left-0 h-0.5 w-full bg-orange-400" />
-						</span>
+      {!onboarding && <AccountTabs active="profile" />}
 
-						<Link
-							to="/LoginSettings"
-							className="pb-3 text-sm text-gray-400"
-						>
-							Login Details
-						</Link>
-					</nav>
-				}
+      {load === "loading" && (
+        <div role="status" className="hp-panel mt-5 grid max-w-3xl gap-4 p-5">
+          <span className="sr-only">Loading your profile</span>
+          <div aria-hidden="true" className="hp-skeleton h-10 w-1/3" />
+          <div aria-hidden="true" className="hp-skeleton h-20 w-full" />
+          <div aria-hidden="true" className="hp-skeleton h-20 w-full" />
+        </div>
+      )}
 
-				<section className="border-b border-gray-200 py-5">
-					<h2 className="text-sm font-semibold text-[#27324a]">
-						Basic Information
-					</h2>
+      {load === "error" && (
+        <div className="hp-panel mt-5 flex flex-wrap items-center justify-between gap-4 p-5">
+          <p role="alert" className="text-sm text-[var(--hp-danger)]">Couldn’t load your profile details.</p>
+          <button type="button" className="hp-secondary" onClick={() => { setLoad("loading"); setLoadAttempt((attempt) => attempt + 1); }}>Try again</button>
+        </div>
+      )}
 
-					<p className="mt-1 text-xs text-[#68748b]">
-						This is your personal information that you can update anytime.
-					</p>
-				</section>
+      {load === "ready" && (
+        <div className="mt-5 grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,.44fr)]">
+          <div className="hp-panel min-w-0 rounded-2xl">
+            <form noValidate onSubmit={handleSubmit(onSubmit)} onChange={() => setSaved(false)}>
+              <fieldset disabled={isSubmitting} aria-labelledby="profile-fields-title" className="grid min-w-0 gap-4 p-4 sm:p-6">
+                <div>
+                  <h2 id="profile-fields-title" className="text-lg font-bold">Profile details</h2>
+                  <p className="mt-1 text-sm text-[var(--hp-muted)]">Your name, headline and location appear on your profile.</p>
+                </div>
+                <div className="grid min-w-0 gap-4 min-[420px]:grid-cols-2">
+                  <AccountField {...register("firstname")} id="profile-firstname" label="First name" autoComplete="given-name" error={errors.firstname?.message} />
+                  <AccountField {...register("lastname")} id="profile-lastname" label="Last name" autoComplete="family-name" error={errors.lastname?.message} />
+                  <AccountField {...register("headline")} id="profile-headline" label="Headline" placeholder="e.g. Product Designer" error={errors.headline?.message} />
+                  <AccountField {...register("location")} id="profile-location" label="Location" autoComplete="address-level2" error={errors.location?.message} />
+                </div>
+              </fieldset>
 
-				<Imageupload />
+              <fieldset disabled={isSubmitting} aria-labelledby="profile-contact-title" className="grid min-w-0 gap-4 border-t border-[var(--hp-line)] p-4 sm:p-6">
+                <h2 id="profile-contact-title" className="text-lg font-bold">Contact and personal information</h2>
+                <AccountField {...register("number")} id="profile-number" label="Phone number" type="tel" autoComplete="tel" placeholder="Include the country code" error={errors.number?.message} />
+                <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                  <AccountField {...register("date")} id="profile-date" label="Date of birth" type="date" autoComplete="bday" error={errors.date?.message} />
+                  <div className="min-w-0">
+                    <label htmlFor="profile-gender" className="mb-1.5 block text-sm font-semibold">Gender</label>
+                    <select
+                      {...register("gender")}
+                      id="profile-gender"
+                      className="hp-input w-full min-w-0"
+                      aria-invalid={Boolean(errors.gender)}
+                      aria-describedby={errors.gender ? "profile-gender-error" : undefined}
+                    >
+                      <option value="">Select your gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                    {errors.gender && <p id="profile-gender-error" role="alert" className="mt-1.5 text-sm text-[var(--hp-danger)]">{errors.gender.message}</p>}
+                  </div>
+                </div>
+              </fieldset>
 
-				<section className="border-b border-gray-200 py-5">
-					<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+              <div className="flex flex-wrap items-center gap-3 rounded-b-2xl border-t border-[var(--hp-line)] bg-[var(--hp-canvas)] p-4 sm:p-6">
+                {errors.root?.message && <p role="alert" className="basis-full text-sm text-[var(--hp-danger)]">{errors.root.message}</p>}
+                <button type="submit" disabled={isSubmitting || uploading || (!onboarding && !isDirty)} className="hp-primary">
+                  {isSubmitting ? "Saving…" : onboarding ? "Complete profile" : "Save profile"}
+                  {onboarding && <ArrowRight size={17} aria-hidden="true" />}
+                </button>
+                {saved && <p role="status" className="inline-flex items-center gap-1.5 text-sm text-[var(--hp-positive)]"><Check size={17} aria-hidden="true" />Profile saved.</p>}
+              </div>
+            </form>
+          </div>
 
-						<h2 className="text-sm font-semibold text-[#27324a]">
-							Personal Details
-						</h2>
-
-						<div className="grid gap-5 sm:grid-cols-2 max-w-90">
-
-							<div className="sm:col-span-2">
-								<label className="mb-2 block text-xs font-semibold">
-									First Name <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("firstname")}
-									defaultValue={user.firstname}
-									type="text"
-									placeholder="Enter your full name"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.firstname && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.firstname.message}
-									</p>
-								)}
-							</div>
-
-							<div className="sm:col-span-2">
-								<label className="mb-2 block text-xs font-semibold">
-									Last Name <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("lastname")}
-									defaultValue={user.lastname}
-									type="text"
-									placeholder="Enter your full name"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.lastname && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.lastname.message}
-									</p>
-								)}
-							</div>
-
-
-							<div className="sm:col-span-2">
-								<label className="mb-2 block text-xs font-semibold">
-									Headline <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("headline")}
-									defaultValue={user.headline}
-									type="text"
-									placeholder="Enter your headline"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.headline && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.headline.message}
-									</p>
-								)}
-							</div>
-
-							<div className="sm:col-span-2">
-								<label className="mb-2 block text-xs font-semibold">
-									Location <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("location")}
-									defaultValue={user.location}
-									type="text"
-									placeholder="Enter your location"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.location && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.location.message}
-									</p>
-								)}
-							</div>
-
-							<div className="sm:col-span-2">
-								<label className="mb-2 block text-xs font-semibold">
-									Phone Number <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("number")}
-									defaultValue={user.number}
-									type="text"
-									placeholder="Enter phone number"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.number && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.number.message}
-									</p>
-								)}
-							</div>
-
-							<div>
-								<label className="mb-2 block text-xs font-semibold">
-									Date of Birth <span className="text-orange-400">*</span>
-								</label>
-
-								<input
-									{...register("date")}
-									defaultValue={user.date?.split("T")[0]}
-									type="date"
-									className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400"
-								/>
-
-								{errors.date && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.date.message}
-									</p>
-								)}
-							</div>
-
-							<div>
-								<label className="mb-2 block text-xs font-semibold">
-									Gender <span className="text-orange-400">*</span>
-								</label>
-
-								<select
-									{...register("gender")}
-									defaultValue={user.gender}
-									className="h-9 w-full border border-[#d8deea] bg-white px-3 text-xs outline-none focus:border-orange-400"
-								>
-									<option value="male">Male</option>
-									<option value="female">Female</option>
-								</select>
-
-								{errors.gender && (
-									<p className="mt-1 text-xs text-red-400">
-										{errors.gender.message}
-									</p>
-								)}
-							</div>
-
-						</div>
-					</div>
-				</section>
-
-				<div className="flex justify-end py-4">
-					<button
-						onClick={handleSubmit(onSubmit)}
-						className="h-9 w-full bg-orange-400 px-6 text-xs font-semibold text-white sm:w-auto cursor-pointer"
-					>
-						Save
-					</button>
-				</div>
-
-			</div>
-		</div>
-	)
+          <aside className="hp-account-identity min-w-0 overflow-hidden">
+            <div className="p-4 sm:p-5">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--hp-ink)]">
+                <IdCard size={16} className="text-[var(--hp-accent-ink)]" aria-hidden="true" /> Profile preview
+              </h2>
+              <div className="mt-4 flex min-w-0 items-start gap-3">
+                <div className="hp-account-identity-avatar grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl text-[var(--hp-accent-ink)]">
+                  {user.image ? <img src={`${BACK_URL}/public/${user.image}`} alt="" className="size-full object-cover" /> : <UserRound size={22} aria-hidden="true" />}
+                </div>
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <p className="font-display text-lg font-bold leading-tight">{fullName || "Your name"}</p>
+                  <p className="mt-1 text-sm text-[var(--hp-muted)]">{headline || "Your headline"}</p>
+                  {location?.trim() && <p className="mt-2 flex items-start gap-1 text-xs text-[var(--hp-muted)]"><MapPin size={13} className="shrink-0" aria-hidden="true" />{location}</p>}
+                </div>
+              </div>
+              {!onboarding && <Link to="/@me/profile" className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">View profile <ArrowRight size={15} aria-hidden="true" /></Link>}
+            </div>
+            <div className="border-t border-[var(--hp-identity-line)] bg-[var(--hp-surface)]">
+              <Imageupload disabled={isSubmitting} onUploadingChange={setUploading} />
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
 }

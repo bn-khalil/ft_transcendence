@@ -1,25 +1,31 @@
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
+import './date-picker.css';
 
-export function DatePicker({selectedDay, setSelectedDay, error}:{selectedDay:Date | undefined, setSelectedDay:any, error?: string}) {
-    return (
-        <div className="space-y-1.5">
-            <DayPicker
-                animate
-                mode="single"
-                disabled={{ before: new Date() }}
-                className={`text-gray-500 w-fit p-5 bg-global/5 border ${error ? 'border-red-400' : 'border-gray-200'}`}
-                classNames={{
-                        today: `text-global`,
-                        selected: `bg-global/15 outline-1 oultine-global text-global `,
-                    }}
-                styles={{
-                    chevron: { fill: '#f97316' }
-                }}
-                selected={selectedDay}
-                onSelect={setSelectedDay}
-            />
-            {error && <p className="text-xs text-red-400">{error}</p>}
-        </div>
-    );
+const dayLabel = new Intl.DateTimeFormat('en', { dateStyle: 'full' });
+
+interface DatePickerProps {
+  selectedDay?: Date;
+  setSelectedDay: (day?: Date) => void;
+  error?: string;
+}
+
+export function DatePicker({ selectedDay, setSelectedDay, error }: DatePickerProps) {
+  return (
+    <div className="hp-date-picker space-y-1.5">
+      <DayPicker
+        animate
+        mode="single"
+        disabled={{ before: new Date() }}
+        labels={{
+          labelDayButton: (day, { today, selected }) =>
+            `${today ? 'Today, ' : ''}${dayLabel.format(day)}${selected ? ', selected' : ''}`,
+        }}
+        className={`w-fit max-w-full rounded-md border bg-[var(--hp-canvas)] p-2.5 text-[var(--hp-ink)] ${error ? 'border-rose-300' : 'border-[var(--hp-line)]'}`}
+        selected={selectedDay}
+        onSelect={setSelectedDay}
+      />
+      {error && <p className="text-sm text-rose-800">{error}</p>}
+    </div>
+  );
 }

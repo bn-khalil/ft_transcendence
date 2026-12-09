@@ -33,7 +33,9 @@ export function useFeedNotify() {
         if (recipientId) {
           await sendNotification({ recipientId, type, message, link });
         }
-      } catch {}
+      } catch {
+        // Notification delivery is independent of publishing the interaction.
+      }
     })();
   };
 

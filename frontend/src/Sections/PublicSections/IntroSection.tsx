@@ -1,29 +1,38 @@
-import { Link } from "react-router";
-import dashboard from "../../assets/dashboard.png"
+import { ArrowUpRight, BriefcaseBusiness, CalendarDays, ClipboardList } from "lucide-react";
+import { Link } from "react-router-dom";
 
-export function IntroSection () {
-    return (
-        <div className="w-full py-15 bg-black my-10 tracking-widest relative overflow-hidden">
-            <div className="absolute hidden lg:block z-50  border border-global w-250 h-300 left-1/5 -translate-y-50 translate-x-1/2  bottom -skew-x-30 skew-y-50"></div>
+const steps = [
+  { name: "Publish an opening", description: "Give candidates a clear picture of the role and how to apply.", icon: BriefcaseBusiness },
+  { name: "Review applicants", description: "Open résumés and move candidates through your pipeline.", icon: ClipboardList },
+  { name: "Schedule interviews", description: "Send meeting details from the application.", icon: CalendarDays },
+];
 
-            <div className="max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto bg-global max-lg:text-center h-full xl:h-150 2xl:h-160 relative z-50">
-                <div className="absolute z-40  w-30 h-30 xl:w-50 xl:h-50 bg-black -skew-x-50 -left-30"></div>
-                <div className="absolute z-40 w-30 h-30 xl:w-50 xl:h-50 bg-black -right-30 -skew-x-50 bottom-0"></div>
-
-                <div className="w-full -z-50  h-full flex item-center max-lg:py-10 pl-10">
-                    <div className="flex-1 w-full h-fullpl-10 flex flex-col justify-center max-lg:items-center max-lg:text-center gap-5">
-                        <h1 className="text-3xl lg:text-4xl xl:text-5xl text-white font-extrabold tracking-widest">
-                            Starting <br/> posting jobs today
-                        </h1>
-                        <p className="text-white text-sm lg:text-lg">Start posting jobs for free</p>
-                        <Link to={"/accounts/login"}  className="w-fit mt-2 xl:mt-5 text-global py-3 font-bold text-md lg:text-lg tracking-wider px-4 bg-white">Sing Up For Free</Link>
-                    </div>
-
-                    <div className="flex-1 max-lg:hidden w-full h-full ">
-                        <img src={dashboard} className="w-full h-full object-cover z-50" />
-                    </div>
-                </div>
-            </div>
+export function IntroSection() {
+  return (
+    <section id="for-employers" aria-labelledby="employer-heading" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-11 sm:px-8 sm:py-16 lg:py-20">
+      <div className="hp-workspace-rail grid gap-8 rounded-[1.35rem] px-5 py-7 sm:gap-10 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)] lg:items-center lg:gap-18 lg:p-14">
+        <div>
+          <p className="mb-3 text-sm font-semibold text-[var(--hp-rail-accent)]">For employers</p>
+          <h2 id="employer-heading" className="max-w-[15ch] text-[clamp(2.35rem,5vw,4rem)] leading-none font-bold tracking-[-0.06em]">
+            Run hiring from one workspace.
+          </h2>
+          <Link to="/accounts/register" state={{ role: "COMPANY" }} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--hp-rail-accent)] px-3.5 text-sm font-bold text-[var(--hp-workspace-rail)] transition-colors hover:bg-[var(--hp-rail-ink)] focus-visible:outline-[var(--hp-rail-accent)]">
+            Create a company account <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </div>
-    )
+
+        <ol className="divide-y divide-[var(--hp-rail-line)] border-y border-[var(--hp-rail-line)]">
+          {steps.map(({ name, description, icon: Icon }) => (
+            <li key={name} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4 sm:gap-4">
+              <Icon size={19} className="mt-0.5 text-[var(--hp-rail-accent)]" aria-hidden="true" />
+              <div className="min-w-0">
+                <h3 className="text-base font-bold">{name}</h3>
+                <p className="mt-0.5 text-sm leading-6 text-[var(--hp-rail-muted)]">{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
 }

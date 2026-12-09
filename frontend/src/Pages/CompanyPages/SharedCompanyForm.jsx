@@ -1,6 +1,7 @@
 import UploadProgressRing from "../../Components/Common/UploadProgressRing";
 import { showUploadComplete } from "../../Components/Common/uploadProgress";
 import { useState } from 'react';
+import { ImagePlus } from 'lucide-react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -64,6 +65,7 @@ const companySchema = z.object({
     .min(3, 'Company name must be at least 3 characters')
     .max(20, 'Company name must be at most 20 characters'),
   logoUrl: requiredText('Company logo').regex(/^(https?:\/\/|\/(?!\/))/, 'Company logo must be a valid image URL'),
+  bio: z.string(),
   url: optionalHttpsUrl('Website URL'),
   industry: z.string().trim(),
   employees: z.string().trim(),
@@ -78,17 +80,17 @@ const companySchema = z.object({
 
 function SectionHeader({ title, subtitle }) {
   return (
-    <div className="shrink-0 lg:w-64">
-      <h3 className="text-base font-bold text-gray-800 mb-1">{title}</h3>
-      <p className="text-sm text-gray-500 leading-relaxed">{subtitle}</p>
+    <div className="min-w-0">
+      <h3 className="hp-heading mb-1 text-base">{title}</h3>
+      <p className="text-sm leading-relaxed text-[var(--hp-muted)]">{subtitle}</p>
     </div>
   );
 }
 
 function TextField({ label, field, placeholder, type = 'text', max, error }) {
   return (
-    <div className="mb-6">
-      <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-gray-700">{label}</label>
+    <div className="min-w-0">
+      <label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{label}</label>
       <input
         id={field.name}
         type={type}
@@ -96,30 +98,30 @@ function TextField({ label, field, placeholder, type = 'text', max, error }) {
         {...field}
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
-        className="w-full border border-gray-300 px-4 py-3 text-sm text-gray-700 focus:outline-orange-400 placeholder-gray-400"
+        aria-describedby={error ? `${field.name}-error` : undefined}
+        className="hp-input w-full"
       />
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p id={`${field.name}-error`} className="mt-1.5 text-sm text-rose-800">{error}</p>}
     </div>
   );
 }
 
 function SelectField({ label, field, options, error }) {
   return (
-    <div className="mb-6">
-      <label htmlFor={field.name} className="mb-2 block text-sm font-semibold text-gray-700">{label}</label>
-      <select id={field.name} {...field} aria-invalid={Boolean(error)} className="w-full border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 focus:outline-orange-400">
+    <div className="min-w-0">
+      <label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{label}</label>
+      <select id={field.name} {...field} aria-invalid={Boolean(error)} aria-describedby={error ? `${field.name}-error` : undefined} className="hp-input w-full">
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p id={`${field.name}-error`} className="mt-1.5 text-sm text-rose-800">{error}</p>}
     </div>
   );
 }
 
-export function useCompanyForm(company = {}) {
-  const [uploading, setUploading] = useState(false);
-  const form = useForm({
-    defaultValues: {
+export function companyFormValues(company = {}) {
+  return {
       name: company.name ?? '',
+      bio: company.bio ?? '',
       url: company.url ?? '',
       logoUrl: company.logoUrl ?? '',
       industry: company.industry ?? '',
@@ -128,7 +130,13 @@ export function useCompanyForm(company = {}) {
       description: company.description ?? '',
       photoUrls: Array.from({ length: 3 }, (_, index) => company.photoUrls?.[index] ?? ''),
       socialLinks: Array.from({ length: 5 }, (_, index) => company.socialLinks?.[index] ?? ''),
-    },
+  };
+}
+
+export function useCompanyForm(company = {}) {
+  const [uploading, setUploading] = useState(false);
+  const form = useForm({
+    defaultValues: companyFormValues(company),
     mode: 'onBlur',
     resolver: zodResolver(companySchema),
   });
@@ -138,7 +146,7 @@ export function useCompanyForm(company = {}) {
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png'];
 
-export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
+export function CompanyDetailsForm({ companyId, uploading, setUploading, onboarding }) {
   const {
     control,
     formState: { errors, isSubmitting },
@@ -150,6 +158,7 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
   const [uploadErrors, setUploadErrors] = useState({});
 
   const logoUrl = useWatch({ control, name: 'logoUrl' });
+  const description = useWatch({ control, name: 'description' }) ?? '';
   const photoUrls = useWatch({ control, name: 'photoUrls' }) ?? [];
 
   function setUploadError(field, message = '') {
@@ -158,6 +167,7 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
 
   async function uploadImage(event, field) {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
     setUploadError(field);
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
@@ -186,20 +196,16 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
     const field = `photoUrls.${index}`;
     return (
       <div key={index}>
-        <label className="relative flex h-40 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-[#FF8C42]">
-          <img
-            src={photoUrls[index] || defaultWorkplacePhoto}
-            alt={photoUrls[index] ? `Company photo ${index + 1}` : 'Default workplace illustration'}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+        <label className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-[var(--hp-line)] bg-[var(--hp-canvas)] outline-offset-4 hover:bg-[var(--hp-accent-wash)] focus-within:outline-2 focus-within:outline-[var(--hp-accent-ink)]">
+          {photoUrls[index] ? (
+            <img src={photoUrls[index]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : <ImagePlus size={24} aria-hidden="true" className="mb-5 text-[var(--hp-accent-ink)]" />}
           {uploading && uploadField === field && (
             <UploadProgressRing label="Uploading workplace photo" progress={uploadProgress} />
           )}
-          {!photoUrls[index] && (
-            <span className="relative flex items-center rounded bg-white/90 px-3 py-2 text-[#FF8C42]">
-              <span className="text-xs">Upload Photo</span>
-            </span>
-          )}
+          <span className="absolute inset-x-1 bottom-1 z-10 rounded bg-[var(--hp-surface)] px-2 py-1.5 text-center text-xs font-semibold">
+            {photoUrls[index] ? 'Replace' : 'Upload'} photo {index + 1}
+          </span>
           <input
             type="file"
             accept="image/jpeg,image/png"
@@ -209,78 +215,87 @@ export function CompanyDetailsForm({ companyId, uploading, setUploading }) {
           />
         </label>
         {(errors.photoUrls?.[index]?.message || uploadErrors[field]) && (
-          <p className="mt-1 text-xs text-red-500">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
+          <p className="mt-1.5 text-sm text-rose-800">{errors.photoUrls?.[index]?.message || uploadErrors[field]}</p>
         )}
       </div>
     );
   }
 
   return (
-    <fieldset disabled={isSubmitting} className="space-y-8">
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
-        <SectionHeader title="Company Logo" subtitle="This image will be shown publicly as your company logo." />
-        <div className="flex-1">
+    <fieldset disabled={isSubmitting} className="min-w-0 space-y-6">
+      <section className="grid gap-4 border-b border-[var(--hp-line)] pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8">
+        <SectionHeader title="Company logo" subtitle={onboarding ? 'Required. Use a JPEG or PNG, up to 5 MB.' : 'Use a JPEG or PNG, up to 5 MB.'} />
+        <div className="min-w-0 space-y-4">
           <div className="flex items-center gap-4">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden">
-              <img src={logoUrl || DEFAULT_LOGO} alt="Company logo" className="size-full border object-cover" />
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] sm:size-20">
+              <img src={logoUrl || DEFAULT_LOGO} alt={logoUrl ? "Current company logo" : ""} className="size-full object-cover" />
               {uploading && uploadField === 'logoUrl' && (
                 <UploadProgressRing label="Uploading company logo" progress={uploadProgress} />
               )}
             </div>
-            <label className="flex min-w-0 flex-1 cursor-pointer flex-col items-center border-2 border-dashed border-[#FF8C42] p-6">
-              <span className="mt-2 text-sm text-[#FF8C42]">Click to replace logo</span>
+            <label className="hp-secondary cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--hp-accent-ink)]">
+              <ImagePlus size={16} aria-hidden="true" /> {logoUrl ? "Replace logo" : "Upload logo"}
               <input
                 type="file"
                 accept="image/jpeg,image/png"
                 className="sr-only"
                 disabled={uploading || isSubmitting}
+                aria-invalid={Boolean(errors.logoUrl?.message || uploadErrors.logoUrl)}
+                aria-describedby={errors.logoUrl?.message || uploadErrors.logoUrl ? 'company-logo-error' : undefined}
                 onChange={(event) => uploadImage(event, 'logoUrl')}
               />
             </label>
           </div>
           {(errors.logoUrl?.message || uploadErrors.logoUrl) && (
-            <p className="mt-1 text-xs text-red-500">{errors.logoUrl?.message || uploadErrors.logoUrl}</p>
+            <p id="company-logo-error" className="mt-1.5 text-sm text-rose-800">{errors.logoUrl?.message || uploadErrors.logoUrl}</p>
           )}
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
-        <SectionHeader title="Company Details" subtitle="Introduce your company's core information." />
-        <div className="flex-1">
-          <TextField label="Company Name" field={register('name')} error={errors.name?.message} />
-          <TextField label="Website" field={register('url')} placeholder="https://www.company.com" error={errors.url?.message} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField label="Company Size" field={register('employees')} options={EMPLOYEE_OPTIONS} error={errors.employees?.message} />
-            <SelectField label="Industry" field={register('industry')} options={INDUSTRY_OPTIONS} error={errors.industry?.message} />
-          </div>
-          <TextField label="Date Founded" type="date" max={todayDate()} field={register('foundedDate')} error={errors.foundedDate?.message} />
+      <section className="grid gap-4 border-b border-[var(--hp-line)] pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8">
+        <SectionHeader title="Company details" subtitle="Help candidates identify your business." />
+        <div className="min-w-0 space-y-4">
+          <TextField label="Company name (required)" field={register('name')} error={errors.name?.message} />
+          {!onboarding && <>
+            <TextField label="Website" field={register('url')} placeholder="https://www.company.com" error={errors.url?.message} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField label="Company size" field={register('employees')} options={EMPLOYEE_OPTIONS} error={errors.employees?.message} />
+              <SelectField label="Industry" field={register('industry')} options={INDUSTRY_OPTIONS} error={errors.industry?.message} />
+            </div>
+            <TextField label="Date founded" type="date" max={todayDate()} field={register('foundedDate')} error={errors.foundedDate?.message} />
+          </>}
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 border-b border-gray-200 pb-8 lg:flex-row lg:gap-8">
-        <SectionHeader title="About Company" subtitle="Briefly describe your company." />
-        <div className="flex-1">
-          <label className="mb-2 block text-sm font-semibold text-gray-700" htmlFor="company-description">Description (required)</label>
+      <section className={`grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8 ${onboarding ? '' : 'border-b border-[var(--hp-line)] pb-6'}`}>
+        <SectionHeader title="About the company" subtitle="Describe your work and what candidates should know." />
+        <div className="min-w-0 space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <label className="block text-sm font-semibold" htmlFor="company-description">Description (required)</label>
+            <span id="company-description-limit" className="text-xs tabular-nums text-[var(--hp-muted)]">{description.length}/500</span>
+          </div>
           <textarea
             id="company-description"
             aria-required="true"
+            aria-invalid={Boolean(errors.description?.message)}
+            aria-describedby={errors.description?.message ? "company-description-limit company-description-error" : "company-description-limit"}
             {...register('description')}
             rows={5}
             maxLength={500}
-            placeholder="Tell us about your company..."
-            className="w-full border border-gray-300 p-4 text-sm"
+            placeholder="What does your company do, and what should candidates know?"
+            className="hp-input w-full resize-y"
           />
-          {errors.description?.message && <p className="mt-1 text-xs text-red-500">{errors.description?.message}</p>}
+          {errors.description?.message && <p id="company-description-error" className="mt-1.5 text-sm text-rose-800">{errors.description?.message}</p>}
         </div>
       </section>
 
-      <section>
-        <SectionHeader title="Company Photos" subtitle="Update the three photos shown on your company profile." />
-        {errors.photoUrls?.message && <p className="mb-2 text-xs text-red-500">{errors.photoUrls.message}</p>}
-        <div className="grid gap-4 sm:grid-cols-3">
+      {!onboarding && <section id="company-workplace" tabIndex={-1} className="scroll-mt-4 space-y-4">
+        <SectionHeader title="Workplace photos" subtitle="Add up to three photos to your company profile." />
+        {errors.photoUrls?.message && <p className="text-sm text-rose-800">{errors.photoUrls.message}</p>}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[0, 1, 2].map(renderPhoto)}
         </div>
-      </section>
+      </section>}
     </fieldset>
   );
 }
@@ -290,9 +305,9 @@ export function SocialLinksForm() {
   const { register, formState: { errors, isSubmitting } } = useFormContext();
 
   return (
-    <fieldset disabled={isSubmitting} className="flex flex-col gap-4 lg:flex-row lg:gap-8">
-      <SectionHeader title="Social Links" subtitle="Add the full HTTPS address for each of your company social profiles." />
-      <div className="flex-1 space-y-6">
+    <fieldset disabled={isSubmitting} className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8">
+      <SectionHeader title="Social profiles" subtitle="Add the full HTTPS address for each account you want to show." />
+      <div className="min-w-0 space-y-4">
         {SOCIAL_PLATFORMS.map((platform) => (
           <TextField key={platform.key} label={platform.label}
             field={register(`socialLinks.${platform.index}`)} placeholder={platform.placeholder}

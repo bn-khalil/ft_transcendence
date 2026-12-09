@@ -1,49 +1,30 @@
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import OfferCard from "../../Components/Common/OfferCard";
 import OfferCardLoading from "../../Components/Loadings/OfferCardLoading";
+import type { OfferDto } from "../../Services/Types";
 
-export interface similarJobsProps {
-    similarJobs?: any[],
-    effectDisplay?: boolean,
-    className?: any
+interface SimilarJobsProps {
+  similarJobs?: OfferDto[];
+  backToJobs: string;
 }
 
-export default function SimilarJobsSection({similarJobs, effectDisplay = false, className}:similarJobsProps) {
+export default function SimilarJobsSection({ similarJobs, backToJobs }: SimilarJobsProps) {
+  if (similarJobs?.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden w-full py-16 max-md:p-4">
-        {
-          effectDisplay?
-            <>
-              <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 -right-5 bottom-0  bottom -skew-y-40"></div>
-              <div className="absolute border-2 -z-50 border-global/12 w-150 h-150 right-0 bottom-0 translate-y-130  -translate-x-60  bottom -skew-y-30"></div>
-            </>
-          :<></>
-
-        }
-        <div className={`${className} mx-auto space-y-8`}>
-          <div className="flex items-center justify-between">
-              <h2 className="max-md:text-md md:text-2xl font-extrabold text-slate-900 tracking-widest">
-                  Similar <span className="text-global">Jobs</span>
-              </h2>
-              <Link to={`/find-jobs`} className="text-global hover:text-global-hover text-sm font-semibold inline-flex items-center gap-2 transition-colors">
-                  Show all jobs <span>→</span>
-              </Link>
-          </div>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6">
-            {
-              !similarJobs || similarJobs.length != 0 ? (
-                similarJobs?.map((job) => (
-                    <OfferCard onClick={`/job/${job.id}`} key={job.id} offer={job}/>
-                ))
-              ):(
-                [...Array(8)].map((_, idx) => (
-                  <OfferCardLoading key={idx}/>
-                ))
-              )
-            }
-          </div>
-        </div>
+    <section id="job-similar" tabIndex={-1} className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-8 sm:px-8 sm:py-10" aria-labelledby="similar-jobs-heading">
+      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="similar-jobs-heading" className="hp-heading text-xl sm:text-2xl">Similar jobs</h2>
+        <Link to={backToJobs} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">
+          Return to job search <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
+      </header>
+      <div className="grid auto-rows-fr gap-3 lg:grid-cols-2" aria-busy={!similarJobs}>
+        {similarJobs ? similarJobs.map((job) => (
+          <div className="hp-panel min-w-0" key={job.id}><OfferCard offer={job} from={backToJobs} /></div>
+        )) : Array.from({ length: 2 }, (_, index) => <div className="hp-panel" key={index}><OfferCardLoading /></div>)}
+      </div>
     </section>
   );
 }

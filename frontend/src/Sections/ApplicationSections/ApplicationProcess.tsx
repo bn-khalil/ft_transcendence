@@ -1,267 +1,128 @@
-import { useEffect, useState } from 'react';
-import { ShortlistedStage } from './ShortlistedStage';
-import { InterviewStage } from './InterviewStage';
-import { HiredStage } from './HiredStage';
-import { InReviewStage } from './InReviewStage';
-import type { Application, InterviewDto } from '../../Services/Types';
-import { HttpStatusCode } from 'axios';
-import { editApplicationStatus } from '../../Services/ApplicationServices';
-import { statues } from '../../constants/Filters';
-import { useMessage } from '../../context/MessageContext';
-import { createInterView, EditInterview } from '../../Services/InterviewService';
-import { format } from 'date-fns';
-import { interviewSchema } from '../../Services/Schemas';
+import { useState } from 'react';
+import { ArrowRight, CalendarDays, Check, ChevronLeft, ClipboardCheck, FileText } from 'lucide-react';
+import ConfirmationDialog from '../../Components/Common/ConfirmationDialog';
+import type { Application } from '../../Services/Types';
+import { applicationStages, getStatusStyle } from '../../utils/applicationPresentation';
 
-const STAGES = [
-  { label: 'In-Review' },
-  { label: 'Shortlisted' },
-  { label: 'Interview' },
-  { label: 'Hired / Rejected' },
-];
+type Stage = NonNullable<Application['reviewProcess']>;
+type Decision = 'HIRED' | 'REJECTED';
+type Transition = 'IN_REVIEW' | 'SHORTLISTED';
 
-export interface ApplicationProcessProps {
-  application?: Application,
-  setApplication?: any,
-  currentStageIndex: number,
-  setCurrentStageIndex: any,
-  interview?: InterviewDto, 
-  setInterview: any;
-}
+const actions: Partial<Record<Stage, { title: string; description: string; label: string; next: Transition }>> = {
+  INIT_REVIEW: { title: 'Begin reviewing', description: 'Open the résumé and application message, then move this candidate to In review.', label: 'Start review', next: 'IN_REVIEW' },
+  IN_REVIEW: { title: 'Decide who moves forward', description: 'Shortlist the candidate to begin arranging their interview.', label: 'Move to shortlist', next: 'SHORTLISTED' },
+};
 
-function ApplicationProcess({application, setApplication, currentStageIndex, setCurrentStageIndex, interview, setInterview}:ApplicationProcessProps) {
-
-  const [interviewDate, setIntervivewDate] = useState<Date>()
-  const [location, setLocation] = useState('')
-  const {showMessage} = useMessage();
-  const [note, setNote] = useState(interview?.notes);
-  const [errors, setErrors] = useState<{ interviewDate?: string; location?: string; note?: string }>({});
-  
-  if (!application)
-      return;
-
-  const handlEditStatus = async(stage: number) => {
-    try {
-        if (!application.id)
-            return;
-        const res = await editApplicationStatus(application.id, {reviewProcess: statues[stage]});
-        if (res && res.status == HttpStatusCode.Ok){
-            if (setApplication) {
-              setApplication((prev: Application | undefined) => prev ? { ...prev, ...res.data } : prev);
-            }
-            showMessage(
-              "success",
-              `Candidate moved to ${statues[stage].replace(/_/g, " ").toLowerCase()} stage.`,
-              "Status Updated"
-            );
-        }
-    } catch (error: any) {
-        const backendMessage =
-              typeof error === "string"
-                ? error
-                : error?.message ||
-                  "Could not update the application stage. Please try again.";
-
-            showMessage("error", backendMessage, "Update Failed");
-    }
-  }
-
-  const handleEditInterview = async (status: "CANCELLED"| "COMPLETED" | "SCHEDULED") => {
-      try {
-          if (interview && interview.id) {
-          const updateData: InterviewDto = {
-            ...interview,
-            location: location?.trim() ? location : interview.location,
-            interviewDate: interviewDate ? format(interviewDate, "yyyy-MM-dd HH:mm:ss") : interview.interviewDate,
-            status: status,
-            applicationId: application.id,
-            notes: note !== undefined ? note : interview.notes
-          };
-
-          const response = await EditInterview(interview.id, updateData);
-
-          if (response && response.status === HttpStatusCode.Ok){
-            setInterview(response.data);
-            if (setApplication) {
-              setApplication((prev: Application | undefined) => prev ? { ...prev, interviewDto: response.data } : prev);
-            }
-            showMessage(
-              "success",
-              "Interview has been successfully Edited.",
-              "Interview Edit"
-            );
-          }
-        }
-      } catch (error: any) {
-            const backendMessage =
-              typeof error === "string"
-                ? error
-                : error?.message ||
-                  "Could not update the interview. Please try again.";
-
-            showMessage("error", backendMessage, "Update Failed");
-      }
-  }
-
-  const handleInterview = async (): Promise<boolean> => {
-    try {
-          const interviewData : InterviewDto = {
-            location: location,
-            interviewDate: interviewDate && format(interviewDate, "yyyy-MM-dd HH:mm:ss"),
-            applicationId: application.id,
-            status: "SCHEDULED",
-            notes: note
-          }
-          const response =  await createInterView(interviewData);
-          if (response && response.status === HttpStatusCode.Created){
-              setInterview(response.data);
-              if (setApplication) {
-                setApplication((prev: Application | undefined) => prev ? { ...prev, interviewDto: response.data } : prev);
-              }
-              if (!application.id)
-                  return false;
-              const res = await editApplicationStatus(application.id, {reviewProcess: "INTERVIEW"});
-              if (res && res.status == HttpStatusCode.Ok){
-                if (setApplication) {
-                  setApplication((prev: Application | undefined) => prev ? { ...prev, ...res.data } : prev);
-                }
-                showMessage(
-                  "success",
-                  "Interview has been successfully scheduled.",
-                  "Interview Scheduled"
-                );
-              }
-              return true;
-          }
-          return false;
-      } catch (error: any) {
-          const backendMessage =
-            typeof error === "string"
-              ? error
-              : error?.message || `Try again there was problem to select an interview`;
-          showMessage("error", backendMessage, "Failed Book Interview");
-          return false;
-      }
-  }
-
-  
-  const validateInterview = (): boolean => {
-    const result = interviewSchema.safeParse({
-      interviewDate,
-      location,
-      note: note ?? "",
-    });
-
-    if (result.success) {
-      setErrors({});
-      return true;
-    }
-
-    const fieldErrors = result.error.flatten().fieldErrors;
-    setErrors({
-      interviewDate: fieldErrors.interviewDate?.[0],
-      location: fieldErrors.location?.[0],
-      note: fieldErrors.note?.[0],
-    });
-    return false;
-  };
-
-  const handleNextStep = async () => {
-    if (currentStageIndex < STAGES.length - 1) {
-      if (currentStageIndex + 1 < 2) 
-        handlEditStatus(currentStageIndex + 1);
-      setCurrentStageIndex(currentStageIndex + 1);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStageIndex > 0) {
-      if (currentStageIndex - 1 < 2) 
-        handlEditStatus(currentStageIndex - 1);
-      setCurrentStageIndex(currentStageIndex - 1);
-    }
-  }
-
-  useEffect(() => {
-    if (interview) {
-      if (interview.interviewDate) {
-        const parsed = new Date(String(interview.interviewDate).replace(" ", "T"));
-        if (!Number.isNaN(parsed.getTime())) {
-          setIntervivewDate(parsed);
-        }
-      }
-      if (interview.location) {
-        setLocation(interview.location);
-      }
-      setNote(interview.notes || "");
-    }
-  }, [interview]);
-
-  const interviewSwetcher = () => {
-    if (!validateInterview())
-        return;
-    if (!interview?.id)
-        handleInterview();
-    else
-        handleEditInterview("SCHEDULED");
-  };
+export default function ApplicationProcess({ application, onStageChange, onDecision, openInterview, openResume, saving }: {
+  application: Application;
+  onStageChange: (value: Transition) => void;
+  onDecision: (value: Decision) => void;
+  openInterview: () => void;
+  openResume: () => void;
+  saving: boolean;
+}) {
+  const [confirmation, setConfirmation] = useState<Decision>();
+  const [showDecision, setShowDecision] = useState(false);
+  const status = application.reviewProcess ?? 'INIT_REVIEW';
+  const action = actions[status];
+  const stageIndex = status === 'REJECTED' ? 4 : applicationStages.findIndex(({ value }) => status === value);
+  const decision = status === 'HIRED' || status === 'REJECTED' ? status : undefined;
+  const interviewMismatch = application.interviewDto?.status === 'SCHEDULED' && Boolean(decision);
 
   return (
-    <div className="px-6 md:px-8 mt-4 h-full">
-      <h2 className="text-base font-bold  text-gray-700 tracking-wider mb-5">Current Stage</h2>
-
-      <div className="w-full grid grid-cols-4 gap-2 text-center">
-        {STAGES.map((stage, index) => {
-          const isPassedOrActive = index <= currentStageIndex;
-
+    <div className="space-y-6" aria-busy={saving}>
+      <ol className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-5" aria-label="Hiring stages">
+        {applicationStages.slice(0, 5).map(({ value, label }, index) => {
+          const stageLabel = value === 'HIRED' ? 'Decision' : value === 'INIT_REVIEW' ? 'Submitted' : label;
+          const completed = value === 'INIT_REVIEW' ||
+            (value === 'IN_REVIEW' && application.isInReview) ||
+            (value === 'SHORTLISTED' && application.isInShortList) ||
+            (value === 'INTERVIEW' && application.isInInterview);
+          const current = stageIndex === index;
           return (
-            <button
-              key={stage.label}
-              type="button"
-              className={`transition-colors py-2 flex justify-center items-center font-bold tracking-wider text-md ${
-                isPassedOrActive
-                  ? 'bg-global text-white'
-                  : 'bg-global/5 text-global'
-              }`}
-            >
-              {stage.label}
-            </button>
+            <li key={value} aria-current={current ? 'step' : undefined}
+              className={`flex min-h-11 items-center gap-1.5 border-t-2 py-2 text-sm font-semibold ${current ? 'border-global text-[var(--hp-accent-ink)]' : 'border-[var(--hp-line)] text-[var(--hp-muted)]'}`}>
+              <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-xs">
+                {completed && !current ? <Check size={12} /> : index + 1}
+              </span>
+              {stageLabel}
+              {completed && !current && <span className="sr-only">, complete</span>}
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      <div className=" h-full w-full   mt-7">
-        <h1 className="text-base font-bold text-gray-700 tracking-wider mb-5 text-md">Stage Info</h1>
+      {action ? (
+        <section className="rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] p-4 sm:p-5" aria-labelledby="move-candidate">
+          <h2 id="move-candidate" className="hp-heading text-xl">{action.title}</h2>
+          <p className="mb-4 mt-2 max-w-prose text-sm leading-relaxed text-[var(--hp-muted)]">{action.description}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => onStageChange(action.next)} disabled={saving} className="hp-primary">
+              {saving ? 'Saving…' : action.label} <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={openResume} disabled={saving} className="hp-secondary">
+              <FileText size={16} aria-hidden="true" /> View résumé
+            </button>
+          </div>
+        </section>
+      ) : status === 'SHORTLISTED' ? (
+        <section className="rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] p-4 sm:p-5" aria-labelledby="schedule-candidate">
+          <h2 id="schedule-candidate" className="hp-heading text-xl">Arrange an interview</h2>
+          <p className="mb-4 mt-2 max-w-prose text-sm leading-relaxed text-[var(--hp-muted)]">
+            Add the meeting details the candidate will see in their application.
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={openInterview} disabled={saving} className="hp-primary">
+              <CalendarDays size={16} aria-hidden="true" /> {application.interviewDto?.id ? 'Open interview' : 'Schedule interview'}
+            </button>
+            <button type="button" onClick={() => onStageChange('IN_REVIEW')} disabled={saving} className="hp-secondary">
+              <ChevronLeft size={16} aria-hidden="true" /> Return to review
+            </button>
+          </div>
+        </section>
+      ) : null}
 
-        {currentStageIndex === 0 && <InReviewStage  />}
-        {currentStageIndex === 1 && <ShortlistedStage  />}
-        {currentStageIndex === 2 && <InterviewStage errors={errors} onClick={interviewSwetcher} interview={interview} note={note} setNote={setNote} interviewDate={interviewDate} location={location} setIntervivewDate={setIntervivewDate} setLocation={setLocation} />}
-        {(currentStageIndex === 3 || currentStageIndex === 4) && <HiredStage handlEditStatus={handlEditStatus} handleEditInterview={handleEditInterview} application={application}/>}
-
-        <div className="pt-2  flex justify-between items-center mt-5">
-          {
-            currentStageIndex > 0 &&
-                        <button
-            type="button"
-            onClick={()=>handleBack()}
-            className="px-5 py-2.5 border border-global text-global font-bold text-xs  transition-colors cursor-pointer"
-            >
-            Back
-          </button>
-          }
-            {
-              currentStageIndex < 3 && 
-              <button
-                type="button"
-                onClick={handleNextStep}
-                className="px-5 py-2.5 bg-global/10 text-global font-bold text-xs hover:bg-global hover:text-white transition-colors cursor-pointer"
-              >
-                Move To Next Step
-              </button>
-            }
-        </div>
-      </div>
+      {(status === 'INTERVIEW' || decision || showDecision) ? (
+        <section className="rounded-lg border border-[var(--hp-line)] bg-[var(--hp-canvas)] p-4 sm:p-5" aria-labelledby="candidate-decision">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="candidate-decision" className="hp-heading text-xl">Hiring decision</h2>
+            {decision && <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${getStatusStyle(decision)}`}>{decision === 'HIRED' ? 'Hired' : 'Rejected'}</span>}
+          </div>
+          {interviewMismatch && <p className="mt-3 max-w-prose text-sm text-[var(--hp-muted)]">This interview still shows as scheduled. {application.interviewDto?.interviewDate && new Date(application.interviewDto.interviewDate.replace(' ', 'T')) > new Date() && (
+            <button type="button" className="cursor-pointer font-semibold text-[var(--hp-accent-ink)] underline" disabled={saving} onClick={() => decision && onDecision(decision)}>Retry interview update</button>
+          )}</p>}
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => setConfirmation('HIRED')} disabled={saving || decision === 'HIRED'} className="hp-primary">
+              <ClipboardCheck size={16} aria-hidden="true" /> Mark as hired
+            </button>
+            <button type="button" onClick={() => setConfirmation('REJECTED')} disabled={saving || decision === 'REJECTED'} className="hp-secondary !text-[var(--hp-danger)] hover:!bg-rose-50">
+              Mark as rejected
+            </button>
+            {status === 'INTERVIEW' || decision ? (
+              <>
+                <button type="button" onClick={openInterview} disabled={saving} className="hp-secondary">
+                  <CalendarDays size={16} aria-hidden="true" /> Interview details
+                </button>
+                <button type="button" onClick={() => onStageChange('SHORTLISTED')} disabled={saving} className="hp-secondary">
+                  <ChevronLeft size={16} aria-hidden="true" /> Return to shortlist
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setShowDecision(false)} disabled={saving} className="hp-secondary">Back to hiring progress</button>
+            )}
+          </div>
+        </section>
+      ) : (
+        <button type="button" onClick={() => setShowDecision(true)} disabled={saving} className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">
+          <ClipboardCheck size={16} aria-hidden="true" /> Record a hiring decision
+        </button>
+      )}
+      {confirmation && (
+        <ConfirmationDialog title={confirmation === 'HIRED' ? 'Mark this candidate as hired?' : 'Mark this application as rejected?'}
+          message={`${application.fullName || 'The candidate'} will see this decision in their application.`}
+          onCancel={() => setConfirmation(undefined)}
+          onConfirm={() => { setConfirmation(undefined); onDecision(confirmation); }} />
+      )}
     </div>
   );
 }
-
-export default ApplicationProcess;

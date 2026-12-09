@@ -1,55 +1,35 @@
+import { ArrowUpRight, Building2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { CompanySectionProp } from "../../Services/Types";
-import { DEFAULT_LOGO } from "../../Pages/CompanyPages/SharedCompanyForm";
-import { Link } from "react-router";
 
+export default function CompanySection({ company }: CompanySectionProp) {
+  if (!company?.id || !company.name) return null;
+  const photos = company.photoUrls?.filter(Boolean) ?? [];
 
-const  CompanySection = ({company}: CompanySectionProp) => {
   return (
-    <div className="bg-black">
-      <section className="md:w-[75%]  xl:w-[90%] 2xl:w-[55%] max-md:w-[95%] mx-auto py-15 px-4 md:px-0 ">
-        <div className="mx-auto flex flex-col lg:flex-row justify-between gap-8 lg:gap-12">
-          <div className="flex-1 space-y-6">
-            <div className="flex gap-4">
-              <div className="w-12 h-12 bg-global/50 rounded-md text-white font-bold flex items-center justify-center text-lg">
-                  <img src={company?.logoUrl || DEFAULT_LOGO} className='w-full h-full object-cover rounded-md border'/>
-                </div>
-                
-                <Link to={`/companies/${company?.id}`} className="flex items-center gap-2 text-global hover:text-orange-600 text-sm transition-colors" >
-                  Read more about {company?.name} 
-                  <span className="text-lg">→</span>
-                </Link>
-            </div>
-
-          </div>
-
-          <div className="w-full lg:w-auto flex flex-col sm:flex-row gap-4 items-center">
-            <div className="w-full sm:w-80 h-64 sm:h-72 overflow-hidden border border-global/50">
-              <img 
-                src={company?.photoUrls[0] || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"} 
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="flex sm:flex-col gap-4 w-full sm:w-48">
-              <div className="w-full h-30 sm:h-34 overflow-hidden">
-                <img 
-                  src={company?.photoUrls[1] || "https://images.unsplash.com/photo-1531497865144-0464ef8fb9a9?auto=format&fit=crop&w=500&q=80"} 
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-full h-30 sm:h-34 overflow-hidden">
-                <img 
-                  src={company?.photoUrls[2] || "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=500&q=80"} 
-                  className="w-full h-full object-cover"
-                />
-              </div>
+    <section id="job-company" tabIndex={-1} className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 sm:px-8" aria-labelledby="job-company-heading">
+      <div className="hp-panel grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start sm:p-6">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md border border-[var(--hp-line)] bg-[var(--hp-canvas)] text-[var(--hp-accent-ink)]">
+              {company.logoUrl ? <img alt="" src={company.logoUrl} loading="lazy" className="size-full object-cover" /> : <Building2 aria-hidden="true" className="size-5" />}
+            </span>
+            <div className="min-w-0">
+              <h2 id="job-company-heading" className="hp-heading break-words text-xl">{company.name}</h2>
+              {company.industry && <p className="mt-1 text-sm text-[var(--hp-muted)]">{company.industry}</p>}
             </div>
           </div>
-
+          {(company.description || company.bio) && <p className="mt-4 max-w-prose break-words whitespace-pre-wrap leading-7 text-[var(--hp-muted)]">{company.description || company.bio}</p>}
+          <Link to={`/companies/${company.id}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">
+            View company profile <ArrowUpRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
-      </section>
-    </div>
+        {!!photos.length && (
+          <div className="flex flex-wrap gap-2">
+            {photos.map((photo, index) => <img key={`${photo}-${index}`} src={photo} alt={`${company.name} workplace ${index + 1}`} loading="lazy" className="h-20 w-24 rounded-md object-cover sm:h-24 sm:w-32 lg:w-24 lg:h-20" />)}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
-
-export default CompanySection;

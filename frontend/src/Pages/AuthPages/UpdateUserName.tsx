@@ -1,91 +1,45 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { getAuthProfile, updateUserName } from "../../network/lib/auth";
-import { useEffect } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { updateUserName } from "../../network/lib/auth";
 import useUserStore from "./userStore";
+import { AccountField, SettingsSection } from "./AccountUi";
+import { accountError } from "./accountError";
 
 const schema = z.object({
-	username: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 char"),
+  username: z.string().trim().min(4, "Minimum 4 characters").max(20, "Max 20 characters"),
 });
 
 export default function UpdateUserName() {
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const user = useUserStore((state) => state.user)
-	const { register, formState: { errors }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
+  const setUserValue = useUserStore((state) => state.setUserValue);
+  const username = useUserStore((state) => state.user.username);
+  const [saved, setSaved] = useState(false);
+  const { register, formState: { errors, isDirty, isSubmitting }, handleSubmit, setError, reset } = useForm({
+    resolver: zodResolver(schema), defaultValues: { username },
+  });
 
-	useEffect(() => {
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('username', response.data.username)
-			})
-			.catch(() => {
-			})
-	}, []);
+  async function onSubmit(data: z.infer<typeof schema>) {
+    setSaved(false);
+    try {
+      const response = await updateUserName(data);
+      setUserValue("username", response.data.username);
+      reset({ username: response.data.username });
+      setSaved(true);
+    } catch (error) {
+      setError("username", { message: accountError(error, "Couldn’t update your username.") });
+    }
+  }
 
-	const onSubmit = (data: any) => {
-		if (data.username.trim() === user.username) return;
-		updateUserName({ username: data.username })
-			.then((response) => {
-				setUserValue('username', response.data.username)
-			})
-			.catch((error) => {
-				setError("username", { message: error.response.data.message });
-			})
-	}
-
-	// console.clear()
-
-	return (
-
-		<div className="border-b border-gray-200 py-5">
-
-			<div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-
-				<div>
-					<h2 className="text-sm font-semibold text-[#27324a]">
-						Update Username
-					</h2>
-
-					<p className="mt-1 text-xs leading-5 text-[#68748b]">
-						Update your Username
-					</p>
-				</div>
-
-				<form
-					onSubmit={handleSubmit(onSubmit)}
-					className="w-full max-w-90 space-y-3"
-				>
-
-					<div>
-						<label className="mb-2 block text-xs font-semibold">
-							Update Username
-						</label>
-
-						<input
-							defaultValue={user.username}
-							{...register("username")}
-							placeholder="Enter your new username"
-							className="h-9 w-full border border-[#d8deea] px-3 text-xs outline-none focus:border-orange-400 placeholder:text-gray-400"
-						/>
-
-						{errors.username && (
-							<p className="mt-1 text-xs text-red-400">
-								{errors.username.message}
-							</p>
-						)}
-					</div>
-
-					<input
-						type="submit"
-						value="Update Username"
-						className="h-9 bg-orange-400 px-4 text-xs font-semibold text-white hover:bg-orange-500 transition cursor-pointer"
-					/>
-
-				</form>
-
-			</div>
-
-		</div>
-	)
+  return (
+    <SettingsSection title="Username">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} onChange={() => setSaved(false)} className="grid max-w-2xl items-end gap-3 min-[620px]:grid-cols-[minmax(0,1fr)_auto]">
+        <AccountField {...register("username")} id="settings-username" label="Your username" autoComplete="username" error={errors.username?.message} />
+        <button type="submit" disabled={isSubmitting || !isDirty} className="hp-secondary justify-self-start min-[620px]:justify-self-end">
+          {isSubmitting ? "Saving…" : "Update username"}
+        </button>
+        {saved && <p role="status" className="text-sm text-[var(--hp-positive)] min-[620px]:col-span-2">Username updated.</p>}
+      </form>
+    </SettingsSection>
+  );
 }

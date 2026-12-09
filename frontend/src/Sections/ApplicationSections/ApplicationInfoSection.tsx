@@ -1,75 +1,50 @@
-import { LinkIcon } from 'lucide-react';
-import type { Application, UserObject } from '../../Services/Types'
-import { format, differenceInYears } from 'date-fns';
+import { ArrowUpRight } from 'lucide-react';
+import { differenceInYears, format } from 'date-fns';
+import type { Application, UserObject } from '../../Services/Types';
 
-interface ApplicationInfoSectionProps {
-    user: UserObject,
-    application: Application
-}
+function ApplicationInfoSection({ user, application }: { user?: UserObject; application: Application }) {
+  const birthDate = user?.date ? new Date(user.date) : null;
+  const age = birthDate && !Number.isNaN(birthDate.getTime()) ? differenceInYears(new Date(), birthDate) : null;
+  const facts = [
+    ['Full name', application.fullName || (user ? [user.firstname, user.lastname].filter(Boolean).join(' ') : '')],
+    ['Location', user?.location],
+    ['Gender', user?.gender],
+    ['Date of birth', birthDate && age !== null ? `${format(birthDate, 'MMMM d, yyyy')} (${age} years old)` : ''],
+  ].filter(([, value]) => Boolean(value));
+  const urls = application.applicationUrls?.filter((url) => /^https?:\/\//i.test(url)) ?? [];
 
-function ApplicationInfoSection({user, application}: ApplicationInfoSectionProps) {
   return (
-    <div className="px-6 md:px-8 mt-4">
-        <div>
-            <h2 className="text-base font-bold text-gray-700 tracking-wider  mb-5">Personal Info</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-8 text-xs">
-                <div>
-                    <p className="text-gray-400">Full Name</p>
-                    <p className="text-gray-700 tracking-wider font-medium text-xs mt-2 capitalize">{application.fullName || `${user.firstname} ${user.lastname}`}</p>
-                </div>
-                <div>
-                    <p className="text-gray-400">Gender</p>
-                    <p className="text-gray-700 tracking-wider font-medium mt-2 capitalize">{user.gender}</p>
-                </div>
-                <div>
-                    <p className="text-gray-400">Date of Birth</p>
-                        <p className="text-gray-700 tracking-wider font-medium text-xs mt-2">
-                        {user?.date ? (
-                            <>
-                            {format(new Date(user.date), 'MMMM d, yyyy')}{' '}
-                            <span className="text-gray-400">
-                                ({differenceInYears(new Date(), new Date(user.date))} y.o)
-                            </span>
-                            </>
-                        ) : (
-                            'N/A'
-                        )}
-                        </p>
-                </div>
-                <div>
-                    <p className="text-gray-400">Email</p>
-                    <p className="text-gray-700 tracking-wider text-xs mt-2">{application.applicationEmail}</p>
-                </div>
-                <div>
-                    <p className="text-gray-400">Phone</p>
-                    <p className="text-gray-700 tracking-wider text-xs mt-2">{application.applicationPhone}</p>
-                </div>
-                <div className="sm:col-span-2">
-                    <p className="text-gray-400">Address</p>
-                    <p className="text-gray-700 tracking-wider font-medium text-xs mt-2">
-                        {user.location}
-                    </p>
-                </div>
+    <div className="space-y-6 p-4 sm:p-5">
+      {facts.length > 0 && <section aria-labelledby="applicant-information-title">
+        <h2 id="applicant-information-title" className="hp-heading text-lg">Personal information</h2>
+        <dl className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+          {facts.map(([label, value]) => (
+            <div key={label} className="min-w-0 border-t border-[var(--hp-line)] pt-3">
+              <dt className="text-xs text-[var(--hp-muted)]">{label}</dt>
+              <dd className="mt-1 break-words text-sm font-semibold">{value || 'Unavailable'}</dd>
             </div>
-            {application.applicationUrls?.map((url, idx) => (
-              <a href={url} target="_blank" rel="noopener noreferrer" key={idx} className="inline-flex items-start mt-5 mr-4 gap-2 max-w-full min-w-0 hover:underline hover:text-global/50 transition-all">
-                <LinkIcon className="w-5 h-5 shrink-0 mt-0.5" />
-                <span className="break-all min-w-0">{url}</span>
-              </a>
+          ))}
+        </dl>
+      </section>}
+      <section aria-labelledby="applicant-message-title" className="border-t border-[var(--hp-line)] pt-5">
+        <h2 id="applicant-message-title" className="hp-heading text-lg">Application message</h2>
+        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--hp-muted)]">
+          {application.description || 'The applicant hasn’t added a message.'}
+        </p>
+        {urls.length > 0 && (
+          <ul className="mt-4 divide-y divide-[var(--hp-line)]">
+            {urls.map((url, index) => (
+              <li key={index}>
+                <a href={url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-between gap-3 break-all py-2 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">
+                  {url} <ArrowUpRight size={15} aria-hidden="true" className="shrink-0" />
+                </a>
+              </li>
             ))}
-        </div>
-
-        <hr className="text-gray-200 my-4" />
-            <h2 className="text-base font-bold text-gray-700 tracking-wider  mb-5">Professional Info</h2>
-
-        <div className="tracking-wider">
-            <p className="text-ms  text-gray-400 font-medium mb-2">About Me</p>
-            <div className="text-xs md:text-sm text-slate-700 leading-relaxed space-y-4 font-normal">
-                {application.description}
-            </div>
-        </div>
+          </ul>
+        )}
+      </section>
     </div>
-  )
+  );
 }
 
-export default ApplicationInfoSection
+export default ApplicationInfoSection;

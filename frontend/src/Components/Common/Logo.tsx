@@ -1,22 +1,16 @@
-import { useNavigate } from "react-router-dom"
-import useUserStore from "../../Pages/AuthPages/userStore"
+import { Link } from 'react-router-dom';
+import useUserStore from '../../Pages/AuthPages/userStore';
 
-function Logo({className}:{className?:string}) {
-    const navigate = useNavigate();
+function Logo({ className, onClick }: { className?: string; onClick?: () => void }) {
     const role = useUserStore((s) => s.user.role);
-
-    const handleClick = () => {
-        if (role === "COMPANY") navigate("/company/dashboard");
-        else if (role === "USER") navigate("/home");
-        else navigate("/");
-    };
+    const home = role === 'COMPANY' ? '/company/dashboard' : role === 'USER' ? '/home' : '/';
 
     return (
-        <div className="flex items-center gap-1 cursor-pointer" onClick={handleClick}>
-            <div className="w-8 h-8 max-md:w-6 max-md:h-6 bg-global rounded-lg max-md:rounded-md flex items-center justify-center"><span className="text-white font-bold text-lg">H</span></div>
-            <span className={`${className} font-bold text-2xl max-md:text-sm`}>irePath</span>
-        </div>
-    )
+        <Link to={home} onClick={onClick} className={`inline-flex w-fit items-center gap-2.5 rounded-md font-display text-[1.28rem] font-bold tracking-[-0.045em] ${className ?? ''}`}>
+            <img src="/favicon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
+            <span>HirePath</span>
+        </Link>
+    );
 }
 
-export default Logo
+export default Logo;

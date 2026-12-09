@@ -1,0 +1,20 @@
+.hp-date-picker {
+  container-type: inline-size;
+}
+
+.hp-date-picker .rdp-root {
+  --rdp-accent-color: var(--hp-action);
+  --rdp-accent-background-color: var(--hp-accent-wash);
+  --rdp-day-width: clamp(1.5rem, (100cqw - 1.5rem) / 7, 2.6rem);
+  --rdp-day-height: clamp(2rem, (100cqw - 1.5rem) / 7, 2.6rem);
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-border-radius: 0.4rem;
+  --rdp-nav_button-width: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-date-picker .rdp-root {
+    --rdp-animation_duration: 0s;
+  }
+}

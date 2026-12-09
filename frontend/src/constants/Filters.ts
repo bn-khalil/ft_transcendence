@@ -3,6 +3,7 @@ export const listCategories = ["TECHNOLOGY", "DESIGN", "MARKETING" ,"BUSINESS", 
 export const statues = ["IN_REVIEW" , "SHORTLISTED" , "INTERVIEW" , "HIRED" , "REJECTED"];
 
 import {
+  type LucideIcon,
   Code,
   Palette,
   Megaphone,
@@ -15,7 +16,7 @@ import {
 
 export interface CategoryItem {
   name: string;
-  icon: any;
+  icon: LucideIcon;
 }
 
 export const categoryItems: CategoryItem[] = [

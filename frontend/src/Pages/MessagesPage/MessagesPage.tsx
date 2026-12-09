@@ -1,63 +1,68 @@
-// @ts-nocheck
 import { showUploadComplete } from "../../Components/Common/uploadProgress";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
 import { getUserProfileWithID } from "../../network/lib/user.ts";
-import { ENDPOINTS, STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
-import { formatConversationTime, normalizeMessage, resolveImageUrl, getMessagePreview } from "../../utils/chatUtils.ts";
+import { STOMP_DESTINATIONS } from "../../constants/chatConstants.ts";
+import { formatConversationTime, normalizeMessage, resolveImageUrl, getMessagePreview, type Conversation, type ChatEvent, type ChatMessage, type ChatMessageResponse } from "../../utils/chatUtils.ts";
 import ConversationSidebar from "./ConversationSidebar.tsx";
 import ChatPanel from "./ChatPanel.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { axiosClient } from "../../network/apiClient.ts";
 import useUserStore from "../AuthPages/userStore.ts";
-import { useChat } from "../../context/ChatProvider.tsx";
+import { useChat } from "../../context/useChat";
 import z from "zod";
-import { HttpStatusCode } from "axios";
+import { HttpStatusCode, isAxiosError } from "axios";
 
-const messageShema = z.string().max(4000, "Message cannot exceed 4000 characters");
+const PAGE_SIZE = 50;
+const avatar = "/profile.jpeg";
+
+const messageSchema = z.string().max(4000, "Message cannot exceed 4000 characters");
 export default function MessagesPage() {
-    const avatar = "/profile.jpeg";
     const profileId = useUserStore((state) => state.user.id);
     const {client, socketConnected, unreadState, setUnredState} = useChat();
-    const activeConversationRef = useRef(null);
+    const activeConversationRef = useRef<Conversation | null>(null);
     const messagesRequestRef = useRef(0);
-    const messagesContainerRef = useRef(null);
-    const fileInputRef = useRef(null);
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [filePreview, setFilePreview] = useState(null);
+    const messagesContainerRef = useRef<HTMLDivElement>(null);
+    const conversationListHeadingRef = useRef<HTMLHeadingElement>(null);
+    const conversationTrigger = useRef<HTMLButtonElement | null>(null);
+    const threadHeadingRef = useRef<HTMLHeadingElement>(null);
+    const mobileFocus = useRef<"thread" | "list" | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [filePreview, setFilePreview] = useState<string | null>(null);
     const [uploadProgress, setUploadProgress] = useState<number>();
     const [isUploading, setIsUploading] = useState(false);
-    const [conversations, setConversations] = useState([]);
-    const [activeConversation, setActiveConversation] = useState(null);
-    const [messages, setMessages] = useState([]);
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [inputValue, setInputValue] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
     const [loadingConnections, setLoadingConnections] = useState(true);
+    const [connectionsFailed, setConnectionsFailed] = useState(false);
+    const [connectionsAttempt, setConnectionsAttempt] = useState(0);
+    const [threadLoadFailed, setThreadLoadFailed] = useState(false);
     const [loadingMessages, setLoadingMessages] = useState(false);
     const [error, setError] = useState("");
     const navigate = useNavigate();
-    const deliveredIds = useRef(new Set());
+    const deliveredIds = useRef(new Set<string>());
     const location = useLocation();
-    const targetUserId = location.state?.targetUserId;
-    const profiles = useRef(new Map());
+    const targetUserId: string | undefined = location.state?.targetUserId;
+    const profiles = useRef(new Map<string, ReturnType<typeof getUserProfileWithID>>());
     const [hasMore, setHasMore] = useState(false);
     const [loadingOlder, setLoadingOlder] = useState(false);
-    const skipScroll = useRef(false);
-    const PAGE_SIZE = 50;
+    const [readingHistory, setReadingHistory] = useState(false);
+    const followLatest = useRef(true);
+    const historyAnchor = useRef<{ element: HTMLElement; top: number } | null>(null);
+    useEffect(() => {
+        if (!profileId) return;
+        let active = true;
 
-    async function loadConnections() {
-        if (!profileId){
-            setLoadingConnections(false);
-            return;
-        }
-        setLoadingConnections(true);
-        setError("");
-
-        try {
-            const connectionIds = (await axiosClient.get("chat/conversations")).data;
+        async function loadConnections() {
+          try {
+            const { data: connectionIds } = await axiosClient.get<{ userId: string; online: boolean }[]>("chat/conversations");
 
             const connectionPromises = connectionIds.map(async ({userId, online}) => {
                 const targetId = String(userId);
-                const conversation = {
+                const conversation: Conversation = {
                     userId: targetId,
                     online,
                     name: `Deleted User`,
@@ -72,7 +77,7 @@ export default function MessagesPage() {
                 try {
                     const [profileRes, msgRes] = await Promise.all([
                         getUserProfileWithID({ id: targetId }),
-                        axiosClient.get(`/chat/messages/${targetId}?limit=1`)
+                        axiosClient.get<ChatMessageResponse[]>(`/chat/messages/${targetId}?limit=1`)
                     ]);
                     const profile = profileRes?.data;
                     const fName = profile?.firstname || "Deleted";
@@ -85,18 +90,20 @@ export default function MessagesPage() {
                    
                     const latest = msgRes.data[0];
                     if (latest){
-                        conversation.timestamp = new Date(latest.createdAt).getTime();
+                        conversation.timestamp = Date.parse(latest.createdAt ?? "") || 0;
                         conversation.time = formatConversationTime(latest.createdAt);
                         conversation.preview = getMessagePreview(latest)
                     }
                     
-                } catch (err) {
+                } catch {
+                    return conversation;
                 }
 
                 return conversation;
             });
 
             const formattedConnections = await Promise.all(connectionPromises);
+            if (!active) return;
             formattedConnections.sort((a, b) => b.timestamp - a.timestamp);
             setConversations((prev)=>{
                 const activeId = activeConversationRef.current?.userId;
@@ -107,30 +114,32 @@ export default function MessagesPage() {
                 return temp ? [temp, ...formattedConnections]
                             : formattedConnections;
             });
-        } catch (err) {
-            setError(err.message || "Unable to load conversations.");
-        } finally {
-            setLoadingConnections(false);
+          } catch {
+            if (active) setConnectionsFailed(true);
+          } finally {
+            if (active) setLoadingConnections(false);
+          }
         }
-    }
 
-    function normalizeWithDelivery(raw){
+        void loadConnections();
+        return () => { active = false; };
+    }, [profileId, connectionsAttempt]);
+
+    const normalizeWithDelivery = useCallback((raw: ChatMessageResponse) => {
         const message = normalizeMessage(raw);
         message.delivered = message.delivered || deliveredIds.current.has(message.id);
         return message;
-    }
-    function acknowledge(message){
-        if (client?.connected && message.reciverId === String(profileId) && !message.delivered){
-            client.publish(
-                {
+    }, []);
+
+    const acknowledge = useCallback((message: ChatMessage) => {
+        if (client?.connected && message.reciverId === String(profileId) && !message.delivered) {
+            client.publish({
                 destination: "/app/chat.delivered",
-                body: JSON.stringify(
-                    {
-                        messageId: message.id
-                    })
-                });
+                body: JSON.stringify({ messageId: message.id }),
+            });
         }
-    }
+    }, [client, profileId]);
+
     async function loadOlderMessages(){
         const receiverId = activeConversationRef.current?.userId;
         if(!receiverId || loadingMessages || loadingOlder || !hasMore || !messages.length)
@@ -139,7 +148,7 @@ export default function MessagesPage() {
         const requestId = messagesRequestRef.current;
         setLoadingOlder(true);
         try{
-            const data = (await axiosClient.get(`/chat/messages/${receiverId}`,
+            const data = (await axiosClient.get<ChatMessageResponse[]>(`/chat/messages/${receiverId}`,
                 {
                     params: {
                         limit: PAGE_SIZE,
@@ -152,7 +161,13 @@ export default function MessagesPage() {
                 return ;
             const older = data.map(normalizeWithDelivery);
             setHasMore(data.length === PAGE_SIZE);
-            skipScroll.current = true;
+            const thread = messagesContainerRef.current;
+            if (thread && older.length > 0) {
+                const visibleTop = thread.getBoundingClientRect().top;
+                const element = Array.from(thread.querySelectorAll<HTMLElement>("[data-chat-entry]"))
+                    .find((entry) => entry.getBoundingClientRect().bottom > visibleTop);
+                historyAnchor.current = element ? { element, top: element.getBoundingClientRect().top } : null;
+            }
             setMessages(current => {
                 if (requestId !== messagesRequestRef.current)
                     return current;
@@ -164,30 +179,33 @@ export default function MessagesPage() {
             older.forEach(acknowledge);
         }catch{
             if (requestId === messagesRequestRef.current)
-                setError("Could not load older meassages. Try again!");
+                setError("Could not load older messages. Try again.");
         }finally{
             if (requestId === messagesRequestRef.current)
                 setLoadingOlder(false);
         }
     }
-    async function loadMessages(receiverId) {
+    const loadMessages = useCallback(async (receiverId: string) => {
         if (!profileId || !receiverId) return;
 
         const requestId = ++messagesRequestRef.current;
         setHasMore(false);
         setLoadingOlder(false);
-        skipScroll.current = false;
+        historyAnchor.current = null;
+        followLatest.current = true;
+        setReadingHistory(false);
         setLoadingMessages(true);
+        setThreadLoadFailed(false);
         setMessages([]);
         try {
-            const data = (await axiosClient.get(`/chat/messages/${receiverId}`,{params: {limit: PAGE_SIZE}})).data;
+            const data = (await axiosClient.get<ChatMessageResponse[]>(`/chat/messages/${receiverId}`,{params: {limit: PAGE_SIZE}})).data;
             const normalized = data.map(normalizeWithDelivery);
             if (requestId !== messagesRequestRef.current) return;
             setHasMore(data.length === PAGE_SIZE);
             setMessages(current => {
                 if(requestId !== messagesRequestRef.current || activeConversationRef.current?.userId !== receiverId)
                     return current;
-                const merged = new Map();
+                const merged = new Map<string, ChatMessage>();
                 for (const message of [...normalized, ...current]){
                     merged.set(message.id,
                         {
@@ -197,7 +215,7 @@ export default function MessagesPage() {
                                 || deliveredIds.current.has(message.id))
                         })
                 }
-                return [...merged.values()].sort((a, b)=> new Date(a.createdAt) - new Date(b.createdAt));
+                return [...merged.values()].sort((a, b)=> (Date.parse(a.createdAt ?? "") || 0) - (Date.parse(b.createdAt ?? "") || 0));
             })
             normalized.forEach(acknowledge);
 
@@ -212,61 +230,83 @@ export default function MessagesPage() {
                     )
                 );
             }
-        } catch (err) {
-            if (requestId === messagesRequestRef.current) setMessages([]);
+        } catch {
+            if (requestId === messagesRequestRef.current) {
+                setThreadLoadFailed(true);
+            }
         } finally {
             if (requestId === messagesRequestRef.current) setLoadingMessages(false);
         }
-    }
+    }, [acknowledge, normalizeWithDelivery, profileId]);
 
-    useEffect(() => {
-        if (profileId)
-            loadConnections();
-    }, [profileId]);
+    const handleCancelFile = useCallback(() => {
+        setSelectedFile(null);
+        setFilePreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    }, []);
 
+    const handleSelectConversation = useCallback((conv: Conversation, trigger?: HTMLButtonElement) => {
+        if (activeConversationRef.current?.userId === conv.userId)
+            return;
+        setUnredState(prev => ({
+            ...prev,
+            activeUserId: conv.userId,
+            users: {
+                ...prev.users,
+                [conv.userId]: false
+            }
+        }))
+        activeConversationRef.current = conv;
+        conversationTrigger.current = trigger ?? null;
+        mobileFocus.current = "thread";
+        setActiveConversation(conv);
+        setInputValue("");
+        handleCancelFile();
+        setConversations((prev) => prev.map((c) =>
+            (c.userId === conv.userId
+                ? { ...c, unread: false }
+                : c)
+        )
+        );
+        void loadMessages(conv.userId);
+    }, [handleCancelFile, loadMessages, setUnredState]);
 
     useEffect(() => {
         if (loadingConnections || !targetUserId) return;
-
+        let active = true;
         const userId = String(targetUserId);
-        const existing = conversations.find((conv) => conv.userId === userId);
-        if (existing) {
-            handleSelectConversation(existing);
-            navigate(location.pathname, {
-                replace: true,
-                state: null,
-            });
-            return;
+
+        async function openConversation() {
+            const existing = conversations.find((conversation) => conversation.userId === userId);
+            const conversation: Conversation = existing ?? (await Promise.all([
+                getUserProfileWithID({ id: userId }),
+                axiosClient.get<boolean>(`/chat/presence/${userId}`),
+            ]).then(([{ data }, { data: online }]): Conversation => ({
+                userId,
+                online,
+                name: `${data?.firstname || ""} ${data?.lastname || ""}`.trim() || "Deleted User",
+                avatar: resolveImageUrl(data?.image) || avatar,
+                title: data?.headline,
+                time: "",
+                preview: "No messages yet",
+                unread: false,
+                timestamp: 0,
+            })));
+
+            if (!active) return;
+            if (!existing) setConversations((previous) => [conversation, ...previous]);
+            handleSelectConversation(conversation);
+            navigate(location.pathname, { replace: true, state: null });
         }
-        Promise.all([
-            getUserProfileWithID({ id: userId }),
-            axiosClient.get(`/chat/presence/${userId}`)
-        ]).then(([res, presenceRes]) => {
-                const conversation = {
-                    userId,
-                    online: presenceRes.data,
-                    name: `${res.data?.firstname || ""} ${res.data?.lastname || ""}`.trim()
-                        || `Deleted User`,
-                    avatar: resolveImageUrl(res.data?.image) || avatar,
-                    title: res.data?.headline,
-                    time: "",
-                    preview: "No messages yet",
-                    unread: false,
-                    timestamp: 0,
-                };
-                setConversations((prev) => 
-                    prev.some((item) => item.userId === userId)
-                        ? prev
-                        :[conversation, ...prev]
-                    );
-                handleSelectConversation(conversation);
-                navigate(location.pathname, {
-                    replace: true,
-                    state: null,
-                });
-            })
-            .catch((err) => setError("Unable to open this conversation."));
-    }, [loadingConnections, targetUserId]);
+
+        // Defer route-driven updates until the current render has committed.
+        void Promise.resolve().then(() => {
+            if (active) return openConversation();
+        }).catch(() => {
+            if (active) setError("Unable to open this conversation.");
+        });
+        return () => { active = false; };
+    }, [conversations, handleSelectConversation, loadingConnections, location.pathname, navigate, targetUserId]);
 
     useEffect(() => {
         if (!client || !socketConnected || !profileId)
@@ -274,7 +314,7 @@ export default function MessagesPage() {
         const subscription = client.subscribe(STOMP_DESTINATIONS.receiveMessages(profileId),
             (frame) => {
                 try {
-                    const event = JSON.parse(frame.body);
+                    const event: ChatEvent = JSON.parse(frame.body);
                     if (event.type === "ERROR")
                     {
                         setError(event.message);
@@ -293,28 +333,29 @@ export default function MessagesPage() {
                             : message));
                         return;
                     }
+                    if (event.type) return;
                     const incoming = normalizeWithDelivery(event);
                     const conversationUserId = incoming.senderId === String(profileId)
                         ? incoming.reciverId
                         : incoming.senderId;
                     const displayContent = getMessagePreview(incoming);
                     const id = conversationUserId;
-                    if (!profiles.current.has(id))
-                        profiles.current.set(id, getUserProfileWithID({id}));
+                    const profileRequest = profiles.current.get(id) ?? getUserProfileWithID({ id });
+                    profiles.current.set(id, profileRequest);
                     Promise.all([
-                        profiles.current.get(id),
-                        axiosClient.get(`/chat/presence/${encodeURIComponent(id)}`),
+                        profileRequest,
+                        axiosClient.get<boolean>(`/chat/presence/${encodeURIComponent(id)}`),
                     ])
                         .then(([profileRes, presenceRes]) => {
                             const data = profileRes.data;
 
                             setConversations(previous => {
-                                const timestamp = new Date(incoming.createdAt).getTime();
+                                const timestamp = Date.parse(incoming.createdAt ?? "") || 0;
                                 const existing = previous.find(c => c.userId === id);
 
-                                if (existing?.timestamp > timestamp) return previous;
+                                if (existing && existing.timestamp > timestamp) return previous;
 
-                                const conversation = {
+                                const conversation: Conversation = {
                                     ...existing,
                                     userId: id,
                                     online: presenceRes.data,
@@ -339,18 +380,18 @@ export default function MessagesPage() {
                     if (activeConversationRef.current?.userId === conversationUserId) {
                         setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
                     }
-                } catch (err) {
+                } catch {
+                    // Ignore malformed socket frames.
                 }
             }
         );
         const active = activeConversationRef.current;
-        if(active?.userId)
-            loadMessages(active.userId);
+        if (active?.userId) void loadMessages(active.userId);
         return ()=>{
             if (client.connected)
                 subscription.unsubscribe();
         }
-    }, [client, socketConnected, profileId]);
+    }, [client, loadMessages, normalizeWithDelivery, socketConnected, profileId]);
 
     useEffect(() => {
         if (!filePreview)
@@ -358,18 +399,45 @@ export default function MessagesPage() {
         return () => URL.revokeObjectURL(filePreview);
     }, [filePreview]);
 
-    useEffect(() => {
-        if (skipScroll.current){
-            skipScroll.current = false;
-            return ;
-        }
-        const container = messagesContainerRef.current;
-        if (container   ) {
-            container.scrollTop = container.scrollHeight;
-        }
-    }, [messages]);
+    useLayoutEffect(() => {
+        const destination = mobileFocus.current;
+        mobileFocus.current = null;
+        if (!destination || !window.matchMedia("(width < 48rem)").matches) return;
+        const lastTrigger = conversationTrigger.current;
+        const target = destination === "thread"
+            ? threadHeadingRef.current
+            : lastTrigger?.isConnected ? lastTrigger : conversationListHeadingRef.current;
+        target?.focus({ preventScroll: true });
+    }, [activeConversation]);
 
-    function handleFileSelect(event) {
+    useLayoutEffect(() => {
+        const thread = messagesContainerRef.current;
+        if (!thread) return;
+        const anchor = historyAnchor.current;
+        historyAnchor.current = null;
+        if (anchor?.element.isConnected) {
+            thread.scrollTop += anchor.element.getBoundingClientRect().top - anchor.top;
+        } else if (followLatest.current) {
+            thread.scrollTop = thread.scrollHeight;
+        }
+    }, [messages, loadingMessages]);
+
+    function handleThreadScroll() {
+        const thread = messagesContainerRef.current;
+        if (!thread) return;
+        const isNearLatest = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 72;
+        followLatest.current = isNearLatest;
+        setReadingHistory(!isNearLatest);
+    }
+
+    function scrollToLatest() {
+        const thread = messagesContainerRef.current;
+        followLatest.current = true;
+        if (thread) thread.scrollTop = thread.scrollHeight;
+        setReadingHistory(false);
+    }
+
+    function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
         if (!file) return;
         if (file.size > 5 * 1024 * 1024)
@@ -385,24 +453,20 @@ export default function MessagesPage() {
         setFilePreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     }
 
-    function handleCancelFile() {
-        setSelectedFile(null);
-        setFilePreview(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-    async function handledDleteMessage(messageId){
-        try{
-            (await axiosClient.delete(`/chat/messages`, {data: {messageId}})).status === HttpStatusCode.Ok ?
-            setMessages(curent => curent.filter(msg => msg.id !== messageId))
-            : null;
-        }
-        catch(e){
-            setError(e?.response?.data?.message);
+    async function handleDeleteMessage(messageId: string) {
+        try {
+            const response = await axiosClient.delete("/chat/messages", { data: { messageId } });
+            if (response.status === HttpStatusCode.Ok) {
+                setMessages((current) => current.filter((message) => message.id !== messageId));
+            }
+        } catch (error) {
+            const message = isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
+            setError(message || "Unable to delete message.");
         }
     }
     async function handleSend() {
         const content = inputValue.trim();
-        if ((!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
+        if (isUploading || (!content && !selectedFile) || !profileId || !activeConversation?.userId) return;
         
         if (!client || !client.connected) {
             setError("Chat service is currently disconnected.");
@@ -410,7 +474,7 @@ export default function MessagesPage() {
             
         }
         
-        const result = messageShema.safeParse(content);
+        const result = messageSchema.safeParse(content);
         if(!result.success){
             setError(result.error.issues[0].message);
             return;
@@ -426,7 +490,7 @@ export default function MessagesPage() {
             formData.append("file", selectedFile);
 
             try {
-                const upload = (await axiosClient.post(`chat/upload/${receiverId}`, formData, {
+                const upload = (await axiosClient.post<{ fileUrl?: string }>(`chat/upload/${receiverId}`, formData, {
                     onUploadProgress: ({ progress }) => setUploadProgress(progress),
                 })).data;
                 if (!upload.fileUrl)
@@ -435,8 +499,9 @@ export default function MessagesPage() {
                 uploadedFileType = selectedFile.type.startsWith("image/") ? "IMAGE" : "DOCUMENT";
                 await showUploadComplete(setUploadProgress);
             } catch (err) {
-                const status = err?.response?.status;
-                const message = err?.response?.data?.message;
+                const response = isAxiosError<{ message?: string }>(err) ? err.response : undefined;
+                const status = response?.status;
+                const message = response?.data?.message;
                 setError(
                     status === 403
                         ? "Messaging is unavailable for this recipient."
@@ -460,37 +525,17 @@ export default function MessagesPage() {
         try {
             client.publish({ destination: STOMP_DESTINATIONS.sendMessage, body: JSON.stringify(payload) });
 
-            setInputValue("");
-            handleCancelFile();
-            setError("");
-        } catch (err) {
+            if (activeConversationRef.current?.userId === receiverId) {
+                scrollToLatest();
+                setInputValue("");
+                handleCancelFile();
+                setError("");
+            }
+        } catch {
             setError("Unable to send message.");
         }
     }
 
-    function handleSelectConversation(conv) {
-        if (activeConversationRef.current?.userId === conv.userId)
-            return;
-        setUnredState(prev => ({
-            ...prev,
-            activeUserId: conv.userId,
-            users: {
-                ...prev.users,
-                [conv.userId]: false
-            }
-        }))
-        activeConversationRef.current = conv;
-        setActiveConversation(conv);
-        setInputValue("");
-        handleCancelFile();
-        setConversations((prev) => prev.map((c) =>
-            (c.userId === conv.userId
-                ? { ...c, unread: false }
-                : c)
-        )
-        );
-        loadMessages(conv.userId);
-    }
     useEffect(()=>{
         return () =>{
             setUnredState(prev => ({
@@ -500,36 +545,62 @@ export default function MessagesPage() {
         }
     }, [setUnredState]);
 
+    function showConversations() {
+        activeConversationRef.current = null;
+        messagesRequestRef.current += 1;
+        mobileFocus.current = "list";
+        setActiveConversation(null);
+        setUnredState((previous) => ({ ...previous, activeUserId: null }));
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const filteredConversations = query
         ? conversations.filter((c) => c.name.toLowerCase().includes(query))
         : conversations;
 
     return (
-        <div className="flex h-full w-full flex-col bg-white font-sans">
+        <section aria-label="Messages" className="flex h-full w-full flex-col bg-white">
             {error && (
-                <div className="shrink-0 border-b border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700 sm:px-6">
-                    {error}
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 sm:px-6">
+                    <p role="alert">{error}</p>
+                    <button className="hp-secondary min-h-8! text-xs" onClick={() => setError("")} type="button">Dismiss</button>
                 </div>
             )}
 
             <div className="flex min-h-0 w-full flex-1">
-                <ConversationSidebar
-                    conversations={filteredConversations.map(conv => ({...conv, unread: Boolean(unreadState.users[conv.userId])}))}
-                    activeConversation={activeConversation}
-                    onSelectConversation={handleSelectConversation}
-                    searchQuery={searchQuery}
-                    setSearchQuery={setSearchQuery}
-                    loading={loadingConnections}
-                />
+                <div className={`w-full shrink-0 border-[var(--hp-line)] md:w-fit md:border-r ${activeConversation ? 'hidden md:block' : ''}`}>
+                    <ConversationSidebar
+                        conversations={filteredConversations.map(conv => ({...conv, unread: Boolean(unreadState.users[conv.userId])}))}
+                        activeConversation={activeConversation}
+                        onSelectConversation={handleSelectConversation}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        loading={loadingConnections}
+                        failed={connectionsFailed}
+                        retry={() => {
+                            setConnectionsFailed(false);
+                            setLoadingConnections(true);
+                            setConnectionsAttempt((previous) => previous + 1);
+                        }}
+                        headingRef={conversationListHeadingRef}
+                    />
+                </div>
 
-                <div className="flex h-full min-w-0 flex-1 flex-col bg-gray-50">
+                <div className={`h-full min-w-0 flex-1 flex-col bg-[var(--hp-canvas)] ${activeConversation ? 'flex' : 'hidden md:flex'}`}>
                     <ChatPanel
+                        key={activeConversation?.userId ?? "empty"}
                         activeConversation={activeConversation}
                         messages={messages}
                         loadingMessages={loadingMessages}
+                        loadFailed={threadLoadFailed}
+                        onRetry={() => { if (activeConversation) void loadMessages(activeConversation.userId); }}
                         currentUserId={profileId}
+                        onBack={showConversations}
                         messagesContainerRef={messagesContainerRef}
+                        headingRef={threadHeadingRef}
+                        onThreadScroll={handleThreadScroll}
+                        readingHistory={readingHistory}
+                        onJumpToLatest={scrollToLatest}
                         fileInputRef={fileInputRef}
                         selectedFile={selectedFile}
                         filePreview={filePreview}
@@ -544,10 +615,10 @@ export default function MessagesPage() {
                         hasMore={hasMore}
                         loadingOlder={loadingOlder}
                         onLoadOlder={loadOlderMessages}
-                        onDeleteMessage={handledDleteMessage}
+                        onDeleteMessage={handleDeleteMessage}
                     />
                 </div>
             </div>
-        </div>
+        </section>
     );
 }

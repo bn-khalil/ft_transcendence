@@ -1,100 +1,111 @@
-import {ArrowRight} from "lucide-react";
-import user1 from "../../assets/user1.png"
-import { CategorySection } from "../../Sections/PublicSections/CategorySection";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Search } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import careerStudio from "../../assets/career-studio.webp";
+import careerStudioSmall from "../../assets/career-studio-small.webp";
 import { IntroSection } from "../../Sections/PublicSections/IntroSection";
 import { PublicOfferSection } from "../../Sections/PublicSections/PublicOfferSection";
-import { Sponsors } from "../../Sections/PublicSections/Sponsors";
-import { useNavigate } from "react-router-dom";
+import { usePublicOpenings } from "../../Sections/PublicSections/usePublicOpenings";
+import "./landing.css";
 
-const LandingPage = () => {
+const shortcuts = [
+  { label: "Remote", query: "type=REMOTE" },
+  { label: "Design", query: "category=DESIGN" },
+  { label: "Technology", query: "category=TECHNOLOGY" },
+];
 
-  const navigate = useNavigate()
+function OpeningSpotlight() {
+  const { data, isPending } = usePublicOpenings();
+  const [now] = useState(() => Date.now());
+  const opening = data?.find((offer) => !offer.offerEndsAt || new Date(offer.offerEndsAt).getTime() >= now);
+
   return (
-    <div className="h-full">
-      <div className="relative h-screen 2xl:h-[82vh] w-full bg-black overflow-hidden z-10">
-        <div className="relative h-full tracking-wider w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-gray-300 text-sans flex gap-6 flex-col justify-center mb-10">
-          <div className="mb-8 font-jakarta">
-
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-global/10 border border-global/20 text-xs font-semibold text-global mb-6 transition-all hover:bg-global/15">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute h-full w-full rounded-full bg-global opacity-75"></span>
-                <span className=" rounded-full h-2 w-2 bg-global"></span>
-              </span>
-              <span>#1 Platform for Early-Stage & Tech Careers</span>
-            </div>
-
-            <h1 className="text-5xl xl:text-6xl 2xl:text-[5.25rem] font-extrabold text-white tracking-tight">
-              Shape your future at {" "}
-              <span className="relative ">
-                <span className="bg-linear-to-r from-orange-400 via-amber-400 to-global bg-clip-text text-transparent">
-                  top <br/> startups
-                </span>
-              </span>{" "}
-              & modern <br/> teams.
-            </h1>
-
-            <p className="mt-6 sm:text-lg lg:text-xl font-normal leading-relaxed max-w-xl">
-              Skip the noise. Discover verified remote and on-site engineering, design, and product roles with transparent salary ranges.
-            </p>
-
-            <div className="mt-8 flex items-center gap-6 text-xs sm:text-sm border-t border-white/50 pt-5 max-w-xl">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-base">1,200+</span>
-                <span>Live Offers</span>
-              </div>
-              <span className="h-3 w-px" />
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-base">340+</span>
-                <span>Verified Startups</span>
-              </div>
-              <span className="h-3 w-px" />
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-medium">● Instant Apply</span>
-              </div>
-            </div>
-          </div>
-
-         <div className="flex flex-wrap items-center gap-4 pt-2">
-        <button 
-          onClick={() => navigate("/find-jobs")}
-          className="px-8 py-4 bg-global hover:opacity-90 text-white font-semibold text-sm  shadow-lg shadow-global/20 transition-all cursor-pointer flex items-center gap-2 group"
-        >
-          <span>Explore Jobs</span>
-          <ArrowRight/>
-        </button> 
-
-        <button 
-          onClick={() => navigate("/accounts/login")}
-          className="px-6 py-4 hover:bg-white/5 text-amber-500 hover:text-white font-bold text-md transition-all cursor-pointer"
-        >
-          Get Started
-        </button>
-      </div>
-
-        <div className="w-full text-left font-extralight max-md:px-5 text-xs md:text-sm">
-          <span className="font-medium">Popular : </span>
-          <span>UI Designer, UX Researcher, Web Developer, Admin</span>
+    <aside aria-label="From the job board" className="hp-landing-spotlight">
+      <img
+        src={careerStudio}
+        srcSet={`${careerStudioSmall} 720w, ${careerStudio} 1280w`}
+        sizes="(min-width: 1280px) 585px, (min-width: 768px) 45vw, 92vw"
+        alt=""
+        width={1280}
+        height={853}
+        className="hp-landing-photo"
+      />
+      {isPending ? (
+        <div role="status" className="hp-spotlight-link">
+          <span className="sr-only">Loading an opening</span>
+          <span className="hp-skeleton size-10 shrink-0" aria-hidden="true" />
+          <span aria-hidden="true" className="min-w-0 flex-1 space-y-2">
+            <span className="hp-skeleton block h-3 w-20" />
+            <span className="hp-skeleton block h-4 w-4/5" />
+          </span>
         </div>
+      ) : opening ? (
+        <Link to={`/offer/${opening.id}`} state={{ listing: opening }} className="hp-spotlight-link group">
+          <span className="hp-spotlight-icon">
+            {opening.companyLogo ? <img src={opening.companyLogo} alt="" className="size-full object-cover" /> : <BriefcaseBusiness size={18} aria-hidden="true" />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold text-[var(--hp-accent-ink)]">Featured opening</span>
+            <span className="mt-0.5 block break-words font-bold text-[var(--hp-ink)] group-hover:underline">{opening.offerTitle}</span>
+            {(opening.companyName || opening.offerCityName) && <span className="mt-0.5 block break-words text-sm text-[var(--hp-muted)]">
+              {[opening.companyName, opening.offerCityName].filter(Boolean).join(" · ")}
+            </span>}
+          </span>
+          <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-[var(--hp-accent-ink)]" />
+        </Link>
+      ) : (
+        <Link to="/find-jobs" className="hp-spotlight-link group">
+          <span className="hp-spotlight-icon"><BriefcaseBusiness size={18} aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1 font-bold group-hover:underline">Explore the job board</span>
+          <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-[var(--hp-accent-ink)]" />
+        </Link>
+      )}
+    </aside>
+  );
+}
 
-        <div className="max-xl:hidden h-full absolute w-1/2 right-0 2xl:mt-40 -z-50 overflow-hidden">
-            <div className="relative w-full h-full flex flex-col justify-center items-end ">
-              <img src={user1} className="w-full xl:w-[85%]" alt="" />
-              
-              <div className="absolute inset-0 bg-linear-to-r from-black/80 to-transparent"></div>
-            </div>
-          <div className="w-full h-100 -skew-y-20 bg-black/70 absolute -bottom-70"></div>
-        </div>
-        </div>
-      </div>
+export default function LandingPage() {
+  const navigate = useNavigate();
+  function searchJobs(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const keyword = String(new FormData(event.currentTarget).get("q")).trim();
+    navigate(keyword ? `/find-jobs?${new URLSearchParams({ q: keyword })}` : "/find-jobs");
+  }
 
-        <div className="h-f w-[75%] max-md:w-[95%] md:w-[75%] xl:w-[73%] 2xl:w-[55%] mx-auto text-sans my-10 xl:my-20">
-          <Sponsors/>
-          <CategorySection/>
+  return (
+    <div className="hp-landing">
+      <section className="hp-landing-hero" aria-labelledby="career-heading">
+        <div className="min-w-0">
+          <h1 id="career-heading" className="hp-landing-title">
+            Find your <span>next move.</span>
+          </h1>
+          <p className="hp-landing-summary">
+            Find roles that fit and keep track of every step from application to interview.
+          </p>
+          <form role="search" aria-label="Search jobs" action="/find-jobs" onSubmit={searchJobs} className="hp-landing-search">
+            <label className="flex min-w-0 flex-1 items-center gap-2.5 pl-2.5 sm:pl-3">
+              <Search aria-hidden="true" className="size-5 shrink-0 text-[var(--hp-accent-ink)]" />
+              <span className="sr-only">Role or skill</span>
+              <input name="q" type="search" placeholder="Search roles or skills" className="min-h-11 w-full min-w-0 rounded text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)] sm:text-base" />
+            </label>
+            <button type="submit" className="hp-primary min-h-11 shrink-0 sm:px-5">
+              <span className="sm:hidden">Search</span><span className="hidden sm:inline">Search jobs</span>
+              <ArrowRight size={17} aria-hidden="true" className="hidden min-[375px]:block" />
+            </button>
+          </form>
+          <nav aria-label="Quick job searches" className="mt-4 flex max-w-lg flex-wrap items-center gap-2">
+            {shortcuts.map(({label, query}) => (
+              <Link key={label} to={`/find-jobs?${query}`} className="hp-landing-shortcut">
+                {label} <ArrowUpRight size={13} aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
         </div>
-        <IntroSection/>
-        <PublicOfferSection/>
+        <OpeningSpotlight />
+      </section>
+
+      <PublicOfferSection />
+      <IntroSection />
     </div>
   );
-};
-
-export default LandingPage;
+}

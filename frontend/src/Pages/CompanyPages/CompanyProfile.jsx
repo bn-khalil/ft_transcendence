@@ -1,123 +1,138 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Settings, Flame, Users, Factory, UserGroup } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, Settings, Users } from 'lucide-react';
 import { FaTwitter, FaFacebookF, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 import CompanyFollowButton from './CompanyFollowButton';
 import useCompanyStore from '../AuthPages/Companystore';
-import { DEFAULT_LOGO, defaultWorkplacePhoto } from './SharedCompanyForm';
+import '../AuthPages/account.css';
+
+const socialProfiles = [
+  ['Instagram', FaInstagram],
+  ['Twitter', FaTwitter],
+  ['Facebook', FaFacebookF],
+  ['LinkedIn', FaLinkedinIn],
+  ['YouTube', FaYoutube],
+];
+
+function webAddress(address) {
+  try {
+    const url = new URL(address);
+    return url.protocol === 'https:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function CompanyProfileView({ company, viewer }) {
+  if (!company) return <p role="status" className="p-6">Loading company profile…</p>;
 
-  const navigate = useNavigate();
-  
-  if (!company) {
-    return <div className="flex min-h-screen items-center justify-center">Loading company profile...</div>;
-  }
-
-  const photos = Array.from({ length: 3 }, (_, index) => company.photoUrls?.[index]?.trim() || defaultWorkplacePhoto);
+  const name = company.name || 'Company';
+  const owner = viewer === 'owner';
+  const website = webAddress(company.url);
+  const photos = (company.photoUrls ?? []).map((photo) => photo?.trim()).filter(Boolean);
   const details = [
-    { icon: <Flame size={19} />, label: 'Founded', value: company.foundedDate },
-    { icon: <Users size={16} />, label: 'Employees', value: company.employees },
-    { icon: <Factory size={16} />, label: 'Industry', value: company.industry },
-  ];
-  const socials = [
-    { url: company.socialLinks?.[0], Icon: FaInstagram },
-    { url: company.socialLinks?.[1], Icon: FaTwitter },
-    { url: company.socialLinks?.[2], Icon: FaFacebookF },
-    { url: company.socialLinks?.[3], Icon: FaLinkedinIn },
-    { url: company.socialLinks?.[4], Icon: FaYoutube },
-  ].filter((social) => social.url);
+    { label: 'Industry', value: company.industry },
+    { label: 'Employees', value: company.employees },
+    { label: 'Founded', value: company.foundedDate },
+  ].filter(({ value }) => value);
+  const socials = socialProfiles.map(([label, Icon], index) => ({
+    label, Icon, url: webAddress(company.socialLinks?.[index]),
+  })).filter(({ url }) => url);
 
   return (
-    <div className="min-h-screen bg-white pb-16">
-      <div className="max-w-7xl px-4 pt-8 sm:px-6 md:pt-12">
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row">
-          <div className="flex w-full flex-col gap-4 sm:flex-row sm:gap-6">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden border border-gray-100 bg-[#E8F3F1] sm:h-28 sm:w-28">
-              <img src={company.logoUrl || DEFAULT_LOGO} alt={company.name || 'Company logo'} className="h-full w-full object-cover" />
+    <div className="mx-auto max-w-6xl space-y-7 px-4 py-7 sm:px-8 sm:py-10">
+      <header className="hp-account-identity">
+        <div className="grid min-w-0 gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-8">
+          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-6">
+            <div className="hp-account-identity-avatar flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-[var(--hp-accent-ink)] sm:size-24">
+              {company.logoUrl ? <img src={company.logoUrl} alt="" className="size-full object-cover" /> : <Building2 size={36} aria-hidden="true" />}
             </div>
-            <div className="flex w-full flex-col justify-center">
-              <h1 className="text-2xl font-bold text-[#1a1a2e] sm:text-3xl">{company.name || 'Company'}</h1>
-              {company.url && (
-                <a href={company.url} target="_blank" rel="noopener noreferrer" className="mt-1 text-sm font-semibold text-[#FF8C42]">
-                  {company.url}
+            <div className="min-w-0">
+              <h1 className="hp-heading wrap-anywhere text-3xl sm:text-5xl">{name}</h1>
+              {website && (
+                <a href={website} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[var(--hp-accent-ink)] outline-offset-4 hover:underline">
+                  Company website <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               )}
-              <div className="mt-4 flex flex-wrap gap-4 sm:mt-5 sm:gap-8">
-                {details.map(({ icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-blue-100 bg-white text-blue-400">{icon}</div>
-                    <div>
-                      <p className="text-xs text-gray-500">{label}</p>
-                      <p className="text-sm font-bold text-[#1a1a2e]">{value || 'Not specified'}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
-          {viewer === 'company' && (
-            <UserGroup className="cursor-pointer w-6 h-6 hover:text-black" onClick={()=>navigate("/company/followers")}/>
-          )}
-  
-          {viewer === 'company' ? (
-            <Link to="/company/settings" className="flex w-full items-center justify-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm font-bold text-[#FF8C42] hover:bg-orange-50 md:w-auto">
-              <Settings size={16} /> Profile Settings
-            </Link>
-          ) : (
-            <CompanyFollowButton key={company.id} companyId={company.id} />
-          )}
+          <div className="flex min-w-0 flex-wrap gap-2">
+            {owner ? (
+              <>
+                <Link to="/company/followers" className="hp-secondary"><Users size={16} aria-hidden="true" /> Followers</Link>
+                <Link to="/company/settings" className="hp-secondary"><Settings size={16} aria-hidden="true" /> Profile settings</Link>
+              </>
+            ) : viewer === "candidate" && <CompanyFollowButton key={company.id} companyId={company.id} />}
+          </div>
         </div>
+        {!!details.length && <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--hp-identity-line)] px-5 py-4 sm:px-7 lg:px-8">
+          {details.map(({ label, value }) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-[var(--hp-muted)]">{label}</dt>
+              <dd className="mt-1 wrap-anywhere text-sm font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>}
+      </header>
 
-        <hr className="my-8 border-gray-200 md:my-10" />
-        <section>
-          <h2 className="mb-4 text-xl font-bold text-[#1a1a2e]">Company Profile</h2>
-          <p className="whitespace-pre-wrap text-sm text-gray-600">{company.description || 'No company description yet.'}</p>
+      <div className={`grid items-start gap-6 border-y border-[var(--hp-line)] py-6 ${socials.length || owner ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-8' : ''}`}>
+        <section className="min-w-0" aria-labelledby="company-about-title">
+          <h2 id="company-about-title" className="hp-heading break-words text-xl sm:text-2xl">About {name}</h2>
+          <p className="mt-3 max-w-prose whitespace-pre-wrap wrap-anywhere text-base leading-relaxed text-[var(--hp-muted)]">{company.description || 'No company description yet.'}</p>
         </section>
 
-        <hr className="my-8 border-gray-200 md:my-10" />
-        <section>
-          <h2 className="mb-4 text-xl font-bold text-[#1a1a2e]">Contact</h2>
-          <div className="flex flex-wrap gap-4">
-            {socials.length === 0 && <p className="text-sm text-gray-500">No contact set</p>}
-            {socials.map(({ url, Icon }, index) => (
-              <a key={index} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 border border-[#FF8C42] px-4 py-2 text-sm text-[#FF8C42]">
-                <Icon size={16} />
-                <span className="max-w-[220px] truncate">{url}</span>
-              </a>
+        {(!!socials.length || owner) && <section className="min-w-0 border-t border-[var(--hp-line)] pt-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0" aria-labelledby="company-contact-title">
+          <h2 id="company-contact-title" className="hp-heading text-xl">Find us online</h2>
+          {socials.length === 0 && <Link to="/company/settings?section=social" className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">Add social links <ArrowRight size={15} aria-hidden="true" /></Link>}
+          <ul className="mt-3 divide-y divide-[var(--hp-line)]">
+            {socials.map(({ url, Icon, label }) => (
+              <li key={label}>
+                <a href={url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-between gap-2 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline">
+                  <span className="inline-flex items-center gap-2.5"><Icon size={15} aria-hidden="true" />{label}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>}
+      </div>
+
+      {(photos.length > 0 || owner) && <section aria-labelledby="company-workplace-title">
+        <h2 id="company-workplace-title" className="hp-heading mb-4 break-words text-xl sm:text-2xl">Working at {name}</h2>
+        {photos.length === 0 ? (
+          <div className="hp-panel flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+            <p className="text-sm text-[var(--hp-muted)]">Give candidates a look at where your team works.</p>
+            <Link to="/company/settings#company-workplace" className="hp-secondary">Add workplace photos</Link>
+          </div>
+        ) : (
+          <div className={`grid gap-3 ${photos.length > 1 ? 'sm:grid-cols-2' : 'max-w-4xl'} ${photos.length === 3 ? 'lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]' : ''}`}>
+            {photos.map((photo, index) => (
+              <img
+                key={index}
+                src={photo}
+                alt={`${name} workplace photo ${index + 1}`}
+                className={`aspect-[4/3] w-full rounded-lg border border-[var(--hp-line)] object-cover ${photos.length === 3 && index === 0
+                  ? 'sm:col-span-2 sm:aspect-[16/7] lg:col-span-1 lg:row-span-2 lg:aspect-auto lg:h-full'
+                  : photos.length === 1 ? 'sm:aspect-[16/8]' : ''}`}
+                loading="lazy"
+              />
             ))}
           </div>
-        </section>
-
-        <hr className="my-8 border-gray-200 md:my-10" />
-        <section className="mb-38">
-          <h2 className="mb-6 text-xl font-bold text-[#1a1a2e]">Working at {company.name}</h2>
-          <div className="flex w-[800px] max-w-full flex-col gap-4 md:grid md:h-[320px] md:grid-cols-2">
-            <div className="group h-56 w-full min-w-0 overflow-hidden rounded-lg bg-gray-100 md:h-full">
-              <img
-                src={photos[0]}
-                alt={photos[0] === defaultWorkplacePhoto ? 'Default workplace illustration' : 'Workplace photo 1'}
-                className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-              />
-            </div>
-            <div className="flex h-[320px] min-w-0 flex-col gap-4 md:h-full">
-              {photos.slice(1, 3).map((photo, index) => (
-                <div key={index} className="group min-h-0 min-w-0 flex-1 overflow-hidden rounded-lg bg-gray-100">
-                  <img
-                    src={photo}
-                    alt={photo === defaultWorkplacePhoto ? 'Default workplace illustration' : `Workplace photo ${index + 2}`}
-                    className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-                  />
-                </div>
-              ))}
-            </div>
+        )}
+      </section>}
+      {owner && (
+        <section className="hp-panel flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5" aria-labelledby="company-profile-hiring">
+          <div>
+            <h2 id="company-profile-hiring" className="text-lg font-bold">Hiring workspace</h2>
+            <p className="mt-1 text-sm text-[var(--hp-muted)]">Manage the openings connected to this company.</p>
           </div>
+          <Link to="/company/offers" className="hp-secondary"><BriefcaseBusiness size={16} aria-hidden="true" /> Manage job posts</Link>
         </section>
-      </div>
+      )}
     </div>
   );
 }
 
 export default function CompanyProfile() {
   const company = useCompanyStore((state) => state.company);
-  return <CompanyProfileView company={company} viewer="company" />;
+  return <CompanyProfileView company={company} viewer="owner" />;
 }

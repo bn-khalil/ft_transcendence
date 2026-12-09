@@ -1,39 +1,20 @@
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import type { MessageProps } from '../../Services/Types';
 
-function Message({ type, message, title, isOpen }: MessageProps) {
-  const isSuccess = type === 'success';
+export default function Message({ type, message, title, isOpen }: MessageProps) {
+  if (!isOpen) return null;
+  const success = type === 'success';
+  const Icon = success ? CheckCircle2 : AlertCircle;
 
   return (
-  <div
-    className={`fixed flex items-start gap-3.5 min-w-[320px] max-w-md right-6 top-6 z-50 p-4 bg-white border rounded-xl shadow-xl transition-all duration-500 ease-out select-none ${
-      isOpen
-        ? 'translate-x-0 opacity-100'
-        : 'translate-x-12 opacity-0 pointer-events-none'
-    } ${isSuccess ? 'border-emerald-100' : 'border-rose-100'}`}
-  >
-    <div
-      className={`p-2 rounded-lg shrink-0 ${
-        isSuccess ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-      }`}
-    >
-      {isSuccess ? (
-        <CheckCircle2 className="w-5 h-5" />
-      ) : (
-        <AlertCircle className="w-5 h-5" />
-      )}
+    <div role={success ? 'status' : 'alert'} aria-atomic="true"
+      className="hp-panel fixed top-3 right-3 z-[60] flex w-[min(24rem,calc(100%-1.5rem))] items-start gap-3 border-l-4 p-4 shadow-lg sm:top-5 sm:right-5"
+      style={{ borderLeftColor: success ? '#13745a' : '#b42318' }}>
+      <Icon size={20} className={success ? 'shrink-0 text-emerald-700' : 'shrink-0 text-red-700'} aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="break-words text-sm font-semibold text-[var(--hp-ink)]">{title}</p>
+        <p className="mt-1 break-words text-sm leading-relaxed text-[var(--hp-muted)]">{message}</p>
+      </div>
     </div>
-
-    <div className="flex-1 pt-0.5">
-      <h3 className="text-sm font-semibold text-slate-800 leading-none">
-        {title}
-      </h3>
-      <p className="text-xs text-slate-500 mt-1.5 leading-relaxed font-normal">
-        {message}
-      </p>
-    </div>
-  </div>
   );
 }
-
-export default Message;

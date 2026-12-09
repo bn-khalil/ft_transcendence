@@ -1,63 +1,46 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { getAuthProfile } from "../../network/lib/auth";
-import { getUserProfile } from "../../network/lib/user";
-import { getCompanyProfile } from "../../network/lib/company";
-import useUserStore from "./userStore";
-import useCompanyStore from "./Companystore";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { consumeCandidateJobReturn } from "../../utils/jobReturn";
+import { AccountShell } from "./AccountUi";
+import { accountDestination, applyAccountSession, clearAccountSession, readAccountSession } from "./accountSession";
 
 export default function Gettoken() {
-	let navigate = useNavigate();
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const setCompanyValue = useCompanyStore((state) => state.setCompanyValue)
-	useEffect(() => {
-		const queryString = window.location.search;
-		const urlParams = new URLSearchParams(queryString);
-		const token = urlParams.get('token');
-		if (!token) {
-			return;
-		}
-		localStorage.setItem('token', token);
-		getAuthProfile()
-			.then((response) => {
-				setUserValue('role', response.data.role)
-				setUserValue('gAuth', response.data.gAuth)
-				setUserValue('email', response.data.email)
-				setUserValue('username', response.data.username)
-				response.data.role == "USER"
-					&& getUserProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							setUserValue('id', response.data.id)
-							if (response.data.isComplete == false)
-								navigate("/form")
-							else
-								navigate("/home")
-						})
-						.catch(() => {
-						})
-				response.data.role == "COMPANY"
-					&& getCompanyProfile()
-						.then((response) => {
-							setUserValue('isComplete', response.data.isComplete)
-							setUserValue('id', response.data.id)
-							setCompanyValue('isComplete', response.data.isComplete)
-							setCompanyValue('id', response.data.id)
-							setCompanyValue('logoUrl', response.data.logoUrl)
-							setCompanyValue('name', response.data.name)
-							if (response.data.isComplete == false)
-								navigate("/company/onboarding")
-							else
-								navigate("/company/dashboard")
-						})
-						.catch(() => {
-						})
-			})
-			.catch(() => {
-			})
-		navigate("/role");
-	}, []);
-	return (
-		<></>
-	)
+  const navigate = useNavigate();
+  const [token] = useState(() => new URLSearchParams(window.location.search).get("token"));
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+
+    let active = true;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    localStorage.setItem("token", token);
+
+    void readAccountSession().then((session) => {
+      if (!active || localStorage.getItem("token") !== token) return;
+      const target = session.isComplete || session.role === "COMPANY" ? consumeCandidateJobReturn() : undefined;
+      applyAccountSession(session);
+      navigate(accountDestination(session, target), { replace: true });
+    }).catch(() => {
+      if (!active || localStorage.getItem("token") !== token) return;
+      clearAccountSession();
+      setFailed(true);
+    });
+
+    return () => { active = false; };
+  }, [navigate, token]);
+
+  if (!token || failed) {
+    return (
+      <AccountShell mode="setup" title="Google sign-in unavailable" subtitle="Return to sign in and start a new Google sign-in.">
+        <Link to="/accounts/login" replace className="hp-primary">Back to sign in</Link>
+      </AccountShell>
+    );
+  }
+
+  return (
+    <AccountShell mode="setup" title="Signing in">
+      <p role="status" className="text-sm text-[var(--hp-muted)]">Getting your HirePath account ready…</p>
+    </AccountShell>
+  );
 }

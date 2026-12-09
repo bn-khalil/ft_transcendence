@@ -1,72 +1,58 @@
-import type {ApplicationsCompany } from '../../Services/Types'
-import { formatLabel } from '../../Sections/OfferSections/ListOffersSection'
-import { getStatusStyle } from '../../Pages/ApplicationPages/CompanyApplicationPage'
-import { Link } from 'react-router'
-import { format } from 'date-fns'
+import { ArrowRight } from 'lucide-react';
+import { format } from 'date-fns';
+import { Link } from 'react-router';
+import type { ApplicationsCompany } from '../../Services/Types';
+import { formatLabel, getStatusStyle } from '../../utils/applicationPresentation';
 
-function ApplicationCard({applications}:{applications: ApplicationsCompany[]}) {
+const columnLayout = 'md:grid-cols-[minmax(0,1.7fr)_minmax(7rem,1fr)_minmax(6.5rem,.8fr)_auto]';
+
+function ApplicationCard({ applications, backTo }: { applications: ApplicationsCompany[]; backTo?: string }) {
   return (
-    <div className="flex flex-col gap-3">
-        {
-        applications && applications.map((applicant, idx) => {
-            const displayName = applicant.username || applicant.fullName || 'Applicant';
-            return (
-            <div
-            key={idx}
-            className="flex flex-wrap md:flex-nowrap w-full items-center justify-between gap-3 md:gap-4 p-4 border border-slate-200 bg-white rounded-md hover:bg-global/4 hover:shadow transition-color transition-all"
-            >
-            <div className="flex items-center gap-3 w-full md:w-auto md:min-w-50">
-                <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-global/30 bg-global/10 text-global text-xs font-bold">
-                {applicant.userPhoto ? (
-                    <img
-                    src={applicant.userPhoto}
-                    alt={displayName}
-                    className="w-full h-full object-cover"
-                    />
-                ) : (
-                    <span>
-                    {displayName
-                        .split(' ')
-                        .filter(Boolean)
-                        .map((n: string) => n[0])
-                        .slice(0, 2)
-                        .join('')
-                        .toUpperCase() || 'U'}
-                    </span>
-                )}
-                </div>
-
-                <div>
-                <h2 className="text-sm font-semibold text-slate-900">{displayName}</h2>
-                <p className="text-xs text-slate-500">{formatLabel(applicant.offerTitle)}</p>
-                </div>
-            </div>
-
-            <div className="text-slate-500">
-                <span className="block text-[11px] text-gray-400">Applied Date</span>
-                <span className="font-medium text-slate-700">
-                {applicant.appliedDate ? format(applicant.appliedDate, 'MMMM d, yyyy') : 'N/A'}
-                </span>
-            </div>
-            <span
-                className={`px-4 py-2 rounded-full text-xs font-bold opacity-80 whitespace-nowrap ${getStatusStyle(
-                applicant.status
-                )}`}
-            >
-                {formatLabel(applicant.status)}
-            </span>
-            <Link
+    <>
+      <div aria-hidden="true" className={`hidden items-center gap-4 bg-[var(--hp-canvas)] px-5 py-2.5 text-xs font-semibold text-[var(--hp-muted)] md:grid ${columnLayout}`}>
+        <span>Candidate and role</span>
+        <span>Applied</span>
+        <span>Stage</span>
+        <span className="w-6" />
+      </div>
+      <ul className="divide-y divide-[var(--hp-line)]">
+        {applications.map((applicant) => {
+          const name = applicant.fullName || applicant.username || 'Applicant';
+          const initials = name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+          const appliedDate = new Date(applicant.appliedDate);
+          return (
+            <li key={String(applicant.applicationId)}>
+              <Link
                 to={`/company/application/${applicant.applicationId}/details`}
-                className="px-4 py-2 rounded-md text-global bg-global/10 font-semibold whitespace-nowrap max-sm:w-full max-sm:text-center"
-            >
-                See Application
-            </Link>
-            </div>
-            );
-        })
-        }
-    </div>
-  )
+                state={backTo ? { backTo } : undefined}
+                className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 transition-colors hover:bg-[var(--hp-canvas)] sm:px-5 md:gap-4 ${columnLayout}`}
+              >
+                <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--hp-line)] bg-[var(--hp-accent-wash)] text-xs font-bold text-[var(--hp-accent-ink)]">
+                    {applicant.userPhoto ? <img src={applicant.userPhoto} alt="" loading="lazy" className="size-full object-cover" /> : <span aria-hidden="true">{initials}</span>}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold group-hover:underline">{name}</p>
+                    <p className="mt-0.5 break-words text-sm text-[var(--hp-muted)]">{applicant.offerTitle}</p>
+                  </div>
+                </div>
+                <span className="pl-13 text-xs text-[var(--hp-muted)] md:pl-0 md:text-sm">
+                  <span className="md:sr-only">Applied </span>
+                  {applicant.appliedDate && !Number.isNaN(appliedDate.getTime()) ? (
+                    <time dateTime={appliedDate.toISOString()}>{format(appliedDate, 'MMM d, yyyy')}</time>
+                  ) : 'Date unavailable'}
+                </span>
+                <span className={`w-fit rounded px-2 py-1 text-xs font-semibold ${getStatusStyle(applicant.status)}`}>
+                  {applicant.status === 'INIT_REVIEW' ? 'New application' : formatLabel(applicant.status)}
+                </span>
+                <ArrowRight aria-hidden="true" size={16} className="mx-1 hidden text-[var(--hp-accent-ink)] md:block" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
 }
 
-export default ApplicationCard
+export default ApplicationCard;

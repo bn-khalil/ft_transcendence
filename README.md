@@ -86,15 +86,18 @@ Keep `.env.example` free of credentials. Compose reads `.env`, and `make` preser
 | `DB_NAME`, `DB_CHAT_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_PORT` | Company-jobs and Chat database settings; PostgreSQL uses internal port 5432. |
 | `DB_CHAT_HOST` | Chat database Compose hostname: `db-chat`. |
 | `JWT_SECRET` | Signing secret for access tokens. Generate a fresh random value with `openssl rand -hex 32`. Never reuse a value that has appeared in Git history. |
-| `GOOGLE_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK` | Google OAuth client settings; the callback must match the registered redirect URI, normally `https://localhost:5174/auth/google/callback`. The gateway then redirects to `http://localhost:5173/gettoken`. |
+| `GOOGLE_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK` | Google OAuth settings. The callback must match the gateway URI registered in Google, normally `https://localhost:5174/auth/google/callback` in development. |
+| `FRONTEND_ORIGIN` | Browser origin allowed by the chat WebSocket endpoint and used for the OAuth return, normally `http://localhost:5173` in development. Set it to the exact public origin in production, including the scheme. |
+| `VITE_API_URL` | Browser-facing gateway URL. Stored in the frontend at build time. Leave it unset when frontend and gateway share an origin. |
 | `MINIO_URL` | Internal object-storage URL, normally `http://minio:9000`. |
 | `MINIO_PUBLIC_URL` | Browser-reachable object-storage URL, normally `http://localhost:9000`. |
 | `MINIO_USER`, `MINIO_PASS` | Object-storage credentials. |
 | `MINIO_BUCKET_RESUMES` | Bucket name for resumes and company images. |
 | `MS_COMPANY_JOBS_URL` | Internal API base URL, normally `http://company-jobs-service:9001/api/v1/`. |
 | `FEED_ATTACHMENTS_BUCKET` | Feed bucket; Compose currently supplies `feed-attachments` directly to the feed container. |
+| `HIREPATH_SEED_DEMO_OFFERS` | Defaults to `false`. Set to `true` for an isolated local demo with an empty database. |
 
-Other environment entries and per-service defaults are defined in `docker-compose.yml` and the service configuration files. Compose supplies the company database host and service port directly. Browser API/socket URLs also exist in frontend source; changing environment variables alone does not make remote-host deployment work.
+Other environment entries and per-service defaults are defined in `docker-compose.yml` and the service configuration files. Compose supplies the company database host and service port directly.
 
 Set `GOOGLE_ID`, `GOOGLE_SECRET` and `GOOGLE_CALLBACK` before starting the gateway. It initializes the Google strategy at startup, including for sessions that use email and password. To sign in with Google, use a registered OAuth client and allow your test account if the consent configuration requires it.
 
@@ -129,6 +132,16 @@ docker compose logs --tail=100 frontend ms-gateway ms-auth ms-user ms-company-jo
 | Object-storage console | [http://localhost:9999](http://localhost:9999) |
 
 NGINX generates a self-signed certificate during its image build. For this local environment, open `https://localhost:5174/nginx-health` in the browser and accept the local certificate warning before signing in. A successful health response is `healthy`; it confirms NGINX is reachable, not that every backend dependency is ready. Open the frontend at `http://localhost:5173`; port 5174 serves API requests rather than the landing page.
+
+### Production frontend
+
+```bash
+docker build --target production --build-arg VITE_API_URL=https://api.example.com -t hirepath-frontend ./frontend
+```
+
+The production image serves the compiled frontend on port 80. Put it behind the host’s HTTPS reverse proxy. For same-origin deployment, omit the build argument and route API and WebSocket requests to the gateway at that origin. Keep SPA route fallback enabled for direct links like `/job/:id` and `/company/dashboard`. Configure the gateway’s `FRONTEND_ORIGIN`, Google callback URI, browser-reachable object-storage origin, and WebSocket upgrade forwarding before validating the deployed environment.
+
+Use a clean production database with demo seeding disabled. The seeding switch controls startup behavior and leaves content already present in a database in place. Verify sign-in, uploads, a direct route reload, and two-account chat through the public HTTPS proxy before opening the service to users.
 
 ### Compilation and shutdown
 
@@ -556,7 +569,7 @@ The feed adds professional publishing and discussion through posts, likes, threa
 
 ### Design-system evidence
 
-Theme colors and fonts are defined in `frontend/src/index.css`. Common components live in `frontend/src/Components/Common`, with icons supplied by Lucide and React Icons. Examples of at least 10 reusable components used by the application are:
+Shared tokens in `frontend/src/index.css` define violet brand accents, midnight navigation, neutral surfaces, and semantic status colors. Bricolage Grotesque is used for headings and Instrument Sans for interface text. Common components live in `frontend/src/Components/Common`, with icons supplied by Lucide and React Icons. Examples of at least 10 reusable components used by the application are:
 
 | Component | Role |
 | --------- | ---- |
@@ -575,7 +588,7 @@ These components support the design-system claim; the demonstration should also 
 
 ### Custom Minor: company recruitment activity dashboard (proposed)
 
-This is a proposed **custom Minor**, not the subject's standard “User activity analytics and insights dashboard” module. It uses the company dashboard: offer/application totals, an applications-by-weekday bar chart and a recent-offers overview. It reads actual recruitment API data rather than fixed chart values. Weekday counts include the stored applications returned by the API, not only the current calendar week.
+This proposed **custom Minor** covers the company hiring overview. The dashboard uses the recruitment API for listing and application totals, application trends over 14 or 30 days, and current pipeline stages. Recruiters can scope activity to a job, see listings approaching their deadlines, and open the list of applications awaiting review.
 
 **Why custom/Minor scope:** the dashboard is implemented but reports company recruitment activity, not general per-user activity. It does not provide configurable date ranges, exports or user-level history. If evaluators do not accept the custom scope, this module is not claimed; the base 14 points do not depend on it.
 

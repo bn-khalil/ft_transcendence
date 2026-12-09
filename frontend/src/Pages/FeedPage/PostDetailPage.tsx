@@ -25,20 +25,20 @@ export default function PostDetailPage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+    <div className="mx-auto max-w-4xl space-y-5 px-4 py-7 sm:px-8 sm:py-10">
       <button
         onClick={() => window.history.length > 2 ? navigate(-1) : navigate(feedPath)}
-        className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition-colors cursor-pointer"
+        className="hp-secondary"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back
+        Back to feed
       </button>
 
       {isLoading && <FeedSkeleton />}
 
       {isError && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 flex flex-col items-center text-center">
-          <AlertTriangle className="w-10 h-10 text-global mb-3" />
+        <div className="hp-panel p-8">
+          <AlertTriangle className="w-10 h-10 text-[var(--hp-accent-ink)] mb-3" />
           <h3 className="text-lg font-semibold text-gray-800 mb-1">Post not found</h3>
           <p className="text-sm text-gray-500">This post may have been deleted.</p>
         </div>

@@ -17,7 +17,7 @@ export default function PostActions({ post, onToggleComments, showComments }: Po
 
   const handleLike = () => {
     likeMutation.mutate(post.id, {
-      onSuccess: (response: any) => {
+      onSuccess: (response) => {
         const liked = response?.data?.liked;
         if (liked && post.authorId && post.authorId !== authId) {
           notify(post.authorId, post.authorRole, "LIKE_POST", `${actorName} liked your post`, post.id);
@@ -27,10 +27,10 @@ export default function PostActions({ post, onToggleComments, showComments }: Po
   };
 
   return (
-    <div className="flex items-center gap-5 px-5 pt-3 pb-4">
+    <div className="flex items-center gap-2 border-t border-[var(--hp-line)] px-4 py-2">
       <button
-        onClick={handleLike}
-        className="flex items-center gap-1.5 text-sm transition-colors hover:text-global cursor-pointer"
+        type="button" aria-label={`${post.likedByMe ? "Unlike" : "Like"} post, ${post.likeCount} likes`} aria-pressed={post.likedByMe} onClick={handleLike}
+        className="inline-flex min-h-10 items-center gap-2 rounded-md px-2.5 text-sm transition-colors hover:bg-[var(--hp-canvas)]"
       >
         <Heart
           className={`w-5 h-5 ${post.likedByMe ? "fill-global text-global" : "text-gray-400"}`}
@@ -41,8 +41,8 @@ export default function PostActions({ post, onToggleComments, showComments }: Po
       </button>
 
       <button
-        onClick={onToggleComments}
-        className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-global transition-colors cursor-pointer"
+        type="button" aria-label={`Comments, ${post.commentCount}`} aria-expanded={showComments} onClick={onToggleComments}
+        className="inline-flex min-h-10 items-center gap-2 rounded-md px-2.5 text-sm text-[var(--hp-muted)] transition-colors hover:bg-[var(--hp-canvas)]"
       >
         <MessageCircle className={`w-5 h-5 ${showComments ? "text-global" : ""}`} />
         <span>{post.commentCount}</span>

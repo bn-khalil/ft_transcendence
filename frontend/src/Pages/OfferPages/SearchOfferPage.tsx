@@ -1,68 +1,108 @@
-import {useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import ListOffersSection from "../../Sections/OfferSections/ListOffersSection";
 import SearchOfferSection from "../../Sections/OfferSections/SearchOfferSection";
-import type { Offer, searchQueries } from "../../Services/Types";
-import ApplaySection from "../../Sections/OfferSections/ApplaySection";
+import { CITIES } from "../../constants/cities";
+import { jobTypes, listCategories } from "../../constants/Filters";
+import type { searchQueries } from "../../Services/Types";
 import useUserStore from "../AuthPages/userStore";
 
-export interface searchOfferPageProps {
-    className?: string,
-    exetantions?: boolean
+interface SearchOfferPageProps {
+  className?: string;
+  exetantions?: boolean;
 }
 
-function SearchOfferPage({className}:searchOfferPageProps) {
+const cityOptions = CITIES.filter((city) => city.name !== "Anywhere");
 
-    const user = useUserStore(state=> state.user)
-
-    const [open, setOpen] = useState(false);
-    const [offer, setOffer] = useState<Offer>();
-
-	const [search, setSearch] = useState<searchQueries>({
-            page: 0,
-    });
-
-
-    useEffect(()=> {
-        if (!user || !user.id || user.id == '')
-            return;
-        const checkLocation = async (cityName: string) => {
-            try {
-                const res = await fetch(
-                `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`
-                );
-                if (!res.ok) 
-                    return;
-                const results = await res.json();
-                if (results && results.length > 0) {
-                    setSearch((prev) => ({
-                        ...prev,
-                        userLon: results[0].lon,
-                        userLat: results[0].lat,
-                    }));
-                }
-            } catch (error) {}
-        };
-        checkLocation(user.location);
-    },[user.location])
-
-    const handleSearchChange = (newQueries: searchQueries) => {
-        setSearch((prev) => ({
-            page: 0,
-            ...prev,
-            ...newQueries,
-        }));
-    };
-
-    return (
-        <div className="relative overflow-hidden">
-            <div className={`relative w-[95%] max-md:w-[95%] xl:w-[73%] 2xl:w-[55%] ${className} mx-auto`}>
-                <SearchOfferSection search={search} onSearch={handleSearchChange}/>
-                <hr className=" text-gray-200 my-10" />
-                <ListOffersSection setOffer={setOffer} search={search} onSearch={handleSearchChange} onOpen={()=>setOpen(true)}/>
-                <ApplaySection offer={offer} close={open} onClose={()=>setOpen(false)} />
-            </div>
-        </div>
-    );
+function readPage(params: URLSearchParams) {
+  const value = Number(params.get("page"));
+  return Number.isInteger(value) && value >= 1 && value <= 2_147_483_647 ? value - 1 : 0;
 }
 
-export default SearchOfferPage;
+async function findCity(name: string, signal: AbortSignal) {
+  const knownCity = cityOptions.find((city) => city.name.toLowerCase() === name.toLowerCase());
+  if (knownCity) return { userLon: knownCity.lon, userLat: knownCity.lat };
+
+  const params = new URLSearchParams({ format: "json", city: name, limit: "1" });
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { signal });
+  if (!response.ok) throw new Error("Couldn’t find the profile city.");
+  const [match] = (await response.json()) as { lon: string; lat: string }[];
+  if (!match) return null;
+  const userLon = Number(match.lon);
+  const userLat = Number(match.lat);
+  return Number.isFinite(userLon) && Number.isFinite(userLat) ? { userLon, userLat } : null;
+}
+
+export default function SearchOfferPage({ className }: SearchOfferPageProps) {
+  const userId = useUserStore((state) => state.user.id);
+  const profileLocation = useUserStore((state) => state.user.location?.trim() ?? "");
+  const [params, setParams] = useSearchParams();
+  const requestedLocation = params.get("near");
+  const selectedCity = cityOptions.find((city) => city.name === requestedLocation);
+  const near = selectedCity?.name ?? (requestedLocation === "anywhere" || !profileLocation || !userId ? "anywhere" : "");
+  const profileRanking = useQuery({
+    queryKey: ["job-search-profile-city", profileLocation],
+    queryFn: ({ signal }) => findCity(profileLocation, signal),
+    enabled: Boolean(userId && profileLocation && !near),
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const rankedCity = selectedCity?.name || (!near && profileRanking.data ? profileLocation : undefined);
+  const search: searchQueries = {
+    ...(selectedCity
+      ? { userLon: selectedCity.lon, userLat: selectedCity.lat }
+      : !near ? profileRanking.data : undefined),
+    searchKey: params.get("q")?.trim() || "",
+    categories: listCategories.filter((category) => params.getAll("category").includes(category)),
+    jobTypes: jobTypes.filter((type) => params.getAll("type").includes(type)),
+    page: readPage(params),
+  };
+
+  function applySearch(searchKey: string, city: string) {
+    const next = new URLSearchParams(params);
+    if (searchKey) next.set("q", searchKey);
+    else next.delete("q");
+    if (city && (city !== "anywhere" || Boolean(profileLocation && userId))) next.set("near", city);
+    else next.delete("near");
+    next.delete("page");
+    setParams(next);
+  }
+
+  function handleSearchChange(changes: searchQueries) {
+    const next = new URLSearchParams(params);
+    if (changes.categories) {
+      next.delete("category");
+      changes.categories.forEach((category) => next.append("category", category));
+    }
+    if (changes.jobTypes) {
+      next.delete("type");
+      changes.jobTypes.forEach((type) => next.append("type", type));
+    }
+    if (changes.page) next.set("page", String(changes.page + 1));
+    else next.delete("page");
+    setParams(next);
+  }
+
+  function clearSearch() {
+    setParams(profileLocation ? { near: "anywhere" } : {});
+  }
+
+  return (
+    <div className={`mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-8 sm:pt-9 ${className ?? ""}`}>
+      <SearchOfferSection
+        keyword={search.searchKey ?? ""}
+        near={near}
+        cities={cityOptions}
+        profileLocation={userId ? profileLocation : ""}
+        onSearch={applySearch}
+      />
+      <ListOffersSection
+        search={search}
+        rankedCity={rankedCity || undefined}
+        onSearch={handleSearchChange}
+        onReset={clearSearch}
+      />
+    </div>
+  );
+}

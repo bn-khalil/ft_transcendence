@@ -1,48 +1,25 @@
-import { HiExclamationTriangle, HiArrowLeft, HiHome } from 'react-icons/hi2';
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import Logo from "../../Components/Common/Logo";
+import useUserStore from "../AuthPages/userStore";
 
 export default function PageNotFound() {
+  const role = useUserStore((state) => state.user.role);
+  const signedIn = Boolean(localStorage.getItem("token"));
+  const home = signedIn && role === "COMPANY" ? "/company/dashboard" : signedIn && role === "USER" ? "/home" : "/";
+  const hasPreviousPage = Number(window.history.state?.idx) > 0;
+
   return (
-    <div className="h-[80vh] w-full flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full text-center space-y-6">
-        
-        <div className="flex flex-col items-center justify-center space-y-2">
-          <div className="w-16 h-16 bg-orange-100 text-global flex items-center justify-center rounded-full mb-2">
-            <HiExclamationTriangle className="w-8 h-8 text-global" />
-          </div>
-          <span className="text-6xl sm:text-7xl font-extrabold tracking-tight text-gray-900">
-            404
-          </span>
+    <div className="min-h-screen bg-[var(--hp-canvas)]">
+      <header className="mx-auto max-w-7xl px-5 py-5 sm:px-8"><Logo /></header>
+      <main className="mx-auto flex max-w-7xl flex-col items-start px-5 py-16 sm:px-8 sm:py-24">
+        <h1 className="hp-heading border-l-[3px] border-[var(--hp-accent)] pl-4 text-4xl sm:pl-6 sm:text-6xl">Page not found</h1>
+        <p className="mt-4 max-w-md leading-7 text-[var(--hp-muted)]">The link may be out of date, or the page may have moved.</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link to={home} className="hp-primary gap-2">Back to home <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          {hasPreviousPage && <button type="button" onClick={() => window.history.back()} className="hp-secondary gap-2"><ArrowLeft size={16} aria-hidden="true" /> Previous page</button>}
         </div>
-
-        <div className="space-y-2">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-            Page Not Found
-          </h1>
-          <p className="text-sm text-gray-500 leading-relaxed">
-            Sorry, we couldn’t find the page you’re looking for. It might have been moved, deleted, or never existed.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 hover:text-black transition-colors cursor-pointer"
-          >
-            <HiArrowLeft className="w-4 h-4" />
-            Go Back
-          </button>
-
-          <a
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#f97316] hover:bg-[#ea580c] transition-colors cursor-pointer shadow-sm"
-          >
-            <HiHome className="w-4 h-4" />
-            Back to Home
-          </a>
-        </div>
-
-      </div>
+      </main>
     </div>
   );
 }

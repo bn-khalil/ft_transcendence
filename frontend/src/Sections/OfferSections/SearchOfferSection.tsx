@@ -1,111 +1,62 @@
-import { ChevronDown, MapPin, Search } from "lucide-react"
-import Button from "../../Components/Common/Button"
-import type { City, SearchOfferProps } from "../../Services/Types"
-import { useState } from "react"
-import { CITIES } from "../../constants/cities";
+import { ArrowRight, ChevronDown, MapPin, Search } from "lucide-react";
+import { useEffect, useRef, type FormEvent } from "react";
+import type { City } from "../../Services/Types";
 
-function SearchOfferSection({search, onSearch}: SearchOfferProps) {
-
-  const [searchKey, setSearchKey] = useState(search?.searchKey || "");
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<City>();
-
-  const handleSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    onSearch({
-      searchKey: searchKey
-    })
-  }
-
-  const handleSelectCity = (selectedCity: City) => {
-    if (selectedCity){
-      onSearch({userLon: selectedCity.lon, userLat: selectedCity.lat})
-      setIsOpen(false);
-      setSelectedCity(selectedCity);
-    }
-  }
-  
-
-  return (
-    <section className="w-full pt-20 max-lg:pt-18">
-      <div className="text-center flex flex-col items-center">
-
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#18191E]">
-          Find your
-          <span className="inline-block text-global md:pl-2">
-            dream job
-            <svg viewBox="0 0 600 40" xmlns="http://www.w3.org/2000/svg" className="w-full h-4">
-            <path 
-                d="M 5 25 C 100 10, 250 35, 590 12 C 598 11, 600 18, 592 21 C 480 38, 200 45, 8 32 C -1 30, -1 26, 5 25 Z" 
-                fill="#f97316" 
-            />
-            </svg>
-          </span>
-        </h1>
-
-        <p className=" md:text-lg font-extralight mt-6 mb-10 max-md:mb-6">
-          Find your next career at companies like HubSpot, Nike, and Dropbox
-        </p>
-
-        <div className="w-full bg-white shadow-xl shadow-gray-200 p-3 border-gray-100 flex flex-col md:flex-row md:items-center gap-4 md:gap-0">
-
-            <div className="flex-1 flex items-center gap-3 px-4 py-2  md:border-r border-gray-200">
-              <Search className="w-5 h-5 text-gray-800" />
-              <input
-                type="text"
-                placeholder="Job title"
-                onChange={(e)=>setSearchKey(e.target.value)}
-                className="w-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none border-b border-gray-200 focus:border-gray-400 py-2 transition-colors"
-              />
-            </div>
-            
-            <div className="relative flex-1 flex items-center justify-between gap-3 px-4 py-2">
-              <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center justify-between text-sm text-gray-800 border-b border-gray-200 focus:border-gray-400 py-2 px-1 transition-colors cursor-pointer bg-transparent text-left"
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <MapPin className="w-4 h-4 text-gray-500 shrink-0" />
-                  <span className="font-medium text-gray-400 ">{selectedCity?.label || "select location"}</span>
-                </div>
-                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-              </button>
-            {isOpen && (
-              
-              <ul className="absolute z-50 left-0 right-0 top-full mt-2 bg-white border border-gray-100 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 space-y-1">
-                {CITIES.map((city) => {
-                  const isSelected = selectedCity?.name === city.name;
-                  return (
-                    <li
-                      key={city.name}
-                      onClick={() => handleSelectCity(city)}
-                      className={`px-3 py-2 text-sm rounded-lg cursor-pointer transition-colors duration-150 flex items-center justify-between ${
-                        isSelected
-                          ? 'bg-global text-white font-semibold'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      <span>{city.label}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            </div>
-          <form action="" onSubmit={handleSubmit}>
-            <Button type="submit" value="Search"/>
-          </form>
-        </div>
-
-        <div className="w-full text-left font-extralight max-md:px-5 mt-4 text-xs md:text-sm">
-          <span className="font-medium">Popular : </span>
-          <span>UI Designer, UX Researcher, Web Developer, Admin</span>
-        </div>
-
-      </div>
-    </section>
-  )
+interface SearchOfferSectionProps {
+  keyword: string;
+  near: string;
+  cities: City[];
+  profileLocation: string;
+  onSearch: (keyword: string, near: string) => void;
 }
 
-export default SearchOfferSection
+export default function SearchOfferSection({ keyword, near, cities, profileLocation, onSearch }: SearchOfferSectionProps) {
+  const searchInput = useRef<HTMLInputElement>(null);
+  const locationInput = useRef<HTMLSelectElement>(null);
+
+  useEffect(() => {
+    if (searchInput.current) searchInput.current.value = keyword;
+  }, [keyword]);
+
+  useEffect(() => {
+    if (locationInput.current) locationInput.current.value = near;
+  }, [near]);
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    onSearch(String(form.get("search")).trim(), String(form.get("near")));
+  }
+
+  return (
+    <section className="relative isolate overflow-hidden rounded-[var(--hp-radius)] border border-[var(--hp-rail-line)] bg-[var(--hp-workspace-rail)] px-4 pb-4 pt-6 sm:px-7 sm:pb-6 sm:pt-8 lg:px-9 lg:pt-10" aria-labelledby="find-jobs-heading">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-14 -top-50 -z-10 hidden size-[31rem] rounded-full border border-[var(--hp-rail-line)] md:block" />
+      <span aria-hidden="true" className="pointer-events-none absolute -right-22 -top-58 -z-10 hidden size-[35rem] rounded-full border border-[var(--hp-rail-line)] md:block" />
+      <h1 id="find-jobs-heading" className="hp-heading border-l-2 border-[var(--hp-rail-accent)] pl-3 text-[clamp(2.4rem,6vw,4rem)] leading-none !text-[var(--hp-rail-ink)] sm:pl-4">
+        Find jobs<span className="text-[var(--hp-rail-accent)]">.</span>
+      </h1>
+      <form role="search" aria-label="Find jobs" onSubmit={submitSearch} className="mt-5 grid gap-2 rounded-xl border border-[var(--hp-line)] bg-[var(--hp-surface)] p-2 sm:mt-7 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] sm:items-center lg:gap-2.5">
+        <label className="grid min-w-0 gap-0.5 rounded-md border border-[var(--hp-line)] bg-[var(--hp-canvas)] px-3 pb-1.5 pt-2 text-xs font-semibold focus-within:border-[var(--hp-action)] sm:pl-4">
+          Role or skill
+          <span className="flex min-w-0 items-center gap-2">
+            <Search aria-hidden="true" className="size-4 shrink-0 text-[var(--hp-accent-ink)]" />
+            <input ref={searchInput} name="search" type="search" defaultValue={keyword} placeholder="e.g. Product designer" className="min-h-8 min-w-0 flex-1 rounded-sm text-sm text-[var(--hp-ink)] placeholder:text-[var(--hp-muted)]" />
+          </span>
+        </label>
+        <label className="grid min-w-0 gap-0.5 rounded-md border border-[var(--hp-line)] bg-[var(--hp-canvas)] px-3 pb-1.5 pt-2 text-xs font-semibold focus-within:border-[var(--hp-action)] sm:pl-4">
+          Prioritize jobs near
+          <span className="relative flex min-w-0 items-center gap-2">
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-[var(--hp-accent-ink)]" />
+            <select ref={locationInput} name="near" defaultValue={near} className="min-h-8 min-w-0 flex-1 appearance-none rounded-sm bg-[var(--hp-canvas)] pr-5 text-sm text-[var(--hp-ink)]">
+              {profileLocation && <option value="">{profileLocation} (profile location)</option>}
+              <option value="anywhere">Any location</option>
+              {cities.map((city) => <option key={city.name} value={city.name}>{city.label}</option>)}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-[var(--hp-muted)]" />
+          </span>
+        </label>
+        <button type="submit" className="hp-primary min-h-11 justify-center gap-2 sm:h-full sm:px-5">Search jobs <ArrowRight aria-hidden="true" className="size-4" /></button>
+      </form>
+    </section>
+  );
+}

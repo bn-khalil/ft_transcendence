@@ -1,136 +1,59 @@
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-
-import { getAuthProfile, updateUserRole } from "../../network/lib/auth";
-import { getCompanyProfile } from "../../network/lib/company";
-import { getUserProfile } from "../../network/lib/user";
-import useUserStore from "./userStore";
-import Logo from "../../Components/Common/Logo";
-
-const roleOptions = [
-  {
-    value: "USER",
-    label: "Job seeker",
-    description: "Find jobs and track your applications.",
-  },
-  {
-    value: "COMPANY",
-    label: "Company",
-    description: "Post jobs and find candidates.",
-  },
-];
+import { updateUserRole, type AccountRole } from "../../network/lib/auth";
+import { consumeCandidateJobReturn } from "../../utils/jobReturn";
+import { AccountChoices, AccountShell } from "./AccountUi";
+import { accountError } from "./accountError";
+import { accountDestination, applyAccountSession, clearAccountSession, readAccountSession } from "./accountSession";
 
 export default function Role() {
-  const [role, setRole] = useState("USER");
+  const [role, setRole] = useState<AccountRole>("USER");
+  const [roleSaved, setRoleSaved] = useState(false);
   const [loading, setLoading] = useState(false);
-  const setUserValue = useUserStore((state) => state.setUserValue);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = async () => {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (loading) return;
 
     setLoading(true);
-
+    setError("");
     try {
-      const result = await updateUserRole({ role });
-      localStorage.setItem("token", result.data.token);
-
-      const auth = await getAuthProfile();
-      const currentRole = auth.data.role;
-
-      setUserValue("role", currentRole);
-
-      const profile =
-        currentRole === "USER"
-          ? await getUserProfile()
-          : await getCompanyProfile();
-
-      const isComplete = profile.data.isComplete;
-      setUserValue("isComplete", isComplete);
-
-      if (currentRole === "USER") {
-        navigate(isComplete ? "/home" : "/form");
-      } else {
-        navigate(
-          isComplete ? "/company/dashboard" : "/company/onboarding"
-        );
+      if (!roleSaved) {
+        const { data } = await updateUserRole({ role });
+        localStorage.setItem("token", data.token);
+        setRoleSaved(true);
       }
+
+      const session = await readAccountSession();
+      if (!session.role) throw new Error("Account type is unavailable.");
+      const target = session.isComplete || session.role === "COMPANY" ? consumeCandidateJobReturn() : undefined;
+      applyAccountSession(session);
+      navigate(accountDestination(session, target), { replace: true });
     } catch (error) {
-    } finally {
+      setError(accountError(error, "Couldn’t finish setting up your account. Please try again."));
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#1a1a2e]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6 sm:px-10">
-        <Logo />
-      </header>
+    <AccountShell mode="setup" title="Choose your account type" subtitle="Choose the workspace that matches what you want to do.">
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={loading || roleSaved}>
+          <legend className="sr-only">Account type</legend>
+          <AccountChoices selected={role} onSelect={setRole} detailed />
+        </fieldset>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-6 py-6 sm:px-10 sm:py-12">
-        <div className="mb-8 text-center sm:mb-10">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Choose your account type
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-gray-500">
-            Select how you want to use HirePath.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {roleOptions.map((option) => (
-            <label
-              key={option.value}
-              className={`cursor-pointer border p-6 ${
-                role === option.value
-                  ? "border-orange-400 bg-orange-50"
-                  : "border-gray-200 bg-white"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold">{option.label}</h2>
-
-                <input
-                  type="radio"
-                  name="role"
-                  value={option.value}
-                  checked={role === option.value}
-                  onChange={() => setRole(option.value)}
-                  className="accent-orange-400"
-                />
-              </div>
-
-              <p className="mt-2 text-sm text-gray-500">
-                {option.description}
-              </p>
-            </label>
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-col items-center gap-4">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={loading}
-            className="inline-flex h-12 w-full items-center justify-center gap-3 bg-orange-400 px-7 text-sm font-bold text-white disabled:opacity-50 sm:w-auto sm:min-w-72"
-          >
-            {loading
-              ? "Please wait..."
-              : role === "USER"
-                ? "Continue as a job seeker"
-                : "Continue as a company"}
-
-            <ArrowRight size={18} aria-hidden="true" />
+        {error && <p role="alert" className="mt-4 text-sm text-[var(--hp-danger)]">{error}</p>}
+        <div className="mt-6 flex flex-wrap items-center gap-5">
+          <button type="submit" disabled={loading} className="hp-primary">
+            {loading ? "Setting up…" : roleSaved ? "Try again" : "Continue"} <ArrowRight size={17} aria-hidden="true" />
           </button>
-
-          <Link to="/accounts/login" className="text-sm font-medium text-gray-500">
-            Back to Login Page
-          </Link>
+          <Link to="/accounts/login" replace onClick={clearAccountSession} className="text-sm font-semibold text-[var(--hp-muted)] hover:underline">Back to sign in</Link>
         </div>
-      </main>
-    </div>
+      </form>
+    </AccountShell>
   );
 }

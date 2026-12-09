@@ -1,10 +1,10 @@
-import { axiosClient } from "../network/apiClient";
+import { BACK_URL } from "../Pages/AuthPages/global";
 
 export const ENDPOINTS = {
-    websocket: `${axiosClient.defaults.baseURL}/ws`,
+    websocket: `${BACK_URL.replace(/^http/i, "ws")}/ws/websocket`,
 };
 
 export const STOMP_DESTINATIONS = {
     sendMessage: "/app/chat",
-    receiveMessages: (userId: any) => `/topic/messages.${userId}`,
+    receiveMessages: (userId: string) => `/topic/messages.${userId}`,
 };

@@ -1,133 +1,75 @@
+import { useState, type ChangeEvent } from "react";
+import { Upload } from "lucide-react";
 import UploadProgressRing from "../../Components/Common/UploadProgressRing";
 import { showUploadComplete } from "../../Components/Common/uploadProgress";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { getUserProfile, uploadUserPhoto } from "../../network/lib/user";
-import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { BACK_URL } from "./global";
+import { uploadUserPhoto } from "../../network/lib/user";
 import useUserStore from "./userStore";
+import { accountError } from "./accountError";
 
-const schema = z.object({
-	file: z
-		.instanceof(FileList)
-		.refine(
-			(files) => {
-				if (files.length === 0) return true;
+export default function Imageupload({ disabled, onUploadingChange }: {
+  disabled: boolean;
+  onUploadingChange: (uploading: boolean) => void;
+}) {
+  const image = useUserStore((state) => state.user.image);
+  const setUserValue = useUserStore((state) => state.setUserValue);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number>();
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
-				return ["image/jpeg", "image/png"].includes(files[0].type);
-			},
-			"Only JPG and PNG are allowed"
-		)
-		.refine(
-			(files) => {
-				if (files.length === 0) return true;
+  async function onUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    setSaved(false);
+    setError("");
 
-				return files[0].size <= 5 * 1024 * 1024;
-			},
-			"Maximum size is 5MB"
-		),
-});
+    if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Choose a JPG or PNG file up to 5 MB.");
+      return;
+    }
 
-export default function Imageupload() {
-	const user = useUserStore((state) => state.user)
-	const setUserValue = useUserStore((state) => state.setUserValue)
-	const [uploadProgress, setUploadProgress] = useState<number>();
-	const { register, formState: { errors, isSubmitting }, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), })
+    setUploading(true);
+    onUploadingChange(true);
+    setProgress(undefined);
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      const { data } = await uploadUserPhoto(form, ({ progress }) => setProgress(progress));
+      if (!data?.image) throw new Error("Photo filename is unavailable.");
+      await showUploadComplete(setProgress);
+      setUserValue("image", data.image);
+      setSaved(true);
+    } catch (error) {
+      setError(accountError(error, "Couldn’t upload your photo. Please try again."));
+    } finally {
+      setUploading(false);
+      onUploadingChange(false);
+    }
+  }
 
-
-	useEffect(() => {
-		getUserProfile()
-			.then((response) => {
-				setUserValue('image', response.data.image)
-			})
-			.catch(() => {
-			})
-	}, []);
-
-	const onUpload = (data: any) => {
-		if (!data.file[0]) return;
-		setUploadProgress(undefined);
-		const formData = new FormData();
-		formData.append('file', data.file[0]);
-		return uploadUserPhoto(formData, ({ progress }) => setUploadProgress(progress))
-			.then(async () => {
-				await showUploadComplete(setUploadProgress);
-				getUserProfile()
-					.then((response) => {
-						setUserValue('image', response.data.image)
-					})
-					.catch(() => {
-					})
-			})
-			.catch((error) => {
-				setError("file", { message: error.response?.data?.message ?? "Could not upload the profile photo." });
-			})
-	}
-	return (
-		<section className="border-b border-gray-200 py-5">
-			<div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:items-center">
-
-				<div>
-					<h2 className="text-sm font-semibold text-[#27324a]">
-						Profile Photo
-					</h2>
-
-					<p className="mt-1 text-xs leading-5 text-[#68748b]">
-						This image will be shown publicly as your profile picture, it will help recruiters recognize you!
-					</p>
-				</div>
-
-				<div className="flex flex-col items-center gap-5 sm:flex-row">
-
-					<div className="relative size-20 shrink-0 overflow-hidden rounded-full">
-						<img
-							src={!user.image ? '../public/profile.jpeg' : `${BACK_URL}/public/${user.image}`}
-							alt="Profile"
-							className="size-full object-cover"
-						/>
-						{isSubmitting && (
-							<UploadProgressRing label="Uploading profile photo" progress={uploadProgress} />
-						)}
-					</div>
-
-					<label
-						htmlFor="file-upload"
-						className="flex h-24 w-full max-w-63.75 cursor-pointer flex-col items-center justify-center border border-dashed border-orange-400 text-center text-xs"
-					>
-
-						<p className="mt-1">
-							<span className="text-orange-400">
-								Click to replace
-							</span>{" "}
-						</p>
-
-						<p className="mt-2 text-[11px] text-gray-400">
-							JPG or PNG (max. 5MB)
-						</p>
-
-						<input
-							id="file-upload"
-							{...register("file")}
-							type="file"
-							disabled={isSubmitting}
-							className="hidden"
-							onChange={(e) => {
-								register("file").onChange(e);
-								handleSubmit(onUpload)();
-							}}
-						/>
-					</label>
-
-				</div>
-			</div>
-
-			{errors.file && (
-				<p className="mt-2 text-xs text-red-400">
-					{errors.file.message}
-				</p>
-			)}
-		</section>
-	)
-
+  return (
+    <section className="p-4 sm:p-5">
+      <h2 className="text-base font-bold">Profile photo</h2>
+      <p id="profile-photo-format" className="mt-1 text-sm text-[var(--hp-muted)]">Optional. JPG or PNG, up to 5 MB.</p>
+      <div className="relative mt-3 inline-block">
+        <input
+          id="file-upload"
+          type="file"
+          accept="image/jpeg,image/png"
+          disabled={disabled || uploading}
+          aria-describedby="profile-photo-format"
+          className="peer sr-only"
+          onChange={(event) => void onUpload(event)}
+        />
+        <label htmlFor="file-upload" className="hp-secondary cursor-pointer gap-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--hp-accent-ink)] peer-disabled:cursor-wait peer-disabled:opacity-50">
+          <Upload size={16} aria-hidden="true" />
+          {uploading ? "Uploading…" : image ? "Replace photo" : "Upload photo"}
+        </label>
+        {uploading && <div className="relative mt-2 size-8"><UploadProgressRing label="Uploading profile photo" progress={progress} /></div>}
+      </div>
+      {error && <p role="alert" className="mt-2 text-sm text-[var(--hp-danger)]">{error}</p>}
+      {saved && <p role="status" className="mt-2 text-sm text-[var(--hp-positive)]">Photo updated.</p>}
+    </section>
+  );
 }

@@ -10,6 +10,7 @@ import { useUpdatePost, useDeletePost } from "./useFeedQueries";
 import { useAuthorProfile, getAuthIdFromToken } from "./useAuthorProfile";
 import PostActions from "./PostActions";
 import CommentSection from "./CommentSection";
+import ConfirmationDialog from "../../Components/Common/ConfirmationDialog";
 
 function shortTime(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -40,25 +41,35 @@ function MediaLightbox({
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(startIndex);
+  const dialog = useRef<HTMLDialogElement>(null);
   const item = items[index];
   const isVideo = item.mimeType.startsWith("video/");
 
   useEffect(() => {
+    const preview = dialog.current;
+    preview?.showModal();
+    return () => preview?.close();
+  }, []);
+
+  useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") setIndex((i) => Math.max(0, i - 1));
       if (e.key === "ArrowRight") setIndex((i) => Math.min(items.length - 1, i + 1));
     };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [items.length, onClose]);
+  }, [items.length]);
 
   return (
-    <div
-      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center"
+    <dialog
+      ref={dialog}
+      aria-label="Attachment preview"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 m-0 flex h-dvh w-full max-h-none max-w-none items-center justify-center bg-black/90"
       onClick={onClose}
     >
       <button
+        type="button" autoFocus aria-label="Close preview"
         onClick={(e) => { e.stopPropagation(); onClose(); }}
         className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors z-10"
       >
@@ -73,6 +84,7 @@ function MediaLightbox({
 
       {index > 0 && (
         <button
+          type="button" aria-label="Previous attachment"
           onClick={(e) => { e.stopPropagation(); setIndex((i) => i - 1); }}
           className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors"
         >
@@ -103,6 +115,7 @@ function MediaLightbox({
 
       {index < items.length - 1 && (
         <button
+          type="button" aria-label="Next attachment"
           onClick={(e) => { e.stopPropagation(); setIndex((i) => i + 1); }}
           className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center transition-colors"
         >
@@ -114,6 +127,7 @@ function MediaLightbox({
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2">
           {items.map((_, i) => (
             <button
+              type="button" aria-label={`Show attachment ${i + 1}`} aria-pressed={index === i}
               key={i}
               onClick={(e) => { e.stopPropagation(); setIndex(i); }}
               className={`rounded-full transition-all ${i === index ? "w-5 h-2 bg-white" : "w-2 h-2 bg-white/40 hover:bg-white/60"}`}
@@ -121,7 +135,7 @@ function MediaLightbox({
           ))}
         </div>
       )}
-    </div>
+    </dialog>
   );
 }
 
@@ -134,13 +148,14 @@ function MediaItem({
 }: {
   item: FeedAttachment;
   extraCount?: number;
-  onClick?: () => void;
+  onClick: () => void;
   className?: string;
   style?: React.CSSProperties;
 }) {
   const isVideo = item.mimeType.startsWith("video/");
   return (
-    <div
+    <button
+      type="button" aria-label={`Preview ${item.originalName}`}
       className={`relative overflow-hidden bg-black cursor-pointer ${className ?? ""}`}
       style={style}
       onClick={onClick}
@@ -172,7 +187,7 @@ function MediaItem({
           <span className="text-white text-2xl font-semibold">+{extraCount}</span>
         </div>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -320,8 +335,8 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
     try {
       await updateMutation.mutateAsync({ id: post.id, body: { content: trimmed } });
       setEditing(false);
-    } catch (err: any) {
-      const msg = err?.message || err?.response?.data?.message;
+    } catch (err) {
+      const msg = typeof err === "object" && err !== null && "message" in err ? err.message : undefined;
       setEditError(typeof msg === "string" ? msg : "Failed to save. Try again.");
     }
   };
@@ -332,43 +347,44 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
   return (
     <div
       onClick={handleCardClick}
-      className={`bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-shadow duration-200 hover:shadow-md${!defaultShowComments ? " cursor-pointer" : ""}`}
+      className={`hp-panel overflow-hidden transition-colors${!defaultShowComments ? " cursor-pointer hover:border-[color:#c5c3b9]" : ""}`}
     >
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-start gap-3 mb-3">
-          <button onClick={goToProfile} className="shrink-0 cursor-pointer">
+          <button type="button" onClick={goToProfile} className="shrink-0 cursor-pointer rounded-md" aria-label={`View ${author?.name ?? "author"} profile`} disabled={!author?.profileUrl}>
             {author?.image ? (
-              <img src={author.image} alt="" className="w-10 h-10 rounded-full object-cover" />
+              <img src={author.image} alt="" className="size-10 rounded-md object-cover" />
             ) : isCompanyAuthor ? (
-              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-100">
-                <Building2 className="w-5 h-5 text-blue-600" />
+              <div className="grid size-10 place-items-center rounded-md bg-[var(--hp-accent-wash)]">
+                <Building2 className="size-5 text-[var(--hp-accent-ink)]" />
               </div>
             ) : (
-              <img src="/profile.jpeg" alt="" className="w-10 h-10 rounded-full object-cover" />
+              <img src="/profile.jpeg" alt="" className="size-10 rounded-md object-cover" />
             )}
           </button>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <button onClick={goToProfile} className="font-semibold text-gray-900 text-sm hover:underline cursor-pointer leading-tight">
+              <button type="button" onClick={goToProfile} className="text-left font-semibold text-[var(--hp-ink)] hover:underline" disabled={!author?.profileUrl}>
                 {author?.name ?? (post.authorId?.slice(0, 8) || "Unknown")}
               </button>
               <div className="flex items-center gap-1 shrink-0">
-                <Link to={postDetailPath} className="text-xs text-gray-400 hover:underline">
+                <Link to={postDetailPath} className="text-xs text-[var(--hp-muted)] hover:underline">
                   {shortTime(post.createdAt)}
+                  <span className="sr-only"> · Open post</span>
                 </Link>
                 {wasEdited && (
-                  <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-400 rounded-full">edited</span>
+                  <span className="rounded-full bg-[var(--hp-canvas)] px-1.5 py-0.5 text-xs text-[var(--hp-muted)]">edited</span>
                 )}
                 <div className="relative" ref={menuRef}>
                     <button
-                      onClick={() => setMenuOpen(!menuOpen)}
-                      className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+                      type="button" aria-label="Post options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
+                      className="hp-icon-button"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
                     {menuOpen && (
-                      <div className="absolute right-0 top-7 bg-white border border-gray-100 rounded-xl shadow-lg z-10 min-w-[140px] overflow-hidden">
+                      <div className="absolute right-0 top-7 bg-white border border-[var(--hp-line)] rounded-md shadow-lg z-10 min-w-[140px] overflow-hidden">
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(`${window.location.origin}${postDetailPath}`);
@@ -409,7 +425,7 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
               onChange={(e) => setEditContent(e.target.value)}
               maxLength={3000}
               rows={4}
-              className="w-full border border-gray-200 rounded-xl p-3 text-sm outline-none focus:border-global resize-none"
+              aria-label="Edit post content" className="hp-input w-full resize-y text-sm"
             />
             {editError && <p className="text-xs text-red-500 mt-1">{editError}</p>}
             <div className="flex items-center justify-between mt-2">
@@ -424,7 +440,7 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
                 <button
                   onClick={handleSave}
                   disabled={updateMutation.isPending || !editContent.trim()}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-white bg-global hover:bg-global-hover rounded-lg disabled:opacity-50 cursor-pointer"
+                  className="hp-primary"
                 >
                   {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   Save
@@ -440,7 +456,7 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
             {isLongContent && (
               <button
                 onClick={() => setContentExpanded(!contentExpanded)}
-                className="text-xs text-global font-medium hover:underline cursor-pointer mt-1"
+                className="mt-1 text-sm font-semibold text-[var(--hp-accent-ink)] hover:underline"
               >
                 {contentExpanded ? "See less" : "See more"}
               </button>
@@ -461,26 +477,9 @@ export default function PostCard({ post, defaultShowComments = false }: PostCard
       {showComments && <CommentSection post={post} />}
 
       {confirmDelete && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-6 max-w-sm mx-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete post?</h3>
-            <p className="text-sm text-gray-500 mb-5">
-              This will permanently remove your post, its comments, and likes.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setConfirmDelete(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg cursor-pointer">
-                Cancel
-              </button>
-              <button
-                onClick={() => { deleteMutation.mutate(post.id); setConfirmDelete(false); }}
-                disabled={deleteMutation.isPending}
-                className="px-4 py-2 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50"
-              >
-                {deleteMutation.isPending ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmationDialog title="Delete post?" message="Your post, its comments, and likes will be removed."
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={() => { deleteMutation.mutate(post.id); setConfirmDelete(false); }} />
       )}
     </div>
   );

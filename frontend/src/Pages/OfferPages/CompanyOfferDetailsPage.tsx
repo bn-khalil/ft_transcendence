@@ -1,290 +1,143 @@
-import { ArrowLeft, ChevronLeft, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { HttpStatusCode } from 'axios';
-import CreateOfferStepSection from '../../Sections/OfferSections/CreateOfferStepSection';
+import { ArrowLeft, Pencil, Trash2, Users } from 'lucide-react';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import OfferEditorLayout from '../../Sections/OfferSections/OfferEditorLayout';
 import BasicInfo from '../../Sections/OfferSections/BasicInfo';
 import OfferDetailInfo from '../../Sections/OfferSections/OfferDetailInfo';
 import DetailsOfferSection from '../../Sections/OfferSections/DetailsOfferSection';
 import { deleteOffer, editOffer, getOffer } from '../../Services/OfferServices';
-import { basicInfoSchema, offerDetailSchema } from '../../Services/Schemas';
 import { useMessage } from '../../context/MessageContext';
 import useCompanyStore from '../AuthPages/Companystore';
-import type { BasicInfoErrors, CreateOffer, Offer, OfferDtailErrors } from '../../Services/Types';
+import ConfirmationDialog from "../../Components/Common/ConfirmationDialog";
+import { getErrorMessage } from "../../utils/errorMessage";
+import { useOfferEditor } from '../../Sections/OfferSections/useOfferEditor';
 
 function CompanyOfferDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [offerDetails, setOfferDetails] = useState<Offer>();
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [currentStep, setCurrentStep] = useState<number>(1);
-  const [offer, setOffer] = useState<CreateOffer>();
-  const [errors, setErrors] = useState<BasicInfoErrors>({});
-  const [errorsDetails, setErrorsDetails] = useState<OfferDtailErrors>({});
-  const [lon, setLon] = useState<number>(0);
-  const [lat, setLat] = useState<number>(0);
+  const editor = useOfferEditor();
+  const { busy, setBusy } = editor;
   const { showMessage } = useMessage();
   const company = useCompanyStore((state) => state.company);
 
-  const fetchOfferData = async () => {
-    try {
-      if (!id) {
-        navigate('/company/offers');
-        return;
-      }
-      const response = await getOffer(id);
-      if (response && response.status == HttpStatusCode.Ok) {
-        setOfferDetails(response.data);
-        setOffer(response.data);
-        setLat(response.data.latitude ?? 0);
-        setLon(response.data.longitude ?? 0);
-      }
-    } catch (error: any) {
-      const errorMsg: string = error?.message || 'Failed to load offer. Please try again.';
-      showMessage('error', errorMsg, 'Loading Failed');
-      navigate('/company/offers');
-    }
-  };
-
-  useEffect(() => {
-    fetchOfferData();
-  }, [id]);
+  const detailsQueryKey = ['company-job-details', company.id, id];
+  const details = useQuery({
+    queryKey: detailsQueryKey,
+    enabled: Boolean(id && company.id),
+    queryFn: async () => {
+      if (!id) throw new Error('Missing job ID');
+      const { data } = await getOffer(id);
+      if (data.companyId !== company.id) throw new Error('This job belongs to another company.');
+      return data;
+    },
+    retry: false,
+  });
+  const offerDetails = details.data;
 
   const handleDelete = async () => {
-    if (!id) return;
+    if (!id || !offerDetails || busy) return;
+    setConfirming(false);
+    setBusy(true);
     try {
-      const response = await deleteOffer(id);
-      if (response.status === HttpStatusCode.NoContent || response.status === HttpStatusCode.Ok) {
-        showMessage('success', 'Offer deleted successfully', 'Delete Offer');
-        navigate('/company/offers');
-      }
-    } catch (error: any) {
-      const errorMsg: string = error?.message || 'Failed to Delete offer. Please try again.';
-      showMessage('error', errorMsg, 'Delete Failed');
-    }
-  };
-
-  const validateBasicInfo = (): boolean => {
-    const result = basicInfoSchema.safeParse({
-      offerTitle: offer?.offerTitle ?? '',
-      offerCityName: offer?.offerCityName ?? '',
-      offerEndsAt: offer?.offerEndsAt ?? '',
-      jobType: offer?.jobType ?? '',
-      offerCategories: offer?.offerCategories ?? [],
-    });
-
-    if (!result.success) {
-      const formatted = result.error.flatten().fieldErrors;
-      setErrors({
-        offerTitle: formatted.offerTitle?.[0],
-        offerCityName: formatted.offerCityName?.[0],
-        offerEndsAt: formatted.offerEndsAt?.[0],
-        jobType: formatted.jobType?.[0],
-        offerCategories: formatted.offerCategories?.[0],
-      });
-      return false;
-    }
-
-    setErrors({});
-    if (offer?.offerCityName) {
-      checkLocation(offer.offerCityName);
-    }
-    return true;
-  };
-
-  const validateOfferDetails = (): boolean => {
-    const result = offerDetailSchema.safeParse({
-      offerAdditions: offer?.offerAdditions ?? [],
-      offerBio: offer?.offerBio ?? '',
-      offerResponsibilities: offer?.offerResponsibilities ?? [],
-      offerRequirements: offer?.offerRequirements ?? [],
-    });
-
-    if (!result.success) {
-      const formatted = result.error.flatten().fieldErrors;
-      setErrorsDetails({
-        offerBio: formatted.offerBio?.[0],
-        offerAdditions: formatted.offerAdditions?.[0],
-        offerResponsibilities: formatted.offerResponsibilities?.[0],
-        offerRequirements: formatted.offerRequirements?.[0],
-      });
-      return false;
-    }
-
-    setErrorsDetails({});
-    return true;
-  };
-
-  const checkLocation = async (cityName: string): Promise<boolean> => {
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&city=${encodeURIComponent(cityName)}`,
-      );
-      const results = await res.json();
-
-      if (!results || results.length === 0) {
-        setErrors((prev) => ({ ...prev, offerCityName: 'The city name does not exist' }));
-        return false;
-      }
-
-      setLat(parseFloat(results[0].lat));
-      setLon(parseFloat(results[0].lon));
-      return true;
+      await deleteOffer(id);
+      void queryClient.invalidateQueries({ queryKey: ['company-job-listings', company.id] });
+      void queryClient.invalidateQueries({ queryKey: ['hiring-overview', company.id] });
+      showMessage('success', 'Offer deleted successfully', 'Delete Offer');
+      navigate('/company/offers');
     } catch (error) {
-      setErrors((prev) => ({ ...prev, offerCityName: 'Could not verify city location' }));
-      return false;
+      showMessage('error', getErrorMessage(error, 'Failed to delete the offer. Please try again.'), 'Delete Failed');
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleNext = async () => {
-    if (currentStep === 1) {
-      const isFormValid = validateBasicInfo();
-      if (!isFormValid)
-        return;
-
-      const isCityValid = await checkLocation(offer?.offerCityName || '');
-      if (isCityValid == true)
-        setCurrentStep(2);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 1)
-      setCurrentStep((prev) => prev - 1);
-  };
-
-  const handleEditOffer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (offer == null || !id)
-      return;
+  async function handleEditOffer(event: React.FormEvent) {
+    event.preventDefault();
+    if (!id || busy || !editor.validateDetails()) return;
+    setBusy(true);
     try {
-      const data: CreateOffer = {
-        offerTitle: offer?.offerTitle ?? '',
-        offerBio: offer?.offerBio ?? '',
-        jobType: offer?.jobType ?? '',
-        offerCityName: offer?.offerCityName ?? '',
-        offerEndsAt: offer?.offerEndsAt,
-        offerCategories: offer?.offerCategories ?? [],
-        offerAdditions: offer?.offerAdditions ?? [],
-        latitude: 0,
-        longitude: 0,
-        offerResponsibilities: offer?.offerResponsibilities ?? [],
-        offerRequirements: offer?.offerRequirements ?? [],
-        companyId: company.id,
-      };
-      if (!validateOfferDetails())
-        return;
-      data.latitude = lat;
-      data.longitude = lon;
-      const response = await editOffer(id, data);
-      if (response && response.status == HttpStatusCode.Ok) {
-        setOfferDetails(response.data);
-        setOffer(response.data);
-        setIsEditing(false);
-        setCurrentStep(1);
-        showMessage('success', 'Offer updated successfully', 'Edit Offer');
-      }
-    } catch (error: any) {
-      const errorMsg: string = error?.message || 'Failed to edit offer. Please try again.';
-      showMessage('error', errorMsg, 'Failed Edit Process');
+      const { data } = await editOffer(id, { ...editor.offer, companyId: company.id });
+      queryClient.setQueryData(detailsQueryKey, data);
+      void queryClient.invalidateQueries({ queryKey: ['company-job-listings', company.id] });
+      void queryClient.invalidateQueries({ queryKey: ['hiring-overview', company.id] });
+      setIsEditing(false);
+      showMessage('success', 'Your changes are live.', 'Job updated');
+    } catch (error) {
+      showMessage('error', getErrorMessage(error, 'We couldn’t save your changes. Try again.'), 'Job update failed');
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   if (!isEditing) {
     return (
-      <div className="flex flex-col h-full max-h-[calc(100vh-4.5rem)] bg-white overflow-hidden">
-        <div className="flex items-center justify-between px-4 sm:px-6 md:px-8 py-5 border-b border-gray-200 shrink-0">
-          <div className="flex items-center gap-4">
-            <ArrowLeft onClick={() => navigate('/company/offers')} className="cursor-pointer text-slate-900 w-5 h-5" />
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              {offerDetails?.offerTitle || 'Offer Details'}
-            </h1>
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-9">
+        <header className="mb-6 border-b border-[var(--hp-line)] pb-5">
+          <button type="button" onClick={() => navigate("/company/offers")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--hp-muted)] hover:text-[var(--hp-accent-ink)]">
+            <ArrowLeft aria-hidden="true" className="size-4" /> Job listings
+          </button>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h1 className="hp-heading break-words text-3xl sm:text-4xl">{offerDetails?.offerTitle || "Offer details"}</h1>
+            <div className="flex flex-wrap gap-2">
+              {offerDetails && <Link to={`/applications?offer=${offerDetails.id}`} className="hp-primary">
+                <Users aria-hidden="true" className="size-4" /> Review applicants
+              </Link>}
+              <button
+                type="button"
+                disabled={!offerDetails || busy}
+                onClick={() => {
+                  if (!offerDetails) return;
+                  editor.begin(offerDetails);
+                  setIsEditing(true);
+                }}
+                className="hp-secondary"
+              >
+                <Pencil aria-hidden="true" className="size-4" /> Edit job
+              </button>
+              <button type="button" onClick={() => setConfirming(true)} disabled={!offerDetails || busy} className="hp-secondary !text-rose-800 hover:!bg-rose-50">
+                <Trash2 aria-hidden="true" className="size-4" /> Delete
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setOffer(offerDetails);
-                setCurrentStep(1);
-                setErrors({});
-                setErrorsDetails({});
-                setIsEditing(true);
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-global/10 text-global hover:bg-global hover:text-white font-bold text-xs cursor-pointer transition-colors rounded-xs"
-            >
-              <Pencil className="w-4 h-4" />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-rose-500 hover:bg-rose-50 hover:border-rose-300 font-bold text-xs cursor-pointer transition-colors rounded-xs"
-            >
-              <Trash2 className="w-4 h-4" />
-              Delete
-            </button>
+        </header>
+        {offerDetails ? (
+          <DetailsOfferSection offer={offerDetails} className="w-full" />
+        ) : details.isPending && company.id && id ? (
+          <p role="status" className="hp-panel p-5 text-sm text-[var(--hp-muted)]">Loading job details…</p>
+        ) : (
+          <div role="alert" className="hp-panel p-5">
+            <p className="font-semibold">We couldn’t open this job listing.</p>
+            {id && company.id && <button type="button" className="hp-secondary mt-3" onClick={() => void details.refetch()} disabled={details.isFetching}>Try again</button>}
           </div>
-        </div>
-        <div className="flex-1 overflow-y-auto min-h-0">
-          <DetailsOfferSection offer={offerDetails} className="w-full px-4 sm:px-6 md:px-8 py-8" />
-        </div>
+        )}
+        {confirming && (
+          <ConfirmationDialog title="Delete this job listing?" message={`${offerDetails?.offerTitle ?? 'This role'} will be removed from your published listings.`} onCancel={() => setConfirming(false)} onConfirm={() => void handleDelete()} />
+        )}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full max-h-[calc(100vh-4.5rem)] px-4 sm:px-6 md:px-8 py-5 overflow-hidden">
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div className="flex items-center gap-4">
-          <ArrowLeft onClick={() => setIsEditing(false)} className="cursor-pointer text-slate-900 w-5 h-5" />
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Edit Job</h1>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-6 w-full">
-        <div className="space-y-6 w-full">
-          <CreateOfferStepSection currentStep={currentStep} />
-
-          {currentStep === 1 ? (
-            <BasicInfo offer={offer} setOffer={setOffer} errors={errors} />
-          ) : (
-            <OfferDetailInfo offer={offer} setOffer={setOffer} errors={errorsDetails} />
-          )}
-        </div>
-      </div>
-
-      <div className="border-t border-gray-200 pt-3 pb-1 shrink-0 bg-white w-full">
-        <div className="flex justify-between items-center w-full">
-          {currentStep > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => handleBack()}
-                className="text-global font-bold text-sm cursor-pointer transition-colors flex items-center gap-1"
-              >
-                <ChevronLeft className="w-4 h-4" /> Back
-              </button>
-
-              <button
-                onClick={(e) => handleEditOffer(e)}
-                type="submit"
-                className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
-              >
-                Submit
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={() => handleNext()}
-              type="button"
-              className="px-6 py-2.5 bg-global hover:bg-[#ea6a0f] text-white font-bold text-sm cursor-pointer shadow-sm transition-colors rounded-xs ml-auto"
-            >
-              Next Step
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+    <OfferEditorLayout
+      title="Edit job"
+      submitLabel="Save changes"
+      currentStep={editor.currentStep}
+      offer={editor.offer}
+      companyName={company.name}
+      onExit={() => setIsEditing(false)}
+      onBack={editor.back}
+      onNext={() => void editor.next()}
+      onSubmit={handleEditOffer}
+      busy={busy}
+    >
+      {editor.currentStep === 1 ? <BasicInfo offer={editor.offer} setOffer={editor.setOffer} errors={editor.errors} /> : (
+        <OfferDetailInfo offer={editor.offer} setOffer={editor.setOffer} errors={editor.errorsDetails} />
+      )}
+    </OfferEditorLayout>
   );
 }
 

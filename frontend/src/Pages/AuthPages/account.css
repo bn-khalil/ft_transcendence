@@ -1,0 +1,283 @@
+.hp-account-shell {
+  min-height: 100dvh;
+  background: var(--hp-surface);
+}
+
+.hp-account-header {
+  border-bottom: 1px solid var(--hp-line);
+}
+
+.hp-account-header-inner {
+  display: flex;
+  width: min(100% - 2rem, 90rem);
+  min-height: 4.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: auto;
+}
+
+.hp-account-browse {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.3rem;
+  color: var(--hp-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.hp-account-browse:hover {
+  color: var(--hp-action);
+}
+
+.hp-account-layout {
+  display: grid;
+  width: min(100%, 90rem);
+  margin-inline: auto;
+}
+
+.hp-account-form {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  padding: clamp(2rem, 6.5vw, 5rem) max(1.125rem, 4vw);
+}
+
+.hp-account-form-inner {
+  width: min(100%, 27rem);
+}
+
+.hp-account-form .hp-input,
+.hp-account-form .hp-primary,
+.hp-account-form .hp-secondary {
+  min-height: 2.875rem;
+}
+
+.hp-account-layout--setup .hp-account-form-inner {
+  width: min(100%, 32rem);
+}
+
+.hp-account-title {
+  font-size: clamp(2.6rem, 1.95rem + 2.8vw, 4.3rem);
+  font-weight: 680;
+  letter-spacing: -0.065em;
+  line-height: 1.015;
+}
+
+.hp-account-guide {
+  display: none;
+}
+
+.hp-account-choice {
+  position: relative;
+  display: grid;
+  min-height: 3rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--hp-line);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: border-color var(--hp-duration), background-color var(--hp-duration);
+}
+
+.hp-account-choice input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+
+.hp-account-choice svg {
+  color: var(--hp-accent-ink);
+}
+
+.hp-account-choice:has(:hover) {
+  border-color: var(--hp-action);
+}
+
+.hp-account-choice:has(:checked) {
+  border-color: var(--hp-action);
+  background: var(--hp-accent-wash);
+}
+
+.hp-account-choice:has(:focus-visible) {
+  outline: 2px solid var(--hp-action);
+  outline-offset: 3px;
+}
+
+.hp-account-choice:has(:disabled) {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.hp-account-choice--detailed {
+  align-content: start;
+  align-items: start;
+  padding: 1rem;
+}
+
+.hp-account-choice-description {
+  grid-column: 2;
+  color: var(--hp-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.hp-account-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border: 1px solid var(--hp-line);
+  border-radius: 0.9rem;
+  padding: 0.25rem;
+  background: var(--hp-surface);
+}
+
+.hp-account-tab {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--hp-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.hp-account-tab:hover {
+  color: var(--hp-ink);
+  background: var(--hp-canvas);
+}
+
+.hp-account-tab[aria-current="page"],
+.hp-account-tab[aria-pressed="true"] {
+  color: var(--hp-accent-ink);
+  background: var(--hp-accent-wash);
+}
+
+.hp-account-identity {
+  --hp-identity-line: color-mix(in srgb, var(--hp-accent) 21%, var(--hp-line));
+  border: 1px solid var(--hp-identity-line);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--hp-accent-wash) 42%, var(--hp-surface));
+}
+
+.hp-account-identity-avatar {
+  border: 1px solid var(--hp-identity-line);
+  background: var(--hp-surface);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--hp-action) 10%, transparent);
+}
+
+@media (min-width: 56rem) {
+  .hp-account-layout:not(.hp-account-layout--setup) {
+    min-height: calc(100dvh - 4.25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+    padding: 1rem 1rem 1rem 0;
+  }
+
+  .hp-account-layout:not(.hp-account-layout--setup) .hp-account-form {
+    align-content: center;
+    padding: 2.75rem max(2rem, 6vw);
+  }
+
+  .hp-account-browse {
+    display: none;
+  }
+
+  .hp-account-guide {
+    display: grid;
+    min-width: 0;
+    align-items: center;
+    justify-items: center;
+    border-radius: 1.5rem;
+    padding: clamp(2rem, 5.4vw, 5rem);
+    background: radial-gradient(ellipse at 94% 4%, color-mix(in srgb, var(--hp-rail-accent, #c0aaff) 22%, transparent), transparent 47%), var(--hp-workspace-rail);
+    color: var(--hp-rail-ink);
+  }
+
+  .hp-account-guide-inner {
+    width: min(100%, 32rem);
+  }
+
+  .hp-account-guide h2 {
+    max-width: 13ch;
+    padding-bottom: clamp(1.25rem, 4vw, 3.25rem);
+    font-size: clamp(2.4rem, 4vw, 4.35rem);
+    font-weight: 620;
+    letter-spacing: -0.065em;
+    line-height: 1.02;
+  }
+
+  .hp-account-journeys {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .hp-account-journey {
+    border: 1px solid var(--hp-rail-line);
+    border-radius: 1rem;
+    padding: 0.625rem 0.875rem 0.875rem;
+    background: color-mix(in srgb, var(--hp-rail-ink) 5%, transparent);
+  }
+
+  .hp-account-guide-link {
+    display: grid;
+    min-height: 2.75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.4rem;
+    color: var(--hp-rail-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  .hp-account-guide-link:is(a):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.225rem;
+  }
+
+  .hp-account-guide-link:focus-visible {
+    outline-color: var(--hp-rail-accent, #c0aaff);
+  }
+
+  .hp-account-journey-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--hp-rail-accent, #c0aaff) 16%, transparent);
+    color: var(--hp-rail-accent, #c0aaff);
+  }
+
+  .hp-account-journey-steps {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6rem;
+    margin-inline-start: 2.75rem;
+    color: var(--hp-rail-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .hp-account-journey-steps li:not(:last-child)::after {
+    margin-inline-start: 0.6rem;
+    color: var(--hp-rail-accent, #c0aaff);
+    content: "→" / "";
+  }
+}

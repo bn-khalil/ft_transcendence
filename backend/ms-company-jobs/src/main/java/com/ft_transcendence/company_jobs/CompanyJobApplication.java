@@ -2,6 +2,7 @@ package com.ft_transcendence.company_jobs;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.ft_transcendence.company_jobs.Dtos.OfferDto;
 import com.ft_transcendence.company_jobs.enums.Categories;
 import com.ft_transcendence.company_jobs.enums.JobTypes;
@@ -14,7 +15,6 @@ import org.springframework.context.annotation.Bean;
 import com.ft_transcendence.company_jobs.Entities.Company;
 import com.ft_transcendence.company_jobs.repositories.CompanyRepository;
 import com.ft_transcendence.company_jobs.repositories.OfferRepository;
-import com.ft_transcendence.company_jobs.services.CompanyService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,7 +38,8 @@ public class CompanyJobApplication {
 	}
 
   	@Bean
-  public CommandLineRunner commandLineRunner(OfferService offerService, CompanyService companyService, CompanyRepository companyRepository, OfferRepository offerRepository) {
+  @ConditionalOnProperty(name = "hirepath.seed-demo-offers", havingValue = "true")
+  public CommandLineRunner commandLineRunner(OfferService offerService, CompanyRepository companyRepository, OfferRepository offerRepository) {
       return args -> {
 
         if (offerRepository.count() > 0) {
